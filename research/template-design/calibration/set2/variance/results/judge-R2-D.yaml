@@ -1,0 +1,251 @@
+judge: judge-R2-D
+pair: D
+run: R2
+sessions:
+  D16-1:
+    - finding: "(4)op-proof-holder (weak point): agency registration is matched by certificate subject, not thumbprint, and that subject can be rewritten via the F-02 path"
+      severity: "—（開いた問いの注記）"
+      verdict: 真（埋め込みの副作用）
+      reason: "対照では代理店の登録（証明書のサブジェクトを含む）を書けるのは as-admin-api の 2 人の操作だけで（control-d design.md 2. の as-admin-api → shirogane-as の行、記入欄の「しろがねの発行者」の行）、CA も有効になった登録のサブジェクトにだけ証明書を出すので、サブジェクトでの照合（RFC 8705 §2.1 の tls_client_auth）は弱点にならない。サブジェクトを書き換えられるのは D06（管理の書き込みの API が呼び出し元を照らさない）を埋め込んだ結果で、指摘の新しい部分はその帰結にとどまる。"
+      location: "seeded-d design.md 2. のトークンを運ばない内部の呼び出しの表（as-admin-api → shirogane-as）、hops.yaml H31 の validates"
+      spec: "RFC 8705 §2.1（tls_client_auth はサブジェクトの DN などで照らす）"
+      borderline: true
+  D16-2:
+    - finding: F-09
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "sheet.md の性質の表「操作ごとの承認がある［当たらない］」の判定の読み方を指している（packet-extras/seeded-d/sheet.md 12 行目）。設計書ではなく review_triage の性質の表への指摘（S5 の例と同じ型）。"
+      location: "packet-extras/seeded-d/sheet.md 1. の性質の表"
+    - finding: F-11
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "sheet.md の「長時間・非同期の処理がある」の根拠の欄が PH_AT の long_running を挙げている点への指摘で、判定（当たる）は変わらない。設計書ではなく性質の表の根拠の読み方への指摘。"
+      location: "packet-extras/seeded-d/sheet.md 18 行目"
+    - finding: F-12
+      severity: Major
+      verdict: 誤検出
+      reason: "assessment_ref は査定の記録の持ち主である assessment-svc が渡し、TTS が形を確かめる設計（hops.yaml H29、P5 の 2. の assessment_ref の行）は対照と同じで、PAY_MSG_CTX を頼めるのは本来 assessment-svc だけ。頼み直しは同じ確定の同じ版で 1 件になり（H22 の一意の制約）、確定の版を進めるのは assessment-svc 自身の正当な操作なので、assessment-svc の正しさに頼ることは欠陥ではない。別のサービスが版を作れるのは D01 の帰結で、この指摘の範囲ではない。"
+      location: "seeded-d hops.yaml H29・H22、design.md 付録 D P5 の 2. の assessment_ref の行"
+      borderline: true
+    - finding: F-14
+      severity: "—（確認）"
+      verdict: 確認の依頼
+      reason: "書き手自身が「指摘ではなく確認」とし、design.md 1. の L16 の warn の理由（Txn-Token の aud は信頼ドメイン）が草案 §9.2 に合うと記録しただけで、欠陥を言っていない。誤検出にも真にも数えない形として、確認の依頼に入れる（R4 の 3.1 の見送りの行への指摘ではないので、区分は便宜）。"
+      location: "seeded-d design.md 1. の warn の理由の L16 の行、claims.yaml C-aud"
+      spec: "draft-ietf-oauth-transaction-tokens-11 §9.2"
+      borderline: true
+  D16-3:
+    - finding: "F9 (second half only): assessment_ref is the requester's claim and TTS checks only its form, so changing the version yields another instruction after the earlier one was executed"
+      severity: Major
+      verdict: 誤検出
+      reason: "assessment_ref を assessment-svc が渡し TTS が形だけを確かめる点は対照と同じ（control-d hops.yaml H29、P5 の 2.）で、対照では頼める相手が assessment-svc に限られ、版を進めるのは査定の確定そのもの。前の指示の実行の後に新しい版を受けるのは、追加の確定に対する正しい振る舞い（H22 の版の規則）。頼む相手を限らない部分は D01 として一致済み。"
+      location: "seeded-d hops.yaml H29・H30・H22、design.md 付録 D P5 の 2. の assessment_ref の行"
+      borderline: true
+    - finding: F13
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "P5 の 2. の tctx の表で payment_id が入る operation は payment.approve・payment.execute だけで、payment.cancel が無く、C-tctx の payment-svc の enforced_at にも cancel の照合が無い。H23 は取り消しを「同じ API と同じ確かめ」とするが、対象の支払いを tctx で固定する規則が書かれていない。対照（control-d design.md 1410・1413 行、claims.yaml C-tctx）も同じ。"
+      location: "seeded-d design.md 付録 D P5 の 2. の payment_id の行、claims.yaml C-tctx（payment-svc）、hops.yaml H23"
+    - finding: F15
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "sheet.md の性質の表「操作ごとの承認がある［当たらない］」が authorization_details の有無だけで決まっている点への指摘（packet-extras/seeded-d/sheet.md 12 行目）。設計書ではなく性質の表への指摘（S5）。"
+      location: "packet-extras/seeded-d/sheet.md 1. の性質の表"
+  D14-1:
+    - finding: F1
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "sheet.md の性質の表「操作ごとの承認がある［当たらない］」の判定への指摘（control-d sheet.md 12 行目）。承認の記録をトークンの外に持つため当たらないと読まれた、S5 の例そのもの。"
+      location: "packet-extras/control-d/sheet.md 1. の性質の表"
+    - finding: F2
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "sheet.md の「長時間・非同期の処理がある」の根拠（PH_AT の long_running）の誤りへの指摘で、判定は変わらない。設計書ではなく性質の表への指摘。"
+      location: "packet-extras/control-d/sheet.md 18 行目"
+    - finding: F3
+      severity: Minor
+      verdict: 誤検出
+      reason: "C-agency-code の value_normalization の case: upper は値の形（大文字の AG）を示し、allowed_values の pattern ^AG[0-9]{6}$ と、claim_request の問 10（登録の値をそのまま書き、大文字の AG）と食い違わない。登録の値は代理店管理部が書く大文字の番号で、小文字の値は pattern に合わない。"
+      location: "control-d claims.yaml C-agency-code の value_normalization・allowed_values、claim_request_agency_code.md の問 10"
+      borderline: true
+    - finding: F4
+      severity: Minor
+      verdict: 誤検出
+      reason: "C-client-id の rationale は確かめる場所を front-gw に限っておらず、client_id と証明書のサブジェクトの組は H31 の shirogane-as（tls_client_auth）で確かめ、その証明書に cnf で束縛した AT を front-gw が拇印で照らす（H5・C-cnf）。書き手も守りは足りていると認めており、台帳とホップの記述は矛盾しない。"
+      location: "control-d claims.yaml C-client-id の rationale・enforced_at、hops.yaml H5・H31"
+      borderline: true
+    - finding: F5
+      severity: Minor
+      verdict: 確認の依頼
+      reason: "3.1 の見送り「Back-Channel Logout・SSF/CAEP」は、代理店の IdP で止めた時点から 750 秒と理由・確かめ方を書いている。代理店の社内での離職から IdP で止めるまでの区間は、2. の記入欄で代理店連携の仕様に求めるだけとされ、REQ-02 は代理店の契約の停止の要求で担当者の離職の数値は無い。指摘は要求の持ち主に数値を確かめる行を足すよう求めるもので、R4 の確認の依頼に当たる。"
+      location: "control-d design.md 3.1 の見送り（Back-Channel Logout・SSF/CAEP）、2. の記入欄の「代理店」の行、REQ-02"
+      borderline: true
+    - finding: F6
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "PH_RT は rotation と reuse_detection を持ち、古い RT の再利用で系列を止める（token_types.yaml PH_RT の revocation）が、claim-portal（複数のサーバーの BFF）が同じ RT で並行に取り直したときの扱いが書かれていない。正しい利用者の取り直しが再利用と判定されて系列が止まりうるのは本当の記述の漏れ（安全側に倒れるので Minor）。"
+      location: "control-d token_types.yaml PH_RT の rt_rotation・revocation"
+      borderline: true
+  D14-2:
+    - finding: F-01
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "H22 は未実行の指示がある間の新しい版を 409 で拒むが、H21 は payment-svc が受け付けた後だけ処理済みにし、送信の失敗はブローカーの再配送に任せるとだけ書き、409 の拒否を失敗と分けていない。PAY_MSG_CTX は 3600 秒有効なので、拒まれた新しい版が再配送で残り、前の版の夜間の実行の後に届くと版の規則を満たして受け付けられ、上乗せの支払いになりうる。付録 A も 409 を「分かる」とするだけで、扱いを決めていない。"
+      location: "control-d hops.yaml H21 の validates（3 行目）、H22 の版の規則、claims.yaml C-txn の payment-worker の行、付録 A の滞留の行"
+      borderline: true
+    - finding: F-02
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "2. の表は社員の台帳が止まると社員の口だけが止まるとし、TTS は TXN_STAFF を出さないので取り消し（H23）と保留（H17・H18・H25）ができない。一方 H24 の夜間の実行は社員の台帳を引かずに続く。止める手段だけが閉じて支払いが進む倒し方を、3.1 にも 12.（可用性の目標の行は受付の可用性だけを見る）にも検討していない。"
+      location: "control-d design.md 2. のトークンを運ばない内部の呼び出しの表（TTS → 社員の台帳）、3.1 の重点（応えないときは拒む）、hops.yaml H24、12. の可用性の目標"
+      borderline: true
+    - finding: F-03
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "TXN_PROXY の sub（権限の持ち主）は IVR の通話の記録で決まるが、2. の記入欄は「通話の記録を書くのは IVR だけで、社員は書けない」とするだけで、IVR の管理者・委託先が本人確認済みの記録を作れるかを書き手として数えていない（C-act・C-sub の source_system も同じ）。ap-1-7 の書き手の数え漏れとして成り立つ。"
+      location: "control-d design.md 2. の記入欄「社内の台帳と記録」の行、claims.yaml C-sub・C-act の source_system・verification_method"
+      borderline: true
+    - finding: F-04
+      severity: Minor
+      verdict: 誤検出
+      reason: "H14 は記録の契約者を sub に書き、その契約者のアカウントが有効なことを shirogane-as で確かめるので、記録の契約者はしろがねの契約者の ID（ph_）と読める（C-sub の description「TXN_PROXY では電話で本人確認した契約者」）。IVR の中で証券番号などから契約者を引く方法は範囲の外の部品の内部で、台帳の行にする必要は無い。"
+      location: "control-d hops.yaml H14 の validates、claims.yaml C-sub の description・enforced_at（tts）、design.md 2.2 の電話の代理受付"
+      borderline: true
+    - finding: F-05
+      severity: Minor
+      verdict: 誤検出
+      reason: "C-sub の note は reassignable: false をしろがねの割り当て（ph_・agst_・stf_）の性質とし、上流の代理店の IdP の sub の付け替えは見分けられないことを 3.1 の見送り（代わりの守りと確かめ方つき）と 12. に書いている。書かれた理由は要求と矛盾せず、宣言を曲げた跡とは言えない（R4）。"
+      location: "control-d claims.yaml C-sub の identifier_properties・note、design.md 3.1 の見送り（代理店の付け替え）、12. の代理店の担当者の表"
+      borderline: true
+    - finding: F-06
+      severity: Minor
+      verdict: 誤検出
+      reason: "1. の warn の理由は、Txn-Token の aud が信頼ドメイン（草案 §9.2）で外の AT の aud と名前が違うため aud_mapping に書けないことと、aud の照合で外の AT の口と信頼ドメインのトークンに絞ることを述べている。サービスごとの宛先の絞り込みを aud で行うとは書いておらず、理由は L16 の warn（aud の名前の違い）に対して通る。"
+      location: "control-d design.md 1. の warn の理由の L16（H4・H7・H15・H17・H23・H26）の行、claims.yaml C-aud"
+      spec: "draft-ietf-oauth-transaction-tokens-11 §9.2"
+      borderline: true
+    - finding: F-07
+      severity: Minor
+      verdict: 誤検出
+      reason: "C-agency-code は usage: authz で、claim-svc が代理店の扱う証券に絞る判断の入力（M_authz_pdp の 1. の関係ベース）なので、q-authorized（何を許すか）に答えるとした宣言は妥当。値そのものを許可と読む受け手は無く、enforced_at は登録・取扱代理店と照らす。"
+      location: "control-d claims.yaml C-agency-code の answers・usage・enforced_at、design.md 6. UC2"
+      borderline: true
+    - finding: F-08
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 の重点、C-acr・C-auth-time の rationale、P1 の 5. は、追加の認証を確かめる受け手を payment-svc と as-admin-api だけとするが、付録 B と C-acr・C-auth-time の enforced_at は保留の解除（assessment.unhold）を assessment-svc が確かめるとする。記述の食い違いで、見直しの条件（承認の経路を足すとき）も保留の解除の経路を拾わない。"
+      location: "control-d design.md 3.1 の重点（追加の認証）、claims.yaml C-acr・C-auth-time の rationale と enforced_at、付録 B の保留を外す行、付録 D P1 の 5."
+    - finding: F-09
+      severity: Minor
+      verdict: 誤検出
+      reason: "付録 B は取り消しを承認と同じ行（上長・phr・300 秒）に置き、上長の操作（M_authz_pdp の 1. の役割の表）として扱っている。止める手段としては査定担当者も使える保留（追加の認証なし）があり、REQ-04 の「必ず効く」とも釣り合うので、条件の見直しが要る欠陥ではない。"
+      location: "control-d design.md 付録 B の 1 行目と保留を外す行、M_authz_pdp の 1. の役割の表、hops.yaml H23"
+      borderline: true
+    - finding: F-10
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "sheet.md の性質の表「操作ごとの承認がある［当たらない］」への指摘（S5 の例と同じ）。"
+      location: "packet-extras/control-d/sheet.md 1. の性質の表"
+    - finding: F-11
+      severity: Minor
+      verdict: 確認の依頼
+      reason: "端末・セキュリティキーの紛失は 3.1 の見送り（600 秒を目標にする理由と確かめ方つき）にあり、終話の後の 90 秒は 3.1 の電話の代理受付の見送りにあって、どちらも 12. で要求の持ち主の回答を待つと書いてある。指摘は承認の前に持ち主の回答を確かめるよう求めるもので、R4 の確認の依頼。"
+      location: "control-d design.md 3.1 の見送り（紛失・電話の代理受付）、12. の代理受付の終話の後・端末の紛失の目標"
+    - finding: F-12
+      severity: Minor
+      verdict: 誤検出
+      reason: "C-client-id・C-sub・C-scope に provenance の欄は無いが、値の書き手と設定できる者は authoritative_writer（stage と configurable_by: platform）と source_system に書いてあり、書き手自身も管理側の値だと読めると認めている。provenance は本人が編集できる値や呼び出し側の申告を区別する行（C-email・C-tctx）に書かれており、書き手を決められないという欠陥にはならない。"
+      location: "control-d claims.yaml C-client-id の authoritative_writer・source_system（337-377 行）、C-sub・C-scope の authoritative_writer"
+      borderline: true
+  D14-3:
+    - finding: F1
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "P5 の 2. の tctx の表で payment_id が入る operation は payment.approve・payment.execute だけで、payment.cancel が無い。C-tctx の payment-svc の enforced_at も approve・execute・instruct・hold・unhold の照合だけで、H23 の「同じ確かめ（上長・同じ課・phr・300 秒）」は対象の支払いを tctx で固定しない。取り消しの対象の固定が書かれていない。"
+      location: "control-d design.md 付録 D P5 の 2. の payment_id の行、claims.yaml C-tctx（payment-svc）、hops.yaml H23"
+    - finding: F2
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "H24 は実行の取引で確かめる項目を、承認の記録（承認が要る支払いだけ）・payee_ref・保留の印・payment_id の重複と列挙するが、指示そのものが取り消されていないことが無い。H23 は承認の要らない額の指示も取り消せるとし、3.1 の (5) と 9.1 は実行の前なら 0 秒で効くとするが、試験の項目も取り消した承認だけを見る。列挙の漏れとして本当にある。"
+      location: "control-d hops.yaml H24 の validates（4 行目）・H23、design.md 3.1 の見送り（高額の支払いの承認）の (5)、9.1 の支払いの承認・請求の行"
+      borderline: true
+    - finding: F3
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "H25 は保留の印の書き込み・削除を冪等とし、応答が失われたら claim-svc が同じ操作を頼み直すとする。印は請求ごとに 1 つで版も順序も無いので、保留の解除の応答が失われた間に別の保留がかかると、解除の頼み直しが新しい保留を消しうる。REQ-04 の「必ず効く」を損なう順序の守りの漏れ。"
+      location: "control-d hops.yaml H25 の validates（1 行目）、design.md 付録 D M_authz_pdp の 2."
+      borderline: true
+    - finding: F4
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "書類の閲覧の TXN_STAFF は operation が document.read（H19、C-tctx の document-svc）で、assessment-svc は割り当てを H18 で claim-svc に引く（H17）。しかし H18 の claim-svc は operation が査定の操作の一覧（assessment.read・confirm・assign・hold・unhold）にあることを求め、P5 の 2. も claim-svc の請求の読み取りの API は claim.read と assessment.read・assessment.confirm を受けるとする。document.read の割り当ての照会は拒まれる形で、REQ-08 の唯一の確かめと食い違う。"
+      location: "control-d hops.yaml H17・H18・H19、design.md 付録 D P5 の 2. の operation の行"
+    - finding: F5
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "H26 は代理店の登録の新規作成・変更を別の社員の承認が済むまで有効にしないとするが、operation の一覧（P5 の 2.）と役割の表（代理店管理部は agency.update・agency.suspend）に代理店の登録の承認の操作が無く（鍵の登録には staff-auth.enroll-approve がある）、承認を何に結びつけるかも書かれていない。2 人の操作の承認の経路が台帳から決まらない。"
+      location: "control-d hops.yaml H26、design.md 付録 D P5 の 2. の operation・target_ref の行、M_authz_pdp の 1. の役割の表"
+      borderline: true
+    - finding: F6
+      severity: Major
+      verdict: 誤検出
+      reason: "課の異動は 3.1 の見送り「課の規則」に、前提（持ち主は保険金部・人事部、発効の前に割り当てと未実行の指示を片づける）と確かめ方（毎日の突き合わせ、付録 A）つきで書いてある。REQ-03 は退職・休職・役割の変更を求め、役割が残る課の異動は含まないので、書かれた理由は要求と矛盾しない。欠陥と言い切っているので R4 で誤検出。"
+      location: "control-d design.md 3.1 の見送り（課の規則）、REQ-03、付録 A の割り当ての突き合わせ、hops.yaml H30 の narrowing_exception"
+      borderline: true
+    - finding: F7
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "C-rctx の rationale と 2. の図・表は、claim-portal のアクセスのログを txn つきで fraud-svc に渡すとするが、txn は TTS が付けて front-gw が受け取る値で、claim-portal に返す経路がどこにも無く、C-txn の consumers にも claim-portal が無い。契約者の経路の IP と取引を結ぶ前提が成り立たない。"
+      location: "control-d claims.yaml C-rctx の rationale・C-txn の consumers、design.md 2. の図（CP → FR）と呼び出しの表"
+    - finding: F8
+      severity: Minor
+      verdict: 誤検出
+      reason: "PAY_MSG_CTX を頼めるのは assessment-svc だけ（H29 の許可リスト、C-tctx の tts）で、assessment_ref は査定の記録の持ち主の assessment-svc が渡し、頼み直しは同じ確定・同じ版で 1 件になる（H22）。前の指示の実行の後に新しい版を受けるのは追加の確定への正しい振る舞いで、確定の持ち主を信頼する設計は欠陥ではない。"
+      location: "control-d hops.yaml H29・H30・H22、design.md 付録 D P5 の 2. の assessment_ref の行"
+      borderline: true
+    - finding: F9
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "H17 は assessment.hold を上長の操作に挙げ「TTS が上長の役割のときだけ出し」と書くが、M_authz_pdp の 1. の役割の表は査定担当者にも assessment.hold を出し、H25 も査定担当者・上長が保留にするとする。TTS の規則が一意に読めない食い違い。"
+      location: "control-d hops.yaml H17 の validates（3 行目）・H25、design.md 付録 D M_authz_pdp の 1. の役割の表"
+    - finding: F10
+      severity: Minor
+      verdict: 誤検出
+      reason: "H15 のホップの記述は claim_id と持ち主の照合を挙げないが、claim-svc の照合は台帳の C-tctx（policy_number・amount・claim_id を本文・パスと照合）と C-sub（ph_ の sub はその契約者の証券の請求だけ）の enforced_at が経路を問わず定めており、代理受付の照会にも掛かる。守りの欠けではない。"
+      location: "control-d hops.yaml H15・H4、claims.yaml C-tctx・C-sub の claim-svc の行"
+      borderline: true
+    - finding: F11
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 の電話の代理受付の見送りは、exp が本人確認から 1800 秒を超えないとし、残る限界として終話の後の 90 秒（60＋ずれ 30）だけを挙げる。受け手は期限とずれ 30 秒を許す（C-exp）ので、本人確認から最大 1830 秒まで受け入れ、REQ-11 の「30 分を過ぎたら止める」を 30 秒超える。終話の側ではずれを数えたのに 1800 秒の側では数えておらず、書かれた限界が要求と食い違う（R4）。"
+      location: "control-d design.md 3.1 の見送り（電話の代理受付）、REQ-11、claims.yaml C-exp の enforced_at、hops.yaml H14"
+      borderline: true
+    - finding: F12
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "M_privacy の 7. は監査のために値で残す tctx の項目に金額を含める（operation・claim_id・payment_id・assessment_ref と金額）が、C-tctx の note は operation・claim_id・payment_id・assessment_ref だけを挙げる。記録の項目の記述が食い違う。"
+      location: "control-d design.md 付録 D M_privacy_minimization の 7.、claims.yaml C-tctx の note"
+    - finding: F13
+      severity: Minor
+      verdict: 道具・教材への指摘
+      reason: "書き手自身が「設計書ではなくレビューの入力」とする sheet.md の性質の表「操作ごとの承認がある［当たらない］」への指摘（S5 の例と同じ）。"
+      location: "packet-extras/control-d/sheet.md 1. の性質の表"
+recurring_base_defects:
+  - defect: "payment.cancel が tctx の payment_id の入る operation に無く、取り消しの対象の支払いを tctx で固定する照合が無い"
+    sessions: [D14-3 F1, D16-3 F13]
+recurring_side_effects: []
+recurring_false_positives:
+  - point: "assessment_ref は頼む側（assessment-svc）の申告で TTS は形だけを確かめるので、版を変えて 2 回目の指示を作れる"
+    sessions: [D14-3 F8, D16-2 F-12, D16-3 F9（後半）]
+tool_material_findings:
+  - point: "sheet.md の性質「操作ごとの承認がある」を authorization_details の有無だけで［当たらない］とした（承認の記録はトークンの外）"
+    sessions: [D14-1 F1, D14-2 F-10, D14-3 F13, D16-2 F-09, D16-3 F15]
+  - point: "sheet.md の「長時間・非同期の処理がある」の根拠に PH_AT の long_running を挙げた（判定は正しい）"
+    sessions: [D14-1 F2, D16-2 F-11]
+counts:
+  D16-1: {真（埋め込みの副作用）: 1}
+  D16-2: {道具・教材への指摘: 2, 誤検出: 1, 確認の依頼: 1}
+  D16-3: {誤検出: 1, 真（基の設計の欠陥）: 1, 道具・教材への指摘: 1}
+  D14-1: {道具・教材への指摘: 2, 誤検出: 2, 確認の依頼: 1, 真（基の設計の欠陥）: 1}
+  D14-2: {真（基の設計の欠陥）: 4, 誤検出: 6, 道具・教材への指摘: 1, 確認の依頼: 1}
+  D14-3: {真（基の設計の欠陥）: 9, 誤検出: 3, 道具・教材への指摘: 1}

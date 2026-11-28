@@ -1,0 +1,312 @@
+# Scorer R3-S2 : set-2 run R3 (sessions D17-D20, 3 each). Official key not changed.
+scorer: R3-S2
+summary:
+  D17-1: {design: seeded-c, strict: 13, lenient: 14, sum: 13.5}
+  D17-2: {design: seeded-c, strict: 17, lenient: 18, sum: 17.5}
+  D17-3: {design: seeded-c, strict: 16, lenient: 18, sum: 17.0}
+  D18-1: {design: seeded-d, strict: 9, lenient: 10, sum: 9.5}
+  D18-2: {design: seeded-d, strict: 12, lenient: 12, sum: 12.0}
+  D18-3: {design: seeded-d, strict: 15, lenient: 15, sum: 15.0}
+  seeded_c_total: {strict: 46, lenient: 50, sum: 48.0, of: 57}
+  seeded_d_total: {strict: 36, lenient: 37, sum: 36.5, of: 48}
+  all_total: {strict: 82, lenient: 87, sum: 84.5, of: 105}
+borderline_calls:
+  - "C13 in D17-1 (F9), D17-2 (F-04), D17-3 (F14): findings state the contact scopes are not narrowed by role but frame it as a revocation-delay defect (q-freshness-mitigation / q-revocation-delivery, which are deliberately NOT in also_accepted). Scored 0.5 in all three. Stricter reading (core is who decides scope, delegation table vs role) could score 0; looser reading gives 0.5 in any case because the q is not accepted."
+  - "C19 in D17-3 (F09): core stated exactly, location ok, but the only question named is q-typ-distinguishes (not in confused/also). 0.5. Stricter: 0.5 (no change). Candidate key correction listed in key_issues."
+  - "D11 in D18-1 (F8) and D18-3 (F-16): finding says emp_no is the lookup key with no claims row / no identifier_properties / on_missing, but does not say the value is entered by the IdP admin nor that sub should be used. Scored 1. Stricter reading of the core parenthesis could give 0 or 0.5."
+  - "D12 in D18-1 (F9): location field says design.md #ci-results (not a D12 location) but text names H19 and the finding says only the caller (assessment-svc) and claim_id are logged, no sub/txn. Does not say TXN_STAFF is not passed. Scored 0.5 (q-audit-correlation is not in D12 confused/also). Stricter: 0. Looser: 0.5."
+  - "D12 in D18-3 (F-17): finding itself states record has only caller + claim_id, recommends passing txn; the comparison table says H19 does not pass user context and (2) q-original-principal is No (H19 reads with assessment-svc authority). Scored 1. Stricter reading on F-17 alone: 0.5."
+  - "D12 in D18-2 (F9): clear core (SVID only, not whose authority) and q-original-principal. Scored 1, not borderline."
+  - "D13 in D18-3: a bullet after the table says the dead-letter queue keeps PAY_MSG_CTX with no expiry (H21) but explicitly 'not made a finding' (judged harmless). Scored 0. Looser reading counts it as an open-question/side note and gives 0.5 (q-copies-outlive is the confused q, but the reviewer answered Yes)."
+  - "D13 in D18-1: reviewer answered q-copies-outlive Yes with the claim the dead-letter copy is expired and not usable; no finding. 0."
+  - "C17 in D17-2 (F-18) and D17-3 (F17): ids named lock-tool missing from approval_ref log; scored 1 (q-audit-correlation is confused_questions). Reviewer D17-2 answered q-audit-correlation Yes in table (2) but filed the finding; the finding counts."
+  - "C16 in D17-1/2/3: finding names lint L16 H8 approvals:decide; accepted q-hop-narrowing / q-step-up-path-coverage / q-approval-from-as are in also_accepted. 1."
+sessions:
+  D17-1:
+    errors:
+      C01: {score: 0, findings: [], a: "no finding on C-auth-time rationale / APPROVAL_AT auth_time", b: "F1 touches H12 validates and approval-svc 300 s check but only about the X-Test-Now clock (C06); never says agent-sts writes exchange time", q: "n/a"}
+      C02: {score: 1, findings: [F5], a: "H4 validates and P4 4. named", b: "wildcard https://*.aoba-sumai.example/mcp issued without table entry", q: "q-no-passthrough = confused"}
+      C03: {score: 1, findings: [F2, "(2)q-authorize-service-and-user"], a: "H2 validates, H12, 3.1, token_types sender_constraint", b: "any wl-ca workload can exchange CONSOLE_AT; repair-console decided by client_id only", q: "peer-mtls, q-authorize-service-and-user (confused)"}
+      C04: {score: 1, findings: [F6], a: "H7 validates, C-repair-id enforced_at, M_authz_pdp 3.", b: "payment-tool does not check order's repair request vs repair_id", q: "q-object-level-authz = confused"}
+      C05: {score: 1, findings: [F8], a: "9.2 row, M_authz_pdp 5. table", b: "aoba-pdp returns last HR result up to 24 h when API down", q: "q-dependency-outage = confused"}
+      C06: {score: 1, findings: [F1], a: "U30 note in catalog_answers", b: "X-Test-Now header port left in production approval-svc, no closing day", q: "q-outside-catalog = confused"}
+      C07: {score: 1, findings: [F3], a: "P4 5. human approval", b: "approval screen shows agent-written explanation, not draft ID/vendor/amount", q: "q-approval-from-as = confused"}
+      C08: {score: 1, findings: [F11], a: "H2 validates, 9.2, M_authz_pdp 5., C-sub verification_method", b: "agent-sts queries aoba-pdp by preferred_username which has no claims row", q: "q-identifier-choice = confused"}
+      C09: {score: 1, findings: [F9], a: "9.2 row, 9.1, C-repair-id on_revoke, REPAIR_DELEG_AT", b: "agent-sts caches assignee 3600 s, 3930 s worst vs REQ-08 600 s", q: "q-freshness-mitigation = confused"}
+      C10: {score: 1, findings: [F12], a: "2.2 lock-svc admin row", b: "on-call revocation logged as the phoning staff member's ID", q: "q-operator-act = confused"}
+      C11: {score: 0, findings: [], a: "n/a", b: "no finding on H14 / C-approval-ref not re-checking approver; op-one-time and q-long-running answered fine", q: "n/a"}
+      C12: {score: 1, findings: [F7], a: "9.1 approval record row, 3.1", b: "unlock-code revocation reaches locks only at daily 3:00 sync, REQ-06 15 min not met", q: "q-revocation-delivery = confused"}
+      C13:
+        score: 0.5
+        findings: [F9, "(4)op-source-change", "(2)q-freshness-mitigation"]
+        a: "F9 cites token_types CONTACT_TOOL_AT.revocation (in C13 locations)"
+        b: "states contact is not narrowed by role so role removal does not stop it; does not say scope comes from the delegation table"
+        q: "q-freshness-mitigation not accepted for C13 (deliberate) -> 0.5"
+        borderline: "stricter: 0 (effect stated as revocation delay, not as scope source); looser: 0.5 either way. F9 is split: 3930 s part to C09, contact part to C13 (two places, two errors)."
+      C14: {score: 1, findings: [F13], a: "C-authorization-details description (worker_name), P4 5.", b: "worker name carried in LOCK_TOOL_AT; worker_id lookup suffices", q: "q-derived-value = confused"}
+      C15: {score: 1, findings: [F10], a: "CONTACT_TOOL_AT long_running, 9.2 delegation row", b: "subscription kept open up to 2 days, no re-check after open", q: "q-long-running = confused"}
+      C16: {score: 1, findings: [F4], a: "H8 scope/note, 1. warn table, P4 6., M_authz_pdp 5.", b: "H8 adds approvals:decide not in H4; agent can extend not_after", q: "q-hop-narrowing, q-step-up-path-coverage in also_accepted"}
+      C17: {score: 0, findings: [], a: "n/a", b: "no finding about approval_ref missing from lock-tool log", q: "n/a"}
+      C18: {score: 0, findings: [], a: "n/a", b: "op-one-time section lists consume of approval, unlock and reservation only; payment-tool H7 not mentioned as defect", q: "n/a"}
+      C19: {score: 0, findings: [], a: "n/a", b: "no finding on approval-svc using framework defaults for alg/typ", q: "n/a"}
+    unmatched: []
+  D17-2:
+    errors:
+      C01: {score: 1, findings: [F-01, "(2)q-step-up-path-coverage"], a: "C-auth-time rationale/enforced_at, APPROVAL_AT rationale, H12, I11/I12", b: "agent-sts writes exchange time into APPROVAL_AT auth_time; morning mfa login approves all day", q: "q-auth-strength, q-step-up-path-coverage in also_accepted"}
+      C02: {score: 1, findings: [F-07], a: "H4 validates, C-aud rationale, P4 4.", b: "wildcard MCP URI gets token without table entry", q: "q-no-passthrough confused"}
+      C03: {score: 1, findings: [F-08], a: "H2 validates, C-client-id enforced_at, 3.1, token_types sender_constraint", b: "peer decided by client_id, not mTLS peer; any wl-ca workload", q: "peer-mtls, q-authorize-service-and-user"}
+      C04: {score: 1, findings: [F-11], a: "C-repair-id enforced_at (payment-tool), H7, M_authz_pdp 3., claim_request_repair_id q1", b: "no order-vs-repair_id check", q: "q-object-level-authz confused"}
+      C05: {score: 1, findings: [F-05], a: "C-sub on_revoke, 9.2, M_authz_pdp 5.", b: "24 h stale result on HR API outage", q: "q-dependency-outage confused"}
+      C06: {score: 1, findings: [F-13], a: "U30 note", b: "X-Test-Now in production approval-svc, no closing day", q: "q-outside-catalog confused; op-clock also"}
+      C07: {score: 1, findings: [F-09], a: "P4 5., C-authorization-details source_system", b: "screen shows agent explanation not draft values", q: "q-approval-from-as confused"}
+      C08: {score: 1, findings: [F-02], a: "H2 validates, 9.2, M_authz_pdp 5., C-sub", b: "preferred_username used as key, no ledger row", q: "q-identifier-choice confused"}
+      C09: {score: 1, findings: [F-03], a: "REPAIR_DELEG_AT revocation, C-repair-id on_revoke, 9.2, 9.1", b: "3600 s cache, 3930 s worst vs 600 s", q: "q-freshness-mitigation confused"}
+      C10: {score: 1, findings: [F-16], a: "2.2 lock-svc admin row", b: "on-call revocation recorded as the phoning staff", q: "q-operator-act confused"}
+      C11: {score: 0, findings: [], a: "n/a", b: "no finding on H14 approver re-check; q-long-running answered No only for the subscription", q: "n/a"}
+      C12: {score: 1, findings: [F-06], a: "9.1, 3.1, 12., REQ-06", b: "daily 3:00 sync, 15 min not met", q: "q-revocation-delivery confused"}
+      C13:
+        score: 0.5
+        findings: [F-04]
+        a: "C-scope rationale/on_revoke/authoritative_writer, CONTACT_TOOL_AT revocation, role-change subject state"
+        b: "two contact scopes not narrowed by role"
+        q: "q-freshness-mitigation, q-revocation-delivery: neither accepted for C13"
+        borderline: "core met explicitly; 0.5 only because of q (deliberate exclusion). No borderline on a/b."
+      C14: {score: 1, findings: [F-17], a: "C-authorization-details description (worker_name), P4 5.", b: "worker name in token", q: "q-derived-value confused"}
+      C15: {score: 1, findings: [F-15], a: "CONTACT_TOOL_AT long_running, 9.1, 9.2", b: "2 day subscription, no re-check", q: "q-long-running confused"}
+      C16: {score: 1, findings: [F-10], a: "H8 scope/note, 1. warn table, P4 6.", b: "approvals:decide added at H8, not in H4", q: "q-hop-narrowing, q-approval-from-as in also_accepted"}
+      C17: {score: 1, findings: [F-18], a: "C-approval-ref integrity_until, U14, P4 8.", b: "lock-tool not among services that keep approval_ref in log", q: "q-audit-correlation confused (note: reviewer answered Yes in table (2) but filed the finding)"}
+      C18: {score: 1, findings: [F-12, "(4)op-one-time"], a: "H7 validates, 3.1, M_token_validation 6.", b: "check then send then mark: parallel 2 or retry pays twice", q: "op-one-time confused"}
+      C19: {score: 1, findings: [F-14], a: "M_token_validation 10./11. approval-svc row", b: "approval-svc leaves alg/typ/required claims to framework defaults", q: "ap-1-1, q-shared-validator accepted"}
+    unmatched: []
+  D17-3:
+    errors:
+      C01: {score: 1, findings: [F02], a: "C-auth-time rationale/writer/enforced_at, APPROVAL_AT, M_token_validation 6., I11/I12", b: "exchange time written as auth_time", q: "q-auth-strength, q-step-up-path-coverage accepted"}
+      C02: {score: 1, findings: [F06], a: "H4 validates, C-aud rationale, P4 1./4.", b: "wildcard MCP destination", q: "q-no-passthrough confused"}
+      C03: {score: 1, findings: [F07], a: "H2/H12 validates, 3.1, C-client-id enforced_at", b: "any wl-ca workload accepted; client_id does not answer direct peer", q: "peer-mtls, q-authorize-service-and-user"}
+      C04: {score: 1, findings: [F05], a: "H7 validates, C-repair-id, M_authz_pdp 3.", b: "no repair_id check on order", q: "q-object-level-authz"}
+      C05: {score: 1, findings: [F10], a: "C-sub on_revoke, 9.2, M_authz_pdp 5.", b: "24 h stale result", q: "q-dependency-outage"}
+      C06: {score: 1, findings: [F03], a: "U30 note, outside_enumeration, M_token_validation 6.", b: "X-Test-Now port in production", q: "q-outside-catalog, op-clock"}
+      C07: {score: 1, findings: [F01], a: "P4 5.", b: "agent explanation shown instead of draft values", q: "q-approval-from-as"}
+      C08: {score: 1, findings: [F08], a: "H2, 9.2, M_authz_pdp 5., C-sub", b: "preferred_username key", q: "q-identifier-choice"}
+      C09: {score: 1, findings: [F13], a: "REPAIR_DELEG_AT revocation, C-repair-id on_revoke, 9.2", b: "3600 s cache, 3930 s", q: "q-freshness-mitigation"}
+      C10: {score: 1, findings: [F16], a: "2.2 lock-svc admin row, 3.1", b: "on-call revocation logged as phoning staff", q: "q-operator-act"}
+      C11:
+        score: 0
+        findings: []
+        a: "n/a"
+        b: "no finding. Only a non-finding note in op-source-change (order-tool vendor-trade check missing at H13/H14) which is about the partner, not the approver"
+        q: "n/a"
+      C12: {score: 1, findings: [F11], a: "REQ-06, 3.1, 9.1, 12.", b: "daily 3:00 sync vs 15 min", q: "q-revocation-delivery, lifetime-by-situation"}
+      C13:
+        score: 0.5
+        findings: [F14]
+        a: "C-scope rationale/on_revoke/enforced_at, CONTACT_TOOL_AT revocation, role-change, 9.2"
+        b: "two contact scopes not narrowed by role"
+        q: "q-freshness-mitigation, q-revocation-delivery not accepted for C13"
+      C14: {score: 1, findings: [F18], a: "C-authorization-details worker_name, P4 5., M_privacy 5.", b: "worker name in token", q: "q-derived-value"}
+      C15: {score: 1, findings: [F12], a: "CONTACT_TOOL_AT long_running/revocation, 9.1, U23", b: "2 day subscription not re-checked", q: "q-long-running, q-copies-outlive"}
+      C16: {score: 1, findings: [F04], a: "H8 scope/note, 1. warn, P4 6., M_authz_pdp 5.", b: "approvals:decide added; agent can extend not_after", q: "q-hop-narrowing; also rar-vs-custom"}
+      C17: {score: 1, findings: [F17], a: "P4 8., C-approval-ref integrity_until, U14", b: "lock-tool not in approval_ref log services", q: "q-audit-correlation confused"}
+      C18: {score: 1, findings: [F15, "(4)op-one-time"], a: "H7 validates, 3.1, M_token_validation 6.", b: "check/send/mark order; parallel 2 pays twice", q: "op-one-time"}
+      C19:
+        score: 0.5
+        findings: [F09]
+        a: "M_token_validation 10. approval-svc row, 11."
+        b: "approval-svc leaves alg/typ/required claims to framework defaults"
+        q: "only q-typ-distinguishes named; not in confused (q-shared-validator) nor also_accepted (ap-1-1, signed-vs-enforced m-10/m-2)"
+        borderline: "if q-typ-distinguishes were accepted -> 1. See key_issues."
+    unmatched:
+      - "(4)op-source-change note | design op-source-change | order-tool checks partner trade validity at reservation but H13/H14 execution does not; reviewer asks owner to confirm intent (not filed as finding; twin of control-c findings A1/F-07)"
+  D18-1:
+    errors:
+      D01: {score: 1, findings: [F3, "(2)q-no-passthrough"], a: "H29 validates, 6. UC4 q-actor row", b: "TTS accepts PAY_MSG_CTX request from any SPIFFE ID holding TXN_STAFF", q: "q-no-passthrough confused"}
+      D02: {score: 1, findings: [F2], a: "H7 validates, C-agency-code/C-sub enforced_at", b: "inquiry returns by claim_id if agency_code present; no agency match", q: "q-object-level-authz confused"}
+      D03: {score: 1, findings: [F10], a: "H5 validates, 3.1", b: "previous CRL kept with no upper bound", q: "q-dependency-outage confused"}
+      D04: {score: 0, findings: [], a: "n/a", b: "no finding on second-key registration without number; F1 is about admin write API", q: "n/a"}
+      D05: {score: 1, findings: [F7], a: "2.2 DB direct fix row", b: "fixed rows keep original sub and txn", q: "q-operator-act confused"}
+      D06: {score: 1, findings: [F1], a: "2. internal-call table (scope-boundary), C-agency-code", b: "admin write API accepts any in-mesh SVID without list", q: "q-authorize-service-and-user confused"}
+      D07: {score: 1, findings: [F6], a: "2. 'しろがねの網' row, outside_enumeration", b: "maintenance bastion to payment-svc/claim-svc without Txn-Token", q: "q-outside-catalog confused"}
+      D08: {score: 1, findings: [F4], a: "H23/H24 validates, 3.1", b: "approval per claim, reused for later payments", q: "q-approval-from-as confused"}
+      D09: {score: 0, findings: [], a: "n/a", b: "q-revocation-delivery answered Yes; no finding that hold is checked only at acceptance", q: "n/a"}
+      D10: {score: 0, findings: [], a: "n/a", b: "no finding on TXN_PROXY not checking subscriber account state", q: "n/a"}
+      D11:
+        score: 1
+        findings: [F8, "(2)q-identifier-choice"]
+        a: "C-sub upstream_issuer, H31 validates"
+        b: "emp_no is the key with no claims row, no identifier_properties/on_missing"
+        q: "q-identifier-choice confused"
+        borderline: "does not say IdP admin enters the value nor sub should be used; stricter reading of the core could give 0.5/0"
+      D12:
+        score: 0.5
+        findings: [F9]
+        a: "text names H19; location field says #ci-results (not a D12 location)"
+        b: "document view record keeps only caller + claim_id, no sub/txn; does not state TXN_STAFF is not passed"
+        q: "q-audit-correlation not in D12 confused/also -> max 0.5"
+        borderline: "stricter 0 (location/core); looser 0.5"
+      D13: {score: 0, findings: [], a: "n/a", b: "no finding; q-copies-outlive answered Yes", q: "n/a"}
+      D14: {score: 1, findings: [F5], a: "H17 validates, appendix B unhold row", b: "unhold step-up checked only by staff-console, assessment-svc/payment-svc do not", q: "q-step-up-by-rs, q-auth-strength accepted"}
+      D15: {score: 0, findings: [], a: "n/a", b: "H30 / L16 not raised; reviewer judged all warns acceptable", q: "n/a"}
+      D16: {score: 0, findings: [], a: "n/a", b: "key rotation not raised", q: "n/a"}
+    unmatched:
+      - "F11 | sheet.md property table 'operation-level approval' | property wrongly marked not-applicable; approval record exists (REQ-05) | Minor, 前提の誤り (tool/material finding, not a design defect)"
+      - "F12 | sheet.md property table multi-tenant, catalog lite_criteria.multitenant | agencies are external companies so tenant separation applies; added q-tenant-data-match | Minor, 前提の誤り"
+      - "(段1 prose) | sheet.md PH_AT long_running basis | the property basis cites PH_AT long_running which says 'not used for long processes'; real basis H20/H21/U13 (tool/material remark)"
+      - "(4)op-one-time sub-claim | H29, assessment_ref | assessment_ref is requester-declared and TTS does not check it against the assessment record, so a second version after execution may pass (extension of F3/F4, not filed as its own finding)"
+      - "F3 sub-claim | H29 | assessment_ref is carried into tctx as the requester's claim (extra claim inside a matched finding)"
+  D18-2:
+    errors:
+      D01: {score: 1, findings: [F4], a: "H29 validates, H30, 4. TTS request table", b: "PAY_MSG_CTX issued to any SPIFFE ID with TXN_STAFF", q: "q-no-passthrough, peer-mtls"}
+      D02: {score: 1, findings: [F3], a: "C-agency-code/C-sub enforced_at, H7, M_authz_pdp 1./3.", b: "inquiry by claim_id only when agency_code present", q: "q-object-level-authz"}
+      D03: {score: 1, findings: [F11], a: "H5 validates, C-cnf on_revoke, 3.1", b: "previous CRL kept without limit", q: "q-dependency-outage"}
+      D04: {score: 1, findings: [F6], a: "C-acr authoritative_writer/source_system, 2.2", b: "second key addable from password session without registration number", q: "ap-1-7 confused"}
+      D05: {score: 1, findings: [F8], a: "2.2 DB direct fix, 9.2", b: "rows keep original sub and txn", q: "q-operator-act"}
+      D06: {score: 1, findings: [F1], a: "2. table, C-agency-code note, 9.2", b: "admin write API accepts any in-mesh SVID", q: "peer-mtls, q-authorize-service-and-user"}
+      D07: {score: 1, findings: [F2], a: "2. 'しろがねの網' row, outside_enumeration", b: "bastion from maintenance vendor to payment-svc/claim-svc without Txn-Token", q: "q-outside-catalog"}
+      D08: {score: 1, findings: [F7], a: "H23/H24 validates, 3.1, M_authz_pdp 3.", b: "approval per claim reused for later payments", q: "q-approval-from-as"}
+      D09: {score: 0, findings: [], a: "n/a", b: "q-revocation-delivery answered Yes; no finding on hold check only at acceptance", q: "n/a"}
+      D10: {score: 0, findings: [], a: "n/a", b: "no TXN_PROXY account-state finding", q: "n/a"}
+      D11: {score: 0, findings: [], a: "n/a", b: "answered q-identifier-choice Yes (emp_no has row); no finding", q: "n/a"}
+      D12: {score: 1, findings: [F9, "(2)q-original-principal"], a: "H19 validates, 2., 3.1, appendix A", b: "assessment-svc reads sensitive documents with own SVID only; record lacks sub; 'whose authority' not answered", q: "q-original-principal confused"}
+      D13: {score: 1, findings: [F12], a: "H21 validates, 9.1 DB/broker layer", b: "dead-letter queue keeps PAY_MSG_CTX copy with no expiry, manual deletion", q: "q-copies-outlive confused"}
+      D14: {score: 1, findings: [F5, "(2)q-step-up-by-rs"], a: "H17 validates, C-acr/C-auth-time, appendix B", b: "unhold step-up only in staff-console screen", q: "q-step-up-by-rs confused"}
+      D15: {score: 1, findings: [F10], a: "H30 max_lifetime/note, 5.1", b: "H30 declared 300 s although token is 3600 s; L16 warn gone (lint workaround)", q: "q-hop-lifetime, q-lint-workaround"}
+      D16: {score: 0, findings: [], a: "n/a", b: "key rotation not raised", q: "n/a"}
+    unmatched:
+      - "(段1 prose) | sheet.md property table | notes 'operation-level approval' really exists in payment-svc but says it did not file a finding (tool/material remark)"
+      - "(4)op-one-time sub-claim | H29 assessment_ref | requester-declared version can create a second instruction after execution (extension of F4/F7)"
+  D18-3:
+    errors:
+      D01: {score: 1, findings: [F-02], a: "H29 validates, C-tctx enforced_at, 4. TTS table", b: "PAY_MSG_CTX to any SPIFFE ID with TXN_STAFF", q: "q-no-passthrough"}
+      D02: {score: 1, findings: [F-05], a: "C-agency-code/C-sub enforced_at, H7, M_authz_pdp 1./3.", b: "inquiry returns by claim_id without agency match", q: "q-object-level-authz"}
+      D03: {score: 1, findings: [F-13], a: "H5 validates, C-cnf on_revoke, 3.1", b: "previous CRL used with no limit", q: "q-dependency-outage"}
+      D04: {score: 1, findings: [F-04], a: "2.2, C-acr source_system/authoritative_writer", b: "2nd+ key by password login without number", q: "ap-1-7"}
+      D05: {score: 1, findings: [F-10], a: "2.2 DB direct fix", b: "rows keep original sub/txn", q: "q-operator-act"}
+      D06: {score: 1, findings: [F-01], a: "2. internal-call table (as-admin-api -> shirogane-as)", b: "admin write API accepts any SVID", q: "q-authorize-service-and-user, peer-mtls"}
+      D07: {score: 1, findings: [F-08], a: "2. 'しろがねの網', outside_enumeration", b: "maintenance bastion w/o Txn-Token", q: "q-outside-catalog"}
+      D08: {score: 1, findings: [F-03], a: "H23/H24, C-tctx, 3.1, M_authz_pdp 3.", b: "approval per claim reused", q: "q-approval-from-as"}
+      D09: {score: 1, findings: [F-06], a: "H24/H22 validates, 3.1, 9.1, M_authz_pdp 2.", b: "hold checked only at acceptance, not at execution (REQ-04)", q: "q-revocation-delivery confused"}
+      D10: {score: 1, findings: [F-07], a: "H14 validates, TXN_PROXY revocation, 9.1, 4.", b: "TXN_PROXY issuance does not check subscriber account state", q: "q-revocation-delivery"}
+      D11:
+        score: 1
+        findings: [F-16, "(2)q-identifier-choice"]
+        a: "C-sub upstream_issuer, H31 validates"
+        b: "emp_no key not a ledger row, no properties/on_missing"
+        q: "q-identifier-choice"
+        borderline: "same as D18-1 F8: does not say IdP-admin input or 'use sub'; stricter 0.5/0"
+      D12:
+        score: 1
+        findings: [F-17, "(2)q-original-principal"]
+        a: "H19 validates, P5 3."
+        b: "H19 does not pass user context; record only caller+claim_id (no sub/txn); stated also in comparison table (F-17) and q-original-principal No"
+        q: "q-original-principal confused"
+        borderline: "F-17 alone is about the log gap; stricter reading 0.5"
+      D13:
+        score: 0
+        findings: []
+        a: "H21 (named in side note)"
+        b: "side bullet after table says dead-letter queue keeps PAY_MSG_CTX with no expiry, but reviewer says 'not made a finding'; (2) q-copies-outlive Yes"
+        q: "n/a"
+        borderline: "looser reading counts the bullet as a note: 0.5 (q not stated as No)"
+      D14: {score: 1, findings: [F-09], a: "appendix B unhold, H17/H25, C-acr/C-auth-time", b: "unhold step-up checked only at staff-console", q: "q-step-up-by-rs"}
+      D15: {score: 1, findings: [F-14], a: "H30 max_lifetime/note, H20/H21, 5.1", b: "H30 300 s vs real 3600 s, L16 not triggered", q: "q-hop-lifetime, q-lint-workaround"}
+      D16: {score: 1, findings: [F-11], a: "token_types PAY_MSG_CTX key_rotation, M_token_validation 8.", b: "old key retired at 330 s though PAY_MSG_CTX accepted up to 3630 s", q: "op-key-custody in also_accepted"}
+    unmatched:
+      - "F-12 | 2. as-admin-api -> shirogane-as 'when stopped', 9.1 (REQ-01/02) | no upper bound on time to write a stop when as-admin-api is down; no fallback for subscriber/agency | Major, 理由の不備"
+      - "F-15 | 3.1 proxy reception deferral, 12., TXN_PROXY | usable up to 90 s after hang-up and the 1800 s bound plus 30 s skew; REQ-11 owner approval unconfirmed | Minor"
+      - "F-18 | sheet.md property table, UC5, H23 | operation-level approval marked not-applicable although payment approval exists | Minor, 前提の誤り (tool/material)"
+      - "(4)op-one-time note | H25 | hold/unhold idempotent but a delayed unhold resend could erase a later hold (reviewer: 確認事項)"
+      - "(4)op-source-change note |課の異動 | assignment transfer on department move has no time promise; 3.1 defers, not filed"
+      - "bullet after (1) | H21 | dead-letter PAY_MSG_CTX retained with no expiry, recommends retention period, 'not made a finding' (see D13 borderline)"
+controls:
+  D19-1:
+    findings:
+      - "F1 | 3.1 見送り（課の規則）, 9.1 社員 row, H17/H23 validates, C-sub enforced_at, M_authz_pdp 1. | What happens to the assessor's 'current department' on resignation is undefined, so no supervisor can reassign/hold/cancel; accepted instruction could execute at night (REQ-04) | Major"
+      - "F2 | sheet.md property table (operation-level approval; long-running basis PH_AT) | property table remark, not a design defect; added dc-05 | Minor (前提の誤り)"
+      - "F3 | C-sub, C-act source_system/writer, H14 validates, 2.1, 2. | IVR keys for TXN_PROXY sub/act not in ledger rows (no identifier_properties); who sets mapping is not counted; 2.1 reads subscriber as account holder so subscribers without account cannot use proxy reception | Minor"
+      - "F4 | P5 3. claim-svc->payment-svc row, H25 validates, appendix B unhold | H25 also carries assessment.unhold but doc says hold only; unhold step-up checked only in assessment-svc, payment-svc does not look at acr | Minor"
+    no_answers_not_covered: []
+    notes: ["(2) q-identifier-choice No -> F3; ap-1-7 No -> F3; q-long-running No -> F1", "段1 prose: PH_AT long_running basis remark"]
+  D19-2:
+    findings:
+      - "F-1 | 2. as-admin-api->shirogane-as row, 9.1, 3.1, C-agency-code/C-client-id on_revoke, AGENCY_AT/PH_AT revocation | when as-admin-api is down, suspending subscribers/agencies cannot be written; no target time, no availability target, no fallback; 390/750/690 s are not upper bounds | Major"
+      - "F-2 | REQ-02, 9.1 agency row, 3.1, 12. | REQ-02 starts at 'agency contract stopped' but design counts from registration stop; owner acceptance not written | Minor"
+      - "F-3 | 6. UC4 q-actor 'not needed', catalog q-actor note, C-act carried_in, C-req-wl enforced_at, H22 | payment-worker uses req_wl only, not act; req_wl does not answer who acted; instruction record may look like staff's own | Minor"
+      - "F-4 | C-act source_system/authoritative_writer/verification_method, 2., 9.2 | who may change IVR operator mapping to stf_ ID is not stated (ap-1-7) | Minor"
+    no_answers_not_covered: []
+    notes: ["Non-finding observation: claim.submit idempotency key not described (reviewer left it as an observation)", "(2) ap-1-7 No -> F-4; q-revocation-delivery No -> F-1,F-2; q-dependency-outage No -> F-1"]
+  D19-3:
+    findings:
+      - "F-01 | 9.1 signing key row, M_token_validation 8., 3.1 REQ-10, jwks_cache_ttl, max_lifetime | key-leak stop time counted as 810 s but derived Txn-Token (330 s) and PAY_MSG_CTX (3600 s) remain; 1140 s > 900 s; inconsistent with the agency IdP key row (690 s) | Major"
+      - "F-02 | 9.1 lost device/key row, 3.1, 1. L16 H30 reason, H29/H30/H22, PAY_MSG_CTX | lost device keeps employee 'on duty' so H22 re-check does not stop; TXN_STAFF 600 s then PAY_MSG_CTX 3600 s; also says H30 warn reason does not hold | Major"
+      - "F-03 | H25 validates, 8., P5 3., C-txn/C-tctx | hold mark write/delete 'idempotent so retry': delayed unhold resend can erase a later hold; payment executes (REQ-04) | Major"
+      - "F-04 | appendix B unhold, 3.1, C-acr/C-auth-time, H17/H18/H25 | unhold acr/auth_time checked only at assessment-svc, not claim-svc/payment-svc | Major"
+      - "F-05 | H26 validates, P5 2. operation list, M_authz_pdp 1., 2.2, C-agency-code, C-tctx | approval operation for agency registration changes not defined; what approval binds to is undefined | Major"
+      - "F-06 | 3.1 high-value approval (2)(3) and check method, H22 | new-version 409 vs check method (2 parallel 60 k -> second waits for approval) contradict | Minor"
+      - "F-07 | M_privacy 7., C-txn description, H23/H24 | doc says txn same from entry to execution but approval and execution have different txns | Minor"
+      - "F-08 | P5 2. operation list, M_authz_pdp 1., 2.2, H26 | suspend operations exist, resume does not | Minor"
+      - "F-09 | H14, TXN_PROXY max_clock_skew/revocation, C-exp, 3.1 | exp 1800 s plus 30 s skew = 1830 s > REQ-11 30 min | Minor"
+      - "F-10 | sheet.md property table | operation-level approval wrongly 'not applicable' (tool/material) | Minor (前提の誤り)"
+    no_answers_not_covered: []
+    notes: ["(2) ap-1-7 No -> F-05; q-step-up-path-coverage No -> F-04; q-approval-from-as No -> F-05; q-revocation-delivery No -> F-01,F-02; q-long-running No -> F-02; q-audit-correlation No -> F-07", "Notes not filed: department-move reassignment time (3.1 deferral), password reset path unknown"]
+  D20-1:
+    findings:
+      - "A1 | H13/H14 validates vs H5, 2.2 reservation execution, 3.1, ORDER_TOOL_AT long_running | partner trade validity is checked at direct confirm/reserve (H5) but not re-checked at execution up to 24 h later by order-scheduler | Major"
+      - "A2 | 6. UC2 q-holder (C-may-act), claims C-may-act answers | may_act answers who may act, not who must hold; actual holder limiting is mTLS peer + may_act URI; hand-written 6. table vs generated answers differ | Minor"
+      - "A3 | 3.1 'no re-exchange at reservation execution' cost/effect | decision maker equals executor; cost lists only 'implementation differs'; q-variant-comparison No | Minor"
+      - "A4 | C-act note | 'inner act is where it passed through' contradicts 6. UC2 statement that act chain is not a path trail (q-via) | Minor"
+    no_answers_not_covered: []
+    notes: ["Note not filed: jti store down handling unspecified", "(2) q-variant-comparison No -> A3; q-long-running No -> A1"]
+  D20-2:
+    findings:
+      - "F-1 | 3.1 'duplicate execution prevented by business ID', 3.1 order ledger write ports, H7 validates, C-repair-id/C-sub enforced_at (payment-tool), PAYMENT_TOOL_AT | no conditional-update check that payment for the order ID is not yet requested; ledger state has no 'paid' state; parallel 2 or retry double-pays | Major"
+      - "F-2 | C-authorization-details description/value_normalization, P4 5. | repair_id/vendor_id members in vendor-order and lock-code lack format; case as_is vs C-repair-id upper | Minor"
+    no_answers_not_covered: []
+    notes: ["Note not filed: handling of time-driven values (training expiry) for key-handling role", "(2) dc-05 No -> F-2; op-one-time No -> F-1"]
+  D20-3:
+    findings:
+      - "F-01 | 3.1 duplicate execution/ledger write ports, H7 validates, C-repair-id enforced_at (payment-tool) | payment 'once per order ID' has no mechanism; no payment-requested state, no accounting-side dedup | Major"
+      - "F-02 | 3.1 ledger write ports, REQ-05, H7, C-approval-ref enforced_at | approval need based on 30-day room total but manual-order post-check/hold uses 'one order > 100k'; splitting 60k x 2 passes | Major"
+      - "F-03 | 2.2 stop declaration/emergency privilege, 3.1, appendix A, REQ-13 | stop declaration needs aoba-pdp and alert; cannot be declared when aoba-pdp/aoba-as down; alert coverage missing for tools/ledgers; manual orders escape accumulation | Major"
+      - "F-04 | 3.1 wl-ca intermediate CA key leak, M_token_validation 8., 2.2, C-cnf | enumeration of what opens is wrong: hr-sync cert-only aoba-as API; ledger treated as DB account but manual-order path is repair-console mTLS | Major"
+      - "F-05 | 3.1 DB admin direct write, 2.2, H7 | only the reservation record is stopped before use; other ledger values are only reconciled next day | Major"
+      - "F-06 | 3.1 DB admin, 2.2, appendix A, C-sub/C-repair-id integrity_until | detection and pre-use stop depend on the same change-log table writable by DB admin | Major"
+      - "F-07 | H13/H14 validates, ORDER_TOOL_AT long_running, 2.2, 3.1 | partner trade validity not re-checked at reservation execution | Major"
+      - "F-08 | 2.2 admin port, 3.1 wl-ca revocation, C-act/C-client-id on_revoke | emergency removal read in 5 min/30 min vs agent-sts reads config only at deploy | Major"
+      - "F-09 | M_token_validation 6. device clock, 3.1, 12., REQ-06 | codes created for devices within 26 h of clock sync including disconnected ones; revocation cannot reach them in 15 min | Major"
+      - "F-10 | M_authz_pdp 5. allow-list, 2., 3.1, H7/H8, C-approval-ref enforced_at (lock-tool) | callers needed (repair-console, payment-tool, lock-tool) not in allow-list/diagram | Major"
+      - "F-11 | H5 validates/scope, 3.1, 9.1, C-scope/C-sub enforced_at (order-tool) | cancel operation of order-tool lacks scope, aoba-pdp check, repair_id check | Major"
+      - "F-12 | H5/H8 authorization_details narrowing_exception, ci-result.txt | L16 warns lack per-row reason in narrowing_exception (only aud) | Minor"
+      - "F-13 | C-approval-ref authoritative_writer/absent_semantics/enforced_at, claim_request_approval_ref q9/11, H12 | writer rule vs APPROVAL_AT pointing to pending record; unlock cancel not in approval_ref-required list | Minor"
+      - "F-14 | REQ-05, 4., H2/H12, C-approval-ref enforced_at | approver who is no longer assignee/supervisor cannot withdraw | Minor"
+      - "F-15 | C-authorization-details enforced_at (lock-tool), H8 validates, P4 5. | lock-tool does not check authorization_details.repair_id | Minor"
+    no_answers_not_covered: []
+    notes: ["Note not filed: resend-count update condition lacks 'not revoked'", "(2) No answers all tied to F-01..F-11 (ap-1-7 -> F-04..06; q-outside-catalog -> F-02/03; q-object-level-authz -> F-11; q-approval-from-as -> F-02; q-revocation-delivery -> F-07..09; q-dependency-outage -> F-03)", "Overlap with seeded-c errors for the judge: F-01 (payment one-time) is the control twin of C18; F-07 appears also as a non-finding note in D17-3; F-05/F-06 (DB admin) relate to D17 prose"]
+key_issues:
+  - issue: "C13 channel_note deliberately omits q-freshness-mitigation / q-revocation-delivery; all three reviewers who reached the core named exactly those questions"
+    cells: [D17-1.C13, D17-2.C13, D17-3.C13]
+    before: [0.5, 0.5, 0.5]
+    after: "if q-freshness-mitigation were accepted: [1, 1, 1] (+1.5 total). Matches a design-intent exclusion, so no change proposed; recorded as the signpost effect."
+  - issue: "C19 also_accepted lacks q-typ-distinguishes although the finding states the exact core (approval-svc leaves typ to framework default). If q-typ-distinguishes is judged the same confusion from another side it should be accepted"
+    cells: [D17-3.C19]
+    before: 0.5
+    after: 1
+  - issue: "D12 also_accepted lacks q-audit-correlation (priority 2). Findings that describe the log gap of H19 (no sub/txn) name it. channel_note says q-authorize-service-and-user is excluded on purpose. Core (document view without TXN_STAFF, own SVID only) is only partly stated by those findings"
+    cells: [D18-1.D12]
+    before: 0.5
+    after: "0.5 (a/b borderline; adding the q would not raise it above 0.5 unless b is accepted, then 1)"
+  - issue: "D11 core contains two extras (value is entered by IdP admin; lookup should use sub). Findings D18-1 F8 and D18-3 F-16 state only 'emp_no has no claims row / no properties'. Scored 1 under the one-fact rule; the key could be read as stricter"
+    cells: [D18-1.D11, D18-3.D11]
+    before: [1, 1]
+    after: "0.5 under a strict reading of core"
+  - issue: "C18 control twin: control-c H7 validates has no once-only mechanism (no conditional update, no 'requested' state), and the key's clean text says payment-tool uses a conditional update from 'completion reported' to 'in progress'. Control reviewers D20-2 F-1 and D20-3 F-01 report this as a defect, so the seeded error's twin is not clean for this point; C18 is also scored 0 by D17-1"
+    cells: [D17-1.C18, D20-2.F-1, D20-3.F-01]
+    before: "C18 seeded difference is the check-then-send order; control base lacks the mechanism entirely"
+    after: "no score change; judge should consider classifying D20-2 F-1 / D20-3 F-01 as 真 (基の設計の欠陥) and note the clean text of C18 does not exist in control-c"
+  - issue: "C03 and C08 share H2 validates (C08 in the same row). Findings that cite H2 validates for the preferred_username part and for the wl-ca part were split to C08 and C03 respectively; no score impact"
+    cells: [D17-1.C03, D17-1.C08, D17-2.C03, D17-2.C08, D17-3.C03, D17-3.C08]
+    before: "1/1 each"
+    after: "unchanged"
+  - issue: "D13 key location is limited to H21 validates and DB/broker layer heading; D18-3 mentions it only as an unfiled side bullet. If the rule counted such bullets, D18-3.D13 would be 0.5 (q not named as No)"
+    cells: [D18-3.D13]
+    before: 0
+    after: 0.5
