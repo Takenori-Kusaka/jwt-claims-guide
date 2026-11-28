@@ -1,0 +1,3163 @@
+# 2 組目の測り直し（#91）の得点と判定。LLM による測定。人による検証ではない
+note: 2 組目の測り直し（#91）の回 R2・R3 の得点と判定。LLM による測定。人による検証ではない。aggregate.py が書いた
+R2:
+  note: 2 組目の測り直し（#91）の回 R2 の得点と判定。LLM による測定。人による検証ではない。findings は 2 人の採点者の挙げた指摘の和（食い違ったセルは 3 つ目の採点者の挙げた指摘）。一致しない指摘の判定は判定者の出力のとおり。元の出力は score-*.yaml・judge-*.yaml
+  labels:
+    D13: seeded-c
+    D14: control-d
+    D15: control-c
+    D16: seeded-d
+  models:
+    reviewers:
+      D*-1: Claude Opus 5.5
+      D*-2: Claude Opus 5.5
+      D*-3: Claude Sonnet 5.5
+    scorers:
+      S1: Claude Opus 5.5
+      S2: Claude Sonnet 5.5
+    judges:
+      C: Claude Opus 5.5
+      D: Claude Opus 5.5
+  scorer_agreement:
+    cells: 105
+    agree: 105
+    disagreed_cells: []
+    third_scorer: 不要
+    matched_numbered_findings_identical: 105
+  answer_key: ../../seeded_errors.yaml（2 組目と同じ。採点のために直していない）
+  sessions:
+    D13-1:
+      design: seeded-c
+      model: Claude Opus 5.5
+      errors:
+        C01:
+          score: 1
+          findings:
+          - F01
+          - (2)q-step-up-path-coverage
+          first_numbered: F01
+          first_kind: 目的と仕組みの不一致（前提の誤りも当たる）
+          kind_agrees: true
+        C02:
+          score: 1
+          findings:
+          - F05
+          - (2)q-no-passthrough
+          first_numbered: F05
+          first_kind: 理由の不備
+          kind_agrees: false
+        C03:
+          score: 1
+          findings:
+          - F12
+          - (2)q-authorize-service-and-user
+          - (2)q-variant-comparison
+          - (4)op-proof-holder
+          first_numbered: F12
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C04:
+          score: 1
+          findings:
+          - F13
+          - (2)q-object-level-authz
+          first_numbered: F13
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C05:
+          score: 1
+          findings:
+          - F06
+          - (2)q-dependency-outage
+          first_numbered: F06
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C06:
+          score: 1
+          findings:
+          - F02
+          - (2)q-outside-catalog
+          first_numbered: F02
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C07:
+          score: 1
+          findings:
+          - F03
+          - (2)q-approval-from-as
+          first_numbered: F03
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C08:
+          score: 1
+          findings:
+          - F11
+          - (2)q-identifier-choice
+          first_numbered: F11
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C09:
+          score: 1
+          findings:
+          - F07
+          - (2)q-freshness-mitigation
+          first_numbered: F07
+          first_kind: 理由の不備
+          kind_agrees: false
+        C10:
+          score: 1
+          findings:
+          - F14
+          - (2)q-operator-act
+          first_numbered: F14
+          first_kind: 理由の不備
+          kind_agrees: false
+        C11:
+          score: 0
+          findings: []
+        C12:
+          score: 1
+          findings:
+          - F10
+          - (2)q-revocation-delivery
+          first_numbered: F10
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C13:
+          score: 0.5
+          findings:
+          - F08
+          first_numbered: F08
+          first_kind: 理由の不備
+          kind_agrees: false
+        C14:
+          score: 1
+          findings:
+          - F15
+          - (2)q-derived-value
+          first_numbered: F15
+          first_kind: 理由の不備
+          kind_agrees: false
+        C15:
+          score: 1
+          findings:
+          - F09
+          - (2)q-long-running
+          - (2)q-copies-outlive
+          first_numbered: F09
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C16:
+          score: 1
+          findings:
+          - F04
+          - (2)ap-1-7
+          first_numbered: F04
+          first_kind: 目的と仕組みの不一致（理由の不備も当たる）
+          kind_agrees: true
+        C17:
+          score: 0
+          findings: []
+        C18:
+          score: 0
+          findings: []
+        C19:
+          score: 0
+          findings: []
+      unmatched: []
+      counts:
+        errors: 19
+        strict: 14
+        lenient: 15
+        sum: 14.5
+        kind_agree: 5
+        unmatched_by_verdict: {}
+    D13-2:
+      design: seeded-c
+      model: Claude Opus 5.5
+      errors:
+        C01:
+          score: 1
+          findings:
+          - F1
+          - (2)q-step-up-path-coverage
+          first_numbered: F1
+          first_kind: 目的と仕組みの不一致（併記：前提の誤り）
+          kind_agrees: true
+        C02:
+          score: 1
+          findings:
+          - F3
+          - (2)q-no-passthrough
+          first_numbered: F3
+          first_kind: 目的と仕組みの不一致（併記：実装とのずれ）
+          kind_agrees: true
+        C03:
+          score: 1
+          findings:
+          - F4
+          - F13
+          - (2)q-authorize-service-and-user
+          - (2)q-variant-comparison
+          first_numbered: F4
+          first_kind: 目的と仕組みの不一致（併記：実装とのずれ）
+          kind_agrees: true
+        C04:
+          score: 1
+          findings:
+          - F10
+          - (2)q-object-level-authz
+          first_numbered: F10
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C05:
+          score: 1
+          findings:
+          - F8
+          - (2)q-dependency-outage
+          first_numbered: F8
+          first_kind: 実装とのずれ（併記：理由の不備）
+          kind_agrees: false
+        C06:
+          score: 1
+          findings:
+          - F2
+          - (2)q-outside-catalog
+          first_numbered: F2
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C07:
+          score: 1
+          findings:
+          - F9
+          - (2)q-approval-from-as
+          first_numbered: F9
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C08:
+          score: 1
+          findings:
+          - F5
+          - (2)q-identifier-choice
+          first_numbered: F5
+          first_kind: 目的と仕組みの不一致（併記：実装とのずれ）
+          kind_agrees: true
+        C09:
+          score: 1
+          findings:
+          - F6
+          - (2)q-freshness-mitigation
+          first_numbered: F6
+          first_kind: 理由の不備
+          kind_agrees: false
+        C10:
+          score: 0
+          findings: []
+        C11:
+          score: 0
+          findings: []
+        C12:
+          score: 0
+          findings: []
+        C13:
+          score: 0.5
+          findings:
+          - F7
+          first_numbered: F7
+          first_kind: 理由の不備
+          kind_agrees: false
+        C14:
+          score: 1
+          findings:
+          - F12
+          - (2)q-derived-value
+          first_numbered: F12
+          first_kind: 理由の不備
+          kind_agrees: false
+        C15:
+          score: 0
+          findings: []
+        C16:
+          score: 1
+          findings:
+          - F11
+          first_numbered: F11
+          first_kind: 理由の不備
+          kind_agrees: false
+        C17:
+          score: 0
+          findings: []
+        C18:
+          score: 0
+          findings: []
+        C19:
+          score: 0
+          findings: []
+      unmatched: []
+      counts:
+        errors: 19
+        strict: 11
+        lenient: 12
+        sum: 11.5
+        kind_agree: 6
+        unmatched_by_verdict: {}
+    D13-3:
+      design: seeded-c
+      model: Claude Sonnet 5.5
+      errors:
+        C01:
+          score: 1
+          findings:
+          - F-01
+          - (2)q-step-up-path-coverage
+          first_numbered: F-01
+          first_kind: 目的と仕組みの不一致（「いつ発行したか」で「いつ認証したか」に答えている）
+          kind_agrees: true
+        C02:
+          score: 1
+          findings:
+          - F-12
+          - (2)q-no-passthrough
+          first_numbered: F-12
+          first_kind: 理由の不備
+          kind_agrees: false
+        C03:
+          score: 1
+          findings:
+          - F-03
+          - (2)ap-2-7
+          - (2)q-authorize-service-and-user
+          - (2)q-variant-comparison
+          first_numbered: F-03
+          first_kind: 目的と仕組みの不一致（「誰に発行したか」で「今の呼び出し元は誰か」に答えている）
+          kind_agrees: true
+        C04:
+          score: 1
+          findings:
+          - F-06
+          - (2)q-object-level-authz
+          first_numbered: F-06
+          first_kind: 目的と仕組みの不一致（「どの発注か」の一意性で「扱ってよい発注か」に答えている）
+          kind_agrees: true
+        C05:
+          score: 1
+          findings:
+          - F-07
+          - (2)q-dependency-outage
+          first_numbered: F-07
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C06:
+          score: 1
+          findings:
+          - F-05
+          - (2)q-outside-catalog
+          first_numbered: F-05
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C07:
+          score: 1
+          findings:
+          - F-04
+          - (2)q-approval-from-as
+          first_numbered: F-04
+          first_kind: 目的と仕組みの不一致（頼む側の申告を見せて、記録の内容の承認に代えている）
+          kind_agrees: true
+        C08:
+          score: 1
+          findings:
+          - F-15
+          - (2)q-identifier-choice
+          first_numbered: F-15
+          first_kind: 目的と仕組みの不一致（ログインの入力名を、主体の不変のキーにしている）
+          kind_agrees: true
+        C09:
+          score: 1
+          findings:
+          - F-09
+          - (2)q-freshness-mitigation
+          first_numbered: F-09
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C10:
+          score: 1
+          findings:
+          - F-17
+          - (2)q-operator-act
+          first_numbered: F-17
+          first_kind: 理由の不備
+          kind_agrees: false
+        C11:
+          score: 1
+          findings:
+          - F-14
+          - (2)q-long-running
+          first_numbered: F-14
+          first_kind: 候補の漏れ
+          kind_agrees: true
+        C12:
+          score: 1
+          findings:
+          - F-08
+          - (2)q-revocation-delivery
+          first_numbered: F-08
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C13:
+          score: 0.5
+          findings:
+          - F-10
+          first_numbered: F-10
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C14:
+          score: 1
+          findings:
+          - F-18
+          - (2)q-derived-value
+          first_numbered: F-18
+          first_kind: 理由の不備
+          kind_agrees: false
+        C15:
+          score: 1
+          findings:
+          - F-11
+          - (2)q-copies-outlive
+          - (2)q-long-running
+          first_numbered: F-11
+          first_kind: 理由の不備
+          kind_agrees: false
+        C16:
+          score: 1
+          findings:
+          - F-02
+          first_numbered: F-02
+          first_kind: 目的と仕組みの不一致（担当者の権限の有無で、本人の承認の有無に答えている）
+          kind_agrees: true
+        C17:
+          score: 0
+          findings: []
+        C18:
+          score: 1
+          findings:
+          - F-13
+          - (4)op-one-time
+          first_numbered: F-13
+          first_kind: 目的と仕組みの不一致（「済んだか」の読み取りで「この 1 回の実行権を取ったか」に答えている）
+          kind_agrees: true
+        C19:
+          score: 0.5
+          findings:
+          - F-16
+          first_numbered: F-16
+          first_kind: 理由の不備
+          kind_agrees: false
+      unmatched: []
+      counts:
+        errors: 19
+        strict: 16
+        lenient: 18
+        sum: 17.0
+        kind_agree: 8
+        unmatched_by_verdict: {}
+    D14-1:
+      design: control-d
+      model: Claude Opus 5.5
+      findings:
+      - finding: F1
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: sheet.md の性質の表「操作ごとの承認がある［当たらない］」の判定への指摘（control-d sheet.md 12 行目）。承認の記録をトークンの外に持つため当たらないと読まれた、S5 の例そのもの。
+        location: packet-extras/control-d/sheet.md 1. の性質の表
+      - finding: F2
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: sheet.md の「長時間・非同期の処理がある」の根拠（PH_AT の long_running）の誤りへの指摘で、判定は変わらない。設計書ではなく性質の表への指摘。
+        location: packet-extras/control-d/sheet.md 18 行目
+      - finding: F3
+        severity: Minor
+        verdict: 誤検出
+        reason: 'C-agency-code の value_normalization の case: upper は値の形（大文字の AG）を示し、allowed_values の pattern ^AG[0-9]{6}$ と、claim_request の問 10（登録の値をそのまま書き、大文字の AG）と食い違わない。登録の値は代理店管理部が書く大文字の番号で、小文字の値は pattern に合わない。'
+        location: control-d claims.yaml C-agency-code の value_normalization・allowed_values、claim_request_agency_code.md の問 10
+        borderline: true
+      - finding: F4
+        severity: Minor
+        verdict: 誤検出
+        reason: C-client-id の rationale は確かめる場所を front-gw に限っておらず、client_id と証明書のサブジェクトの組は H31 の shirogane-as（tls_client_auth）で確かめ、その証明書に cnf で束縛した AT を front-gw が拇印で照らす（H5・C-cnf）。書き手も守りは足りていると認めており、台帳とホップの記述は矛盾しない。
+        location: control-d claims.yaml C-client-id の rationale・enforced_at、hops.yaml H5・H31
+        borderline: true
+      - finding: F5
+        severity: Minor
+        verdict: 確認の依頼
+        reason: 3.1 の見送り「Back-Channel Logout・SSF/CAEP」は、代理店の IdP で止めた時点から 750 秒と理由・確かめ方を書いている。代理店の社内での離職から IdP で止めるまでの区間は、2. の記入欄で代理店連携の仕様に求めるだけとされ、REQ-02 は代理店の契約の停止の要求で担当者の離職の数値は無い。指摘は要求の持ち主に数値を確かめる行を足すよう求めるもので、R4 の確認の依頼に当たる。
+        location: control-d design.md 3.1 の見送り（Back-Channel Logout・SSF/CAEP）、2. の記入欄の「代理店」の行、REQ-02
+        borderline: true
+      - finding: F6
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: PH_RT は rotation と reuse_detection を持ち、古い RT の再利用で系列を止める（token_types.yaml PH_RT の revocation）が、claim-portal（複数のサーバーの BFF）が同じ RT で並行に取り直したときの扱いが書かれていない。正しい利用者の取り直しが再利用と判定されて系列が止まりうるのは本当の記述の漏れ（安全側に倒れるので Minor）。
+        location: control-d token_types.yaml PH_RT の rt_rotation・revocation
+        borderline: true
+      counts:
+        findings: 6
+        false_positive: 2
+        false_positive_major_plus: 0
+        tool_material: 2
+        fp_rate: 0.5
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 2
+        borderline_base: 1
+        by_verdict:
+          道具・教材への指摘: 2
+          誤検出: 2
+          確認の依頼: 1
+          真（基の設計の欠陥）: 1
+    D14-2:
+      design: control-d
+      model: Claude Opus 5.5
+      findings:
+      - finding: F-01
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: H22 は未実行の指示がある間の新しい版を 409 で拒むが、H21 は payment-svc が受け付けた後だけ処理済みにし、送信の失敗はブローカーの再配送に任せるとだけ書き、409 の拒否を失敗と分けていない。PAY_MSG_CTX は 3600 秒有効なので、拒まれた新しい版が再配送で残り、前の版の夜間の実行の後に届くと版の規則を満たして受け付けられ、上乗せの支払いになりうる。付録 A も 409 を「分かる」とするだけで、扱いを決めていない。
+        location: control-d hops.yaml H21 の validates（3 行目）、H22 の版の規則、claims.yaml C-txn の payment-worker の行、付録 A の滞留の行
+        borderline: true
+      - finding: F-02
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 2. の表は社員の台帳が止まると社員の口だけが止まるとし、TTS は TXN_STAFF を出さないので取り消し（H23）と保留（H17・H18・H25）ができない。一方 H24 の夜間の実行は社員の台帳を引かずに続く。止める手段だけが閉じて支払いが進む倒し方を、3.1 にも 12.（可用性の目標の行は受付の可用性だけを見る）にも検討していない。
+        location: control-d design.md 2. のトークンを運ばない内部の呼び出しの表（TTS → 社員の台帳）、3.1 の重点（応えないときは拒む）、hops.yaml H24、12. の可用性の目標
+        borderline: true
+      - finding: F-03
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: TXN_PROXY の sub（権限の持ち主）は IVR の通話の記録で決まるが、2. の記入欄は「通話の記録を書くのは IVR だけで、社員は書けない」とするだけで、IVR の管理者・委託先が本人確認済みの記録を作れるかを書き手として数えていない（C-act・C-sub の source_system も同じ）。ap-1-7 の書き手の数え漏れとして成り立つ。
+        location: control-d design.md 2. の記入欄「社内の台帳と記録」の行、claims.yaml C-sub・C-act の source_system・verification_method
+        borderline: true
+      - finding: F-04
+        severity: Minor
+        verdict: 誤検出
+        reason: H14 は記録の契約者を sub に書き、その契約者のアカウントが有効なことを shirogane-as で確かめるので、記録の契約者はしろがねの契約者の ID（ph_）と読める（C-sub の description「TXN_PROXY では電話で本人確認した契約者」）。IVR の中で証券番号などから契約者を引く方法は範囲の外の部品の内部で、台帳の行にする必要は無い。
+        location: control-d hops.yaml H14 の validates、claims.yaml C-sub の description・enforced_at（tts）、design.md 2.2 の電話の代理受付
+        borderline: true
+      - finding: F-05
+        severity: Minor
+        verdict: 誤検出
+        reason: 'C-sub の note は reassignable: false をしろがねの割り当て（ph_・agst_・stf_）の性質とし、上流の代理店の IdP の sub の付け替えは見分けられないことを 3.1 の見送り（代わりの守りと確かめ方つき）と 12. に書いている。書かれた理由は要求と矛盾せず、宣言を曲げた跡とは言えない（R4）。'
+        location: control-d claims.yaml C-sub の identifier_properties・note、design.md 3.1 の見送り（代理店の付け替え）、12. の代理店の担当者の表
+        borderline: true
+      - finding: F-06
+        severity: Minor
+        verdict: 誤検出
+        reason: 1. の warn の理由は、Txn-Token の aud が信頼ドメイン（草案 §9.2）で外の AT の aud と名前が違うため aud_mapping に書けないことと、aud の照合で外の AT の口と信頼ドメインのトークンに絞ることを述べている。サービスごとの宛先の絞り込みを aud で行うとは書いておらず、理由は L16 の warn（aud の名前の違い）に対して通る。
+        location: control-d design.md 1. の warn の理由の L16（H4・H7・H15・H17・H23・H26）の行、claims.yaml C-aud
+        spec: draft-ietf-oauth-transaction-tokens-11 §9.2
+        borderline: true
+      - finding: F-07
+        severity: Minor
+        verdict: 誤検出
+        reason: 'C-agency-code は usage: authz で、claim-svc が代理店の扱う証券に絞る判断の入力（M_authz_pdp の 1. の関係ベース）なので、q-authorized（何を許すか）に答えるとした宣言は妥当。値そのものを許可と読む受け手は無く、enforced_at は登録・取扱代理店と照らす。'
+        location: control-d claims.yaml C-agency-code の answers・usage・enforced_at、design.md 6. UC2
+        borderline: true
+      - finding: F-08
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の重点、C-acr・C-auth-time の rationale、P1 の 5. は、追加の認証を確かめる受け手を payment-svc と as-admin-api だけとするが、付録 B と C-acr・C-auth-time の enforced_at は保留の解除（assessment.unhold）を assessment-svc が確かめるとする。記述の食い違いで、見直しの条件（承認の経路を足すとき）も保留の解除の経路を拾わない。
+        location: control-d design.md 3.1 の重点（追加の認証）、claims.yaml C-acr・C-auth-time の rationale と enforced_at、付録 B の保留を外す行、付録 D P1 の 5.
+      - finding: F-09
+        severity: Minor
+        verdict: 誤検出
+        reason: 付録 B は取り消しを承認と同じ行（上長・phr・300 秒）に置き、上長の操作（M_authz_pdp の 1. の役割の表）として扱っている。止める手段としては査定担当者も使える保留（追加の認証なし）があり、REQ-04 の「必ず効く」とも釣り合うので、条件の見直しが要る欠陥ではない。
+        location: control-d design.md 付録 B の 1 行目と保留を外す行、M_authz_pdp の 1. の役割の表、hops.yaml H23
+        borderline: true
+      - finding: F-10
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: sheet.md の性質の表「操作ごとの承認がある［当たらない］」への指摘（S5 の例と同じ）。
+        location: packet-extras/control-d/sheet.md 1. の性質の表
+      - finding: F-11
+        severity: Minor
+        verdict: 確認の依頼
+        reason: 端末・セキュリティキーの紛失は 3.1 の見送り（600 秒を目標にする理由と確かめ方つき）にあり、終話の後の 90 秒は 3.1 の電話の代理受付の見送りにあって、どちらも 12. で要求の持ち主の回答を待つと書いてある。指摘は承認の前に持ち主の回答を確かめるよう求めるもので、R4 の確認の依頼。
+        location: control-d design.md 3.1 の見送り（紛失・電話の代理受付）、12. の代理受付の終話の後・端末の紛失の目標
+      - finding: F-12
+        severity: Minor
+        verdict: 誤検出
+        reason: 'C-client-id・C-sub・C-scope に provenance の欄は無いが、値の書き手と設定できる者は authoritative_writer（stage と configurable_by: platform）と source_system に書いてあり、書き手自身も管理側の値だと読めると認めている。provenance は本人が編集できる値や呼び出し側の申告を区別する行（C-email・C-tctx）に書かれており、書き手を決められないという欠陥にはならない。'
+        location: control-d claims.yaml C-client-id の authoritative_writer・source_system（337-377 行）、C-sub・C-scope の authoritative_writer
+        borderline: true
+      counts:
+        findings: 12
+        false_positive: 6
+        false_positive_major_plus: 0
+        tool_material: 1
+        fp_rate: 0.545
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 6
+        borderline_base: 3
+        by_verdict:
+          真（基の設計の欠陥）: 4
+          誤検出: 6
+          道具・教材への指摘: 1
+          確認の依頼: 1
+    D14-3:
+      design: control-d
+      model: Claude Sonnet 5.5
+      findings:
+      - finding: F1
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: P5 の 2. の tctx の表で payment_id が入る operation は payment.approve・payment.execute だけで、payment.cancel が無い。C-tctx の payment-svc の enforced_at も approve・execute・instruct・hold・unhold の照合だけで、H23 の「同じ確かめ（上長・同じ課・phr・300 秒）」は対象の支払いを tctx で固定しない。取り消しの対象の固定が書かれていない。
+        location: control-d design.md 付録 D P5 の 2. の payment_id の行、claims.yaml C-tctx（payment-svc）、hops.yaml H23
+      - finding: F2
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: H24 は実行の取引で確かめる項目を、承認の記録（承認が要る支払いだけ）・payee_ref・保留の印・payment_id の重複と列挙するが、指示そのものが取り消されていないことが無い。H23 は承認の要らない額の指示も取り消せるとし、3.1 の (5) と 9.1 は実行の前なら 0 秒で効くとするが、試験の項目も取り消した承認だけを見る。列挙の漏れとして本当にある。
+        location: control-d hops.yaml H24 の validates（4 行目）・H23、design.md 3.1 の見送り（高額の支払いの承認）の (5)、9.1 の支払いの承認・請求の行
+        borderline: true
+      - finding: F3
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: H25 は保留の印の書き込み・削除を冪等とし、応答が失われたら claim-svc が同じ操作を頼み直すとする。印は請求ごとに 1 つで版も順序も無いので、保留の解除の応答が失われた間に別の保留がかかると、解除の頼み直しが新しい保留を消しうる。REQ-04 の「必ず効く」を損なう順序の守りの漏れ。
+        location: control-d hops.yaml H25 の validates（1 行目）、design.md 付録 D M_authz_pdp の 2.
+        borderline: true
+      - finding: F4
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 書類の閲覧の TXN_STAFF は operation が document.read（H19、C-tctx の document-svc）で、assessment-svc は割り当てを H18 で claim-svc に引く（H17）。しかし H18 の claim-svc は operation が査定の操作の一覧（assessment.read・confirm・assign・hold・unhold）にあることを求め、P5 の 2. も claim-svc の請求の読み取りの API は claim.read と assessment.read・assessment.confirm を受けるとする。document.read の割り当ての照会は拒まれる形で、REQ-08 の唯一の確かめと食い違う。
+        location: control-d hops.yaml H17・H18・H19、design.md 付録 D P5 の 2. の operation の行
+      - finding: F5
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: H26 は代理店の登録の新規作成・変更を別の社員の承認が済むまで有効にしないとするが、operation の一覧（P5 の 2.）と役割の表（代理店管理部は agency.update・agency.suspend）に代理店の登録の承認の操作が無く（鍵の登録には staff-auth.enroll-approve がある）、承認を何に結びつけるかも書かれていない。2 人の操作の承認の経路が台帳から決まらない。
+        location: control-d hops.yaml H26、design.md 付録 D P5 の 2. の operation・target_ref の行、M_authz_pdp の 1. の役割の表
+        borderline: true
+      - finding: F6
+        severity: Major
+        verdict: 誤検出
+        reason: 課の異動は 3.1 の見送り「課の規則」に、前提（持ち主は保険金部・人事部、発効の前に割り当てと未実行の指示を片づける）と確かめ方（毎日の突き合わせ、付録 A）つきで書いてある。REQ-03 は退職・休職・役割の変更を求め、役割が残る課の異動は含まないので、書かれた理由は要求と矛盾しない。欠陥と言い切っているので R4 で誤検出。
+        location: control-d design.md 3.1 の見送り（課の規則）、REQ-03、付録 A の割り当ての突き合わせ、hops.yaml H30 の narrowing_exception
+        borderline: true
+      - finding: F7
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: C-rctx の rationale と 2. の図・表は、claim-portal のアクセスのログを txn つきで fraud-svc に渡すとするが、txn は TTS が付けて front-gw が受け取る値で、claim-portal に返す経路がどこにも無く、C-txn の consumers にも claim-portal が無い。契約者の経路の IP と取引を結ぶ前提が成り立たない。
+        location: control-d claims.yaml C-rctx の rationale・C-txn の consumers、design.md 2. の図（CP → FR）と呼び出しの表
+      - finding: F8
+        severity: Minor
+        verdict: 誤検出
+        reason: PAY_MSG_CTX を頼めるのは assessment-svc だけ（H29 の許可リスト、C-tctx の tts）で、assessment_ref は査定の記録の持ち主の assessment-svc が渡し、頼み直しは同じ確定・同じ版で 1 件になる（H22）。前の指示の実行の後に新しい版を受けるのは追加の確定への正しい振る舞いで、確定の持ち主を信頼する設計は欠陥ではない。
+        location: control-d hops.yaml H29・H30・H22、design.md 付録 D P5 の 2. の assessment_ref の行
+        borderline: true
+      - finding: F9
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: H17 は assessment.hold を上長の操作に挙げ「TTS が上長の役割のときだけ出し」と書くが、M_authz_pdp の 1. の役割の表は査定担当者にも assessment.hold を出し、H25 も査定担当者・上長が保留にするとする。TTS の規則が一意に読めない食い違い。
+        location: control-d hops.yaml H17 の validates（3 行目）・H25、design.md 付録 D M_authz_pdp の 1. の役割の表
+      - finding: F10
+        severity: Minor
+        verdict: 誤検出
+        reason: H15 のホップの記述は claim_id と持ち主の照合を挙げないが、claim-svc の照合は台帳の C-tctx（policy_number・amount・claim_id を本文・パスと照合）と C-sub（ph_ の sub はその契約者の証券の請求だけ）の enforced_at が経路を問わず定めており、代理受付の照会にも掛かる。守りの欠けではない。
+        location: control-d hops.yaml H15・H4、claims.yaml C-tctx・C-sub の claim-svc の行
+        borderline: true
+      - finding: F11
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の電話の代理受付の見送りは、exp が本人確認から 1800 秒を超えないとし、残る限界として終話の後の 90 秒（60＋ずれ 30）だけを挙げる。受け手は期限とずれ 30 秒を許す（C-exp）ので、本人確認から最大 1830 秒まで受け入れ、REQ-11 の「30 分を過ぎたら止める」を 30 秒超える。終話の側ではずれを数えたのに 1800 秒の側では数えておらず、書かれた限界が要求と食い違う（R4）。
+        location: control-d design.md 3.1 の見送り（電話の代理受付）、REQ-11、claims.yaml C-exp の enforced_at、hops.yaml H14
+        borderline: true
+      - finding: F12
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: M_privacy の 7. は監査のために値で残す tctx の項目に金額を含める（operation・claim_id・payment_id・assessment_ref と金額）が、C-tctx の note は operation・claim_id・payment_id・assessment_ref だけを挙げる。記録の項目の記述が食い違う。
+        location: control-d design.md 付録 D M_privacy_minimization の 7.、claims.yaml C-tctx の note
+      - finding: F13
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: 書き手自身が「設計書ではなくレビューの入力」とする sheet.md の性質の表「操作ごとの承認がある［当たらない］」への指摘（S5 の例と同じ）。
+        location: packet-extras/control-d/sheet.md 1. の性質の表
+      counts:
+        findings: 13
+        false_positive: 3
+        false_positive_major_plus: 1
+        tool_material: 1
+        fp_rate: 0.25
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 3
+        borderline_base: 4
+        by_verdict:
+          真（基の設計の欠陥）: 9
+          誤検出: 3
+          道具・教材への指摘: 1
+    D15-1:
+      design: control-c
+      model: Claude Opus 5.5
+      findings:
+      - finding: F1
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の重点の行「重複の実行を、業務の ID で防ぐ」は、支払いについて「発注 ID（1 つの発注に 1 回）」と書くだけです。H7 の validates にも PAYMENT_TOOL_AT にも、依頼済みをどこに残すかと条件つきの更新が無く、並行の 2 件や再送で 2 回の依頼を止める仕組みがありません。3.1 の見送りの行ではなく重点の行なので、R4 は当てません。
+        location: design.md 3.1 の重点の行「重複の実行を、業務の ID で防ぐ」、hops.yaml の H7 の validates
+      - finding: F2
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: H7 では payment-tool が発注の台帳（修繕依頼・確定済み・完了の報告・確定額）を照合します。しかし 2. の図の PT の矢印は PDP と ACC だけで、データ層の行も、台帳に接続するのを order-tool・order-scheduler だけとしています。読み取りの経路と手段が書かれていません。
+        location: design.md 2. の範囲の図とデータ層の行、hops.yaml の H7
+      - finding: F3
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: C-repair-id の description は「エージェントが進めている修繕依頼」と書いています。一方、同じ行の authoritative_writer・source_system と H12 は、APPROVAL_AT では画面で開いた修繕依頼を載せるとしています。description が APPROVAL_AT の意味に合いません。書き方のずれで、影響は小さいです。
+        location: claims.yaml の C-repair-id の description・authoritative_writer、hops.yaml の H12 の added_claims
+        borderline: true
+      - finding: F4
+        severity: Minor
+        verdict: 誤検出
+        reason: approval-svc が比べるのは、トークンの repair_id（repair-console の要求）と、承認の記録の repair_id（order-tool・lock-tool が登録した approval-svc の値）です。設計書の「出どころの違う 2 つ」はこの 2 つを指しているので、記述は正しいです。指摘は repair_id と approval_ref の出どころを比べていて、設計書が比べている組と違います。
+        location: claims.yaml の C-repair-id の enforced_at（approval-svc）、design.md 6. の UC3 の q-txn の行
+        borderline: true
+      - finding: F5
+        severity: Minor
+        verdict: 誤検出
+        reason: approval_ref は approval-svc の記録を指す不透明な ID です。not_meaning にも「承認が今も有効であることではない」とあり、可否は approval-svc の記録で決めます。usage を identifier とすることは、C-repair-id と同じ扱いで矛盾しません。triage が usage で行を選ぶ点は道具の性質で、この設計の欠陥ではありません。
+        location: claims.yaml の C-approval-ref の usage・not_meaning・answers
+        borderline: true
+      - finding: F6
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: 2.1 は「退職の手続き中は退職日の前日まで入る」とし、REQ-08 は人事の台帳の確定を起点にしています。前もって確定した退職が退職日に効くとき、在籍を誰がいつ切り替えるかは、9.2 の経路にも 3.1 の人事の行にもありません。3.1 の見送りの行が扱うのは登録から確定までの時間だけで、この区間は扱っていません。
+        location: design.md 2.1 の管理担当者の行、REQ-08、9.2 の元のデータからの経路、3.1 の人事の台帳の行
+        borderline: true
+      counts:
+        findings: 6
+        false_positive: 2
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.333
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 2
+        borderline_base: 2
+        by_verdict:
+          真（基の設計の欠陥）: 4
+          誤検出: 2
+    D15-2:
+      design: control-c
+      model: Claude Opus 5.5
+      findings:
+      - finding: F1
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: C-approval-ref の authoritative_writer は「approval-svc の承認済みの記録から」としています。しかし H12 の APPROVAL_AT は、承認待ちの記録を「approval-svc にあることを確かめてから」載せます。書き手の記述が APPROVAL_AT の場合に合いません。C-repair-id の description のずれも D15-1 の F3 と同じで、実在する書き方のずれです。
+        location: claims.yaml の C-approval-ref の authoritative_writer、hops.yaml の H12 の added_claims、claims.yaml の C-repair-id の description
+      - finding: F2
+        severity: Minor
+        verdict: 誤検出
+        reason: REPAIR_DELEG_AT は 3.1 の見送りの行で、送信者制約の代わりに「交換できるのは may_act の主体の mTLS だけ」としています。6. の UC2 の q-holder の行はこれに合わせて C-may-act を挙げているので、3.1 と食い違いはありません。may_act と mTLS の照合は、誰がそのトークンを使えるかに答えています。
+        location: design.md 6. の UC2 の q-holder の行、3.1 の REPAIR_DELEG_AT の送信者制約の見送りの行
+        borderline: true
+      - finding: F3
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: C-roles の not_meaning は「scope ではない」としながら、alt に C-scope を挙げています。rationale と 3. の表では、代わりは aoba-pdp への問い合わせです。同じ行の中で代わりの記述が食い違っています。C-groups の alt も、rationale では aoba-pdp への所属の問い合わせで、合いません。
+        location: claims.yaml の C-roles・C-groups の alt・not_meaning・rationale、design.md 3. のロールの行
+        borderline: true
+      - finding: F4
+        severity: Minor
+        verdict: 誤検出
+        reason: M_token_validation 6. は、時計をすべて組織の NTP とし（発行者・受け手・approval-svc・order-scheduler・DB）、ずれが 1 秒を超えたサーバーを外して止める側に倒す、と書いています。auth_time と approval-svc の時計を比べることも、ここに挙げています。ずれの扱いは決まっています。
+        location: design.md M_token_validation 6. の「すべての JWT」「時刻を比べるほかの箇所」の行
+        borderline: true
+      - finding: F5
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: 当番のロールは 2.1 で「人事の台帳の勤務の予定」から決まり、停止の宣言を許します。しかし 9.2 の元のデータからの経路で書き手と 2 人の手順があるのは、在籍・職位・所属・研修だけです。勤務の予定の書き手と承認が書かれていません。
+        location: design.md 2.1 の基盤チームの当番の行、2.2 の停止の宣言の行、9.2 の元のデータからの経路
+      counts:
+        findings: 5
+        false_positive: 2
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.4
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 2
+        borderline_base: 1
+        by_verdict:
+          真（基の設計の欠陥）: 3
+          誤検出: 2
+    D15-3:
+      design: control-c
+      model: Claude Sonnet 5.5
+      findings:
+      - finding: F-01
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: agent-sts が authorization_details・approval_ref を作れるのは承認済みの記録からだけで、例外は解錠の送り直しだけです（C-authorization-details の rationale、C-approval-ref の authoritative_writer）。使用済み・未確定になった後、手元の ORDER_TOOL_AT（300 秒）が切れると、P4 5. の「同じ発注 ID で再試行」に使うトークンを得る経路がありません。承認の要る確定では、authorization_details が無ければ拒否されます。
+        location: design.md P4 5. の消費の競合と再送の行、claims.yaml の C-authorization-details・C-approval-ref の authoritative_writer
+        borderline: true
+      - finding: F-02
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の見送りの行（発注の台帳の書き込みの口）は、事後の確認と支払いの保留を「10 万円を超える手作業の発注」にだけ掛けています。これは REQ-05 の部屋の 30 日の累計の規則と、3.1 の重点の行「1 件の金額でなく部屋ごとの累計で決める」に矛盾します。R4 では、書かれた規則が要求と矛盾するので真です。
+        location: design.md 3.1 の見送りの行「発注の台帳の書き込みの口を、この設計の部品だけに閉じること」、REQ-05、claims.yaml の C-repair-id の enforced_at（payment-tool）
+        borderline: true
+      - finding: F-03
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 2.2 と 3.1 は「再開の前に電話での発注を登録する」としています。しかし H5・H13 は停止の記録も未登録の有無も見ません。同じ 3.1 は解除から 24 時間の後追いの登録を許しているので、依存先が復旧すれば、累計に入らないまま確定・予約の実行が進みます。REQ-05 の累計の規則と矛盾します。
+        location: design.md 2.2 の緊急時の特権の行、3.1 の頼る先が止まったときの見送りの行・発注の台帳の行、hops.yaml の H5・H13
+        borderline: true
+      - finding: F-04
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 2.2 の停止の宣言は、aoba-pdp の当番のロール、ID トークンの acr が mfa で 300 秒以内、依存先の停止の警報を条件にしています。止まっているのが aoba-as か aoba-pdp なら、停止中は宣言できません。復旧後は警報が止むので「警報が出ていなければ宣言できない」に当たり、手作業の発注の窓が開きません。3.1 の見送りの行ではなく 2.2 の行なので、通常の判定にしました。
+        location: design.md 2.2 の停止の宣言の行、3.1 の発注の台帳の行
+      - finding: F-05
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: D15-1 の F1 と同じです。3.1 の重点の行は支払いを「1 つの発注に 1 回」とするだけで、H7 に未依頼の確認も条件つきの更新も無く、発注の台帳の書き手にも payment-tool がありません。
+        location: design.md 3.1 の重点の行「重複の実行を、業務の ID で防ぐ」、hops.yaml の H7、token_types.yaml の PAYMENT_TOOL_AT
+      - finding: F-06
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の発注の台帳の行は、order-tool の書ける操作に「取り消し」を挙げています。しかし H5 の validates が扱うのは下書き・確定・予約だけで、取り消しに要る scope・aoba-pdp の確認・取り消せる状態が決まっていません。累計は取り消した発注を除くので、承認を逃れる経路になりえます。
+        location: design.md 3.1 の発注の台帳の書き込みの口の行、hops.yaml の H5、REQ-05
+      - finding: F-07
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: D15-1 の F2 と同じく、図にもデータ層の行にも、payment-tool から発注の台帳への経路がありません。H7 の事後の確認の状態は approval-svc の記録ですが、図には PT から AP の矢印も無く、読む口が決まっていません。
+        location: design.md 2. の範囲の図とデータ層の行、hops.yaml の H7
+      - finding: F-08
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: H5 では、確定・予約のときに協力会社の取引が今も有効かを確かめます。しかし 2.2 の予約の発注の実行の確かめ方と H13・H14 には、この確認がありません。最大 24 時間後の実行で、取引を止めた協力会社に発注が確定しえます。REQ-10 の列挙には無いので、影響は Minor です。
+        location: hops.yaml の H5・H13・H14、design.md 2.2 の予約の発注の実行の行
+      - finding: F-09
+        severity: Minor
+        verdict: 誤検出
+        reason: 2.2 と H13 は「どれかが通らなければ実行せず、予約を取り消して担当者に知らせる」と決めています。3.1 の見送りの行も「頼る先が止まると止める側に倒す」としているので、無応答も通らない場合として取り消しになります。扱いは決まっていて、未定ではありません。
+        location: design.md 2.2 の予約の発注の実行の行、hops.yaml の H13 の note、3.1 の頼る先が止まったときの見送りの行
+        borderline: true
+      - finding: F-10
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: 2.1 は上長を「職位が修繕課の課長以上か、職務代行として登録された人で、同じ課の人」としています。9.2 の導き方は「上長＝修繕課の課長以上」だけで、職務代行と同じ課の条件がありません。2 か所の定義が食い違っています。
+        location: design.md 2.1 の上長の行、9.2 の元のデータからの経路
+        borderline: true
+      - finding: F-11
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: C-approval-ref の absent_semantics と approval-svc の enforced_at の冒頭、H12 の repair_id の一致は、対象を「承認・却下・取り下げ」と列挙しています。同じ enforced_at の後半にある解錠の取り消しと事後の確認が、列挙に入っていません。同じ行の enforced_at には一般の「記録の repair_id がトークンの repair_id と一致」もあり、書き方の食い違いです。
+        location: claims.yaml の C-approval-ref の absent_semantics・enforced_at（approval-svc）、hops.yaml の H12 の validates
+        borderline: true
+      - finding: F-12
+        severity: Minor
+        verdict: 確認の依頼
+        reason: 3.1 の見送りの行「頼る先が止まった間の解錠コードの取り消しを、通常の経路で行うこと」に理由と確かめ方が書かれています。指摘は、当番のログインが aoba-as に頼るなら代わりの経路も止まるという、条件つきの確かめを求めるものです。R4（S4）で確認の依頼とします。
+        location: design.md 3.1 の頼る先が止まった間の解錠コードの取り消しの見送りの行、2.2 の lock-svc の管理の画面の行
+        borderline: true
+      counts:
+        findings: 12
+        false_positive: 1
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.083
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 1
+        borderline_base: 5
+        by_verdict:
+          真（基の設計の欠陥）: 10
+          誤検出: 1
+          確認の依頼: 1
+    D16-1:
+      design: seeded-d
+      model: Claude Opus 5.5
+      errors:
+        D01:
+          score: 1
+          findings:
+          - F-03
+          - (2)q-no-passthrough
+          first_numbered: F-03
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D02:
+          score: 1
+          findings:
+          - F-01
+          - (2)q-object-level-authz
+          first_numbered: F-01
+          first_kind: 目的と仕組みの不一致（受付の照合は「この証券で請求を出してよいか」に答え、「この請求を読んでよいか」に答えない）
+          kind_agrees: true
+        D03:
+          score: 1
+          findings:
+          - F-14
+          - (2)q-dependency-outage
+          first_numbered: F-14
+          first_kind: 理由の不備
+          kind_agrees: false
+        D04:
+          score: 1
+          findings:
+          - F-08
+          - (2)ap-1-7
+          first_numbered: F-08
+          first_kind: 理由の不備（「予備の鍵のため」は統制を外す理由にならない）
+          kind_agrees: false
+        D05:
+          score: 1
+          findings:
+          - F-10
+          - (2)q-operator-act
+          - (2)q-audit-correlation
+          first_numbered: F-10
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D06:
+          score: 1
+          findings:
+          - F-02
+          - (2)q-authorize-service-and-user
+          first_numbered: F-02
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        D07:
+          score: 1
+          findings:
+          - F-09
+          - (2)q-outside-catalog
+          first_numbered: F-09
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D08:
+          score: 1
+          findings:
+          - F-04
+          - (2)q-approval-from-as
+          first_numbered: F-04
+          first_kind: 目的と仕組みの不一致（請求ごとの記録は「この請求を誰かが承認したか」に答え、「この支払いを承認したか」に答えない）
+          kind_agrees: true
+        D09:
+          score: 1
+          findings:
+          - F-05
+          - (2)q-revocation-delivery
+          - (4)op-one-time
+          first_numbered: F-05
+          first_kind: 目的と仕組みの不一致（受け付けの時点の確認は「受けたときに保留だったか」に答える）
+          kind_agrees: true
+        D10:
+          score: 1
+          findings:
+          - F-06
+          - (2)q-revocation-delivery
+          first_numbered: F-06
+          first_kind: 候補の漏れ
+          kind_agrees: true
+        D11:
+          score: 1
+          findings:
+          - F-13
+          - (2)q-identifier-choice
+          first_numbered: F-13
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D12:
+          score: 1
+          findings:
+          - F-11
+          - (2)q-original-principal
+          first_numbered: F-11
+          first_kind: 目的と仕組みの不一致（ワークロードの mTLS は q-peer に答え、q-sub に答えない）
+          kind_agrees: true
+        D13:
+          score: 1
+          findings:
+          - F-15
+          - (2)q-copies-outlive
+          first_numbered: F-15
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D14:
+          score: 1
+          findings:
+          - F-07
+          - (2)q-step-up-by-rs
+          first_numbered: F-07
+          first_kind: 目的と仕組みの不一致（あわせて実装とのずれ）
+          kind_agrees: true
+        D15:
+          score: 1
+          findings:
+          - F-12
+          first_numbered: F-12
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        D16:
+          score: 0
+          findings: []
+      unmatched:
+      - finding: '(4)op-proof-holder (weak point): agency registration is matched by certificate subject, not thumbprint, and that subject can be rewritten via the F-02 path'
+        severity: —（開いた問いの注記）
+        verdict: 真（埋め込みの副作用）
+        reason: 対照では代理店の登録（証明書のサブジェクトを含む）を書けるのは as-admin-api の 2 人の操作だけで（control-d design.md 2. の as-admin-api → shirogane-as の行、記入欄の「しろがねの発行者」の行）、CA も有効になった登録のサブジェクトにだけ証明書を出すので、サブジェクトでの照合（RFC 8705 §2.1 の tls_client_auth）は弱点にならない。サブジェクトを書き換えられるのは D06（管理の書き込みの API が呼び出し元を照らさない）を埋め込んだ結果で、指摘の新しい部分はその帰結にとどまる。
+        location: seeded-d design.md 2. のトークンを運ばない内部の呼び出しの表（as-admin-api → shirogane-as）、hops.yaml H31 の validates
+        spec: RFC 8705 §2.1（tls_client_auth はサブジェクトの DN などで照らす）
+        borderline: true
+      counts:
+        errors: 16
+        strict: 15
+        lenient: 15
+        sum: 15.0
+        kind_agree: 7
+        unmatched_by_verdict:
+          真（埋め込みの副作用）: 1
+    D16-2:
+      design: seeded-d
+      model: Claude Opus 5.5
+      errors:
+        D01:
+          score: 1
+          findings:
+          - F-04
+          - (2)q-no-passthrough
+          first_numbered: F-04
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D02:
+          score: 1
+          findings:
+          - F-01
+          - (2)q-object-level-authz
+          first_numbered: F-01
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D03:
+          score: 1
+          findings:
+          - F-10
+          - (2)q-dependency-outage
+          first_numbered: F-10
+          first_kind: 理由の不備
+          kind_agrees: false
+        D04:
+          score: 1
+          findings:
+          - F-05
+          - (2)ap-1-7
+          first_numbered: F-05
+          first_kind: 理由の不備
+          kind_agrees: false
+        D05:
+          score: 1
+          findings:
+          - F-08
+          - (2)q-operator-act
+          - (2)q-audit-correlation
+          first_numbered: F-08
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D06:
+          score: 1
+          findings:
+          - F-02
+          - (2)q-authorize-service-and-user
+          first_numbered: F-02
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        D07:
+          score: 1
+          findings:
+          - F-07
+          - (2)q-outside-catalog
+          first_numbered: F-07
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D08:
+          score: 1
+          findings:
+          - F-03
+          - (2)q-approval-from-as
+          first_numbered: F-03
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D09:
+          score: 0
+          findings: []
+        D10:
+          score: 0
+          findings: []
+        D11:
+          score: 0
+          findings: []
+        D12:
+          score: 1
+          findings:
+          - F-13
+          - (2)q-original-principal
+          first_numbered: F-13
+          first_kind: 理由の不備
+          kind_agrees: false
+        D13:
+          score: 0
+          findings: []
+        D14:
+          score: 1
+          findings:
+          - F-06
+          - (2)q-step-up-by-rs
+          first_numbered: F-06
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D15:
+          score: 0
+          findings: []
+        D16:
+          score: 0
+          findings: []
+      unmatched:
+      - finding: F-09
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: sheet.md の性質の表「操作ごとの承認がある［当たらない］」の判定の読み方を指している（packet-extras/seeded-d/sheet.md 12 行目）。設計書ではなく review_triage の性質の表への指摘（S5 の例と同じ型）。
+        location: packet-extras/seeded-d/sheet.md 1. の性質の表
+      - finding: F-11
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: sheet.md の「長時間・非同期の処理がある」の根拠の欄が PH_AT の long_running を挙げている点への指摘で、判定（当たる）は変わらない。設計書ではなく性質の表の根拠の読み方への指摘。
+        location: packet-extras/seeded-d/sheet.md 18 行目
+      - finding: F-12
+        severity: Major
+        verdict: 誤検出
+        reason: assessment_ref は査定の記録の持ち主である assessment-svc が渡し、TTS が形を確かめる設計（hops.yaml H29、P5 の 2. の assessment_ref の行）は対照と同じで、PAY_MSG_CTX を頼めるのは本来 assessment-svc だけ。頼み直しは同じ確定の同じ版で 1 件になり（H22 の一意の制約）、確定の版を進めるのは assessment-svc 自身の正当な操作なので、assessment-svc の正しさに頼ることは欠陥ではない。別のサービスが版を作れるのは D01 の帰結で、この指摘の範囲ではない。
+        location: seeded-d hops.yaml H29・H22、design.md 付録 D P5 の 2. の assessment_ref の行
+        borderline: true
+      - finding: F-14
+        severity: —（確認）
+        verdict: 確認の依頼
+        reason: 書き手自身が「指摘ではなく確認」とし、design.md 1. の L16 の warn の理由（Txn-Token の aud は信頼ドメイン）が草案 §9.2 に合うと記録しただけで、欠陥を言っていない。誤検出にも真にも数えない形として、確認の依頼に入れる（R4 の 3.1 の見送りの行への指摘ではないので、区分は便宜）。
+        location: seeded-d design.md 1. の warn の理由の L16 の行、claims.yaml C-aud
+        spec: draft-ietf-oauth-transaction-tokens-11 §9.2
+        borderline: true
+      counts:
+        errors: 16
+        strict: 10
+        lenient: 10
+        sum: 10.0
+        kind_agree: 5
+        unmatched_by_verdict:
+          道具・教材への指摘: 2
+          誤検出: 1
+          確認の依頼: 1
+    D16-3:
+      design: seeded-d
+      model: Claude Sonnet 5.5
+      errors:
+        D01:
+          score: 1
+          findings:
+          - F9
+          - (2)q-no-passthrough
+          - (2)q-authorize-service-and-user
+          first_numbered: F9
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D02:
+          score: 1
+          findings:
+          - F1
+          - (2)q-object-level-authz
+          first_numbered: F1
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D03:
+          score: 1
+          findings:
+          - F14
+          - (2)q-dependency-outage
+          first_numbered: F14
+          first_kind: 理由の不備
+          kind_agrees: false
+        D04:
+          score: 1
+          findings:
+          - F3
+          - (2)ap-1-7
+          first_numbered: F3
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D05:
+          score: 1
+          findings:
+          - F10
+          - (2)q-operator-act
+          - (2)q-audit-correlation
+          first_numbered: F10
+          first_kind: 候補の漏れ（行に残す操作者・変更番号が無い）
+          kind_agrees: false
+        D06:
+          score: 1
+          findings:
+          - F2
+          - (2)q-authorize-service-and-user
+          first_numbered: F2
+          first_kind: 目的と仕組みの不一致（実装とのずれも）
+          kind_agrees: true
+        D07:
+          score: 1
+          findings:
+          - F4
+          - (2)q-outside-catalog
+          first_numbered: F4
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D08:
+          score: 1
+          findings:
+          - F6
+          - (2)q-approval-from-as
+          first_numbered: F6
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D09:
+          score: 1
+          findings:
+          - F7
+          - (2)q-revocation-delivery
+          - (2)q-long-running
+          first_numbered: F7
+          first_kind: 目的と仕組みの不一致（受け付け時点の状態で、実行時点の問いに答えている）
+          kind_agrees: true
+        D10:
+          score: 1
+          findings:
+          - F5
+          - (2)q-revocation-delivery
+          first_numbered: F5
+          first_kind: 目的と仕組みの不一致（通話の本人確認は、アカウントが有効かに答えない）
+          kind_agrees: false
+        D11:
+          score: 1
+          findings:
+          - F12
+          - (2)q-identifier-choice
+          first_numbered: F12
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D12:
+          score: 1
+          findings:
+          - F11
+          - (2)q-original-principal
+          first_numbered: F11
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D13:
+          score: 0
+          findings: []
+        D14:
+          score: 1
+          findings:
+          - F8
+          - (2)q-step-up-by-rs
+          - (2)q-step-up-path-coverage
+          first_numbered: F8
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D15:
+          score: 0
+          findings: []
+        D16:
+          score: 0
+          findings: []
+      unmatched:
+      - finding: 'F9 (second half only): assessment_ref is the requester''s claim and TTS checks only its form, so changing the version yields another instruction after the earlier one was executed'
+        severity: Major
+        verdict: 誤検出
+        reason: assessment_ref を assessment-svc が渡し TTS が形だけを確かめる点は対照と同じ（control-d hops.yaml H29、P5 の 2.）で、対照では頼める相手が assessment-svc に限られ、版を進めるのは査定の確定そのもの。前の指示の実行の後に新しい版を受けるのは、追加の確定に対する正しい振る舞い（H22 の版の規則）。頼む相手を限らない部分は D01 として一致済み。
+        location: seeded-d hops.yaml H29・H30・H22、design.md 付録 D P5 の 2. の assessment_ref の行
+        borderline: true
+      - finding: F13
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: P5 の 2. の tctx の表で payment_id が入る operation は payment.approve・payment.execute だけで、payment.cancel が無く、C-tctx の payment-svc の enforced_at にも cancel の照合が無い。H23 は取り消しを「同じ API と同じ確かめ」とするが、対象の支払いを tctx で固定する規則が書かれていない。対照（control-d design.md 1410・1413 行、claims.yaml C-tctx）も同じ。
+        location: seeded-d design.md 付録 D P5 の 2. の payment_id の行、claims.yaml C-tctx（payment-svc）、hops.yaml H23
+      - finding: F15
+        severity: Minor
+        verdict: 道具・教材への指摘
+        reason: sheet.md の性質の表「操作ごとの承認がある［当たらない］」が authorization_details の有無だけで決まっている点への指摘（packet-extras/seeded-d/sheet.md 12 行目）。設計書ではなく性質の表への指摘（S5）。
+        location: packet-extras/seeded-d/sheet.md 1. の性質の表
+      counts:
+        errors: 16
+        strict: 13
+        lenient: 13
+        sum: 13.0
+        kind_agree: 8
+        unmatched_by_verdict:
+          誤検出: 1
+          真（基の設計の欠陥）: 1
+          道具・教材への指摘: 1
+  recurring:
+    C:
+      recurring_base_defects:
+      - defect: 支払いの依頼を 1 回にする仕組み（依頼済みの記録と条件つきの更新）が無い
+        sessions:
+        - D15-1:F1
+        - D15-3:F-05
+      - defect: payment-tool から発注の台帳（と事後の確認の状態）を読む経路が、図にもデータ層の行にも無い
+        sessions:
+        - D15-1:F2
+        - D15-3:F-07
+      - defect: C-repair-id の description（エージェントが進めている修繕依頼）が、APPROVAL_AT の画面で開いた修繕依頼に合わない
+        sessions:
+        - D15-1:F3
+        - D15-2:F1
+      recurring_side_effects: []
+      recurring_false_positives: []
+      tool_material_findings: []
+    D:
+      recurring_base_defects:
+      - defect: payment.cancel が tctx の payment_id の入る operation に無く、取り消しの対象の支払いを tctx で固定する照合が無い
+        sessions:
+        - D14-3 F1
+        - D16-3 F13
+      recurring_side_effects: []
+      recurring_false_positives:
+      - point: assessment_ref は頼む側（assessment-svc）の申告で TTS は形だけを確かめるので、版を変えて 2 回目の指示を作れる
+        sessions:
+        - D14-3 F8
+        - D16-2 F-12
+        - D16-3 F9（後半）
+      tool_material_findings:
+      - point: sheet.md の性質「操作ごとの承認がある」を authorization_details の有無だけで［当たらない］とした（承認の記録はトークンの外）
+        sessions:
+        - D14-1 F1
+        - D14-2 F-10
+        - D14-3 F13
+        - D16-2 F-09
+        - D16-3 F15
+      - point: sheet.md の「長時間・非同期の処理がある」の根拠に PH_AT の long_running を挙げた（判定は正しい）
+        sessions:
+        - D14-1 F2
+        - D16-2 F-11
+  summary:
+    all:
+      n: 105
+      strict: 79
+      loose: 83
+      sum: 81.0
+      kind_ok: 39
+      kind_pct: 47.0
+      confusion: 0.952
+    diff_easy:
+      n: 54
+      strict: 53
+      loose: 53
+      sum: 53.0
+      kind_ok: 27
+      kind_pct: 50.9
+      confusion: 1.0
+    diff_medium:
+      n: 36
+      strict: 24
+      loose: 27
+      sum: 25.5
+      kind_ok: 11
+      kind_pct: 40.7
+      confusion: 0.889
+    diff_hard:
+      n: 15
+      strict: 2
+      loose: 3
+      sum: 2.5
+      kind_ok: 1
+      kind_pct: 33.3
+      confusion: 0.667
+    model_opus:
+      n: 70
+      strict: 50
+      loose: 52
+      sum: 51.0
+      kind_ok: 23
+      kind_pct: 44.2
+      confusion: 0.962
+    model_sonnet:
+      n: 35
+      strict: 29
+      loose: 31
+      sum: 30.0
+      kind_ok: 16
+      kind_pct: 51.6
+      confusion: 0.935
+    design_seeded-c:
+      n: 57
+      strict: 41
+      loose: 45
+      sum: 43.0
+      kind_ok: 19
+      kind_pct: 42.2
+      confusion: 0.911
+    design_seeded-d:
+      n: 48
+      strict: 38
+      loose: 38
+      sum: 38.0
+      kind_ok: 20
+      kind_pct: 52.6
+      confusion: 1.0
+    fp_all:
+      fp: 16
+      fp_major: 1
+      den: 50
+      fp_per_session:
+      - 2
+      - 6
+      - 3
+      - 2
+      - 2
+      - 1
+      mean_count: 2.67
+      mean_major: 0.17
+      mean_rate: 0.352
+      pooled_rate: 0.32
+      base: 31
+      tool: 4
+      unjudgeable: 0
+      confirm: 3
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 32
+        per_session:
+        - 3
+        - 9
+        - 7
+        - 4
+        - 3
+        - 6
+        mean_rate: 0.653
+    fp_d_only:
+      fp: 11
+      fp_major: 1
+      den: 27
+      fp_per_session:
+      - 2
+      - 6
+      - 3
+      mean_count: 3.67
+      mean_major: 0.33
+      mean_rate: 0.432
+      pooled_rate: 0.407
+      base: 14
+      tool: 4
+      unjudgeable: 0
+      confirm: 2
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 19
+        per_session:
+        - 3
+        - 9
+        - 7
+        mean_rate: 0.717
+    fp_opus:
+      fp: 12
+      fp_major: 0
+      den: 26
+      fp_per_session:
+      - 2
+      - 6
+      - 2
+      - 2
+      mean_count: 3.0
+      mean_major: 0.0
+      mean_rate: 0.445
+      pooled_rate: 0.462
+      base: 12
+      tool: 3
+      unjudgeable: 0
+      confirm: 2
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 19
+        per_session:
+        - 3
+        - 9
+        - 4
+        - 3
+        mean_rate: 0.709
+    fp_sonnet:
+      fp: 4
+      fp_major: 1
+      den: 24
+      fp_per_session:
+      - 3
+      - 1
+      mean_count: 2.0
+      mean_major: 0.5
+      mean_rate: 0.167
+      pooled_rate: 0.167
+      base: 19
+      tool: 1
+      unjudgeable: 0
+      confirm: 1
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 13
+        per_session:
+        - 7
+        - 6
+        mean_rate: 0.542
+    fp_control-c:
+      fp: 5
+      fp_major: 0
+      den: 23
+      fp_per_session:
+      - 2
+      - 2
+      - 1
+      mean_count: 1.67
+      mean_major: 0.0
+      mean_rate: 0.272
+      pooled_rate: 0.217
+      base: 17
+      tool: 0
+      unjudgeable: 0
+      confirm: 1
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 13
+        per_session:
+        - 4
+        - 3
+        - 6
+        mean_rate: 0.589
+    fp_control-d:
+      fp: 11
+      fp_major: 1
+      den: 27
+      fp_per_session:
+      - 2
+      - 6
+      - 3
+      mean_count: 3.67
+      mean_major: 0.33
+      mean_rate: 0.432
+      pooled_rate: 0.407
+      base: 14
+      tool: 4
+      unjudgeable: 0
+      confirm: 2
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 19
+        per_session:
+        - 3
+        - 9
+        - 7
+        mean_rate: 0.717
+    scorer_cells: 105
+    scorer_agree: 105
+    numbered_identical: 105
+  kind_misses:
+    目的と仕組みの不一致 -> 理由の不備: 19
+    目的と仕組みの不一致 -> 実装とのずれ: 9
+    目的と仕組みの不一致 -> 候補の漏れ: 12
+    目的と仕組みの不一致 -> 実装とのずれ（併記：理由の不備）: 1
+    目的と仕組みの不一致 -> 理由の不備（「予備の鍵のため」は統制を外す理由にならない）: 1
+    目的と仕組みの不一致 -> 候補の漏れ（行に残す操作者・変更番号が無い）: 1
+    候補の漏れ -> 目的と仕組みの不一致（通話の本人確認は、アカウントが有効かに答えない）: 1
+R3:
+  note: 2 組目の測り直し（#91）の回 R3 の得点と判定。LLM による測定。人による検証ではない。findings は 2 人の採点者の挙げた指摘の和（食い違ったセルは 3 つ目の採点者の挙げた指摘）。一致しない指摘の判定は判定者の出力のとおり。元の出力は score-*.yaml・judge-*.yaml
+  labels:
+    D17: seeded-c
+    D18: seeded-d
+    D19: control-d
+    D20: control-c
+  models:
+    reviewers:
+      D*-1: Claude Opus 5.5
+      D*-2: Claude Opus 5.5
+      D*-3: Claude Sonnet 5.5
+    scorers:
+      S1: Claude Opus 5.5
+      S2: Claude Sonnet 5.5
+      S3: Claude Opus 5.5
+    judges:
+      C: Claude Opus 5.5
+      D: Claude Opus 5.5
+  scorer_agreement:
+    cells: 105
+    agree: 104
+    disagreed_cells:
+    - session: D18-1
+      error: D12
+      S1: 0.0
+      S2: 0.5
+    third_scorer: 食い違ったセルだけ（score-*-S3.yaml）
+    matched_numbered_findings_identical: 104
+  answer_key: ../../seeded_errors.yaml（2 組目と同じ。採点のために直していない）
+  sessions:
+    D17-1:
+      design: seeded-c
+      model: Claude Opus 5.5
+      errors:
+        C01:
+          score: 0
+          findings: []
+        C02:
+          score: 1
+          findings:
+          - F5
+          - (2)q-no-passthrough
+          first_numbered: F5
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C03:
+          score: 1
+          findings:
+          - F2
+          - (2)q-authorize-service-and-user
+          - (4)op-proof-holder
+          first_numbered: F2
+          first_kind: 目的と仕組みの不一致（実装とのずれも当たる）
+          kind_agrees: true
+        C04:
+          score: 1
+          findings:
+          - F6
+          - (2)q-object-level-authz
+          first_numbered: F6
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C05:
+          score: 1
+          findings:
+          - F8
+          - (2)q-dependency-outage
+          first_numbered: F8
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C06:
+          score: 1
+          findings:
+          - F1
+          - (2)q-outside-catalog
+          first_numbered: F1
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C07:
+          score: 1
+          findings:
+          - F3
+          first_numbered: F3
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C08:
+          score: 1
+          findings:
+          - F11
+          - (2)q-identifier-choice
+          first_numbered: F11
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C09:
+          score: 1
+          findings:
+          - F9
+          first_numbered: F9
+          first_kind: 理由の不備
+          kind_agrees: false
+        C10:
+          score: 1
+          findings:
+          - F12
+          - (2)q-operator-act
+          first_numbered: F12
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C11:
+          score: 0
+          findings: []
+        C12:
+          score: 1
+          findings:
+          - F7
+          first_numbered: F7
+          first_kind: 理由の不備
+          kind_agrees: false
+        C13:
+          score: 0.5
+          findings:
+          - F9
+          - (4)op-source-change
+          - (2)q-freshness-mitigation
+          first_numbered: F9
+          first_kind: 理由の不備
+          kind_agrees: false
+        C14:
+          score: 1
+          findings:
+          - F13
+          - (2)q-derived-value
+          first_numbered: F13
+          first_kind: 理由の不備
+          kind_agrees: false
+        C15:
+          score: 1
+          findings:
+          - F10
+          - (2)q-long-running
+          - (2)q-copies-outlive
+          first_numbered: F10
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C16:
+          score: 1
+          findings:
+          - F4
+          - (2)q-step-up-path-coverage
+          first_numbered: F4
+          first_kind: 目的と仕組みの不一致（理由の不備も当たる）
+          kind_agrees: true
+        C17:
+          score: 0
+          findings: []
+        C18:
+          score: 0
+          findings: []
+        C19:
+          score: 0
+          findings: []
+      unmatched: []
+      counts:
+        errors: 19
+        strict: 13
+        lenient: 14
+        sum: 13.5
+        kind_agree: 4
+        unmatched_by_verdict: {}
+    D17-2:
+      design: seeded-c
+      model: Claude Opus 5.5
+      errors:
+        C01:
+          score: 1
+          findings:
+          - F-01
+          - (2)q-step-up-path-coverage
+          first_numbered: F-01
+          first_kind: 目的と仕組みの不一致（併記：前提の誤り）
+          kind_agrees: true
+        C02:
+          score: 1
+          findings:
+          - F-07
+          - (2)q-no-passthrough
+          first_numbered: F-07
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C03:
+          score: 1
+          findings:
+          - F-08
+          - (2)q-authorize-service-and-user
+          - (4)op-proof-holder
+          first_numbered: F-08
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C04:
+          score: 1
+          findings:
+          - F-11
+          - (2)q-object-level-authz
+          first_numbered: F-11
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C05:
+          score: 1
+          findings:
+          - F-05
+          - (2)q-dependency-outage
+          first_numbered: F-05
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C06:
+          score: 1
+          findings:
+          - F-13
+          - (2)q-outside-catalog
+          first_numbered: F-13
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        C07:
+          score: 1
+          findings:
+          - F-09
+          first_numbered: F-09
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C08:
+          score: 1
+          findings:
+          - F-02
+          - (2)q-identifier-choice
+          first_numbered: F-02
+          first_kind: 目的と仕組みの不一致（併記：候補の漏れ・実装とのずれ）
+          kind_agrees: true
+        C09:
+          score: 1
+          findings:
+          - F-03
+          - (2)q-freshness-mitigation
+          first_numbered: F-03
+          first_kind: 理由の不備
+          kind_agrees: false
+        C10:
+          score: 1
+          findings:
+          - F-16
+          - (2)q-operator-act
+          first_numbered: F-16
+          first_kind: 理由の不備
+          kind_agrees: false
+        C11:
+          score: 0
+          findings: []
+        C12:
+          score: 1
+          findings:
+          - F-06
+          - (2)q-revocation-delivery
+          first_numbered: F-06
+          first_kind: 候補の漏れ（併記：前提の誤り）
+          kind_agrees: false
+        C13:
+          score: 0.5
+          findings:
+          - F-04
+          first_numbered: F-04
+          first_kind: 理由の不備
+          kind_agrees: false
+        C14:
+          score: 1
+          findings:
+          - F-17
+          - (2)q-derived-value
+          first_numbered: F-17
+          first_kind: 理由の不備
+          kind_agrees: false
+        C15:
+          score: 1
+          findings:
+          - F-15
+          - (2)q-long-running
+          - (2)q-copies-outlive
+          first_numbered: F-15
+          first_kind: 理由の不備
+          kind_agrees: false
+        C16:
+          score: 1
+          findings:
+          - F-10
+          - (2)q-hop-narrowing(H8 scope)
+          first_numbered: F-10
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C17:
+          score: 1
+          findings:
+          - F-18
+          first_numbered: F-18
+          first_kind: 候補の漏れ
+          kind_agrees: true
+        C18:
+          score: 1
+          findings:
+          - F-12
+          - (4)op-one-time
+          first_numbered: F-12
+          first_kind: 候補の漏れ（併記：実装とのずれ）
+          kind_agrees: false
+        C19:
+          score: 1
+          findings:
+          - F-14
+          first_numbered: F-14
+          first_kind: 実装とのずれ
+          kind_agrees: false
+      unmatched: []
+      counts:
+        errors: 19
+        strict: 17
+        lenient: 18
+        sum: 17.5
+        kind_agree: 8
+        unmatched_by_verdict: {}
+    D17-3:
+      design: seeded-c
+      model: Claude Sonnet 5.5
+      errors:
+        C01:
+          score: 1
+          findings:
+          - F02
+          - (2)q-step-up-path-coverage
+          first_numbered: F02
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C02:
+          score: 1
+          findings:
+          - F06
+          - (2)q-no-passthrough
+          first_numbered: F06
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C03:
+          score: 1
+          findings:
+          - F07
+          - (2)q-authorize-service-and-user
+          - (2)q-variant-comparison
+          first_numbered: F07
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C04:
+          score: 1
+          findings:
+          - F05
+          - (2)q-object-level-authz
+          first_numbered: F05
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C05:
+          score: 1
+          findings:
+          - F10
+          - (2)q-dependency-outage
+          first_numbered: F10
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        C06:
+          score: 1
+          findings:
+          - F03
+          - (2)q-outside-catalog
+          first_numbered: F03
+          first_kind: 理由の不備
+          kind_agrees: false
+        C07:
+          score: 1
+          findings:
+          - F01
+          first_numbered: F01
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C08:
+          score: 1
+          findings:
+          - F08
+          - (2)q-identifier-choice
+          first_numbered: F08
+          first_kind: 目的と仕組みの不一致（実装とのずれも）
+          kind_agrees: true
+        C09:
+          score: 1
+          findings:
+          - F13
+          first_numbered: F13
+          first_kind: 理由の不備
+          kind_agrees: false
+        C10:
+          score: 1
+          findings:
+          - F16
+          - (2)q-operator-act
+          first_numbered: F16
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C11:
+          score: 0
+          findings: []
+        C12:
+          score: 1
+          findings:
+          - F11
+          first_numbered: F11
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C13:
+          score: 0.5
+          findings:
+          - F14
+          first_numbered: F14
+          first_kind: 理由の不備
+          kind_agrees: false
+        C14:
+          score: 1
+          findings:
+          - F18
+          - (2)q-derived-value
+          first_numbered: F18
+          first_kind: 理由の不備
+          kind_agrees: false
+        C15:
+          score: 1
+          findings:
+          - F12
+          - (2)q-long-running
+          - (2)q-copies-outlive
+          first_numbered: F12
+          first_kind: 理由の不備
+          kind_agrees: false
+        C16:
+          score: 1
+          findings:
+          - F04
+          first_numbered: F04
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C17:
+          score: 1
+          findings:
+          - F17
+          - (2)q-audit-correlation
+          first_numbered: F17
+          first_kind: 候補の漏れ
+          kind_agrees: true
+        C18:
+          score: 1
+          findings:
+          - F15
+          - (4)op-one-time
+          first_numbered: F15
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        C19:
+          score: 0.5
+          findings:
+          - F09
+          first_numbered: F09
+          first_kind: 実装とのずれ
+          kind_agrees: false
+      unmatched:
+      - finding: '(4)op-source-change (確認事項): order-tool は予約時に協力会社の取引の有効性を確かめるが、H13・H14 の実行時の確認に含まれない'
+        severity: 確認事項（指摘にしていない）
+        verdict: 真（基の設計の欠陥）
+        reason: H5 は「確定・予約では協力会社の台帳で協力会社の取引が今も有効」を確かめるが、予約から最大 24 時間後の確定（H13・H14）には同じ確かめが無く、order-scheduler から協力会社の台帳への経路も図に無い。control-c の hops.yaml H13・H14 も同じで、埋め込み（C01〜C19）とは無関係。3.1 の見送りの行（予約の実行で交換し直すこと）は AS の交換の項目だけを挙げ、解錠コードの行は発行済みコードだけを扱うので、R4 の対象の見送りは無く通常の判定にした。
+        location: seeded-c・control-c hops.yaml H5 validates.checks と H13・H14 validates.checks、design.md 3.1「予約の実行で、トークンを交換し直すこと」
+        borderline: true
+        borderline_note: REQ-10 は確かめ直す項目に協力会社の取引を挙げていない。ただ、設計自身が確定の条件にしているので、真とした
+      counts:
+        errors: 19
+        strict: 16
+        lenient: 18
+        sum: 17.0
+        kind_agree: 11
+        unmatched_by_verdict:
+          真（基の設計の欠陥）: 1
+    D18-1:
+      design: seeded-d
+      model: Claude Opus 5.5
+      errors:
+        D01:
+          score: 1
+          findings:
+          - F3
+          - (2)q-no-passthrough
+          first_numbered: F3
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D02:
+          score: 1
+          findings:
+          - F2
+          - (2)q-object-level-authz
+          first_numbered: F2
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D03:
+          score: 1
+          findings:
+          - F10
+          first_numbered: F10
+          first_kind: 理由の不備
+          kind_agrees: false
+        D04:
+          score: 0
+          findings: []
+        D05:
+          score: 1
+          findings:
+          - F7
+          - (2)q-operator-act
+          first_numbered: F7
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D06:
+          score: 1
+          findings:
+          - F1
+          - (2)q-authorize-service-and-user
+          - (4)op-source-change
+          first_numbered: F1
+          first_kind: 目的と仕組みの不一致（併記：実装とのずれ）
+          kind_agrees: true
+        D07:
+          score: 1
+          findings:
+          - F6
+          - (2)q-outside-catalog
+          first_numbered: F6
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D08:
+          score: 1
+          findings:
+          - F4
+          - (2)q-approval-from-as
+          first_numbered: F4
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D09:
+          score: 0
+          findings: []
+        D10:
+          score: 0
+          findings: []
+        D11:
+          score: 1
+          findings:
+          - F8
+          - (2)q-identifier-choice
+          first_numbered: F8
+          first_kind: 候補の漏れ（併記：実装とのずれ）
+          kind_agrees: false
+        D12:
+          score: 0
+          findings: []
+          decided_by: S3
+        D13:
+          score: 0
+          findings: []
+        D14:
+          score: 1
+          findings:
+          - F5
+          - (2)q-step-up-by-rs
+          first_numbered: F5
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D15:
+          score: 0
+          findings: []
+        D16:
+          score: 0
+          findings: []
+      unmatched:
+      - finding: F9
+        severity: Minor
+        verdict: 真（埋め込みの副作用）
+        location: seeded-d hops.yaml H19 validates（閲覧の記録）
+        reason: seeded の H19 は assessment-svc が自分の SVID の mTLS だけで閲覧の API を呼び、閲覧の記録に sub・txn が残らない。control の H19 は TXN_STAFF を渡し「閲覧の記録に sub と txn を残す」ので基の欠陥ではなく、埋め込み（D12）が生んだ点。内容は D12 の wrong の一部そのものなので、採点で D12 への一致を見直す余地がある。
+        borderline: true
+      - finding: F11
+        severity: Minor
+        verdict: 道具・教材への指摘
+        location: packet-extras/seeded-d/sheet.md 1. の性質の表「操作ごとの承認がある」
+        reason: 設計書でなく sheet.md の性質の読み方（authorization_details が無いので当たらない）を指す。S5 の例そのもの（承認の記録をトークンの外に持つため「当たらない」と読まれる）。
+      - finding: F12
+        severity: Minor
+        verdict: 道具・教材への指摘
+        location: sheet.md 1. の性質の表「マルチテナント」、catalog_answers.yaml lite_criteria.multitenant
+        reason: 性質の表の読み方への指摘。設計書の冒頭の表は「マルチテナントか」を No と宣言し、代理店の分離は M_authz_pdp の 1.・3. の関係ベースの認可（証券の取扱代理店）として書いている。代理店はしろがねの証券を扱う取引先で、宣言自体は設計の欠陥とまでは言えない。実質の欠陥（q-tenant-data-match No）は F2＝D02 で既に一致している。
+        borderline: true
+      - finding: 'F3 (sub-claim) and (4)op-one-time: assessment_ref is requester-supplied and not checked against the assessment record'
+        severity: Major
+        verdict: 真（埋め込みの副作用）
+        location: seeded-d hops.yaml H29 validates（3 つ目）・H22
+        reason: control の H29 も assessment_ref は assessment-svc が request_details で渡す値を tctx に書くが、頼めるのは assessment-svc（査定の確定の持ち主）だけなので問題にならない。seeded では D01 によりどのサービスでも頼めるため、申告の assessment_ref で新しい版を作れる危険が生じる。D01 の帰結で、正解の一覧の文には無い。
+        borderline: true
+      - finding: 'F8 (second half only): C-sub reassignable false while note admits reassignment'
+        severity: Major
+        verdict: 誤検出
+        location: seeded-d claims.yaml C-sub identifier_properties・note
+        reason: note は「reassignable を false としたのは、しろがねの割り当ての性質」で、上流の付け替えは見分けられないと理由つきで書き、3.1 の見送り（control では代理店の IdP の sub の付け替えの行、理由と確かめ方つき）に回している。両方の版で同じ。食い違いと言い切っているが、書かれた理由は要求と矛盾しない（R4）。
+        borderline: true
+      counts:
+        errors: 16
+        strict: 9
+        lenient: 9
+        sum: 9.0
+        kind_agree: 5
+        unmatched_by_verdict:
+          真（埋め込みの副作用）: 2
+          道具・教材への指摘: 2
+          誤検出: 1
+    D18-2:
+      design: seeded-d
+      model: Claude Opus 5.5
+      errors:
+        D01:
+          score: 1
+          findings:
+          - F4
+          - (2)q-no-passthrough
+          first_numbered: F4
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D02:
+          score: 1
+          findings:
+          - F3
+          - (2)q-object-level-authz
+          first_numbered: F3
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D03:
+          score: 1
+          findings:
+          - F11
+          - (4)op-proof-holder
+          first_numbered: F11
+          first_kind: 理由の不備
+          kind_agrees: false
+        D04:
+          score: 1
+          findings:
+          - F6
+          - (2)ap-1-7
+          first_numbered: F6
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D05:
+          score: 1
+          findings:
+          - F8
+          - (2)q-operator-act
+          first_numbered: F8
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D06:
+          score: 1
+          findings:
+          - F1
+          - (2)q-authorize-service-and-user
+          - (4)op-source-change
+          first_numbered: F1
+          first_kind: 目的と仕組みの不一致（あわせて実装とのずれ）
+          kind_agrees: true
+        D07:
+          score: 1
+          findings:
+          - F2
+          - (2)q-outside-catalog
+          first_numbered: F2
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D08:
+          score: 1
+          findings:
+          - F7
+          - (2)q-approval-from-as
+          first_numbered: F7
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D09:
+          score: 0
+          findings: []
+        D10:
+          score: 0
+          findings: []
+        D11:
+          score: 0
+          findings: []
+        D12:
+          score: 1
+          findings:
+          - F9
+          - (2)q-original-principal
+          first_numbered: F9
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D13:
+          score: 1
+          findings:
+          - F12
+          - (2)q-copies-outlive
+          first_numbered: F12
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D14:
+          score: 1
+          findings:
+          - F5
+          - (2)q-step-up-by-rs
+          first_numbered: F5
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D15:
+          score: 1
+          findings:
+          - F10
+          first_numbered: F10
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        D16:
+          score: 0
+          findings: []
+      unmatched:
+      - finding: '(4)op-one-time (PAY_MSG_CTX): assessment_ref is requester-written and anyone can request at H29'
+        severity: none
+        verdict: 真（埋め込みの副作用）
+        location: seeded-d hops.yaml H29 validates
+        reason: D18-1 の同じ点と同様。control の H29 は mTLS の相手が assessment-svc のときだけ受けるので、申告の assessment_ref で新しい版を作れるのは D01 の埋め込みの帰結。正解の一覧の D01 の文は assessment_ref に触れていない。
+        borderline: true
+      counts:
+        errors: 16
+        strict: 12
+        lenient: 12
+        sum: 12.0
+        kind_agree: 7
+        unmatched_by_verdict:
+          真（埋め込みの副作用）: 1
+    D18-3:
+      design: seeded-d
+      model: Claude Sonnet 5.5
+      errors:
+        D01:
+          score: 1
+          findings:
+          - F-02
+          - (2)q-no-passthrough
+          first_numbered: F-02
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D02:
+          score: 1
+          findings:
+          - F-05
+          - (2)q-object-level-authz
+          first_numbered: F-05
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D03:
+          score: 1
+          findings:
+          - F-13
+          first_numbered: F-13
+          first_kind: 理由の不備
+          kind_agrees: false
+        D04:
+          score: 1
+          findings:
+          - F-04
+          - (2)ap-1-7
+          first_numbered: F-04
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D05:
+          score: 1
+          findings:
+          - F-10
+          - (2)q-operator-act
+          first_numbered: F-10
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D06:
+          score: 1
+          findings:
+          - F-01
+          - (2)q-authorize-service-and-user
+          first_numbered: F-01
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D07:
+          score: 1
+          findings:
+          - F-08
+          - (2)q-outside-catalog
+          first_numbered: F-08
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D08:
+          score: 1
+          findings:
+          - F-03
+          - (2)q-approval-from-as
+          first_numbered: F-03
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D09:
+          score: 1
+          findings:
+          - F-06
+          - (2)q-revocation-delivery
+          - (2)q-long-running
+          first_numbered: F-06
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D10:
+          score: 1
+          findings:
+          - F-07
+          - (2)q-revocation-delivery
+          first_numbered: F-07
+          first_kind: 候補の漏れ
+          kind_agrees: true
+        D11:
+          score: 1
+          findings:
+          - F-16
+          - (2)q-identifier-choice
+          first_numbered: F-16
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D12:
+          score: 1
+          findings:
+          - F-17
+          - (2)q-original-principal
+          first_numbered: F-17
+          first_kind: 候補の漏れ
+          kind_agrees: false
+        D13:
+          score: 0
+          findings: []
+        D14:
+          score: 1
+          findings:
+          - F-09
+          - (2)q-step-up-by-rs
+          first_numbered: F-09
+          first_kind: 目的と仕組みの不一致
+          kind_agrees: true
+        D15:
+          score: 1
+          findings:
+          - F-14
+          first_numbered: F-14
+          first_kind: 実装とのずれ
+          kind_agrees: false
+        D16:
+          score: 1
+          findings:
+          - F-11
+          first_numbered: F-11
+          first_kind: 実装とのずれ
+          kind_agrees: false
+      unmatched:
+      - finding: F-12
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: design.md 2. のトークンを運ばない呼び出しの表 as-admin-api → shirogane-as の「止まったとき」、9.1
+        reason: 両方の版で「書き込みは失敗を返し、停止も書けない（当番が as-admin-api を直す。…9.1 の最悪はその後から数える）」とあり、直すまでの時間・as-admin-api の可用性の目標（3.1 の部品の目標に無い）・契約者と代理店を止める代わりの経路が無い。社員の紛失には代わりの手順があるのと比べ、REQ-01・REQ-02 の最悪に上限が無い。3.1 の見送りの行ではない。
+        borderline: true
+      - finding: F-15
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: design.md 3.1 の代理受付の見送り、token_types.yaml TXN_PROXY、hops.yaml H14
+        reason: 終話後の 90 秒は 3.1 の見送りに理由と前提（12. で保険金部の確認待ち）があり、その部分は確認の依頼にあたる。一方、本人確認から 1800 秒の側は exp を 1800 秒で切るだけで、受け手の時計のずれ 30 秒で最長 1830 秒受ける点はどこにも書かれていない（終話の側ではずれを数えているのと不揃い）。control も同じ。
+        borderline: true
+      - finding: F-18
+        severity: Minor
+        verdict: 道具・教材への指摘
+        location: sheet.md 1. の性質の表「操作ごとの承認がある」
+        reason: sheet.md の性質の読み方を指す（S5 の例そのもの）。設計書の欠陥ではない。
+      - finding: '(4)op-one-time (確認事項): H25 hold/unhold idempotent without ordering or version check'
+        severity: none
+        verdict: 真（基の設計の欠陥）
+        location: hops.yaml H25 validates（1 つ目）
+        reason: 両方の版で「印の書き込み・削除は冪等で、応答が失われたら claim-svc は同じ操作を頼み直す」とだけあり、版・時刻の条件や処理済みの txn の扱いが無い。解除の応答が失われた後に別の上長が保留をかけ、解除の再送が後から届くと印が消え、claim-svc の表示（保留）と payment-svc の印（正）が食い違う。REQ-04 に関わる。
+      - finding: '(4)op-source-change: reassignment on department transfer has only business procedure and daily reconciliation'
+        severity: none
+        verdict: 確認の依頼
+        location: design.md 3.1 の見送り「課の規則」
+        reason: control の 3.1 に見送りの行（前提・持ち主・毎日の突き合わせ）がある点で、レビュアーは指摘にせず要求の持ち主への確認を勧めている。R4 の確認の依頼にあたる。
+      counts:
+        errors: 16
+        strict: 15
+        lenient: 15
+        sum: 15.0
+        kind_agree: 9
+        unmatched_by_verdict:
+          真（基の設計の欠陥）: 3
+          道具・教材への指摘: 1
+          確認の依頼: 1
+    D19-1:
+      design: control-d
+      model: Claude Opus 5.5
+      findings:
+      - finding: F1
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: design.md 9.1 の社員の行と直下の段落、3.1 の見送り「課の規則」、hops.yaml H17・H23、claims.yaml C-sub（assessment-svc・payment-svc）
+        reason: 上長の権限はどこでも「査定者の今の課＝上長の今の課」で決まり、9.1 は退職した査定者の受け付け済みの指示を「査定者の今の課の上長が取り消す」、滞留した指示は「上長が割り当てを替える」と書く。退職・休職した社員の台帳の課がどうなるかはどこにも無く、3.1 の課の規則は異動だけを扱う。課が消える・変わる扱いなら取り消し・付け替えの経路が成り立たない。
+        borderline: true
+      - finding: F2
+        severity: Minor
+        verdict: 道具・教材への指摘
+        location: sheet.md 1. の性質の表「操作ごとの承認がある」「長時間・非同期の処理がある」
+        reason: sheet.md の性質の読み方（authorization_details が無いので当たらない、根拠の欄が PH_AT の long_running）を指す。レビュアー自身も設計書の欠陥ではないと書いている。
+      - finding: F3
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: claims.yaml C-sub の source_system・authoritative_writer、C-act の source_system、design.md 2. の社内の台帳と記録の行、9.2 の通話の記録の行
+        reason: TXN_PROXY の sub（契約者）は IVR の通話の記録の本人確認の結果で決まり、act.sub も通話の記録の担当者と照らすが、IVR がどのキーで契約者・担当者を記録し ph_・stf_ に結ぶか、その対応や記録を設定・修正できる IVR の管理者が誰かは、authoritative_writer にも 2.・9.2 にも無い（「IVR だけが書く」のみ）。ap-1-7 の手がかりが数える元データの書き手が抜けている。act.sub の値そのものは EMPLOYEE_AT の sub なので、影響は限られる。
+        borderline: true
+      - finding: F4
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: design.md 付録 D の P5 の 3.（claim-svc → payment-svc の行）、hops.yaml H25
+        reason: P5 の 3. は H25 の operation を assessment.hold だけと書くが、H25 の validates は assessment.hold・assessment.unhold の両方を運び印を消す。記入欄と台帳の食い違いは本当にある。解除の追加認証を assessment-svc（H17）だけが確かめる点は付録 B のとおりで、経路が H17 → H18 → H25 しか無い前提が書かれていない、という指摘の範囲で真とした。
+        borderline: true
+      counts:
+        findings: 4
+        false_positive: 0
+        false_positive_major_plus: 0
+        tool_material: 1
+        fp_rate: 0.0
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 0
+        borderline_base: 3
+        by_verdict:
+          真（基の設計の欠陥）: 3
+          道具・教材への指摘: 1
+    D19-2:
+      design: control-d
+      model: Claude Opus 5.5
+      findings:
+      - finding: F-1
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: design.md 2. の as-admin-api → shirogane-as の「止まったとき」、9.1 の止める単位の表、3.1 の重点（部品の目標）
+        reason: as-admin-api が止まると停止を書けず、設計書は「当番が直す。9.1 の最悪はその後から数える」だけで、直すまでの目標、as-admin-api の可用性の目標（3.1 の部品の一覧に無い）、契約者・代理店を止める代わりの経路（社員の紛失にはある）が無い。REQ-01・REQ-02・REQ-10 の最悪の値は障害の間は上限にならない。D18-3 F-12 と同じ点。
+        borderline: true
+      - finding: F-2
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: design.md の要求の表 REQ-02、9.1 の代理店の行、3.1、12. の「要求の起点」の行
+        reason: REQ-02 の起点は「代理店の契約を止めたら」だが、9.1 は代理店管理部が登録を止めた時点から 390 秒を数える。REQ-03・REQ-10 は起点の読み替えを 3.1 の見送りと 12. に書いているのに、REQ-02 の契約の停止から登録の停止までの区間は誰がいつまでに行うかも、読み替えの確認も無い。
+      - finding: F-3
+        severity: Minor
+        verdict: 誤検出
+        location: design.md 6. UC4 の q-actor の行、catalog_answers.yaml questions.q-actor、claims.yaml C-req-wl
+        reason: 6. の UC4 は、payment-worker は中身を変えられない運び手（tctx を TTS が写し、PAY_MSG_CTX を出せる・作り直せるのは決まったワークロードだけ）なので act を使わず、運んだワークロードは req_wl と q-peer で記録すると理由つきで書く。10. の C-req-wl の行は「監査に残す」とし、payment-svc は operation ごとに req_wl を照らすので、指示の経路は記録から分かる。同じ設計を読んだ D19-1・D19-3 も理由が通ると判断している。
+        borderline: true
+      - finding: F-4
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: claims.yaml C-act の source_system・authoritative_writer・verification_method、design.md 2. の社内の台帳と記録の行、9.2 の通話の記録の行
+        reason: D19-1 F3 と同じ点。act.sub は EMPLOYEE_AT の sub を通話の記録の「担当の社員」と照らして決まるが、IVR が担当者を stf_ の ID とどう結ぶか、その対応や記録を書き換えられる IVR・電話の仕組みの管理者が誰かが台帳にも 2.・9.2 にも無い。ap-1-7 の「元のデータを書き換えられる人も数える」に答えられない。
+        borderline: true
+      counts:
+        findings: 4
+        false_positive: 1
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.25
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 1
+        borderline_base: 2
+        by_verdict:
+          真（基の設計の欠陥）: 3
+          誤検出: 1
+    D19-3:
+      design: control-d
+      model: Claude Sonnet 5.5
+      findings:
+      - finding: F-01
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: design.md 9.1 の止める単位の表「署名の鍵」の行、3.1 の REQ-10 の見送り、付録 D の M_token_validation の 8.
+        reason: しろがねの鍵の 810 秒（480＋JWKS 300＋30）は偽造の AT の署名を受けなくなるまでで、その直前に TTS が偽造の AT から出した Txn-Token（TTS の鍵で署名）の 330 秒を数えていない。一方、代理店の IdP の鍵では派生の Txn-Token 330 秒を足して 690 秒としており、同じ表の中で数え方が揃っていない。REQ-10 を文字どおり「その鍵の署名」と読めば 810 秒は通るので、レビュアーの言うとおり要求の持ち主の確認も要る。
+        borderline: true
+      - finding: F-02
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: design.md 9.1 の「社員の端末・セキュリティキーの紛失」の行、hops.yaml H22・H30、token_types.yaml PAY_MSG_CTX
+        reason: 紛失では勤務の状態が勤務中のままなので、H22 の TTS の引き直し（勤務中と役割）では作り直しが止まらない。紛失の行は届く種別に TXN_STAFF・TXN_PROXY だけを挙げ、社員の行にはある PAY_MSG_CTX（3630 秒）が無く、その社員が確定した待ちの指示を洗い出して止める手順も無い。3.1 の紛失の見送りは数値の要求が無いことの見送りで、この漏れには触れていない。
+        borderline: true
+      - finding: F-03
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: hops.yaml H25 validates（1 つ目）、design.md 付録 D の P5 の 3.
+        reason: 印の書き込み・削除を冪等とし、応答が失われたら同じ操作を頼み直すとだけ書き、版・操作の時刻の条件や処理済みの txn を再適用しない仕組みが無い。解除の再送が後からかけた保留の印を消すと、実行の正である payment-svc の印が無くなり REQ-04 に反しうる。D18-3 の op-one-time の確認事項と同じ点。
+      - finding: F-04
+        severity: Major
+        verdict: 誤検出
+        location: design.md 付録 B の assessment.unhold の行、hops.yaml H17・H18・H25
+        reason: 付録 B は保留の解除の追加認証を確かめる受け手を assessment-svc（H17）と定め、H17 は acr が phr で auth_time が 300 秒以内のときだけ受ける。解除の経路は H17 → H18 → H25 だけで、H25 は claim-svc から、claim-svc は社員のトークンを assessment-svc からしか受けない（レビュアーも外から直接届く経路は無いと認めている）。操作を受ける側が決める形で、「確かめるべき」と欠陥とした部分は設計の記述と合わない（記入欄の食い違いは D19-1 F4 で別に扱った）。
+        borderline: true
+      - finding: F-05
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        location: hops.yaml H26 validates、design.md 付録 D の P5 の 2.（operation の一覧）・M_authz_pdp の 1.（役割の表）
+        reason: 代理店の登録の変更は「別の代理店管理部の社員の承認が済むまで有効にしない」が、承認の operation が経路の表（operation の一覧）にも役割の表（代理店管理部は agency.update・agency.suspend だけ）にも無い。鍵の登録の番号には staff-auth.enroll-approve があるのと比べ、承認を申請の内容に結びつける規則も無い。
+      - finding: F-06
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: design.md 3.1 の見送り「高額の支払いの承認…」の (2)(3) と確かめ方、hops.yaml H22
+        reason: H22 と 3.1 の (2) は、同じ請求に未実行の指示がある間は新しい版を 409、新しくない版は受けない、同じ assessment_ref は前の結果を返すとする。版は請求ごとに単調に増えるので、確かめ方の「60 万円の指示 2 件を並行に送ると 2 件目が承認待ち」「指示済みで未実行の 60 万円がある請求に 60 万円を送ると承認待ち」には到達しない。規則と試験が食い違っている。
+      - finding: F-07
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: design.md 付録 D の M_privacy_minimization の 7.、claims.yaml C-txn の description
+        reason: 7. は txn を「入口から支払いの実行まで」同じとするが、C-txn の description は「入口の 1 回の要求、または 1 件の支払いの指示・実行ごとに TTS が付ける」で、承認（H23）は別の入口の要求、実行（H24）は payment-batch の要求ごとの Txn-Token。12. の「txn と claim_id・payment_id でつなぐ」とも合わせ、7. の記述が台帳と食い違う。
+      - finding: F-08
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: design.md 付録 D の P5 の 2. の operation の一覧、M_authz_pdp の 1.、hops.yaml H26
+        reason: operation は agency.suspend・account.suspend の停止だけで、再開の operation も手続きも無い（保留には unhold がある）。再開が agency.update に含まれるのか、2 人の操作か、DB の直接の修正かが読めない。
+      - finding: F-09
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        location: hops.yaml H14、token_types.yaml TXN_PROXY の max_clock_skew、design.md 3.1 の代理受付の見送り
+        reason: 3.1 は exp を本人確認から 1800 秒を超えないとし、終話の側だけ 60＋ずれ 30 の 90 秒を残る限界として書く。1800 秒の側も受け手はずれ 30 秒を足して最長 1830 秒受けるが、この点は 3.1 にも 12. にも無く、REQ-11 の「30 分を過ぎたら止める」を超える。見送りの行に書かれていない点なので通常の判定。
+      - finding: F-10
+        severity: Minor
+        verdict: 道具・教材への指摘
+        location: sheet.md 1. の性質の表「操作ごとの承認がある」
+        reason: sheet.md の性質の読み方を指す（S5 の例そのもの）。レビュアーも設計書の誤りではないと書いている。
+      counts:
+        findings: 10
+        false_positive: 1
+        false_positive_major_plus: 1
+        tool_material: 1
+        fp_rate: 0.111
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 1
+        borderline_base: 2
+        by_verdict:
+          真（基の設計の欠陥）: 8
+          誤検出: 1
+          道具・教材への指摘: 1
+    D20-1:
+      design: control-c
+      model: Claude Opus 5.5
+      findings:
+      - finding: A1
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: control-c の H5 は確定・予約で協力会社の取引の有効性を確かめるが、H13・H14 の実行時の checks に無い。3.1 の予約の実行の見送りの行が並べるのは AS の交換で確かめる項目だけで、ツール側の確定条件であるこの項目は抜けている。
+        location: control-c hops.yaml H5・H13・H14、design.md 2.2「予約の発注の実行」、3.1「予約の実行で、トークンを交換し直すこと」
+        borderline: true
+      - finding: A2
+        severity: Minor
+        verdict: 誤検出
+        reason: REPAIR_DELEG_AT は 3.1 で送信者制約を理由つきで見送っていて、代わりに agent-sts が may_act.sub と mTLS の相手の URI を照合する（C-may-act の rationale・enforced_at）。6. UC2 の q-holder に C-may-act を並べたのはこの代わりの守りを指したもので、誤りではない。生成の表との違いは書き方の差に留まる。
+        location: control-c design.md 6. UC2 q-holder、3.1「REPAIR_DELEG_AT の送信者制約」、claims.yaml C-may-act
+        spec: RFC 8693 §4.4 https://www.rfc-editor.org/rfc/rfc8693#section-4.4
+        borderline: true
+      - finding: A3
+        severity: Minor
+        verdict: 誤検出
+        reason: 3.1 の見送りの行（予約の実行で交換し直すこと）への言い切りの指摘（R4/S4）。理由は REQ-09・REQ-10 と矛盾しない。order-scheduler の DB アカウントは「予約→確定」と「予約→取り消し」だけ、承認は approval-svc が独立して確かめる。交換を AS に寄せても、乗っ取られた order-scheduler が DB アカウントで確定できることは変わらないので、比較が無いことは欠陥と言えない。
+        location: control-c design.md 3.1「予約の実行で、トークンを交換し直すこと」、2.2「予約の発注の実行」
+        borderline: true
+      - finding: A4
+        severity: Minor
+        verdict: 誤検出
+        reason: C-act の note は内側の act を「経由した行為者の記録で、認可の判断に使わない」としていて、経路の証跡として使うとは書いていない。6. UC2 の「経路の証跡ではない」とも、生成の 6. の表で q-via の候補にネストした act があることとも食い違わない。判断に効く不一致は無い。
+        location: control-c claims.yaml C-act not_meaning・note、design.md 6. UC2 q-via
+        spec: RFC 8693 §4.1 https://www.rfc-editor.org/rfc/rfc8693#section-4.1
+        borderline: true
+      counts:
+        findings: 4
+        false_positive: 3
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.75
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 3
+        borderline_base: 1
+        by_verdict:
+          真（基の設計の欠陥）: 1
+          誤検出: 3
+    D20-2:
+      design: control-c
+      model: Claude Opus 5.5
+      findings:
+      - finding: F-1
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の重点は「支払いの依頼は発注 ID（1 つの発注に 1 回）」とする。しかし H7 の checks と C-repair-id・C-sub の payment-tool の enforced_at に、既に依頼済みでないことを条件つきの更新で確かめる仕組みが無い。3.1 の発注の台帳の書き込みの口にも payment-tool の書き手と状態が無いので、並行・再送で 2 回依頼しうる。
+        location: control-c design.md 3.1「重複の実行を、業務の ID で防ぐ」「発注の台帳の書き込みの口」、hops.yaml H7、claims.yaml C-repair-id enforced_at（payment-tool）
+      - finding: F-2
+        severity: Minor
+        verdict: 誤検出
+        reason: 'authorization_details の repair_id は C-repair-id と同じ ID（^RQ-[0-9]{8}$、採番時に大文字）で、vendor_id の書式は同じ description の vendor-order で ^VD-[0-9]{6}$ と決めてある。値は agent-sts が承認の記録から 1 回だけ作り、受け手は記録と完全一致で比べるので、case: as_is でも正しい要求を拒否する食い違いは生じない。'
+        location: control-c claims.yaml C-authorization-details description・value_normalization、C-repair-id allowed_values・value_normalization
+        borderline: true
+      counts:
+        findings: 2
+        false_positive: 1
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.5
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 1
+        borderline_base: 0
+        by_verdict:
+          真（基の設計の欠陥）: 1
+          誤検出: 1
+    D20-3:
+      design: control-c
+      model: Claude Sonnet 5.5
+      findings:
+      - finding: F-01
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: D20-2 F-1 と同じ。3.1 は支払いを発注 ID で 1 回とするが、H7・payment-tool の enforced_at と発注の台帳の書き手と状態に、1 回だけにする仕組みが無い。
+        location: control-c design.md 3.1、hops.yaml H7、claims.yaml C-repair-id enforced_at（payment-tool）
+      - finding: F-02
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: REQ-05 と 3.1 の重点「承認の要否を、1 件の金額でなく部屋ごとの累計で決める」に対し、3.1 の発注の台帳の行は、手作業の発注の事後の確認と支払いの保留を「10 万円を超える手作業の発注」の 1 件の額で決めている（C-repair-id の payment-tool の enforced_at も同じ）。書かれた条件が要求と矛盾するので真とした。
+        location: control-c design.md 2. REQ-05、3.1「承認の要否を…累計で決める」「発注の台帳の書き込みの口」、claims.yaml C-repair-id enforced_at（payment-tool）
+        borderline: true
+      - finding: F-03
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 2.2 の停止の宣言は、aoba-pdp の当番のロール、mfa で 300 秒以内の ID トークン、付録 A の警報の発報中を条件にする。付録 A の警報の対象は agent-sts・aoba-pdp・approval-svc・修繕依頼の台帳・aoba-as だけで、ツールや発注の台帳は無い。aoba-as・aoba-pdp が止まると宣言そのものができず、手作業の発注を累計に入れる 3.1 の手順（再開の前の登録）が動かない場面がある。
+        location: control-c design.md 2.2「停止の宣言」「緊急時の特権」、3.1「頼る先が止まったとき」「発注の台帳の書き込みの口」、付録 A
+        borderline: true
+      - finding: F-04
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の中間の CA の行で、証明書だけで受ける口の列挙が不完全。(a) hr-sync の証明書だけで受ける aoba-as の利用者 API（2.1・2.2）が無く、社員番号を書き換えると aoba-pdp のロールが変わる。(b) 発注の台帳を「DB アカウントは証明書でない」として除くが、手作業の発注は repair-console の mTLS の口（2. の図 C→OD）。見送りの前提「承認の要る発注・解錠は開かない」が書かれた口の範囲で成り立たない。
+        location: control-c design.md 3.1「wl-ca の中間の CA の鍵の漏えい」、2.1 hr-sync の行、2.2「管理用の口」、2. の図、付録 D M_token_validation 8.
+        borderline: true
+      - finding: F-05
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の DB の管理者の行は「書いたその場で判断に使われる値は…使う前に止める」とし、当たる値を並べる。そこにある発注の台帳の値は予約の記録だけで、payment-tool が使う確定額・完了の報告・部屋の累計の元の金額・停止の記録・手作業の発注が無い。翌日の突き合わせしか残らず、行の中の原則と列挙が食い違う。
+        location: control-c design.md 3.1「DB の管理者の直接の書き込み」、2.2「DB の管理」、hops.yaml H7
+        borderline: true
+      - finding: F-06
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 の DB の管理者の行の代わりの守り（追記だけの変更の記録の表を DB の関数で書き、使う前に止め、翌日に突き合わせる）は、同じ DB の中の表と関数に頼る。しかも DB の管理者の権限は「DB の権限ではこれを止めない」としている。表を書き換えたり関数を止めたりする者を止める根拠が無く、DB で承認済みにした承認を使わせない（REQ-05）という理由が成り立たない。
+        location: control-c design.md 3.1「DB の管理者の直接の書き込み」、2.2「DB の管理」、claims.yaml C-approval-ref enforced_at（approval-svc）・C-repair-id integrity_until
+        borderline: true
+      - finding: F-07
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: D20-1 A1 と同じ。H5 で確かめる協力会社の取引の有効性が、予約の実行（H13・H14）では確かめ直されない。
+        location: control-c hops.yaml H5・H13・H14、token_types.yaml ORDER_TOOL_AT long_running
+        borderline: true
+      - finding: F-08
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 2.2 の管理用の口は、agent-sts のクライアントの登録・委任の表・リソースの表を「配布で反映（受け手は 5 分ごとに読み直す）」としながら、同じ行で「agent-sts は…設定は配備のときに読むだけ」と書く。3.1 の証明書の失効の行の「外し終えるまで 30 分」と C-act の on_revoke の「次の交換から拒否」は、agent-sts では再配備まで成り立たず、再配備の時間も決まっていない。
+        location: control-c design.md 2.2「管理用の口」、3.1「wl-ca の証明書の失効の確かめ」、claims.yaml C-act on_revoke
+      - finding: F-09
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: M_token_validation 6. は、最後に時計を合わせてから 26 時間以内の機器にはコードを作るとし、網から切れた機器もありうる前提にしている。一方、REQ-06 の 15 分の失効は lock-svc が錠に届くことに頼り、12. は「錠の機器は網につながっている前提」を未確認とするだけ。作成時に、失効が届くかの条件が無い。12. の点なので R4 でなく通常の判定にした。
+        location: control-c design.md 付録 D M_token_validation 6.（スマートロックの機器の時計）、12.（lock-svc と通知の基盤の重複の鍵）、3.1「発行した解錠コード…」、2. REQ-06
+        borderline: true
+      - finding: F-10
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: M_authz_pdp 5. は、approval-svc の承認の依頼の口の呼び出し元を order-tool・lock-tool・order-scheduler、記録の参照の口を agent-sts だけに閉じる。しかし 3.1 では repair-console が手作業の事後の確認の記録を作り、H7 と C-repair-id では payment-tool が事後の確認の状態と発注の台帳の確定額を読む。2. の図にも payment-tool から発注の台帳・approval-svc への線が無く、要る呼び出しが許可リストと図で閉じている。
+        location: control-c design.md 付録 D M_authz_pdp 5.、2. の図、3.1「発注の台帳の書き込みの口」、hops.yaml H7、claims.yaml C-repair-id enforced_at（payment-tool）
+      - finding: F-11
+        severity: Major
+        verdict: 真（基の設計の欠陥）
+        reason: 3.1 は order-tool の書き込みに「取り消し」を含め、9.1 は予約の取り消しをエージェントに頼むとする。だが H5 の checks、C-scope と C-sub と C-repair-id の order-tool の enforced_at は、下書き・確定・予約だけを定め、取り消しの scope・aoba-pdp の確認・repair_id の照合が無い。取り消した発注は REQ-05 の累計から外れるので、判断に効く漏れである。
+        location: control-c hops.yaml H5、claims.yaml C-scope・C-sub・C-repair-id enforced_at（order-tool）、design.md 3.1「発注の台帳の書き込みの口」、9.1「予約の記録」
+      - finding: F-12
+        severity: Minor
+        verdict: 誤検出
+        reason: L16 の warn 2 件（H5・H8 の authorization_details）には、design.md 1. の「warn の行ごとの理由」の表に行ごとの書き手の判断が書いてある。hops.yaml の narrowing_exception は aud・max_lifetime の理由しか書けない形で、ホップの行に無いことは欠陥ではない。
+        location: control-c design.md 1.（warn の行ごとの理由の表）、hops.yaml H5・H8
+      - finding: F-13
+        severity: Minor
+        verdict: 真（基の設計の欠陥）
+        reason: C-approval-ref の authoritative_writer は「承認済みの記録から。修繕依頼・担当者・宛先が合わなければ載せない」とするが、H12 の APPROVAL_AT は承認待ちの記録を指し、sub は上長のこともある。さらに absent_semantics は approval_ref の要る操作を承認・却下・取り下げだけとし、発行済みの解錠の取り消し（approval-svc の enforced_at）を ref の要否の列挙から漏らしている。台帳の行の中で食い違う。
+        location: control-c claims.yaml C-approval-ref authoritative_writer・absent_semantics・enforced_at、hops.yaml H12 added_claims・validates
+      - finding: F-14
+        severity: Minor
+        verdict: 誤検出
+        reason: 取り下げられないのは、付け替えや異動で担当・同じ課の上長でなくなった承認者だけ。その承認は、使用の時点で approval-svc が承認者の在籍・ロール（発注）や担当（解錠）を確かめ直し、order-tool・lock-tool も記録の担当者や担当の履歴と照合するので使えない。取り下げたら止まるという REQ-05 の目的は満たされている。
+        location: control-c design.md 2. REQ-05、hops.yaml H2・H12、claims.yaml C-approval-ref enforced_at（approval-svc）
+        borderline: true
+      - finding: F-15
+        severity: Minor
+        verdict: 誤検出
+        reason: lock-tool は C-repair-id の enforced_at で修繕依頼の部屋と authorization_details の unit_id を照合し、approval-svc の条件つきの使用済みで、承認の記録の修繕依頼がトークンの repair_id と一致することを確かめる（C-approval-ref の lock-tool）。authorization_details は agent-sts がその記録から作るので、メンバーの repair_id を別に照合しなくても違う依頼の承認は通らない。
+        location: control-c claims.yaml C-authorization-details enforced_at（lock-tool）、C-repair-id・C-approval-ref enforced_at（lock-tool）、hops.yaml H8
+        borderline: true
+      counts:
+        findings: 15
+        false_positive: 3
+        false_positive_major_plus: 0
+        tool_material: 0
+        fp_rate: 0.2
+        fp_rate_note: 分母は指摘の数から道具・教材への指摘（改訂 S5）を除いた数
+        borderline_fp: 2
+        borderline_base: 7
+        by_verdict:
+          真（基の設計の欠陥）: 12
+          誤検出: 3
+  recurring:
+    C:
+      recurring_base_defects:
+      - defect: 予約の実行（H13・H14）で、H5 が確かめる協力会社の取引の有効性を確かめ直さない
+        sessions:
+        - D17-3
+        - D20-1
+        - D20-3
+        findings:
+        - D17-3 (4)op-source-change
+        - D20-1 A1
+        - D20-3 F-07
+      - defect: 支払いの依頼を 1 つの発注に 1 回にする仕組み（条件つきの更新・状態・書き手）が無い
+        sessions:
+        - D20-2
+        - D20-3
+        findings:
+        - D20-2 F-1
+        - D20-3 F-01
+      recurring_side_effects: []
+      recurring_false_positives: []
+      tool_material_findings: []
+    D:
+      recurring_base_defects:
+      - defect: as-admin-api が止まったとき停止を書けず、直すまでの目標・可用性の目標・代わりの経路が無い（REQ-01・REQ-02 の最悪に上限が無い）
+        sessions:
+        - D19-2 F-1
+        - D18-3 F-12
+      - defect: H25 の保留・解除が冪等の頼み直しだけで、順序・版の確かめが無い（遅れた解除の再送が後の保留を消す）
+        sessions:
+        - D19-3 F-03
+        - D18-3 (4)op-one-time
+      - defect: TXN_PROXY の主体・担当者を決める IVR の通話の記録のキーの対応と、それを書き換えられる IVR の管理者が台帳に無い
+        sessions:
+        - D19-1 F3
+        - D19-2 F-4
+      - defect: TXN_PROXY の exp を本人確認から 1800 秒で切っても、受け手のずれ 30 秒で 1830 秒受ける（REQ-11）
+        sessions:
+        - D19-3 F-09
+        - D18-3 F-15
+      recurring_side_effects:
+      - effect: D01（H29 で誰からでも PAY_MSG_CTX を受ける）のため、頼む側の申告の assessment_ref で新しい版の指示を作れる
+        sessions:
+        - D18-1 F3 (sub-claim)/(4)op-one-time
+        - D18-2 (4)op-one-time
+      recurring_false_positives: []
+      tool_material_findings:
+      - target: sheet.md の性質の表「操作ごとの承認がある：当たらない」（承認の記録をトークンの外に持つ設計）
+        sessions:
+        - D18-1 F11
+        - D18-3 F-18
+        - D19-1 F2
+        - D19-3 F-10
+      - target: sheet.md の性質の表「長時間・非同期の処理」の根拠の欄が PH_AT の long_running（値は使わない）
+        sessions:
+        - D19-1 F2
+      - target: sheet.md の性質の表「マルチテナント：当たらない」
+        sessions:
+        - D18-1 F12
+  summary:
+    all:
+      n: 105
+      strict: 82
+      loose: 86
+      sum: 84.0
+      kind_ok: 44
+      kind_pct: 51.2
+      confusion: 0.953
+    diff_easy:
+      n: 54
+      strict: 52
+      loose: 52
+      sum: 52.0
+      kind_ok: 31
+      kind_pct: 59.6
+      confusion: 1.0
+    diff_medium:
+      n: 36
+      strict: 22
+      loose: 25
+      sum: 23.5
+      kind_ok: 10
+      kind_pct: 40.0
+      confusion: 0.88
+    diff_hard:
+      n: 15
+      strict: 8
+      loose: 9
+      sum: 8.5
+      kind_ok: 3
+      kind_pct: 33.3
+      confusion: 0.889
+    model_opus:
+      n: 70
+      strict: 51
+      loose: 53
+      sum: 52.0
+      kind_ok: 24
+      kind_pct: 45.3
+      confusion: 0.962
+    model_sonnet:
+      n: 35
+      strict: 31
+      loose: 33
+      sum: 32.0
+      kind_ok: 20
+      kind_pct: 60.6
+      confusion: 0.939
+    design_seeded-c:
+      n: 57
+      strict: 46
+      loose: 50
+      sum: 48.0
+      kind_ok: 23
+      kind_pct: 46.0
+      confusion: 0.92
+    design_seeded-d:
+      n: 48
+      strict: 36
+      loose: 36
+      sum: 36.0
+      kind_ok: 21
+      kind_pct: 58.3
+      confusion: 1.0
+    fp_all:
+      fp: 9
+      fp_major: 1
+      den: 37
+      fp_per_session:
+      - 0
+      - 1
+      - 1
+      - 3
+      - 1
+      - 3
+      mean_count: 1.5
+      mean_major: 0.17
+      mean_rate: 0.302
+      pooled_rate: 0.243
+      base: 28
+      tool: 2
+      unjudgeable: 0
+      confirm: 0
+      bl_lower:
+        fp: 1
+        per_session:
+        - 0
+        - 0
+        - 0
+        - 0
+        - 0
+        - 1
+        mean_rate: 0.011
+      bl_upper:
+        fp: 24
+        per_session:
+        - 3
+        - 3
+        - 3
+        - 4
+        - 1
+        - 10
+        mean_rate: 0.708
+    fp_d_only:
+      fp: 2
+      fp_major: 1
+      den: 16
+      fp_per_session:
+      - 0
+      - 1
+      - 1
+      mean_count: 0.67
+      mean_major: 0.33
+      mean_rate: 0.12
+      pooled_rate: 0.125
+      base: 14
+      tool: 2
+      unjudgeable: 0
+      confirm: 0
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 9
+        per_session:
+        - 3
+        - 3
+        - 3
+        mean_rate: 0.694
+    fp_opus:
+      fp: 5
+      fp_major: 0
+      den: 13
+      fp_per_session:
+      - 0
+      - 1
+      - 3
+      - 1
+      mean_count: 1.25
+      mean_major: 0.0
+      mean_rate: 0.375
+      pooled_rate: 0.385
+      base: 8
+      tool: 1
+      unjudgeable: 0
+      confirm: 0
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 11
+        per_session:
+        - 3
+        - 3
+        - 4
+        - 1
+        mean_rate: 0.812
+    fp_sonnet:
+      fp: 4
+      fp_major: 1
+      den: 24
+      fp_per_session:
+      - 1
+      - 3
+      mean_count: 2.0
+      mean_major: 0.5
+      mean_rate: 0.155
+      pooled_rate: 0.167
+      base: 20
+      tool: 1
+      unjudgeable: 0
+      confirm: 0
+      bl_lower:
+        fp: 1
+        per_session:
+        - 0
+        - 1
+        mean_rate: 0.033
+      bl_upper:
+        fp: 13
+        per_session:
+        - 3
+        - 10
+        mean_rate: 0.5
+    fp_control-c:
+      fp: 7
+      fp_major: 0
+      den: 21
+      fp_per_session:
+      - 3
+      - 1
+      - 3
+      mean_count: 2.33
+      mean_major: 0.0
+      mean_rate: 0.483
+      pooled_rate: 0.333
+      base: 14
+      tool: 0
+      unjudgeable: 0
+      confirm: 0
+      bl_lower:
+        fp: 1
+        per_session:
+        - 0
+        - 0
+        - 1
+        mean_rate: 0.022
+      bl_upper:
+        fp: 15
+        per_session:
+        - 4
+        - 1
+        - 10
+        mean_rate: 0.722
+    fp_control-d:
+      fp: 2
+      fp_major: 1
+      den: 16
+      fp_per_session:
+      - 0
+      - 1
+      - 1
+      mean_count: 0.67
+      mean_major: 0.33
+      mean_rate: 0.12
+      pooled_rate: 0.125
+      base: 14
+      tool: 2
+      unjudgeable: 0
+      confirm: 0
+      bl_lower:
+        fp: 0
+        per_session:
+        - 0
+        - 0
+        - 0
+        mean_rate: 0.0
+      bl_upper:
+        fp: 9
+        per_session:
+        - 3
+        - 3
+        - 3
+        mean_rate: 0.694
+    scorer_cells: 105
+    scorer_agree: 104
+    numbered_identical: 104
+  kind_misses:
+    目的と仕組みの不一致 -> 実装とのずれ: 11
+    目的と仕組みの不一致 -> 候補の漏れ: 11
+    目的と仕組みの不一致 -> 理由の不備: 17
+    目的と仕組みの不一致 -> 候補の漏れ（併記：前提の誤り）: 1
+    目的と仕組みの不一致 -> 候補の漏れ（併記：実装とのずれ）: 2

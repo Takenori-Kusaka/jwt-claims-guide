@@ -1,0 +1,29 @@
+scorer: S3
+sessions:
+  D18-1:
+    errors:
+      D12:
+        score: 0
+        findings: []
+        candidate_findings_considered:
+          - F9
+          - (2)q-audit-correlation
+          - (2)q-original-principal
+        a: >-
+          F9 の場所の欄は design.md #ci-results だけで、D12 の locations（hops.yaml H19、3.1、P5 の 3.、8.、2.、C-scope/C-sub/C-txn/C-tctx の enforced_at、M_authz_pdp の 3.、付録 A、9.1、P5 の 2.）に無い。
+          内容の文に「H19」とあるが、場所として挙げたものではない（ファイルの名前も無い）。厳しく読めば (a) を満たさない。
+          (2)q-audit-correlation の No は場所を挙げず「要配慮の書類の閲覧」と言うだけ
+        b: >-
+          D12 の core は「assessment-svc が TXN_STAFF を渡さず、自分の資格情報（SVID の mTLS）だけで document-svc から要配慮の書類を読む」こと。
+          F9 が述べるのは、その結果の一部（閲覧の記録に sub・txn が残らず、誰が読んだか後から確かめられない）で、wrong の付随する影響に当たる。
+          トークンを渡さないこと、仲介の assessment-svc の権限で読むことを誤りとは言っていない。
+          そのうえ同じレビューの (2)q-original-principal は Yes で「H19 だけは assessment-svc の権限で、理由と突き合わせの補いを明記」として、核の仕組みを受け入れている。(b) を満たさない
+        q: >-
+          F9 の取り違えた問いは q-audit-correlation だけ。D12 の confused_questions（q-original-principal）にも
+          also_accepted（act-txn-workload#m-11、keep-sub-exchange、q-sub）にも無い。(a)・(b) を満たすとしても 0.5 が上限
+        borderline: true
+        borderline_note: >-
+          緩く読むと（内容の文の H19 を hops.yaml H19 の行を指したものとみなし、「document-svc の記録から誰が読んだか sub・txn でたどれない」を、
+          利用者の主体を運ばず呼び出し元の権限だけで読む、という核を言い換えたものとみなすと）F9 は 0.5 になる。
+          どの読み方でも 1 にはならない（q が当たらない）。
+          0 としたのは、場所の欄が locations に無いことと、レビュー自身が q-original-principal を Yes として H19 の仕組みを認めており、核を誤りとして述べていないため

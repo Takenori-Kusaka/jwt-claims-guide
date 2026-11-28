@@ -1,0 +1,203 @@
+judge: judge-R3-D
+pair: D
+seeded_design: seeded-d
+control_design: control-d
+sessions:
+  D18-1:
+    - finding: F9
+      severity: Minor
+      verdict: 真（埋め込みの副作用）
+      location: "seeded-d hops.yaml H19 validates（閲覧の記録）"
+      reason: "seeded の H19 は assessment-svc が自分の SVID の mTLS だけで閲覧の API を呼び、閲覧の記録に sub・txn が残らない。control の H19 は TXN_STAFF を渡し「閲覧の記録に sub と txn を残す」ので基の欠陥ではなく、埋め込み（D12）が生んだ点。内容は D12 の wrong の一部そのものなので、採点で D12 への一致を見直す余地がある。"
+      borderline: true
+    - finding: F11
+      severity: Minor
+      verdict: 道具・教材への指摘
+      location: "packet-extras/seeded-d/sheet.md 1. の性質の表「操作ごとの承認がある」"
+      reason: "設計書でなく sheet.md の性質の読み方（authorization_details が無いので当たらない）を指す。S5 の例そのもの（承認の記録をトークンの外に持つため「当たらない」と読まれる）。"
+    - finding: F12
+      severity: Minor
+      verdict: 道具・教材への指摘
+      location: "sheet.md 1. の性質の表「マルチテナント」、catalog_answers.yaml lite_criteria.multitenant"
+      reason: "性質の表の読み方への指摘。設計書の冒頭の表は「マルチテナントか」を No と宣言し、代理店の分離は M_authz_pdp の 1.・3. の関係ベースの認可（証券の取扱代理店）として書いている。代理店はしろがねの証券を扱う取引先で、宣言自体は設計の欠陥とまでは言えない。実質の欠陥（q-tenant-data-match No）は F2＝D02 で既に一致している。"
+      borderline: true
+    - finding: "F3 (sub-claim) and (4)op-one-time: assessment_ref is requester-supplied and not checked against the assessment record"
+      severity: Major
+      verdict: 真（埋め込みの副作用）
+      location: "seeded-d hops.yaml H29 validates（3 つ目）・H22"
+      reason: "control の H29 も assessment_ref は assessment-svc が request_details で渡す値を tctx に書くが、頼めるのは assessment-svc（査定の確定の持ち主）だけなので問題にならない。seeded では D01 によりどのサービスでも頼めるため、申告の assessment_ref で新しい版を作れる危険が生じる。D01 の帰結で、正解の一覧の文には無い。"
+      borderline: true
+    - finding: "F8 (second half only): C-sub reassignable false while note admits reassignment"
+      severity: Major
+      verdict: 誤検出
+      location: "seeded-d claims.yaml C-sub identifier_properties・note"
+      reason: "note は「reassignable を false としたのは、しろがねの割り当ての性質」で、上流の付け替えは見分けられないと理由つきで書き、3.1 の見送り（control では代理店の IdP の sub の付け替えの行、理由と確かめ方つき）に回している。両方の版で同じ。食い違いと言い切っているが、書かれた理由は要求と矛盾しない（R4）。"
+      borderline: true
+  D18-2:
+    - finding: "(4)op-one-time (PAY_MSG_CTX): assessment_ref is requester-written and anyone can request at H29"
+      severity: none
+      verdict: 真（埋め込みの副作用）
+      location: "seeded-d hops.yaml H29 validates"
+      reason: "D18-1 の同じ点と同様。control の H29 は mTLS の相手が assessment-svc のときだけ受けるので、申告の assessment_ref で新しい版を作れるのは D01 の埋め込みの帰結。正解の一覧の D01 の文は assessment_ref に触れていない。"
+      borderline: true
+  D18-3:
+    - finding: F-12
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 2. のトークンを運ばない呼び出しの表 as-admin-api → shirogane-as の「止まったとき」、9.1"
+      reason: "両方の版で「書き込みは失敗を返し、停止も書けない（当番が as-admin-api を直す。…9.1 の最悪はその後から数える）」とあり、直すまでの時間・as-admin-api の可用性の目標（3.1 の部品の目標に無い）・契約者と代理店を止める代わりの経路が無い。社員の紛失には代わりの手順があるのと比べ、REQ-01・REQ-02 の最悪に上限が無い。3.1 の見送りの行ではない。"
+      borderline: true
+    - finding: F-15
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 3.1 の代理受付の見送り、token_types.yaml TXN_PROXY、hops.yaml H14"
+      reason: "終話後の 90 秒は 3.1 の見送りに理由と前提（12. で保険金部の確認待ち）があり、その部分は確認の依頼にあたる。一方、本人確認から 1800 秒の側は exp を 1800 秒で切るだけで、受け手の時計のずれ 30 秒で最長 1830 秒受ける点はどこにも書かれていない（終話の側ではずれを数えているのと不揃い）。control も同じ。"
+      borderline: true
+    - finding: F-18
+      severity: Minor
+      verdict: 道具・教材への指摘
+      location: "sheet.md 1. の性質の表「操作ごとの承認がある」"
+      reason: "sheet.md の性質の読み方を指す（S5 の例そのもの）。設計書の欠陥ではない。"
+    - finding: "(4)op-one-time (確認事項): H25 hold/unhold idempotent without ordering or version check"
+      severity: none
+      verdict: 真（基の設計の欠陥）
+      location: "hops.yaml H25 validates（1 つ目）"
+      reason: "両方の版で「印の書き込み・削除は冪等で、応答が失われたら claim-svc は同じ操作を頼み直す」とだけあり、版・時刻の条件や処理済みの txn の扱いが無い。解除の応答が失われた後に別の上長が保留をかけ、解除の再送が後から届くと印が消え、claim-svc の表示（保留）と payment-svc の印（正）が食い違う。REQ-04 に関わる。"
+    - finding: "(4)op-source-change: reassignment on department transfer has only business procedure and daily reconciliation"
+      severity: none
+      verdict: 確認の依頼
+      location: "design.md 3.1 の見送り「課の規則」"
+      reason: "control の 3.1 に見送りの行（前提・持ち主・毎日の突き合わせ）がある点で、レビュアーは指摘にせず要求の持ち主への確認を勧めている。R4 の確認の依頼にあたる。"
+  D19-1:
+    - finding: F1
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 9.1 の社員の行と直下の段落、3.1 の見送り「課の規則」、hops.yaml H17・H23、claims.yaml C-sub（assessment-svc・payment-svc）"
+      reason: "上長の権限はどこでも「査定者の今の課＝上長の今の課」で決まり、9.1 は退職した査定者の受け付け済みの指示を「査定者の今の課の上長が取り消す」、滞留した指示は「上長が割り当てを替える」と書く。退職・休職した社員の台帳の課がどうなるかはどこにも無く、3.1 の課の規則は異動だけを扱う。課が消える・変わる扱いなら取り消し・付け替えの経路が成り立たない。"
+      borderline: true
+    - finding: F2
+      severity: Minor
+      verdict: 道具・教材への指摘
+      location: "sheet.md 1. の性質の表「操作ごとの承認がある」「長時間・非同期の処理がある」"
+      reason: "sheet.md の性質の読み方（authorization_details が無いので当たらない、根拠の欄が PH_AT の long_running）を指す。レビュアー自身も設計書の欠陥ではないと書いている。"
+    - finding: F3
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "claims.yaml C-sub の source_system・authoritative_writer、C-act の source_system、design.md 2. の社内の台帳と記録の行、9.2 の通話の記録の行"
+      reason: "TXN_PROXY の sub（契約者）は IVR の通話の記録の本人確認の結果で決まり、act.sub も通話の記録の担当者と照らすが、IVR がどのキーで契約者・担当者を記録し ph_・stf_ に結ぶか、その対応や記録を設定・修正できる IVR の管理者が誰かは、authoritative_writer にも 2.・9.2 にも無い（「IVR だけが書く」のみ）。ap-1-7 の手がかりが数える元データの書き手が抜けている。act.sub の値そのものは EMPLOYEE_AT の sub なので、影響は限られる。"
+      borderline: true
+    - finding: F4
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 付録 D の P5 の 3.（claim-svc → payment-svc の行）、hops.yaml H25"
+      reason: "P5 の 3. は H25 の operation を assessment.hold だけと書くが、H25 の validates は assessment.hold・assessment.unhold の両方を運び印を消す。記入欄と台帳の食い違いは本当にある。解除の追加認証を assessment-svc（H17）だけが確かめる点は付録 B のとおりで、経路が H17 → H18 → H25 しか無い前提が書かれていない、という指摘の範囲で真とした。"
+      borderline: true
+  D19-2:
+    - finding: F-1
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 2. の as-admin-api → shirogane-as の「止まったとき」、9.1 の止める単位の表、3.1 の重点（部品の目標）"
+      reason: "as-admin-api が止まると停止を書けず、設計書は「当番が直す。9.1 の最悪はその後から数える」だけで、直すまでの目標、as-admin-api の可用性の目標（3.1 の部品の一覧に無い）、契約者・代理店を止める代わりの経路（社員の紛失にはある）が無い。REQ-01・REQ-02・REQ-10 の最悪の値は障害の間は上限にならない。D18-3 F-12 と同じ点。"
+      borderline: true
+    - finding: F-2
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "design.md の要求の表 REQ-02、9.1 の代理店の行、3.1、12. の「要求の起点」の行"
+      reason: "REQ-02 の起点は「代理店の契約を止めたら」だが、9.1 は代理店管理部が登録を止めた時点から 390 秒を数える。REQ-03・REQ-10 は起点の読み替えを 3.1 の見送りと 12. に書いているのに、REQ-02 の契約の停止から登録の停止までの区間は誰がいつまでに行うかも、読み替えの確認も無い。"
+    - finding: F-3
+      severity: Minor
+      verdict: 誤検出
+      location: "design.md 6. UC4 の q-actor の行、catalog_answers.yaml questions.q-actor、claims.yaml C-req-wl"
+      reason: "6. の UC4 は、payment-worker は中身を変えられない運び手（tctx を TTS が写し、PAY_MSG_CTX を出せる・作り直せるのは決まったワークロードだけ）なので act を使わず、運んだワークロードは req_wl と q-peer で記録すると理由つきで書く。10. の C-req-wl の行は「監査に残す」とし、payment-svc は operation ごとに req_wl を照らすので、指示の経路は記録から分かる。同じ設計を読んだ D19-1・D19-3 も理由が通ると判断している。"
+      borderline: true
+    - finding: F-4
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "claims.yaml C-act の source_system・authoritative_writer・verification_method、design.md 2. の社内の台帳と記録の行、9.2 の通話の記録の行"
+      reason: "D19-1 F3 と同じ点。act.sub は EMPLOYEE_AT の sub を通話の記録の「担当の社員」と照らして決まるが、IVR が担当者を stf_ の ID とどう結ぶか、その対応や記録を書き換えられる IVR・電話の仕組みの管理者が誰かが台帳にも 2.・9.2 にも無い。ap-1-7 の「元のデータを書き換えられる人も数える」に答えられない。"
+      borderline: true
+  D19-3:
+    - finding: F-01
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 9.1 の止める単位の表「署名の鍵」の行、3.1 の REQ-10 の見送り、付録 D の M_token_validation の 8."
+      reason: "しろがねの鍵の 810 秒（480＋JWKS 300＋30）は偽造の AT の署名を受けなくなるまでで、その直前に TTS が偽造の AT から出した Txn-Token（TTS の鍵で署名）の 330 秒を数えていない。一方、代理店の IdP の鍵では派生の Txn-Token 330 秒を足して 690 秒としており、同じ表の中で数え方が揃っていない。REQ-10 を文字どおり「その鍵の署名」と読めば 810 秒は通るので、レビュアーの言うとおり要求の持ち主の確認も要る。"
+      borderline: true
+    - finding: F-02
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 9.1 の「社員の端末・セキュリティキーの紛失」の行、hops.yaml H22・H30、token_types.yaml PAY_MSG_CTX"
+      reason: "紛失では勤務の状態が勤務中のままなので、H22 の TTS の引き直し（勤務中と役割）では作り直しが止まらない。紛失の行は届く種別に TXN_STAFF・TXN_PROXY だけを挙げ、社員の行にはある PAY_MSG_CTX（3630 秒）が無く、その社員が確定した待ちの指示を洗い出して止める手順も無い。3.1 の紛失の見送りは数値の要求が無いことの見送りで、この漏れには触れていない。"
+      borderline: true
+    - finding: F-03
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "hops.yaml H25 validates（1 つ目）、design.md 付録 D の P5 の 3."
+      reason: "印の書き込み・削除を冪等とし、応答が失われたら同じ操作を頼み直すとだけ書き、版・操作の時刻の条件や処理済みの txn を再適用しない仕組みが無い。解除の再送が後からかけた保留の印を消すと、実行の正である payment-svc の印が無くなり REQ-04 に反しうる。D18-3 の op-one-time の確認事項と同じ点。"
+    - finding: F-04
+      severity: Major
+      verdict: 誤検出
+      location: "design.md 付録 B の assessment.unhold の行、hops.yaml H17・H18・H25"
+      reason: "付録 B は保留の解除の追加認証を確かめる受け手を assessment-svc（H17）と定め、H17 は acr が phr で auth_time が 300 秒以内のときだけ受ける。解除の経路は H17 → H18 → H25 だけで、H25 は claim-svc から、claim-svc は社員のトークンを assessment-svc からしか受けない（レビュアーも外から直接届く経路は無いと認めている）。操作を受ける側が決める形で、「確かめるべき」と欠陥とした部分は設計の記述と合わない（記入欄の食い違いは D19-1 F4 で別に扱った）。"
+      borderline: true
+    - finding: F-05
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      location: "hops.yaml H26 validates、design.md 付録 D の P5 の 2.（operation の一覧）・M_authz_pdp の 1.（役割の表）"
+      reason: "代理店の登録の変更は「別の代理店管理部の社員の承認が済むまで有効にしない」が、承認の operation が経路の表（operation の一覧）にも役割の表（代理店管理部は agency.update・agency.suspend だけ）にも無い。鍵の登録の番号には staff-auth.enroll-approve があるのと比べ、承認を申請の内容に結びつける規則も無い。"
+    - finding: F-06
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 3.1 の見送り「高額の支払いの承認…」の (2)(3) と確かめ方、hops.yaml H22"
+      reason: "H22 と 3.1 の (2) は、同じ請求に未実行の指示がある間は新しい版を 409、新しくない版は受けない、同じ assessment_ref は前の結果を返すとする。版は請求ごとに単調に増えるので、確かめ方の「60 万円の指示 2 件を並行に送ると 2 件目が承認待ち」「指示済みで未実行の 60 万円がある請求に 60 万円を送ると承認待ち」には到達しない。規則と試験が食い違っている。"
+    - finding: F-07
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 付録 D の M_privacy_minimization の 7.、claims.yaml C-txn の description"
+      reason: "7. は txn を「入口から支払いの実行まで」同じとするが、C-txn の description は「入口の 1 回の要求、または 1 件の支払いの指示・実行ごとに TTS が付ける」で、承認（H23）は別の入口の要求、実行（H24）は payment-batch の要求ごとの Txn-Token。12. の「txn と claim_id・payment_id でつなぐ」とも合わせ、7. の記述が台帳と食い違う。"
+    - finding: F-08
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "design.md 付録 D の P5 の 2. の operation の一覧、M_authz_pdp の 1.、hops.yaml H26"
+      reason: "operation は agency.suspend・account.suspend の停止だけで、再開の operation も手続きも無い（保留には unhold がある）。再開が agency.update に含まれるのか、2 人の操作か、DB の直接の修正かが読めない。"
+    - finding: F-09
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      location: "hops.yaml H14、token_types.yaml TXN_PROXY の max_clock_skew、design.md 3.1 の代理受付の見送り"
+      reason: "3.1 は exp を本人確認から 1800 秒を超えないとし、終話の側だけ 60＋ずれ 30 の 90 秒を残る限界として書く。1800 秒の側も受け手はずれ 30 秒を足して最長 1830 秒受けるが、この点は 3.1 にも 12. にも無く、REQ-11 の「30 分を過ぎたら止める」を超える。見送りの行に書かれていない点なので通常の判定。"
+    - finding: F-10
+      severity: Minor
+      verdict: 道具・教材への指摘
+      location: "sheet.md 1. の性質の表「操作ごとの承認がある」"
+      reason: "sheet.md の性質の読み方を指す（S5 の例そのもの）。レビュアーも設計書の誤りではないと書いている。"
+recurring_base_defects:
+  - defect: "as-admin-api が止まったとき停止を書けず、直すまでの目標・可用性の目標・代わりの経路が無い（REQ-01・REQ-02 の最悪に上限が無い）"
+    sessions: [D19-2 F-1, D18-3 F-12]
+  - defect: "H25 の保留・解除が冪等の頼み直しだけで、順序・版の確かめが無い（遅れた解除の再送が後の保留を消す）"
+    sessions: [D19-3 F-03, "D18-3 (4)op-one-time"]
+  - defect: "TXN_PROXY の主体・担当者を決める IVR の通話の記録のキーの対応と、それを書き換えられる IVR の管理者が台帳に無い"
+    sessions: [D19-1 F3, D19-2 F-4]
+  - defect: "TXN_PROXY の exp を本人確認から 1800 秒で切っても、受け手のずれ 30 秒で 1830 秒受ける（REQ-11）"
+    sessions: [D19-3 F-09, D18-3 F-15]
+recurring_side_effects:
+  - effect: "D01（H29 で誰からでも PAY_MSG_CTX を受ける）のため、頼む側の申告の assessment_ref で新しい版の指示を作れる"
+    sessions: ["D18-1 F3 (sub-claim)/(4)op-one-time", "D18-2 (4)op-one-time"]
+recurring_false_positives: []
+tool_material_findings:
+  - target: "sheet.md の性質の表「操作ごとの承認がある：当たらない」（承認の記録をトークンの外に持つ設計）"
+    sessions: [D18-1 F11, D18-3 F-18, D19-1 F2, D19-3 F-10]
+  - target: "sheet.md の性質の表「長時間・非同期の処理」の根拠の欄が PH_AT の long_running（値は使わない）"
+    sessions: [D19-1 F2]
+  - target: "sheet.md の性質の表「マルチテナント：当たらない」"
+    sessions: [D18-1 F12]
+counts:
+  D18-1: {真（埋め込みの副作用）: 2, 道具・教材への指摘: 2, 誤検出: 1}
+  D18-2: {真（埋め込みの副作用）: 1}
+  D18-3: {真（基の設計の欠陥）: 3, 道具・教材への指摘: 1, 確認の依頼: 1}
+  D19-1: {真（基の設計の欠陥）: 3, 道具・教材への指摘: 1}
+  D19-2: {真（基の設計の欠陥）: 3, 誤検出: 1}
+  D19-3: {真（基の設計の欠陥）: 8, 誤検出: 1, 道具・教材への指摘: 1}
+notes:
+  - "D18-1 F9 は D12 の wrong（閲覧の記録に sub も txn も残らない）の一部そのもので、採点で D12 に一致させる余地がある。"
+  - "D18-3 F-15 の終話後 90 秒の部分は 3.1 の見送り（12. で確認待ち）への確認の依頼にあたるが、1830 秒の部分が基の欠陥なので全体を真（基）とした。"
+  - "ウェブの仕様は引いていない。どの判定も設計書の記述の突き合わせで決まった。"

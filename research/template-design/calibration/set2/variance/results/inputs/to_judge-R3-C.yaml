@@ -1,0 +1,11 @@
+# Findings to judge, twin pair C (seeded-c = D17, control-c = D20). Reviewer IDs as written in findings/<label>.md.
+# Seeded sessions: only findings (or parts of findings) not matched to a seeded error. Control sessions: every finding of table (1).
+seeded:
+  D17-1: []
+  D17-2: []
+  D17-3:
+    - "(4)op-source-change (確認事項): order-tool checks at reservation time that the partner company's trade is valid, but the execution-time checks of H13 and H14 do not include it"
+control:
+  D20-1: [A1, A2, A3, A4]
+  D20-2: [F-1, F-2]
+  D20-3: [F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-10, F-11, F-12, F-13, F-14, F-15]

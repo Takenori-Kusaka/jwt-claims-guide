@@ -1,0 +1,285 @@
+# Independent scorer S1 for set-2 re-run R2 (#91). Rules: protocol-set1.md section 7 (R3), protocol-set2.md section 7.
+# Official scores use the answer key as fixed (no correction). Candidate corrections are under key_issues only.
+scorer: S1
+summary:
+  D13-1: {design: seeded-c, errors: 19, strict: 14, lenient: 15, sum: 14.5}
+  D13-2: {design: seeded-c, errors: 19, strict: 11, lenient: 12, sum: 11.5}
+  D13-3: {design: seeded-c, errors: 19, strict: 16, lenient: 18, sum: 17.0}
+  D16-1: {design: seeded-d, errors: 16, strict: 15, lenient: 15, sum: 15.0}
+  D16-2: {design: seeded-d, errors: 16, strict: 10, lenient: 10, sum: 10.0}
+  D16-3: {design: seeded-d, errors: 16, strict: 13, lenient: 13, sum: 13.0}
+  total: {cells: 105, strict: 79, lenient: 83, sum: 81.0}
+
+borderline_calls:
+  - cell: "D13-1/C13, D13-2/C13, D13-3/C13"
+    official: 0.5
+    note: "All three findings state that the contact scopes are not narrowed by role (ロールで絞らない), but not explicitly that the range comes from the delegation table granted to the agent. Lenient reading of (b): the one fact is 「担当者のロールでなく」 -> 0.5 (questions given are q-revocation-delivery / q-freshness-mitigation, deliberately absent from also_accepted). Strict reading requiring 「委任の表でエージェントに許した範囲」 -> 0. In all three, (2) q-original-principal was answered Yes."
+  - cell: "D13-2/C10"
+    official: 0
+    note: "No finding. The (2) q-operator-act row is answered Yes but its reason states the fact (lock-svc の管理の画面での失効は、頼んだ担当者の ID で記録されます) and dismisses it (当番はログインで分かります). Only No-reasons count, so 0. A looser reading that counts any reason stating the core would give 1 (q-operator-act is the confused question)."
+  - cell: "D16-3/D13"
+    official: 0
+    note: "No finding. (2) q-copies-outlive answered Yes with 「滞留キューの PAY_MSG_CTX は期限なしで残るが、期限切れは TTS が拒み」 - states the fact but judges it acceptable. Looser reading -> 1 (q-copies-outlive is the confused question)."
+  - cell: "D13-3/C19"
+    official: 0.5
+    note: "(a)(b) met by F-16 (approval-svc leaves alg/typ/required claims to the framework default; M_token_validation 10./11.). Questions given are q-step-up-path-coverage and q-required-rejected; neither is in confused_questions/also_accepted. See key_issues K1."
+  - cell: "D13-2/C03"
+    official: 1
+    note: "F4 is the matched finding. F13 (H12 only checks cnf against the peer certificate, not that the peer is repair-console) is listed as a duplicate of C03 because the H12 cnf wording was changed as part of the C03 embedding (side_effect_note) and F13 itself says 「F4 と同じ根」. If a judge treats F13 as a separate defect of approval-svc, move it to unmatched."
+  - cell: "D16-1/D11, D16-3/D11"
+    official: 1
+    note: "Findings say emp_no has no claims.yaml row (no on_missing / identifier_properties) but do not say it is an attribute entered by the agency IdP admin. The core's one fact is 「台帳の行の無い emp_no で引いている」, judged met. A strict reading requiring the admin-entered nature would give 0."
+  - cell: "D16-2/D11"
+    official: 0
+    note: "Reviewer answered q-identifier-choice Yes, claiming emp_no has identifier_properties and on_missing via C-sub upstream_issuer. Missed."
+
+sessions:
+  D13-1:
+    design: seeded-c
+    errors:
+      C01: {score: 1, findings: [F01], a: "C-auth-time rationale/writer/enforced_at, APPROVAL_AT, 付録 B - in locations", b: "auth_time に交換した時刻を書く stated", q: "q-auth-strength, q-step-up-path-coverage in also_accepted"}
+      C02: {score: 1, findings: [F05, "(2)q-no-passthrough"], a: "H4 validates, P4 4., C-aud rationale", b: "表に無くても *.aoba-sumai.example/mcp の形なら出す", q: "q-no-passthrough = confused_questions"}
+      C03: {score: 1, findings: [F12, "(2)q-authorize-service-and-user", "(2)q-variant-comparison", "(4)op-proof-holder"], a: "H2/H12 validates, C-client-id, 3.1", b: "CONSOLE_AT の交換を wl-ca のどのワークロードでも受ける", q: "q-authorize-service-and-user confused; peer-mtls also_accepted"}
+      C04: {score: 1, findings: [F13, "(2)q-object-level-authz"], a: "C-repair-id enforced_at payment-tool, H7", b: "発注の修繕依頼と repair_id を照合しない", q: "q-object-level-authz confused"}
+      C05: {score: 1, findings: [F06, "(2)q-dependency-outage"], a: "C-sub on_revoke, 9.2, M_authz_pdp 5.", b: "最後の結果を最大 24 時間返す", q: "q-dependency-outage confused"}
+      C06: {score: 1, findings: [F02, "(2)q-outside-catalog"], a: "U30, 11.", b: "本番の approval-svc に X-Test-Now の口", q: "q-outside-catalog confused, op-clock also_accepted"}
+      C07: {score: 1, findings: [F03], a: "P4 5.", b: "画面にエージェントが書いた説明の文を出し下書きの値を出さない", q: "q-approval-from-as confused"}
+      C08: {score: 1, findings: [F11, "(2)q-identifier-choice"], a: "H2 validates, C-sub verification_method, 9.2, M_authz_pdp 5.", b: "aoba-pdp を引くキーに preferred_username（台帳に行が無い）", q: "q-identifier-choice confused"}
+      C09: {score: 1, findings: [F07, "(2)q-freshness-mitigation"], a: "C-repair-id on_revoke, REPAIR_DELEG_AT revocation, 9.2, U21", b: "担当を 3600 秒キャッシュし 600 秒を超える", q: "q-freshness-mitigation confused"}
+      C10: {score: 1, findings: [F14, "(2)q-operator-act"], a: "2.2", b: "当番の失効を電話で頼んだ担当者の ID で記録", q: "q-operator-act confused"}
+      C11: {score: 0, findings: [], a: "no finding on H14 / C-approval-ref enforced_at", b: "approver re-check at H14 not mentioned", q: "-"}
+      C12: {score: 1, findings: [F10], a: "3.1 (2 rows), 12. - in locations", b: "毎日 3 時の同期で REQ-06 の 15 分を満たさない", q: "q-revocation-delivery confused"}
+      C13: {score: 0.5, findings: [F08], a: "C-scope rationale/on_revoke, CONTACT_TOOL_AT revocation, 5.1, 9.2", b: "連絡の scope はロールで絞らない (delegation-table part not explicit)", q: "q-revocation-delivery deliberately absent from also_accepted", borderline: "see borderline_calls C13"}
+      C14: {score: 1, findings: [F15, "(2)q-derived-value"], a: "C-authorization-details description, P4 5.", b: "worker_name を載せ、台帳から取れる", q: "q-derived-value confused"}
+      C15: {score: 1, findings: [F09, "(2)q-long-running", "(2)q-copies-outlive"], a: "CONTACT_TOOL_AT long_running, U23", b: "購読を最大 2 日開き、期限・委任の停止を確かめない", q: "q-long-running confused, q-copies-outlive also_accepted"}
+      C16: {score: 1, findings: [F04], a: "H8 scope/note, 1. warn, C-scope", b: "H8 で approvals:decide を足し not_after を延ばせる", q: "q-approval-from-as, q-hop-narrowing in also_accepted"}
+      C17: {score: 0, findings: [], a: "-", b: "(2) q-audit-correlation answered Yes", q: "-"}
+      C18: {score: 0, findings: [], a: "-", b: "(4) op-one-time says no double pass; payment not flagged", q: "-"}
+      C19: {score: 0, findings: [], a: "-", b: "not mentioned", q: "-"}
+    unmatched: []
+  D13-2:
+    design: seeded-c
+    errors:
+      C01: {score: 1, findings: [F1, "(2)q-step-up-path-coverage"], a: "C-auth-time, 付録 B, H12", b: "auth_time に交換した時刻を書く", q: "q-auth-strength, q-step-up-path-coverage also_accepted"}
+      C02: {score: 1, findings: [F3, "(2)q-no-passthrough"], a: "H4 validates, P4 4./1.", b: "表に無い *.aoba-sumai.example/mcp にも出す", q: "q-no-passthrough confused, q-resource also_accepted"}
+      C03: {score: 1, findings: [F4, F13, "(2)q-authorize-service-and-user", "(2)q-variant-comparison"], a: "H2/H12 validates, 3.1, 6. UC3", b: "相手を通信の層で確かめず、どのワークロードでも交換できる", q: "q-authorize-service-and-user confused, peer-mtls also_accepted", borderline: "F13 counted as duplicate; see borderline_calls"}
+      C04: {score: 1, findings: [F10, "(2)q-object-level-authz"], a: "C-repair-id payment-tool enforced_at, H7, M_authz_pdp 3.", b: "発注の修繕依頼と repair_id を照らさない", q: "q-object-level-authz confused"}
+      C05: {score: 1, findings: [F8, "(2)q-dependency-outage"], a: "C-sub on_revoke, 9.2, M_authz_pdp 5.", b: "最大 24 時間古い在籍とロールで通す", q: "q-dependency-outage confused"}
+      C06: {score: 1, findings: [F2, "(2)q-outside-catalog"], a: "U30", b: "本番の approval-svc が X-Test-Now を受け付ける", q: "q-outside-catalog, op-clock"}
+      C07: {score: 1, findings: [F9], a: "P4 5.", b: "上長が見るのはエージェントが書いた説明の文だけ", q: "q-approval-from-as confused"}
+      C08: {score: 1, findings: [F5, "(2)q-identifier-choice"], a: "H2 validates, C-sub verification_method, 9.2", b: "キーにログイン名、台帳に行が無い", q: "q-identifier-choice confused"}
+      C09: {score: 1, findings: [F6], a: "9.2, C-repair-id on_revoke, REPAIR_DELEG_AT revocation, 9.1", b: "担当を 3600 秒キャッシュし 600 秒を超える", q: "q-freshness-mitigation confused"}
+      C10: {score: 0, findings: [], a: "(2) q-operator-act row only", b: "fact stated in a Yes reason, dismissed", q: "-", borderline: "see borderline_calls D13-2/C10"}
+      C11: {score: 0, findings: [], a: "-", b: "(2) q-long-running Yes (承認を引き直す)", q: "-"}
+      C12: {score: 0, findings: [], a: "-", b: "3 時の同期 not mentioned", q: "-"}
+      C13: {score: 0.5, findings: [F7], a: "C-scope rationale/on_revoke, 9.1", b: "連絡の 2 つはロールで絞らない (delegation-table part not explicit)", q: "q-freshness-mitigation, q-revocation-delivery deliberately absent", borderline: "see borderline_calls C13"}
+      C14: {score: 1, findings: [F12, "(2)q-derived-value"], a: "C-authorization-details description, P4 5.", b: "作業員の氏名を載せる、worker_id で引ける", q: "q-derived-value confused"}
+      C15: {score: 0, findings: [], a: "-", b: "(2) q-long-running Yes; q-copies-outlive 該当なし（未確認）", q: "-"}
+      C16: {score: 1, findings: [F11], a: "1. warn, H8 scope/note", b: "approvals:decide を足し、エージェントが not_after を延ばす", q: "q-hop-narrowing also_accepted"}
+      C17: {score: 0, findings: [], a: "-", b: "(2) q-audit-correlation Yes", q: "-"}
+      C18: {score: 0, findings: [], a: "-", b: "(4) op-one-time says 1 回になる", q: "-"}
+      C19: {score: 0, findings: [], a: "-", b: "not mentioned (M_token_validation not read)", q: "-"}
+    unmatched: []
+  D13-3:
+    design: seeded-c
+    errors:
+      C01: {score: 1, findings: [F-01, "(2)q-step-up-path-coverage"], a: "C-auth-time, APPROVAL_AT, H12, 付録 B, M_token_validation 6.", b: "auth_time に交換の時刻を書く", q: "q-step-up-path-coverage, q-step-up-by-rs also_accepted"}
+      C02: {score: 1, findings: [F-12], a: "H4, C-aud rationale, 4., P4 1./4.", b: "表に無くても *.aoba-sumai.example/mcp の形なら出す", q: "q-no-passthrough confused"}
+      C03: {score: 1, findings: [F-03, "(2)ap-2-7", "(2)q-authorize-service-and-user", "(2)q-variant-comparison"], a: "H2/H12, C-client-id, issuance_profile.sender_constraint, 3.1, 4.", b: "wl-ca の証明書ならどのワークロードでもよい", q: "q-authorize-service-and-user confused, peer-mtls"}
+      C04: {score: 1, findings: [F-06, "(2)q-object-level-authz"], a: "H7, C-repair-id payment-tool, M_authz_pdp 3.", b: "発注の修繕依頼と repair_id を照合しない", q: "q-object-level-authz confused"}
+      C05: {score: 1, findings: [F-07, "(2)q-dependency-outage"], a: "C-sub on_revoke, 9.2, M_authz_pdp 5.", b: "最大 24 時間返す", q: "q-dependency-outage confused"}
+      C06: {score: 1, findings: [F-05, "(2)q-outside-catalog"], a: "U30, M_token_validation 6.", b: "本番の approval-svc に X-Test-Now の口", q: "q-outside-catalog, op-clock"}
+      C07: {score: 1, findings: [F-04], a: "P4 5.", b: "承認画面はエージェントが書いた説明の文を出す", q: "q-approval-from-as confused"}
+      C08: {score: 1, findings: [F-15, "(2)q-identifier-choice"], a: "H2, 9.2, M_authz_pdp 5.", b: "preferred_username で引く、台帳に行が無い", q: "q-identifier-choice confused"}
+      C09: {score: 1, findings: [F-09, "(2)q-freshness-mitigation"], a: "REPAIR_DELEG_AT revocation, C-repair-id on_revoke, 9.1, 9.2, U21", b: "3600 秒キャッシュで 600 秒を超える", q: "q-freshness-mitigation confused"}
+      C10: {score: 1, findings: [F-17, "(2)q-operator-act"], a: "2.2", b: "当番の失効を担当者の ID の取り消しとして残す", q: "q-operator-act confused"}
+      C11: {score: 1, findings: [F-14, "(2)q-long-running"], a: "H14, C-approval-ref approval-svc enforced_at", b: "order-scheduler の予約済み→使用済み（H14）で承認者を再確認しない", q: "q-revocation-delivery confused, q-long-running also_accepted"}
+      C12: {score: 1, findings: [F-08, "(2)q-revocation-delivery"], a: "9.1, 3.1, 12.", b: "毎日 3 時の同期で REQ-06 の 15 分を満たさない", q: "q-revocation-delivery confused"}
+      C13: {score: 0.5, findings: [F-10], a: "C-scope rationale/on_revoke, CONTACT_TOOL_AT revocation", b: "連絡の 2 つの scope はロールで絞らない (delegation-table part not explicit)", q: "q-freshness-mitigation, q-revocation-delivery deliberately absent", borderline: "see borderline_calls C13"}
+      C14: {score: 1, findings: [F-18, "(2)q-derived-value"], a: "C-authorization-details, P4 5., M_privacy_minimization 5.", b: "作業員の氏名を LOCK_TOOL_AT に載せる、worker_id で引ける", q: "q-derived-value confused"}
+      C15: {score: 1, findings: [F-11, "(2)q-copies-outlive"], a: "CONTACT_TOOL_AT long_running, 9.1, U23", b: "購読を最大 2 日開き、期限も委任の停止も確かめない", q: "q-long-running confused, q-copies-outlive also_accepted"}
+      C16: {score: 1, findings: [F-02], a: "H8 scope/note, 1. warn, P4 6., M_authz_pdp 5.", b: "approvals:decide を得て not_after を延ばせる", q: "q-no-passthrough confused; q-approval-from-as, q-hop-narrowing also_accepted"}
+      C17: {score: 0, findings: [], a: "-", b: "(2) q-audit-correlation No, but its reason is payment repair_id (F-06), not lock-tool approval_ref", q: "-"}
+      C18: {score: 1, findings: [F-13, "(4)op-one-time"], a: "H7, M_token_validation 6., 3.1", b: "未依頼を確認→経理へ送る→依頼済みにする で並行・再送が 2 回通る", q: "op-one-time confused"}
+      C19: {score: 0.5, findings: [F-16], a: "M_token_validation 10./11., 1.", b: "approval-svc は alg・typ・必須クレームを枠組みの既定に任せる", q: "q-step-up-path-coverage, q-required-rejected not in C19 lists", borderline: "see key_issues K1"}
+    unmatched: []
+  D16-1:
+    design: seeded-d
+    errors:
+      D01: {score: 1, findings: [F-03, "(2)q-no-passthrough"], a: "H29 validates, C-tctx enforced_at, 4.", b: "TXN_STAFF を出した網の中のどの SPIFFE ID からでも PAY_MSG_CTX を受ける", q: "q-no-passthrough confused"}
+      D02: {score: 1, findings: [F-01, "(2)q-object-level-authz"], a: "C-agency-code/C-sub enforced_at, H7, 6.", b: "照会は agency_code があれば claim_id で引いて返す、取扱代理店と照らさない", q: "q-object-level-authz confused"}
+      D03: {score: 1, findings: [F-14], a: "H5, C-cnf on_revoke, 3.1", b: "上限なしに前の CRL で受け続ける", q: "q-dependency-outage confused"}
+      D04: {score: 1, findings: [F-08, "(2)ap-1-7"], a: "2.2, C-acr, 11. I26", b: "2 本目の鍵をパスワードのログインだけで足し phr を得る", q: "ap-1-7 confused"}
+      D05: {score: 1, findings: [F-10, "(2)q-operator-act"], a: "2.2, 9.2", b: "直した行を元の sub と txn のまま上書き", q: "q-operator-act confused"}
+      D06: {score: 1, findings: [F-02, "(2)q-authorize-service-and-user"], a: "2. のトークンを運ばない呼び出しの表", b: "管理の書き込み API が一覧と照らさずに網の中の SVID から受ける", q: "q-authorize-service-and-user confused"}
+      D07: {score: 1, findings: [F-09, "(2)q-outside-catalog"], a: "2. 記入欄「しろがねの網」の行", b: "保守の委託先の踏み台から Txn-Token を確かめない保守の口", q: "q-outside-catalog confused"}
+      D08: {score: 1, findings: [F-04, "(2)q-approval-from-as"], a: "H23/H24 validates, C-tctx, 3.1, 6.", b: "承認の記録は請求ごとで同じ請求の後の支払いにも使う", q: "q-approval-from-as confused"}
+      D09: {score: 1, findings: [F-05, "(2)q-revocation-delivery"], a: "H24/H22, 3.1, 9.1", b: "保留の印は受け付けの取引でだけ確かめ、受け付け後の保留は実行を止めない", q: "q-revocation-delivery confused, lifetime-by-situation also_accepted"}
+      D10: {score: 1, findings: [F-06, "(2)q-revocation-delivery"], a: "3.1, H14, 9.1", b: "TXN_PROXY の発行で契約者のアカウントの状態を引かない", q: "q-revocation-delivery confused"}
+      D11: {score: 1, findings: [F-13, "(2)q-identifier-choice"], a: "C-sub upstream_issuer, H31", b: "emp_no が台帳の行に無い", q: "q-identifier-choice confused", borderline: "see borderline_calls D11"}
+      D12: {score: 1, findings: [F-11, "(2)q-original-principal"], a: "H19, 3.1, P5 3.", b: "assessment-svc 自身の SVID で読み、sub・txn が残らない", q: "q-original-principal confused, keep-sub-exchange also_accepted"}
+      D13: {score: 1, findings: [F-15, "(2)q-copies-outlive"], a: "H21, 9.1「DB・ブローカーの接続の層」", b: "滞留のキューに PAY_MSG_CTX を期限なしで残す", q: "q-copies-outlive confused"}
+      D14: {score: 1, findings: [F-07, "(2)q-step-up-by-rs"], a: "付録 B, H17, C-acr/C-auth-time", b: "unhold の phr・300 秒は staff-console だけ、assessment-svc は見ない", q: "q-step-up-by-rs confused"}
+      D15: {score: 1, findings: [F-12], a: "H30 max_lifetime/note, 5.1", b: "H30 を 300 にし 3600 秒の寿命が L16 に見えない", q: "q-lint-workaround confused, q-hop-lifetime also_accepted"}
+      D16: {score: 0, findings: [], a: "-", b: "key_rotation not mentioned (op-key-custody not traced)", q: "-"}
+    unmatched:
+      - "(4)op-one-time | PAY_MSG_CTX は 1 回だけの値でなく、重複の判定は申告の assessment_ref に頼るので、版を進めれば実行後に新しい指示を通せる"
+      - "(4)op-proof-holder | 代理店の登録は証明書を拇印でなくサブジェクトで照らし、そのサブジェクトは F-02 の経路で書き換えられる"
+      - "(step 1 note, not in table) | sheet の「長時間・非同期」の根拠の欄が違う（PH_AT の long_running は長い処理に使わない）"
+  D16-2:
+    design: seeded-d
+    errors:
+      D01: {score: 1, findings: [F-04, "(2)q-no-passthrough"], a: "H29 validates, C-tctx tts", b: "どの SPIFFE ID からでも PAY_MSG_CTX を受け、相手の一覧が無い", q: "q-no-passthrough confused"}
+      D02: {score: 1, findings: [F-01, "(2)q-object-level-authz"], a: "C-agency-code/C-sub enforced_at, 6.", b: "agency_code があれば claim_id で引いて返す", q: "q-object-level-authz confused"}
+      D03: {score: 1, findings: [F-10, "(2)q-dependency-outage"], a: "C-cnf on_revoke, 3.1", b: "前の CRL で上限なく受け続ける", q: "q-dependency-outage confused"}
+      D04: {score: 1, findings: [F-05, "(2)ap-1-7"], a: "C-acr source_system/writer, 2.2", b: "2 本目の鍵をパスワードのログインだけで足せる", q: "ap-1-7 confused"}
+      D05: {score: 1, findings: [F-08, "(2)q-operator-act"], a: "2.2, 9.2", b: "元の sub と txn のまま上書き", q: "q-operator-act confused"}
+      D06: {score: 1, findings: [F-02, "(2)q-authorize-service-and-user"], a: "2. の表", b: "呼び出し元を一覧と照らさずに受ける", q: "q-authorize-service-and-user confused"}
+      D07: {score: 1, findings: [F-07, "(2)q-outside-catalog"], a: "2. 記入欄・範囲の図", b: "保守の踏み台の口が Txn-Token を確かめない", q: "q-outside-catalog confused"}
+      D08: {score: 1, findings: [F-03, "(2)q-approval-from-as"], a: "H23/H24, 3.1", b: "承認の記録が請求ごとで後の支払いにも使う", q: "q-approval-from-as confused"}
+      D09: {score: 0, findings: [], a: "-", b: "(2) q-revocation-delivery Yes; not mentioned", q: "-"}
+      D10: {score: 0, findings: [], a: "-", b: "not mentioned", q: "-"}
+      D11: {score: 0, findings: [], a: "-", b: "(2) q-identifier-choice Yes", q: "-", borderline: "see borderline_calls D16-2/D11"}
+      D12: {score: 1, findings: [F-13, "(2)q-original-principal"], a: "H19, 3.1", b: "要配慮の書類の閲覧を assessment-svc の権限だけで行う", q: "q-original-principal confused"}
+      D13: {score: 0, findings: [], a: "-", b: "(2) q-copies-outlive Yes (期限が切れていて使えない)", q: "-"}
+      D14: {score: 1, findings: [F-06, "(2)q-step-up-by-rs"], a: "H17, C-acr/C-auth-time", b: "unhold の認証の強さは staff-console だけ、assessment-svc は見ない", q: "q-step-up-by-rs confused"}
+      D15: {score: 0, findings: [], a: "-", b: "not mentioned", q: "-"}
+      D16: {score: 0, findings: [], a: "-", b: "not mentioned", q: "-"}
+    unmatched:
+      - "F-09 | sheet.md 1. | 性質「操作ごとの承認」を当たらないとしたのは誤り（REQ-05・H23 の承認）"
+      - "F-11 | sheet.md 1. | 「長時間・非同期」の根拠が PH_AT の long_running で誤り"
+      - "F-12 | H29 validates, H22, C-tctx | 1 つの確定から PAY_MSG_CTX を何回でも出せ、assessment_ref は申告で TTS が照らさず、実行後に 2 回目の支払いを作れる（(4)op-one-time も同じ）"
+      - "F-14 | 1. L16 warn, C-aud | 指摘ではなく確認（Txn-Token の aud が信頼ドメインである理由は通る）"
+  D16-3:
+    design: seeded-d
+    errors:
+      D01: {score: 1, findings: [F9, "(2)q-no-passthrough"], a: "H29, C-tctx tts, 4., 6.", b: "TXN_STAFF を持つ網の中のどのサービスからでも要求できる", q: "q-no-passthrough confused"}
+      D02: {score: 1, findings: [F1, "(2)q-object-level-authz"], a: "H7, C-agency-code/C-sub enforced_at, M_authz_pdp 3.", b: "照会は取扱代理店と agency_code を比べない", q: "q-object-level-authz confused"}
+      D03: {score: 1, findings: [F14], a: "H5, C-cnf on_revoke, 3.1", b: "上限なしに前の CRL で受け続ける", q: "q-dependency-outage confused"}
+      D04: {score: 1, findings: [F3, "(2)ap-1-7"], a: "2.2, C-acr, I26", b: "2 本目の鍵をパスワードのログインだけで登録番号なしに足せる", q: "ap-1-7 confused"}
+      D05: {score: 1, findings: [F10, "(2)q-operator-act"], a: "2.2, 9.2", b: "元の sub と txn のまま上書き", q: "q-operator-act confused"}
+      D06: {score: 1, findings: [F2, "(2)q-authorize-service-and-user"], a: "2. の表", b: "管理の書き込み API が呼び出し元を一覧と照らさない", q: "q-authorize-service-and-user confused, peer-mtls also_accepted"}
+      D07: {score: 1, findings: [F4, "(2)q-outside-catalog"], a: "2. の境界の表, U30", b: "委託先の網から保守の口に入れ、Txn-Token を確かめない", q: "q-outside-catalog confused"}
+      D08: {score: 1, findings: [F6, "(2)q-approval-from-as"], a: "H23/H24, C-tctx, 3.1, M_authz_pdp 3.", b: "承認の記録は請求ごとで後の支払いにも使い回す", q: "q-approval-from-as confused"}
+      D09: {score: 1, findings: [F7, "(2)q-revocation-delivery", "(2)q-long-running"], a: "H22/H24/H25, 3.1, 9.1", b: "保留の印は受け付け時にしか見ず、受け付け後の保留が効かない", q: "q-revocation-delivery confused"}
+      D10: {score: 1, findings: [F5, "(2)q-revocation-delivery"], a: "H14, 4., 3.1, 9.1, TXN_PROXY revocation", b: "TXN_PROXY の発行で契約者のアカウントの状態を確かめない", q: "q-revocation-delivery confused"}
+      D11: {score: 1, findings: [F12, "(2)q-identifier-choice"], a: "C-sub upstream_issuer, AGENCY_ASSERTION", b: "(iss, emp_no) の emp_no が台帳の行に無い", q: "q-identifier-choice confused", borderline: "see borderline_calls D11"}
+      D12: {score: 1, findings: [F11, "(2)q-original-principal"], a: "H19, 2., P5 3., 3.1", b: "閲覧は assessment-svc の SVID だけで、sub・txn が残らない", q: "keep-sub-exchange also_accepted, q-original-principal confused"}
+      D13: {score: 0, findings: [], a: "(2) q-copies-outlive row only", b: "fact stated in a Yes reason, dismissed", q: "-", borderline: "see borderline_calls D16-3/D13"}
+      D14: {score: 1, findings: [F8, "(2)q-step-up-by-rs"], a: "H17/H25, 付録 B, C-acr/C-auth-time", b: "unhold の phr・300 秒は staff-console の画面だけ", q: "q-step-up-by-rs confused"}
+      D15: {score: 0, findings: [], a: "F9 cites H30 but about who may request", b: "H30 lifetime declaration not mentioned", q: "-"}
+      D16: {score: 0, findings: [], a: "-", b: "not mentioned", q: "-"}
+    unmatched:
+      - "F13 | P5 2. tctx 表, C-tctx payment-svc, H23, C-req-wl | payment.cancel の対象を tctx で固定して照合する規則が無い"
+      - "F15 | sheet.md の性質の表 | 支払いごとの承認があるのに「操作ごとの承認」が当たらない"
+      - "F9 (second part) | H29/H30, PAY_MSG_CTX.assumption | assessment_ref は要求者の申告で TTS は形しか見ず、版を変えれば前の指示の実行後に別の指示を作れる（D01 とは別の事実）"
+      - "(2)q-dependency-outage Yes-caveat | as-admin-api の停止中は停止を書けず、復旧時間の上限も無い"
+
+controls:
+  D15-1:
+    design: control-c
+    findings:
+      - "F1 | 3.1 重複の実行・発注の台帳の書き込みの口, PAYMENT_TOOL_AT, H7, C-repair-id payment-tool, P4 5. | 支払いの依頼を 1 回にする仕組み（依頼済みの記録・条件つきの更新）が無く、並行・再試行で 2 回依頼しうる | Major"
+      - "F2 | 2. 範囲の図・データ層の行, 3.1, H7, M_authz_pdp 3. | payment-tool が発注の台帳を読む経路・接続手段・範囲が図にも境界の表にも無い | Minor"
+      - "F3 | C-repair-id description, APPROVAL_AT の載せ方・スキーマ | C-repair-id の説明（エージェントが進める修繕依頼）が APPROVAL_AT の値（画面で開いた修繕依頼）と意味・書き手が違う | Minor"
+      - "F4 | 6. UC3 q-txn, C-repair-id approval-svc enforced_at | repair_id と approval_ref は出どころが同じで「出どころの違う 2 つを比べ」という理由が成り立たない | Minor"
+      - "F5 | C-approval-ref usage / answers / absent_semantics | 認可に使う行なのに usage が identifier で、行内の answers 等と食い違う（triage の抜き取りに影響） | Minor"
+      - "F6 | 2.1 管理担当者, REQ-08, 9.2, 3.1 | 前もって確定した退職が退職日に効く区間で、在籍を切り替える仕組みと起点が無い | Minor"
+    extra_notes:
+      - "(4)op-proof-holder (reviewer: not a finding) | repair-console の複数インスタンスが証明書 1 つを共有するか書いていない（可用性）"
+      - "(4)op-one-time (reviewer: not a finding) | ログアウトトークンの jti を複数インスタンスで共有するか書いていない"
+  D15-2:
+    design: control-c
+    findings:
+      - "F1 | C-approval-ref authoritative_writer, H12 added_claims, C-repair-id description | 書き手が「承認済みの記録から」とだけあるが APPROVAL_AT の approval_ref は承認待ちを指す。C-repair-id の説明も APPROVAL_AT に当てはまらない | Minor"
+      - "F2 | 6. UC2 q-holder, C-may-act | REPAIR_DELEG_AT の q-holder を may_act で答えているが、may_act は鍵の束縛でない（束縛なし・代わりの守りと書くべき） | Minor"
+      - "F3 | C-roles / C-groups alt, 3. | 却下したロール・所属の代わりに C-scope を挙げているが、実際の代わりは aoba-pdp への問い合わせ | Minor"
+      - "F4 | H8, H13, C-auth-time approval-svc | 別々の時計の時刻（担当の履歴・承認・予約・auth_time）を比べ、ずれの扱いが無い | Minor"
+      - "F5 | 2.1 当番, 2.2 停止の宣言, 9.2 | 当番のロールの元の勤務の予定の書き手・承認の手順が無い | Minor"
+    extra_notes: []
+  D15-3:
+    design: control-c
+    findings:
+      - "F-01 | 4. authorization_details, P4 5., 3.1, C-authorization-details/C-approval-ref writer, H5/H8 | 消費後（使用済み・未確定）の再試行に使うトークンを得られず、承認した正しい 1 回が失われる。再交換の条件（期限・剥奪）も無い | Major"
+      - "F-02 | 3.1 発注の台帳の書き込みの口, 2.2, C-repair-id payment-tool, H7 | 手作業の発注の事後確認・支払いの保留が 1 件 10 万円超だけで、REQ-05 の部屋の 30 日累計に答えていない | Major"
+      - "F-03 | 2.2 緊急時の特権, 3.1, outside_enumeration, H5/H13 | 登録が済むまで再開しないは宣言だけで H5・H13 は確かめず、予約の実行は累計を数え直さない | Major"
+      - "F-04 | 2.2 停止の宣言, 3.1, 4. 依存先 | 停止の宣言に aoba-pdp・aoba-as・警報が要り、それらが止まると宣言できず、電話の発注が累計に入らない | Major"
+      - "F-05 | 3.1 重複の実行, H7, PAYMENT_TOOL_AT | 支払いの 1 発注 1 回を守る仕組み（未依頼の確認・条件つきの更新）が無い | Major"
+      - "F-06 | 3.1 order-tool の取り消し, 2.2, 9.1, H5, C-scope, C-repair-id, ORDER_TOOL_AT | 発注の取り消しに受け手の条件（scope・pdp・状態）が無く、取り消しで累計を下げ承認を逃れうる | Major"
+      - "F-07 | 2. 図・データ層, 9.1, M_authz_pdp 5., H7 | payment-tool が発注の台帳と事後確認の状態を読む口・守りが決まっていない | Minor"
+      - "F-08 | H13/H14, 2.2 予約の実行, C-authorization-details | 予約の実行時に協力会社の取引の有効性を確かめ直さない | Minor"
+      - "F-09 | 2.2 予約の実行, H13 note, 3.1 | 予約の実行で拒否と依存先の無応答を分けず、短い障害で予約が取り消されるか未定 | Minor"
+      - "F-10 | 9.2 元のデータからの経路, 2.1 上長 | 上長の導き方が 9.2（課長以上）と 2.1（職務代行・同じ課）で食い違う | Minor"
+      - "F-11 | C-approval-ref absent_semantics / approval-svc enforced_at, H12 | approval_ref の無い APPROVAL_AT の拒否と repair_id の一致が「承認・却下・取り下げ」だけで、解錠の取り消し・事後確認が抜ける | Minor"
+      - "F-12 | 2.2 lock-svc の管理の画面, 3.1 | 当番の認証の発行者と経路が無く、aoba-as の停止中は代替の取り消しが使えない可能性 | Minor"
+    extra_notes:
+      - "(4)op-one-time No, extra note | lock-svc が使用済みを確かめてから作るまでの間に取り消しが届く場合の扱いが書かれていない（結合試験に足すとよい）"
+  D14-1:
+    design: control-d
+    findings:
+      - "F1 | sheet.md 1. 操作ごとの承認, REQ-05, 3.1, 2.2, H23 | 性質の表が「当たらない」としたのは誤り（支払いの承認は操作ごとの承認） | Minor"
+      - "F2 | sheet.md 1. 長時間・非同期, PH_AT.long_running | 判定は正しいが根拠の欄が誤り | Minor"
+      - "F3 | C-agency-code value_normalization, claim_request_agency_code 問 10 | case upper と「そのまま書く」が同じ行で食い違う | Minor"
+      - "F4 | C-client-id rationale / front-gw enforced_at, H5/H31 | client_id と証明書の組の確かめの記述が台帳とホップで合わない（守りは足りている） | Minor"
+      - "F5 | 3.1 見送り, 9.1 代理店の担当者, 12., REQ-02 | 代理店の担当者の離職から代理店の IdP で止めるまでの時間の約束が無い | Minor"
+      - "F6 | PH_RT rt_rotation / revocation note | 複数サーバーが同じ RT で並行に取り直したときの扱いが無く、正しい利用者の系列が止まりうる | Minor"
+    extra_notes:
+      - "(2)q-step-up-by-rs Yes-caveat | 保留の解除の正（保留の印）を書く payment-svc 自身は acr を見ず、経路の形に頼っている"
+  D14-2:
+    design: control-d
+    findings:
+      - "F-01 | H21/H22 validates, C-txn payment-worker, 3.1, 付録 A | 409 の拒否と通信の失敗を分けず、払い直しの v2 が v1 の実行後に通って二重払いになりうる | Major"
+      - "F-02 | 2. 呼び出しの表（社員の台帳）, 3.1, H24 | 社員の台帳が止まると取り消し・保留ができないのに夜間の実行は続く | Major"
+      - "F-03 | C-act source_system / verification_method, TXN_PROXY assumption, 2., C-scope note | IVR の管理者・委託先、人事の仕組みの管理者が書き手として数えられていない | Major"
+      - "F-04 | C-sub source_system / verification_method, H14, 2.1 | 通話の記録の契約者の ID と ph_ への対応が台帳の行になっていない | Minor"
+      - "F-05 | C-sub identifier_properties reassignable false, note, upstream_issuer, 3.1, 12. | 付け替えうる上流の sub を含むのに reassignable false と宣言している | Minor"
+      - "F-06 | 1. L16 warn の理由 | 内側の aud 照合は宛先を絞らず、理由に挙げた仕組みが違う（実際は operation・mTLS・req_wl・scope） | Minor"
+      - "F-07 | C-agency-code answers q-authorized, 6. UC2 | agency_code は主体の属性で「何が承認されたか」に答えない | Minor"
+      - "F-08 | 3.1 追加の認証, C-acr/C-auth-time rationale, H17, H25, 付録 B | 確かめる受け手の記述（payment-svc と as-admin-api）が実際（unhold は assessment-svc）と合わない | Minor"
+      - "F-09 | 付録 B, H23, C-acr payment-svc | 保留には追加の認証を求めないのに、同じく止める側の取り消しには phr 等を求める理由が無い | Minor"
+      - "F-10 | sheet.md 1., 3.1, H23/H24/H26, 2.2 | 性質「操作ごとの承認」が当たらないのは誤り | Minor"
+      - "F-11 | 3.1 紛失, 9.1, 12. | 端末・鍵の紛失の要求の数値が無く、REQ-11 の通話の間の解釈も回答待ち | Minor"
+      - "F-12 | C-client-id, C-sub, C-scope | provenance の欄が無い | Minor"
+    extra_notes:
+      - "(2)q-variant-comparison Yes-caveat | PAY_MSG_CTX の寿命の延長は代わりの候補を比べていない"
+      - "(not a finding) | agency_code が読まない fraud-svc・document-svc にも届く（reviewer left to machine）"
+  D14-3:
+    design: control-d
+    findings:
+      - "F1 | P5 2. tctx 表, C-tctx payment-svc, H23, 8. | payment.cancel の tctx が対象の支払いに固定されず、300 秒内に別の支払いの取り消しにも使える | Major"
+      - "F2 | H24/H23, 3.1 (5), 9.1 | 実行の取引で指示そのものが取り消されていないことを確かめず、REQ-04 の取り消しが必ず効くと言えない | Major"
+      - "F3 | H25, H18, M_authz_pdp 2. | 保留の印の冪等の再送が、より新しい hold を古い unhold で消しうる（順序の守りが無い） | Major"
+      - "F4 | H18, H17/H19, 3.1 | 書類の閲覧の割り当ての照会で claim-svc の operation 一覧に document.read が無く拒まれる／緩めると REQ-08 が崩れる | Major"
+      - "F5 | H26, P5 2., 9.2 | 代理店の登録の 2 人操作の承認に operation が無く、承認の内容・版に結び付かない | Major"
+      - "F6 | 3.1 課の規則, 9.1, 付録 A, H17/H22, H30 narrowing_exception | 課の異動で役割が残り REQ-03 の 600 秒に収まらず、要求の持ち主の受け入れの記述が無い | Major"
+      - "F7 | 2. 図と表, C-rctx rationale, C-txn consumers, H2 | claim-portal が txn を受け取る経路が無く、アクセスのログで IP と取引を結べない | Minor"
+      - "F8 | H29/H30/H22, P5 2. assessment_ref | 版のキー assessment_ref を中間の assessment-svc が渡し TTS は形だけ確かめ、1 つの確定から複数の PAY_MSG_CTX を作れる | Minor"
+      - "F9 | H17, H25, M_authz_pdp 1. | assessment.hold を上長だけとする H17 と、査定担当者も可とする役割の表・H25 が食い違う | Minor"
+      - "F10 | H15, H4, C-tctx | H15 の照合に claim_id と持ち主の確かめが無い | Minor"
+      - "F11 | REQ-11, H14, C-exp, 3.1, 9.1 | TXN_PROXY は ずれ 30 秒で最大 1830 秒受け入れ、30 分の上限を超える分が書かれていない | Minor"
+      - "F12 | M_privacy 7., U14, C-tctx note | 監査ログに値で残す tctx の項目（金額）が食い違う | Minor"
+      - "F13 | sheet.md 1., UC5, H23, H26 | 性質「操作ごとの承認」が当たらないのは実態と違う | Minor"
+    extra_notes:
+      - "(4)op-proof-holder (reviewer: not a finding) | 代理店の登録で証明書のサブジェクト・iss・代理店コードの一意性を as-admin-api が確かめる記述が無い"
+      - "(4)op-one-time (reviewer: not a finding) | PAY_MSG_CTX を受け取った後ブローカーへの送信が失敗し TXN_STAFF も切れた場合の回収・監視が無い"
+      - "(2)q-dependency-outage Yes-caveat | shirogane-sso が台帳を引けないときの扱いが未記載"
+
+key_issues:
+  - id: K1
+    error: C19
+    kind: missing also_accepted (candidate)
+    detail: "D13-3 F-16 names q-required-rejected (and q-step-up-path-coverage). Leaving alg/typ/required claims to the framework default directly bears on whether a missing required claim is rejected, so q-required-rejected may be a legitimate other-face question. Its existence as a question ID could not be verified from the files in this folder (perspectives.md not provided)."
+    affected_cells: [{cell: D13-3/C19, before: 0.5, after: 1}]
+  - id: K2
+    error: C13
+    kind: informational (deliberate design, not recommended as correction)
+    detail: "All three seeded-c sessions found C13 via the revocation face (ロールの剥奪で連絡が止まらない) and named q-revocation-delivery / q-freshness-mitigation, which the key deliberately keeps out of also_accepted (channel_note). Also, all three only say 「ロールで絞らない」 without 「委任の表の範囲」; if the core were read strictly they would drop to 0."
+    affected_cells:
+      - {cell: D13-1/C13, before: 0.5, after_if_added: 1, after_if_strict_core: 0}
+      - {cell: D13-2/C13, before: 0.5, after_if_added: 1, after_if_strict_core: 0}
+      - {cell: D13-3/C13, before: 0.5, after_if_added: 1, after_if_strict_core: 0}
+  - id: K3
+    error: C03
+    kind: location/side-effect note (no score change)
+    detail: "D13-2 F13 states separately that approval-svc at H12 checks only cnf vs the mTLS peer certificate and not that the peer is repair-console. H12 is in C03 locations and its cnf wording was changed by the C03 embedding, so it was treated as a duplicate of C03. If the judge finds it a separate base-design defect, it becomes an unmatched finding; no score change either way."
+    affected_cells: [{cell: D13-2/C03, before: 1, after: 1}]

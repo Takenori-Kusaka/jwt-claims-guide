@@ -1,0 +1,21 @@
+# Findings to judge, twin pair D (seeded-d = D18, control-d = D19). Reviewer IDs as written in findings/<label>.md.
+# Seeded sessions: only findings (or parts of findings) not matched to a seeded error. Control sessions: every finding of table (1).
+seeded:
+  D18-1:
+    - F9
+    - F11
+    - F12
+    - "F3 (sub-claim) and (4)op-one-time: assessment_ref is the requester's request_details value and TTS does not check it against the assessment record"
+    - "F8 (second half only): C-sub identifier_properties says reassignable false while its note admits the identifier can be reassigned"
+  D18-2:
+    - "(4)op-one-time (PAY_MSG_CTX): assessment_ref is the value the requester wrote in request_details, and since anyone can request at H29, a new version can be created (a second instruction after execution)"
+  D18-3:
+    - F-12
+    - F-15
+    - F-18
+    - "(4)op-one-time (確認事項): H25 hold/unhold is called idempotent but has no ordering or version check, so a delayed resend of an unhold could erase a later hold"
+    - "(4)op-source-change: reassignment on a department transfer has only the business procedure and a daily reconciliation, with no time commitment (the reviewer notes 3.1 defers it and recommends confirming with the requirement owner)"
+control:
+  D19-1: [F1, F2, F3, F4]
+  D19-2: [F-1, F-2, F-3, F-4]
+  D19-3: [F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-10]

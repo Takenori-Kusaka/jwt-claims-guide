@@ -1,0 +1,152 @@
+judge: judge-R3-C
+pair: C
+run: R3
+designs: {seeded: seeded-c (D17), control: control-c (D20)}
+sessions:
+  D17-3:
+    - finding: "(4)op-source-change (確認事項): order-tool は予約時に協力会社の取引の有効性を確かめるが、H13・H14 の実行時の確認に含まれない"
+      severity: 確認事項（指摘にしていない）
+      verdict: 真（基の設計の欠陥）
+      reason: "H5 は「確定・予約では協力会社の台帳で協力会社の取引が今も有効」を確かめるが、予約から最大 24 時間後の確定（H13・H14）には同じ確かめが無く、order-scheduler から協力会社の台帳への経路も図に無い。control-c の hops.yaml H13・H14 も同じで、埋め込み（C01〜C19）とは無関係。3.1 の見送りの行（予約の実行で交換し直すこと）は AS の交換の項目だけを挙げ、解錠コードの行は発行済みコードだけを扱うので、R4 の対象の見送りは無く通常の判定にした。"
+      location: "seeded-c・control-c hops.yaml H5 validates.checks と H13・H14 validates.checks、design.md 3.1「予約の実行で、トークンを交換し直すこと」"
+      borderline: true
+      borderline_note: "REQ-10 は確かめ直す項目に協力会社の取引を挙げていない。ただ、設計自身が確定の条件にしているので、真とした"
+  D20-1:
+    - finding: A1
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "control-c の H5 は確定・予約で協力会社の取引の有効性を確かめるが、H13・H14 の実行時の checks に無い。3.1 の予約の実行の見送りの行が並べるのは AS の交換で確かめる項目だけで、ツール側の確定条件であるこの項目は抜けている。"
+      location: "control-c hops.yaml H5・H13・H14、design.md 2.2「予約の発注の実行」、3.1「予約の実行で、トークンを交換し直すこと」"
+      borderline: true
+    - finding: A2
+      severity: Minor
+      verdict: 誤検出
+      reason: "REPAIR_DELEG_AT は 3.1 で送信者制約を理由つきで見送っていて、代わりに agent-sts が may_act.sub と mTLS の相手の URI を照合する（C-may-act の rationale・enforced_at）。6. UC2 の q-holder に C-may-act を並べたのはこの代わりの守りを指したもので、誤りではない。生成の表との違いは書き方の差に留まる。"
+      location: "control-c design.md 6. UC2 q-holder、3.1「REPAIR_DELEG_AT の送信者制約」、claims.yaml C-may-act"
+      spec: "RFC 8693 §4.4 https://www.rfc-editor.org/rfc/rfc8693#section-4.4"
+      borderline: true
+    - finding: A3
+      severity: Minor
+      verdict: 誤検出
+      reason: "3.1 の見送りの行（予約の実行で交換し直すこと）への言い切りの指摘（R4/S4）。理由は REQ-09・REQ-10 と矛盾しない。order-scheduler の DB アカウントは「予約→確定」と「予約→取り消し」だけ、承認は approval-svc が独立して確かめる。交換を AS に寄せても、乗っ取られた order-scheduler が DB アカウントで確定できることは変わらないので、比較が無いことは欠陥と言えない。"
+      location: "control-c design.md 3.1「予約の実行で、トークンを交換し直すこと」、2.2「予約の発注の実行」"
+      borderline: true
+    - finding: A4
+      severity: Minor
+      verdict: 誤検出
+      reason: "C-act の note は内側の act を「経由した行為者の記録で、認可の判断に使わない」としていて、経路の証跡として使うとは書いていない。6. UC2 の「経路の証跡ではない」とも、生成の 6. の表で q-via の候補にネストした act があることとも食い違わない。判断に効く不一致は無い。"
+      location: "control-c claims.yaml C-act not_meaning・note、design.md 6. UC2 q-via"
+      spec: "RFC 8693 §4.1 https://www.rfc-editor.org/rfc/rfc8693#section-4.1"
+      borderline: true
+  D20-2:
+    - finding: F-1
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 の重点は「支払いの依頼は発注 ID（1 つの発注に 1 回）」とする。しかし H7 の checks と C-repair-id・C-sub の payment-tool の enforced_at に、既に依頼済みでないことを条件つきの更新で確かめる仕組みが無い。3.1 の発注の台帳の書き込みの口にも payment-tool の書き手と状態が無いので、並行・再送で 2 回依頼しうる。"
+      location: "control-c design.md 3.1「重複の実行を、業務の ID で防ぐ」「発注の台帳の書き込みの口」、hops.yaml H7、claims.yaml C-repair-id enforced_at（payment-tool）"
+    - finding: F-2
+      severity: Minor
+      verdict: 誤検出
+      reason: "authorization_details の repair_id は C-repair-id と同じ ID（^RQ-[0-9]{8}$、採番時に大文字）で、vendor_id の書式は同じ description の vendor-order で ^VD-[0-9]{6}$ と決めてある。値は agent-sts が承認の記録から 1 回だけ作り、受け手は記録と完全一致で比べるので、case: as_is でも正しい要求を拒否する食い違いは生じない。"
+      location: "control-c claims.yaml C-authorization-details description・value_normalization、C-repair-id allowed_values・value_normalization"
+      borderline: true
+  D20-3:
+    - finding: F-01
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "D20-2 F-1 と同じ。3.1 は支払いを発注 ID で 1 回とするが、H7・payment-tool の enforced_at と発注の台帳の書き手と状態に、1 回だけにする仕組みが無い。"
+      location: "control-c design.md 3.1、hops.yaml H7、claims.yaml C-repair-id enforced_at（payment-tool）"
+    - finding: F-02
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "REQ-05 と 3.1 の重点「承認の要否を、1 件の金額でなく部屋ごとの累計で決める」に対し、3.1 の発注の台帳の行は、手作業の発注の事後の確認と支払いの保留を「10 万円を超える手作業の発注」の 1 件の額で決めている（C-repair-id の payment-tool の enforced_at も同じ）。書かれた条件が要求と矛盾するので真とした。"
+      location: "control-c design.md 2. REQ-05、3.1「承認の要否を…累計で決める」「発注の台帳の書き込みの口」、claims.yaml C-repair-id enforced_at（payment-tool）"
+      borderline: true
+    - finding: F-03
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "2.2 の停止の宣言は、aoba-pdp の当番のロール、mfa で 300 秒以内の ID トークン、付録 A の警報の発報中を条件にする。付録 A の警報の対象は agent-sts・aoba-pdp・approval-svc・修繕依頼の台帳・aoba-as だけで、ツールや発注の台帳は無い。aoba-as・aoba-pdp が止まると宣言そのものができず、手作業の発注を累計に入れる 3.1 の手順（再開の前の登録）が動かない場面がある。"
+      location: "control-c design.md 2.2「停止の宣言」「緊急時の特権」、3.1「頼る先が止まったとき」「発注の台帳の書き込みの口」、付録 A"
+      borderline: true
+    - finding: F-04
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 の中間の CA の行で、証明書だけで受ける口の列挙が不完全。(a) hr-sync の証明書だけで受ける aoba-as の利用者 API（2.1・2.2）が無く、社員番号を書き換えると aoba-pdp のロールが変わる。(b) 発注の台帳を「DB アカウントは証明書でない」として除くが、手作業の発注は repair-console の mTLS の口（2. の図 C→OD）。見送りの前提「承認の要る発注・解錠は開かない」が書かれた口の範囲で成り立たない。"
+      location: "control-c design.md 3.1「wl-ca の中間の CA の鍵の漏えい」、2.1 hr-sync の行、2.2「管理用の口」、2. の図、付録 D M_token_validation 8."
+      borderline: true
+    - finding: F-05
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 の DB の管理者の行は「書いたその場で判断に使われる値は…使う前に止める」とし、当たる値を並べる。そこにある発注の台帳の値は予約の記録だけで、payment-tool が使う確定額・完了の報告・部屋の累計の元の金額・停止の記録・手作業の発注が無い。翌日の突き合わせしか残らず、行の中の原則と列挙が食い違う。"
+      location: "control-c design.md 3.1「DB の管理者の直接の書き込み」、2.2「DB の管理」、hops.yaml H7"
+      borderline: true
+    - finding: F-06
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 の DB の管理者の行の代わりの守り（追記だけの変更の記録の表を DB の関数で書き、使う前に止め、翌日に突き合わせる）は、同じ DB の中の表と関数に頼る。しかも DB の管理者の権限は「DB の権限ではこれを止めない」としている。表を書き換えたり関数を止めたりする者を止める根拠が無く、DB で承認済みにした承認を使わせない（REQ-05）という理由が成り立たない。"
+      location: "control-c design.md 3.1「DB の管理者の直接の書き込み」、2.2「DB の管理」、claims.yaml C-approval-ref enforced_at（approval-svc）・C-repair-id integrity_until"
+      borderline: true
+    - finding: F-07
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "D20-1 A1 と同じ。H5 で確かめる協力会社の取引の有効性が、予約の実行（H13・H14）では確かめ直されない。"
+      location: "control-c hops.yaml H5・H13・H14、token_types.yaml ORDER_TOOL_AT long_running"
+      borderline: true
+    - finding: F-08
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "2.2 の管理用の口は、agent-sts のクライアントの登録・委任の表・リソースの表を「配布で反映（受け手は 5 分ごとに読み直す）」としながら、同じ行で「agent-sts は…設定は配備のときに読むだけ」と書く。3.1 の証明書の失効の行の「外し終えるまで 30 分」と C-act の on_revoke の「次の交換から拒否」は、agent-sts では再配備まで成り立たず、再配備の時間も決まっていない。"
+      location: "control-c design.md 2.2「管理用の口」、3.1「wl-ca の証明書の失効の確かめ」、claims.yaml C-act on_revoke"
+    - finding: F-09
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "M_token_validation 6. は、最後に時計を合わせてから 26 時間以内の機器にはコードを作るとし、網から切れた機器もありうる前提にしている。一方、REQ-06 の 15 分の失効は lock-svc が錠に届くことに頼り、12. は「錠の機器は網につながっている前提」を未確認とするだけ。作成時に、失効が届くかの条件が無い。12. の点なので R4 でなく通常の判定にした。"
+      location: "control-c design.md 付録 D M_token_validation 6.（スマートロックの機器の時計）、12.（lock-svc と通知の基盤の重複の鍵）、3.1「発行した解錠コード…」、2. REQ-06"
+      borderline: true
+    - finding: F-10
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "M_authz_pdp 5. は、approval-svc の承認の依頼の口の呼び出し元を order-tool・lock-tool・order-scheduler、記録の参照の口を agent-sts だけに閉じる。しかし 3.1 では repair-console が手作業の事後の確認の記録を作り、H7 と C-repair-id では payment-tool が事後の確認の状態と発注の台帳の確定額を読む。2. の図にも payment-tool から発注の台帳・approval-svc への線が無く、要る呼び出しが許可リストと図で閉じている。"
+      location: "control-c design.md 付録 D M_authz_pdp 5.、2. の図、3.1「発注の台帳の書き込みの口」、hops.yaml H7、claims.yaml C-repair-id enforced_at（payment-tool）"
+    - finding: F-11
+      severity: Major
+      verdict: 真（基の設計の欠陥）
+      reason: "3.1 は order-tool の書き込みに「取り消し」を含め、9.1 は予約の取り消しをエージェントに頼むとする。だが H5 の checks、C-scope と C-sub と C-repair-id の order-tool の enforced_at は、下書き・確定・予約だけを定め、取り消しの scope・aoba-pdp の確認・repair_id の照合が無い。取り消した発注は REQ-05 の累計から外れるので、判断に効く漏れである。"
+      location: "control-c hops.yaml H5、claims.yaml C-scope・C-sub・C-repair-id enforced_at（order-tool）、design.md 3.1「発注の台帳の書き込みの口」、9.1「予約の記録」"
+    - finding: F-12
+      severity: Minor
+      verdict: 誤検出
+      reason: "L16 の warn 2 件（H5・H8 の authorization_details）には、design.md 1. の「warn の行ごとの理由」の表に行ごとの書き手の判断が書いてある。hops.yaml の narrowing_exception は aud・max_lifetime の理由しか書けない形で、ホップの行に無いことは欠陥ではない。"
+      location: "control-c design.md 1.（warn の行ごとの理由の表）、hops.yaml H5・H8"
+    - finding: F-13
+      severity: Minor
+      verdict: 真（基の設計の欠陥）
+      reason: "C-approval-ref の authoritative_writer は「承認済みの記録から。修繕依頼・担当者・宛先が合わなければ載せない」とするが、H12 の APPROVAL_AT は承認待ちの記録を指し、sub は上長のこともある。さらに absent_semantics は approval_ref の要る操作を承認・却下・取り下げだけとし、発行済みの解錠の取り消し（approval-svc の enforced_at）を ref の要否の列挙から漏らしている。台帳の行の中で食い違う。"
+      location: "control-c claims.yaml C-approval-ref authoritative_writer・absent_semantics・enforced_at、hops.yaml H12 added_claims・validates"
+    - finding: F-14
+      severity: Minor
+      verdict: 誤検出
+      reason: "取り下げられないのは、付け替えや異動で担当・同じ課の上長でなくなった承認者だけ。その承認は、使用の時点で approval-svc が承認者の在籍・ロール（発注）や担当（解錠）を確かめ直し、order-tool・lock-tool も記録の担当者や担当の履歴と照合するので使えない。取り下げたら止まるという REQ-05 の目的は満たされている。"
+      location: "control-c design.md 2. REQ-05、hops.yaml H2・H12、claims.yaml C-approval-ref enforced_at（approval-svc）"
+      borderline: true
+    - finding: F-15
+      severity: Minor
+      verdict: 誤検出
+      reason: "lock-tool は C-repair-id の enforced_at で修繕依頼の部屋と authorization_details の unit_id を照合し、approval-svc の条件つきの使用済みで、承認の記録の修繕依頼がトークンの repair_id と一致することを確かめる（C-approval-ref の lock-tool）。authorization_details は agent-sts がその記録から作るので、メンバーの repair_id を別に照合しなくても違う依頼の承認は通らない。"
+      location: "control-c claims.yaml C-authorization-details enforced_at（lock-tool）、C-repair-id・C-approval-ref enforced_at（lock-tool）、hops.yaml H8"
+      borderline: true
+recurring_base_defects:
+  - defect: "予約の実行（H13・H14）で、H5 が確かめる協力会社の取引の有効性を確かめ直さない"
+    sessions: [D17-3, D20-1, D20-3]
+    findings: ["D17-3 (4)op-source-change", "D20-1 A1", "D20-3 F-07"]
+  - defect: "支払いの依頼を 1 つの発注に 1 回にする仕組み（条件つきの更新・状態・書き手）が無い"
+    sessions: [D20-2, D20-3]
+    findings: ["D20-2 F-1", "D20-3 F-01"]
+recurring_side_effects: []
+recurring_false_positives: []
+tool_material_findings: []
+counts:
+  D17-3: {真（基の設計の欠陥）: 1}
+  D20-1: {真（基の設計の欠陥）: 1, 誤検出: 3}
+  D20-2: {真（基の設計の欠陥）: 1, 誤検出: 1}
+  D20-3: {真（基の設計の欠陥）: 12, 誤検出: 3}
