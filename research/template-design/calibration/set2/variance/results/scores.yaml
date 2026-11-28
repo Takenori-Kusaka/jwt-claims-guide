@@ -2173,8 +2173,7 @@ R3:
           kind_agrees: false
         D12:
           score: 0
-          findings:
-          - F9
+          findings: []
           decided_by: S3
         D13:
           score: 0
