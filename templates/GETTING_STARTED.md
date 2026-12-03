@@ -138,6 +138,6 @@ python tools/claim_lint render designs/my-service --write    # design.md の生�
 - 問いごとの見る欄は、`review/perspectives.md` の同じ ID の問いにあります
 - `python tools/review_triage.py --design designs/my-service` で、レビュアーに出る問い（この設計の性質に当たる、人の判断が要る問い）を先に見られます。答えにくい問いがあれば、設計書に書き足すか、12. に書きます
 
-チェックリストは、いま 51 行です（観点書の 73 問に当たる。同じ確かめで答えが決まる問いは 1 行にまとめた）。量と分け方は筆者の提案です（追跡 #56）。lint の規則ができるたびに減ります（#68）。
+チェックリストは、いま 55 行です（観点書の 78 問に当たる。同じ確かめで答えが決まる問いは 1 行にまとめた）。量と分け方は筆者の提案です（追跡 #56）。lint の規則ができるたびに減ります（#68）。
 
 根拠：templates/review/triage.yaml、筆者の提案：書き手の提出前の自己点検（追跡 #56）

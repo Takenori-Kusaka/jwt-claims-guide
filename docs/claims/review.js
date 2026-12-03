@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = 'e464b6a92888';
+  const BUILD_ID = '2b84343fb028';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -197,8 +197,8 @@
     if (!quiet) changed(false);
     return true;
   }
-  // ---- 要確認の行 (the re-check of PR #72): the rows a reviewer marks by default. Marking every row (117 in sample A,
-  // 155 in B) is more than a review can take; most of them need no judgement. A row is required when it changed since
+  // ---- 要確認の行 (the re-check of PR #72): the rows a reviewer marks by default. Marking every row (119 in sample A,
+  // 157 in B) is more than a review can take; most of them need no judgement. A row is required when it changed since
   // the last review, is one of the rows sampled for the per-row questions (the same draw as tools/review_triage.py),
   // has a problem (error or warn), is an adopted claim of the organisation's own (a namespace) or used for
   // authorization or as an identifier (not 既定どおり), or has an open comment of the reviewer (pending or unresolved:
@@ -623,7 +623,7 @@
     const reg = H.registry() || {};
     let text = '';
     try { text = CE.canonicalJson((reg.claims && reg.claims.claims) || null); } catch (e) { text = ''; }
-    return CE.sha256(text).slice(0, 8) + '-' + new Date().toISOString().slice(0, 10);
+    return CE.sha256(text).slice(0, 8) + '-' + now().slice(0, 10);
   }
   function rowSampleBox() {
     const b = (R.checklist && R.checklist.short && R.checklist.short.budget) || {};
