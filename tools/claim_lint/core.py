@@ -211,7 +211,10 @@ def frozen_entry(design_dir, root=ROOT, frozen_path=None):
     for e in (load_yaml(path) or {}).get('designs') or []:
         if e.get('path') == rel:
             ca = os.path.join(design_dir, 'catalog_answers.yaml')
-            return dict(e, matches=os.path.isfile(ca) and normalized_sha256(ca) == e.get('catalog_answers_sha256'))
+            pins = e.get('rules_not_run_sha256') or {}
+            same = bool(pins) and all(os.path.isfile(os.path.join(design_dir, n)) and normalized_sha256(os.path.join(design_dir, n)) == v
+                                      for n, v in pins.items())
+            return dict(e, matches=os.path.isfile(ca) and normalized_sha256(ca) == e.get('catalog_answers_sha256'), rules_match=same)
     return None
 
 
@@ -233,8 +236,8 @@ def asked_events(catalog, answers_doc, frozen):
 
 def without_later_rules(findings, frozen):
     """(findings, left out): the warnings and infos of the rules added after a frozen record was written (rules_not_run)
-    are left out of its result; an error always stays."""
-    later = set((frozen or {}).get('rules_not_run') or []) if (frozen or {}).get('matches') else set()
+    are left out of its result while the files they read are the recorded ones; an error always stays."""
+    later = set((frozen or {}).get('rules_not_run') or []) if (frozen or {}).get('matches') and frozen.get('rules_match') else set()
     out = [f for f in findings if f['rule'] in later and f['severity'] != ERROR]
     return [f for f in findings if f not in out], out
 

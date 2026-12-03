@@ -805,6 +805,10 @@ def test_l46_a_call_hop_that_does_not_validate_warns(tmp_path, example):
 def test_l46_leaves_alone_sessions_stores_and_the_wording_of_the_checks(tmp_path):
     d = base()
     hop(d, 'H1')['validates']['mode'] = 'none'                             # a session cookie, not a token
+    assert not bad(lint(tmp_path / 'session', d), 'L46')
+    hop(d, 'H1')['token_type'] = 'AT'                                      # a browser hop with a token is a call
+    assert [f['target'] for f in bad(lint(tmp_path / 'browser', d), 'L46')] == ['hop H1']
+    d = base()
     hop(d, 'H3').update(kind='broker_connection', token_type='AT')         # a broker stores the message
     hop(d, 'H2')['validates'] = {'mode': 'introspection', 'checks': ['共通の検証部品']}
     assert not bad(lint(tmp_path, d), 'L46')
@@ -848,7 +852,23 @@ def test_l56_finds_the_pilot_finding_and_the_frozen_record_keeps_its_result(tmp_
 
 def test_an_error_of_a_later_rule_is_never_left_out_of_a_frozen_record():
     fs = [core.Finding('L56', 'error', 'hop H2', 'x'), core.Finding('L56', 'warn', 'hop H3', 'x'), core.Finding('L16', 'warn', 'hop H4', 'x')]
-    frozen = {'matches': True, 'rules_not_run': ['L56']}
+    frozen = {'matches': True, 'rules_match': True, 'rules_not_run': ['L56']}
     kept, out = core.without_later_rules(fs, frozen)
     assert [f['target'] for f in kept] == ['hop H2', 'hop H4'] and [f['target'] for f in out] == ['hop H3']
     assert core.without_later_rules(fs, dict(frozen, matches=False)) == (fs, [])
+    assert core.without_later_rules(fs, dict(frozen, rules_match=False)) == (fs, [])   # hops.yaml or token_types.yaml changed
+
+
+def test_the_later_rules_of_the_frozen_records_are_these():
+    doc = core.load_yaml(core.FROZEN_FILE)
+    for e in doc['designs']:
+        assert e['rules_not_run'] == ['L46', 'L56'] and set(e['rules_not_run_sha256']) == {'hops.yaml', 'token_types.yaml'}
+        assert core.frozen_entry(os.path.join(ROOT, *e['path'].split('/')))['rules_match'] is True
+
+
+def test_l56_a_type_that_no_hop_carries_is_read_from_the_type(tmp_path):
+    d = base()
+    d['hops']['hops'] = [h for h in d['hops']['hops'] if h.get('token_type') != 'AT']
+    assert not bad(lint(tmp_path, d), 'L56')
+    tt(d, 'AT')['aud'] = ['saas-api', 'billing-api']
+    assert [x['target'] for x in bad(lint(tmp_path / 'b', d), 'L56')] == ['token_type AT']

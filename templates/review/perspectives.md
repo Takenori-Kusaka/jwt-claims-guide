@@ -418,7 +418,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L3`・`lint:L28`（未実装）
 - 根拠：slide:p02-user-identifier、slide:p04-immutable-identifiers
 <!-- req:p02-user-identifier.R1 req:p02-user-identifier.R3 req:p02-user-identifier.R4 req:p02-user-identifier.R5 -->
-- 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：発行者（IdP）が複数ある。機械で決まるが規則がまだ無いので（案：`lint:L28`（未実装）・N2）、規則ができるまでレビュアーが答える）
+- 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：発行者（IdP）が複数ある。機械で決まるが規則がまだ無いので（案：`lint:L28`（未実装）・N2（作らない））、規則ができるまでレビュアーが答える）
 
 <a id="ap-1-6"></a>
 
@@ -613,7 +613,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L16`
 - 根拠：slide:p09-minimize-derived、slide:p09-checklist、NIST SP 800-63C-4 §3.10
 <!-- req:p09-minimize-derived.R4 req:p09-checklist.R4 -->
-- 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N4）は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N4（作らない））は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-rar-per-audience"></a>
 
@@ -793,9 +793,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - 見る欄：`registry:token_types#aud`、`registry:hops#aud`、`template:profiles/P4_ai_agent_delegation#tool-scopes`
 - No なら：Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L56`
-- 根拠：slide:p10-agent-checklist、RFC 8707 §2
+- 根拠：slide:p10-agent-checklist、RFC 8707 §2・§3
 <!-- req:p10-agent-checklist.R3 -->
-- 区分：A 機械。lint の `lint:L56` が確かめる（レビュアーは答えない）
+- 区分：A 機械。lint の `lint:L56` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N29）は、規則ができるまで書き手の自己点検で確かめる
 
 ### 3.3 渡し方
 

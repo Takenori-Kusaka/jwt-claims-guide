@@ -6,7 +6,7 @@
 - 作成方法：本資料は生成AI（Claude）を使って作成しました。人による点検は未実施
 - 作成日：2026-11-25。同日、別の LLM セッションの独立点検と再点検（PR #71 のコメント）を受けて直しました（6.・7.・8.）
 - 正のデータ：[`templates/review/triage.yaml`](../../templates/review/triage.yaml)（振り分け）、[`research/pilot/triage-coverage.yaml`](../pilot/triage-coverage.yaml)（Major 37 件の当て先）、[`triage-audit.md`](triage-audit.md)（規則が問いを決めるかの確かめ）、[`research/pilot/dryrun-56/`](../pilot/dryrun-56/)（試行の記録）
-- 数は `python tools/review_triage.py --counts`・`--load` と `tools/tests/test_review_triage.py` が数え直します
+- この文書の数は #56 の時点のもの。その後の変更（#68 で規則を足した、など）の後の数は `templates/review/README.md` にある。いまの数は `python tools/review_triage.py --counts`・`--load` と `tools/tests/test_review_triage.py` が数え直します
 
 ## 0. 先に結論
 

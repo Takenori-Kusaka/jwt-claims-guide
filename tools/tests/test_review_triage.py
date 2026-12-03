@@ -87,7 +87,7 @@ def test_every_question_has_one_class_and_a_reason():
     assert all(q['class'] in 'ABCD' and q['why'].strip() for q in tri['questions'])
     c = rt.counts(tri)
     assert (c['A'], c['B'], c['C'], c['D']) == (82, 36, 46, 4)
-    assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (40, 26, 16)
+    assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (39, 27, 16)
     assert (c['C_priority_1'], c['C_priority_2'], c['C_priority_3'], c['C_until_rule']) == (18, 10, 18, 3)
     assert c['open_prompts'] == 6
 
@@ -181,7 +181,8 @@ def test_every_question_of_perspectives_shows_its_class():
     assert 'lint の `lint:L5` が確かめる（レビュアーは答えない）' in f['dc-01']
     assert '規則が見ない残りは、`q-value-vocabulary` でレビュアーが見る' in f['dc-09']
     assert '規則ができるまでレビュアーが答える' in f['q-agent-short-lived-no-rt']
-    assert 'lint の `lint:L56` が確かめる（レビュアーは答えない）' in f['q-single-aud-resource']   # #68
+    assert 'lint の `lint:L56` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N29）' in f['q-single-aud-resource']   # #68
+    assert '規則の案：N4（作らない）' in f['q-minimal-per-recipient']
     assert '`q-revocation-delivery` にまとめた' in f['q-relies-on-at-expiry']
 
 
@@ -191,8 +192,8 @@ def test_author_self_check_is_grouped_and_marks_what_the_reviewer_samples():
     lines = [x for x in text.split('\n') if x.startswith('- [ ] ')]
     want = {q['id'] for q in tri['questions'] if q['class'] == 'B' or q.get('interim') == 'B'}
     got = [i for x in lines for i in re.findall(r'`([a-z0-9-]+)`', x.rsplit(' — ', 1)[1])]
-    assert set(got) == want and len(got) == len(set(got)) == 78
-    assert len(lines) == 55
+    assert set(got) == want and len(got) == len(set(got)) == 79
+    assert len(lines) == 56
     # the 25-question answers are one line; questions waiting for the same rule are one line
     assert sum('`pa-03`' in x and '`pa-25`' in x and '`pa-trace`' in x for x in lines) == 1
     # that line holds the most checks behind one tick: the reviewer always samples it at step 0
@@ -208,7 +209,7 @@ def test_author_self_check_is_grouped_and_marks_what_the_reviewer_samples():
 # ---------------------------------------------------------------- the rules really decide the questions given to them
 def test_every_question_decided_by_a_rule_alone_is_reported_when_its_answer_becomes_no():
     rows = audit.run()
-    assert len(rows) == 40
+    assert len(rows) == 39
     assert [r['question'] for r in rows if not r['ok']] == []
     record = open(os.path.join(ROOT, audit.RECORD), encoding='utf-8').read()
     assert record == audit.record(rows)
@@ -455,7 +456,7 @@ def test_short_list_differs_by_design_and_stays_short():
     assert {'q-agent-short-lived-no-rt', 'dc-05'} <= ids(rt.selected(tri, traits_of('pilot-C')))
     assert {'q-identifier-choice', 'q-agent-short-lived-no-rt'} <= ids(rt.selected(tri, traits_of('pilot-B')))
     assert not {'q-identifier-choice', 'q-single-aud-resource', 'q-agent-short-lived-no-rt', 'dc-05'} & ids(rt.selected(tri, traits_of('A')))
-    # L56 decides it since #68: no design asks a person
+    # since #68 L56 sees the hops and the author checks the rest (N29): no design asks a person
     assert all('q-single-aud-resource' not in ids(rt.selected(tri, traits_of(k))) for k in DESIGNS)
     # a lint warning brings the question of show_on_lint in, whatever its priority
     with_warn = rt.selected(tri, traits_of('pilot-C'), warn_rules={'L69'})
@@ -520,7 +521,7 @@ def test_pilot_majors_are_each_mapped_once_and_the_totals_add_up():
             assert m['class'] == majors[fid]['triage'][0], (review, fid)   # the class of the re-attribution
             kinds[m['kind']] = kinds.get(m['kind'], 0) + 1
             if m.get('now'):   # returned to a person in #56 (the totals are of then); a rule decides it since (#68)
-                assert m['kind'] == 'returned' and by[m['by']]['lint'] == [m['now']] and not by[m['by']].get('proposed')
+                assert m['kind'] == 'returned' and by[m['by']]['lint'] == [m['now']]
             elif m['kind'] in ('direct', 'fitted', 'returned'):
                 assert m['by'] in shown, (review, fid, m['by'])
                 if m['by'] not in default:   # an open prompt that is not among the three shown by default for this design

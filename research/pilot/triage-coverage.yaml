@@ -14,7 +14,7 @@ kinds:
 majors:
   B-R1:
     F01: {class: A, kind: returned, by: q-identifier-choice, note: "L3 は IdP 固有のクレームに行が無いことを見ない（案 N2）。発行者が複数の設計で人に戻した"}
-    F02: {class: A, kind: returned, by: q-single-aud-resource, now: L56, note: "交換・委任のある設計で人に戻した。#68 で L56 を作り、機械に移した（totals は #56 の時のまま）"}
+    F02: {class: A, kind: returned, by: q-single-aud-resource, now: L56, note: "交換・委任のある設計で人に戻した。#68 で L56 を作り、機械（残りは書き手の自己点検）に移した（totals は #56 の時のまま）"}
     F04: {class: C, kind: direct, by: q-revocation-delivery}
     F05: {class: D, kind: expert, by: unverified-idp-behavior, note: "q-refresh-reevaluated"}
     T1: {class: C, kind: fitted, by: op-clock}

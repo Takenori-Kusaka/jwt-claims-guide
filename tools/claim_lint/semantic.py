@@ -1131,7 +1131,9 @@ def rule_l43(x):
 
 # ------------------------------------------------------------------ L46 / L56: every hop validates, one audience (#68)
 BEARER_KINDS = ('access_token', 'internal_token')  # presented to the resource named by aud (RFC 8707); not ID tokens, assertions
-CALL_HOPS = ('entry', 'service', 'exchange', 'reissue')  # the receiver acts on the token; a broker only stores the message
+# not the DB and broker hops: what a consumer takes from a broker is validated where it is exchanged, so `none` alone does not
+# tell a missing check there (the controls B and D of the calibration set)
+CALL_HOPS = ('entry', 'service', 'exchange', 'reissue', 'browser')
 
 
 def rule_l46(x):
@@ -1150,7 +1152,15 @@ def rule_l46(x):
 
 def rule_l56(x):
     """One access token on a hop names two or more audiences: each of them accepts it (pilot #9, finding B-R1 F02). A token
-    type may list several audiences (one token each), so the hop's aud decides; a hop without aud has the type's."""
+    type may list several audiences (one token each), so the hop's aud decides; a hop without aud has the type's, and so has an
+    adopted type that no hop carries. Whether the client asks for one audience (resource) is not declared anywhere (N29)."""
+    carried = {h.get('token_type') for h in x.hops}
+    for t in x.adopted_tts():
+        if t.get('kind') in BEARER_KINDS and t.get('id') not in carried:
+            x.count('L56')
+            if len(t.get('aud') or []) > 1:
+                x.add('L56', f"token_type {t['id']}", f"宛先（aud）が {len(t['aud'])} つで、運ぶホップが無い。1 つのトークンに入る宛先が 1 つかを、"
+                                                      'ホップの行（aud）で示す。ホップを書かない設計（Lite）では、宛先ごとに別のトークンを取ることを種別の rationale に書く')
     for h in x.hops:
         t = x.tt.get(h.get('token_type'))
         if not t or t.get('kind') not in BEARER_KINDS:
