@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""claim_lint semantic rules (#6): L1a, L1b, L2-L9, L15-L18, L21-L23, L25, L27, L31, L37, L43, L62-L73, and L74 (#58).
+"""claim_lint semantic rules (#6): L1a, L1b, L2-L9, L15-L18, L21-L23, L25, L27, L31, L37, L43, L46, L56,
+L62-L73, and L74 (#58).
 
 Each rule reads the declarations of the design (claims.yaml, token_types.yaml, hops.yaml, catalog_answers.yaml and the
 claim_request_*.md files) and reports what contradicts them. The rules see declarations only: whether a consumer really
@@ -30,6 +31,7 @@ SEV = {
     'L68': WARN, 'L69': WARN, 'L70': WARN, 'L71': WARN, 'L72': ERROR,  # #4: the slide-142 gate, required in Lite too; 0 false positives on scenario A (4 claims)
     'L73': WARN,
     'L74': WARN,  # #58: new rule, starts as warn (RULES.md)
+    'L46': WARN, 'L56': WARN,  # #68: new rules, start as warn (RULES.md)
 }
 LITE_WARN = {'L22'}  # issue #6: L22 is warn in Lite
 
@@ -1127,6 +1129,39 @@ def rule_l43(x):
             x.add('L43', f"token_type {t['id']}", f"Txn-Token を {t.get('transport')} で運ぶ。専用のヘッダー（txn_token_header）で送り、AT として受けない")
 
 
+# ------------------------------------------------------------------ L46 / L56: every hop validates, one audience (#68)
+BEARER_KINDS = ('access_token', 'internal_token')  # presented to the resource named by aud (RFC 8707); not ID tokens, assertions
+CALL_HOPS = ('entry', 'service', 'exchange', 'reissue')  # the receiver acts on the token; a broker only stores the message
+
+
+def rule_l46(x):
+    """A hop hands a token to a receiver that acts on it, and declares that the receiver does not validate (mode: none).
+    What the receiver checks is free text: read by words, it gave findings on correct designs (RULES.md), so the checks of
+    the other modes are not read."""
+    for h in x.hops:
+        t = x.tt.get(h.get('token_type'))
+        if not t or t.get('kind') == 'session' or h.get('kind') not in CALL_HOPS:
+            continue
+        x.count('L46')
+        if (h.get('validates') or {}).get('mode') == 'none':
+            x.add('L46', f"hop {h.get('id')}", f"{h.get('to')} は {t['id']} を受け取るのに、検証しない（validates.mode: none）。入口や前のサービスの検証に任せず、"
+                                               '受け手が署名・iss・exp・aud を確かめる（local か introspection）')
+
+
+def rule_l56(x):
+    """One access token on a hop names two or more audiences: each of them accepts it (pilot #9, finding B-R1 F02). A token
+    type may list several audiences (one token each), so the hop's aud decides; a hop without aud has the type's."""
+    for h in x.hops:
+        t = x.tt.get(h.get('token_type'))
+        if not t or t.get('kind') not in BEARER_KINDS:
+            continue
+        aud = h.get('aud') or t.get('aud') or []
+        x.count('L56')
+        if len(aud) > 1:
+            x.add('L56', f"hop {h.get('id')}", f"1 つの {t['id']} の宛先（aud）が {len(aud)} つ（{'・'.join(map(str, aud))}）。どの宛先でも通るので、漏れたときの範囲が広がる。"
+                                               '宛先ごとに発行する（RFC 8707 の resource）か、できない理由と、宛先を絞る場所をホップの note に書く')
+
+
 # ------------------------------------------------------------------ L62 / L63 / L64: issuance effects
 def _profile_value(x, field):
     v = x.profile_doc.get(field)
@@ -1485,7 +1520,7 @@ def rule_l74(x):
 
 
 RULES = [rule_l1a, rule_l1b, rule_l2, rule_l3, rule_l4, rule_l5, rule_l6, rule_l7, rule_l8, rule_l9, rule_l15, rule_l16,
-         rule_l17, rule_l18, rule_l21, rule_l22, rule_l23, rule_l25, rule_l27, rule_l31, rule_l37, rule_l43, rule_effects,
+         rule_l17, rule_l18, rule_l21, rule_l22, rule_l23, rule_l25, rule_l27, rule_l31, rule_l37, rule_l43, rule_l46, rule_l56, rule_effects,
          rule_l65, rule_l66, rule_l67, rule_l68_71, rule_l72, rule_l73, rule_l74]
 
 

@@ -164,6 +164,10 @@ def _many_items(d):
     c(d, 'C-roles')['max_items'] = 500
 
 
+def _two_auds(d):
+    h(d, 'H15')['aud'] = ['invoices', 'ledger']
+
+
 # mutation: (base design, function, what was changed)
 MUTATIONS = {
     'volatile': ('B', _volatile, 'C-department の volatility を 10 秒にし、対策（on_revoke・recompute_trigger）を消す'),
@@ -190,6 +194,7 @@ MUTATIONS = {
     'jwe-no-inner': ('B', _jwe_no_inner, 'KC_AT を JWE にし、ネストの宣言（sign_then_encrypt）を書かない'),
     'rt-no-idle': ('B', _rt_no_idle, 'RT の idle_timeout を消す'),
     'public-plain-rt': ('B', _public_plain_rt, 'クライアントを public にし、RT のローテーションと再利用の検知を外す'),
+    'two-auds': ('B', _two_auds, 'H15（TASK_AT）の aud を invoices・ledger の 2 つにする'),
     'many-items': ('B', _many_items, 'C-roles の max_items を 500 にする'),
 }
 
@@ -206,6 +211,7 @@ AUDIT = {
     'q-size-limit': 'oversize',
     'cf-05': 'wider-scope', 'q-hop-narrowing': 'wider-scope', 'q-claim-earliest-hop': 'not-upstream',
     'ap-1-1': 'alg-none', 'ap-1-3': 'aud-optional', 'ap-1-4': 'no-tenant-binding', 'ap-1-5': 'no-key-source', 'ap-1-8': 'skew',
+    'q-single-aud-resource': 'two-auds',
     'q-nested-jwt-both-layers': 'jwe-no-inner', 'q-session-rt-bounds': 'rt-no-idle', 'q-rt-policy-by-client': 'public-plain-rt',
 }
 

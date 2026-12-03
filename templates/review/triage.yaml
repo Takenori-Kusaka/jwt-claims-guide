@@ -70,7 +70,7 @@ author_groups:
 proposed_rules_issue: "#68"
 proposed_rules:
   N1: {rule: "R1 の必須の列に、組織独自のクレームの prior_art_search、認可・識別子の文字列のクレームの value_normalization、受け手ごとの consumer_access_path を足す", pilot: [B-R1 F07, B-R2 R2-14]}
-  N2: {rule: "ホップの validates・行の upstream_issuer に出る IdP のクレームの名前に、台帳の行（identifier_properties・on_missing）を求める（L7 の逆向きの拡張）", pilot: [B-R1 F01, B-R2 R2-03]}
+  N2: {rule: "行の upstream_issuer に出る IdP のクレームの名前に、台帳の行（identifier_properties・on_missing）を求める（L7 の逆向きの拡張。ホップの validates.checks に出る名前は L74 が見る）", pilot: [B-R1 F01, B-R2 R2-03]}
   N3: {rule: "種別の required_claims が、その種別を運ぶホップの custom_claims に含まれる（25 問の問 14 と目録の必須の食い違い）", pilot: [B-R1 F03, B-R2 R2-15]}
   N4: {rule: "個人情報の行で、carried_in の種別の holder・visible_to に、consumers に無い相手がいれば warn（L6・L65 の拡張）", pilot: [C-R1 F10]}
   N5: {rule: "認可に使うオブジェクト型のクレームに、内側の型（受け手のスキーマの properties）と比べ方を求める", pilot: [C-R1 F17, C-R2 F10]}
@@ -99,6 +99,8 @@ proposed_rules:
   # N26・N27：2 組目の測定（#12）で経路が none だった誤り（D15・D16）を戻すとき（#88。research/template-design/feedback-88.md）に、機械で決まる部分と、列を足して機械で決まるようにする案にした
   N26: {rule: "種別の key_rotation に、署名の鍵の名前（signing_key。列の追加を伴う。signing_key_scope は鍵の範囲の 3 値で、どの鍵かを決めない）を宣言にし、retire_after_seconds が 0 より大きい種別で、同じ signing_key の種別の retire_after_seconds が、その種別たちの最も長い max_lifetime より短ければ warn（max_clock_skew は足さない。外部の IdP の鍵・起動ごとの鍵のように retire_after_seconds が 0 の種別は見ない。L17 は鍵のローテーションについては unknown_kid・jwks_cache_ttl の有無だけを見る。代わりの案：note が別の種別と同じ鍵と書けば、その種別と比べる〔書き方でずれるので下げた〕）", pilot: []}
   N27: {rule: "ホップの max_lifetime が、そのホップが運ぶ種別（token_type）の max_lifetime より短ければ warn（ホップの寿命は運ぶトークンの受け入れの上限。短く書くと L16 が上流との比較を見落とす）", pilot: []}
+  # N28：L46 を作るとき（#68。research/template-design/rules-68.md）に、自由記述なので規則にできなかった残り
+  N28: {rule: "すべてのホップで、トークンを受け取って使う側が、署名・iss・exp・aud を自分で確かめると validates.checks に書いてある（入口の検証に任せない。受け取って保持するだけのホップは、どこが検証するかを書く）。規則にするには、確かめる項目の宣言の列が要る", pilot: []}
 
 # 開いた問い：問いの一覧の内側では見つからなかった Major の指摘（パイロット #9 のテンプレート外・カタログ）から作った。
 # 旧経路・テストの経路は q-outside-catalog に、同意と宛先の束縛は q-approval-from-as にまとめた（重なりを減らすため）。
@@ -228,19 +230,19 @@ questions:
   - {id: cf-04, class: A, lint: [], proposed: [L41], interim: B, why: "ホップごとの token_type・aud の変化で決まる"}
   - {id: cf-05, class: A, lint: [L16], why: "上流との aud・scope・寿命の比較は L16"}
   - {id: cf-06, class: A, lint: [L43], proposed: [N25], interim: B, why: "目録の Txn-Token の transport の値は L43 が見る。ホップの validates・note に書いた Authorization での送り方は見ない（初回の測定の B03。案 N25）"}
-  - {id: cf-07, class: A, lint: [], proposed: [L46], interim: B, why: "すべてのホップの validates に中身があるかで決まる"}
+  - {id: cf-07, class: A, lint: [L46], proposed: [N28], interim: B, why: "検証しない宣言（validates.mode が none）のホップは L46。検証すると書いたホップの中身は自由記述で、規則は読まない（案 N28）"}
   - {id: cf-08, class: A, lint: [L8], why: "strip_inbound の宣言で決まる"}
   - {id: cf-09, class: B, why: "PEP が要求ごとに評価すると、モジュールの欄に書いてあるか"}
   - {id: cf-10, class: A, lint: [], proposed: [L45], interim: B, why: "log_policy の値で決まる"}
   # ---- 3.2 下流ほど絞る
   - {id: q-hop-narrowing, class: A, lint: [L16], rest: q-no-passthrough, why: "上流との比較と narrowing_exception の有無は L16。交換を担うサービスが規則を強制する設定は q-no-passthrough で人が見る"}
   - {id: q-hop-lifetime, class: A, lint: [L16], proposed: [N27], interim: B, why: "上流との寿命の比較は L16。ホップの寿命を運ぶ種別の寿命より短く宣言すると、L16 は上流を超える寿命を見ない（2 組目の測定の D15。案 N27）"}
-  - {id: q-single-aud-resource, class: C, priority: 1, unit: hop, show_when: [exchange, delegation], until_rule: [L56], ask: "1 つのアクセストークンの宛先（aud）は 1 つか", hint: "種別とホップの aud を見る。2 つ以上なら、1 つのトークンが両方の経路で通る", why: "機械で決まるが、規則（L56）がまだ無い。パイロットの Major（B-R1 F02）なので、規則ができるまで人に戻す"}
+  - {id: q-single-aud-resource, class: A, lint: [L56], why: "アクセストークン・内部トークンを運ぶホップの aud の数で決まる（L56。#68）。理由があって 2 つ以上にする設計でも warn は出る"}
   # ---- 3.3 渡し方
   - {id: ap-2-6, class: A, lint: [], proposed: [L41], interim: B, why: "cf-04 と同じ"}
   - {id: q-no-passthrough, class: C, priority: 1, unit: hop, show_when: [exchange, delegation], ask: "交換・作り直しを頼める相手と、割り当てる宛先・範囲が、規則として決まっているか", hint: "hops の exchanger と、交換の規則の節（P4 の delegation-policy）を見る。頼んではいけない相手や、広すぎる範囲が通らないか", why: "交換の規則が要求に合うかの判断。パイロットの Major 2 件（C-R1 F03・C-R2 F05）"}
   - {id: ap-2-5, class: A, lint: [L8, L67], why: "同名のヘッダーの除去と、入口だけが書けるという宣言で決まる"}
-  - {id: q-unverified-claim-extraction, class: A, lint: [], proposed: [L46], interim: B, why: "ホップの validates の宣言で決まる"}
+  - {id: q-unverified-claim-extraction, class: A, lint: [L46], proposed: [N28], interim: B, why: "cf-07 と同じ"}
   - {id: q-gateway-bypass-path, class: C, priority: 3, unit: hop, show_when: [always], merged_into: q-outside-catalog, ask: "入口を通らずにサービスへ届く経路でも、同じ検証をしているか", hint: "q-outside-catalog にまとめた。範囲の図と hops の validates を見る", why: "図に無い経路を想像する。機械は図を読めない"}
   - {id: q-step-up-path-coverage, class: C, priority: 1, unit: hop, show_when: [auth_context], ask: "追加の認証が要る操作は、どの経路から呼ばれても同じ条件で確かめられるか", hint: "設計書の追加認証の節と hops の validates・custom_claims を見る。直接・代理・交換の後・非同期の経路", why: "経路ごとの抜けを辿る判断。認証の強さで判断する設計で、ほかに受ける優先 1 の問いが無いので優先 1（PR #74 の点検）"}
   - {id: q-txn-scope-fixed, class: A, lint: [L11, L16], proposed: [N25], interim: B, why: "tctx の照合の規則の有無は L11、scope が上流以下かは L16。ホップで Txn-Token を受けるのに tctx の consumers に無い受け手は、L11 が見ない（初回の測定の B05。案 N25）"}
@@ -255,7 +257,7 @@ questions:
   # ---- 4. 検証
   - {id: q-shared-validator, class: B, why: "共通の検証部品を使うと、モジュールの欄に書いてあるか"}
   - {id: ap-1-1, class: A, lint: [L17], why: "alg_allowlist の値で決まる"}
-  - {id: ap-1-2, class: A, lint: [], proposed: [L46], interim: B, why: "ホップの validates の宣言で決まる。実際の検証は実行テスト"}
+  - {id: ap-1-2, class: A, lint: [L46], proposed: [N28], interim: B, why: "cf-07 と同じ。実際の検証は実行テスト"}
   - {id: q-validate-before-read, class: B, why: "検証の順序が、モジュールの欄に書いてあるか"}
   - {id: ap-1-3, class: A, lint: [L27, L11], why: "required_claims に aud があるかは L27、受け手が照合する宣言（enforced_at）は L11"}
   - {id: ap-1-4, class: A, lint: [L9], why: "issuers と tenant_binding の宣言で決まる"}

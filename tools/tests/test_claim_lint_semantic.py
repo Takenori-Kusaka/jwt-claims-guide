@@ -791,3 +791,64 @@ def test_l1b_draft_section_must_match_the_pinned_section(tmp_path, ref_id):
     claim(d, 'C-tctx')['registered_ref']['id'] = ref_id
     res = _lint_b(tmp_path, d)
     assert [f['severity'] for f in res['findings'] if f['rule'] == 'L1b' and f['target'] == 'C-tctx'] == ['error']
+
+
+# ------------------------------------------------------------------ L46, L56 (#68)
+def test_l46_a_call_hop_that_does_not_validate_warns(tmp_path, example):
+    assert not bad(example, 'L46') and example['checked']['L46'] == 1
+    d = base()
+    hop(d, 'H2')['validates'] = {'mode': 'none', 'checks': ['入口が検証したので確かめない']}
+    f = bad(lint(tmp_path, d), 'L46')
+    assert [(x['target'], x['severity']) for x in f] == [('hop H2', 'warn')]
+
+
+def test_l46_leaves_alone_sessions_stores_and_the_wording_of_the_checks(tmp_path):
+    d = base()
+    hop(d, 'H1')['validates']['mode'] = 'none'                             # a session cookie, not a token
+    hop(d, 'H3').update(kind='broker_connection', token_type='AT')         # a broker stores the message
+    hop(d, 'H2')['validates'] = {'mode': 'introspection', 'checks': ['共通の検証部品']}
+    assert not bad(lint(tmp_path, d), 'L46')
+
+
+def test_l56_one_token_for_two_audiences_warns(tmp_path, example):
+    assert not bad(example, 'L56') and example['checked']['L56'] == 1
+    d = base()
+    hop(d, 'H2')['aud'] = ['saas-api', 'billing-api']
+    f = bad(lint(tmp_path, d), 'L56')
+    assert [(x['target'], x['severity']) for x in f] == [('hop H2', 'warn')] and 'saas-api・billing-api' in f[0]['message']
+    # a hop that does not say its aud has the aud of the token type
+    d = base()
+    hop(d, 'H2').pop('aud')
+    tt(d, 'AT')['aud'] = ['saas-api', 'billing-api']
+    assert [x['target'] for x in bad(lint(tmp_path / 'b', d), 'L56')] == ['hop H2']
+
+
+def test_l56_a_type_for_several_audiences_with_one_per_token_passes(tmp_path):
+    d = base()
+    tt(d, 'AT')['aud'] = ['saas-api', 'billing-api']   # the hop still names one
+    assert not bad(lint(tmp_path, d), 'L56')
+    d = base()
+    tt(d, 'IDT')['aud'] = ['saas-web', 'saas-admin']   # an ID token is not presented to a resource
+    hop(d, 'H2').update(token_type='IDT', aud=['saas-web', 'saas-admin'])
+    assert not bad(lint(tmp_path / 'b', d), 'L56')
+
+
+def test_l56_finds_the_pilot_finding_and_the_frozen_record_keeps_its_result(tmp_path):
+    """B-R1 F02 (Major): KC_AT is accepted for orders and for invoices. The record itself is frozen: its result does not
+    change, and FROZEN names the findings that were left out."""
+    pilot = os.path.join(ROOT, 'research', 'pilot', 'scenario-b')
+    copy_ = tmp_path / 'scenario-b'
+    shutil.copytree(pilot, copy_)
+    assert [f['target'] for f in bad(core.run(str(copy_), today=TODAY), 'L56')] == ['hop H2', 'hop H3']
+    res = core.run(pilot, today=TODAY)
+    assert not by(res, 'L56')
+    notice = by(res, 'FROZEN', 'info')
+    assert len(notice) == 1 and 'L56 hop H2・L56 hop H3' in notice[0]['message']
+
+
+def test_an_error_of_a_later_rule_is_never_left_out_of_a_frozen_record():
+    fs = [core.Finding('L56', 'error', 'hop H2', 'x'), core.Finding('L56', 'warn', 'hop H3', 'x'), core.Finding('L16', 'warn', 'hop H4', 'x')]
+    frozen = {'matches': True, 'rules_not_run': ['L56']}
+    kept, out = core.without_later_rules(fs, frozen)
+    assert [f['target'] for f in kept] == ['hop H2', 'hop H4'] and [f['target'] for f in out] == ['hop H3']
+    assert core.without_later_rules(fs, dict(frozen, matches=False)) == (fs, [])

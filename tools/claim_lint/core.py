@@ -231,14 +231,26 @@ def asked_events(catalog, answers_doc, frozen):
     return asked, not_asked
 
 
-def frozen_findings(frozen, not_asked):
+def without_later_rules(findings, frozen):
+    """(findings, left out): the warnings and infos of the rules added after a frozen record was written (rules_not_run)
+    are left out of its result; an error always stays."""
+    later = set((frozen or {}).get('rules_not_run') or []) if (frozen or {}).get('matches') else set()
+    out = [f for f in findings if f['rule'] in later and f['severity'] != ERROR]
+    return [f for f in findings if f not in out], out
+
+
+def frozen_findings(frozen, not_asked, left_out=()):
     if frozen and not frozen.get('matches'):
         return [Finding('FROZEN', WARN, 'catalog_answers', 'tools/claim_lint/frozen_designs.yaml に載る記録だが、'
                         'catalog_answers.yaml の sha256 が記録と合わない。凍結した記録として扱わず、カタログの全イベントを問う')]
+    parts = []
     if not_asked:
-        ids = '・'.join(e['id'] for e in not_asked)
+        parts.append(f"台帳の版 {frozen.get('version')} より後に足したイベント {'・'.join(e['id'] for e in not_asked)} を問わない")
+    if left_out:
+        parts.append('後に足した規則の指摘を出さない（' + '・'.join(f"{f['rule']} {f['target']}" for f in left_out) + '）')
+    if parts:
         return [Finding('FROZEN', INFO, 'catalog_answers', f"凍結した記録（tools/claim_lint/frozen_designs.yaml：{frozen.get('reason')}）"
-                        f"なので、台帳の版 {frozen.get('version')} より後に足したイベント {ids} を問わない")]
+                        'なので、' + '。'.join(parts))]
     return []
 
 
@@ -578,7 +590,7 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
         catalog += catalog_events(load_yaml(os.path.join(catalog_dir, name + '.yaml')))
     frozen = frozen_entry(design_dir, root)
     catalog, not_asked = asked_events(catalog, docs['catalog_answers'], frozen)
-    findings += frozen_findings(frozen, not_asked)
+    at = len(findings)  # the FROZEN notice goes here, once the findings it names are known
     findings += rule_r1(claims, tts, profile)
     findings += rule_ref(docs['claims'], tts, docs['hops'], load_questions(os.path.join(reg, 'questions.yaml')))
     findings += rule_r2(docs['catalog_answers'], catalog, profile, {t.get('id') for t in tts})
@@ -591,7 +603,9 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     findings += r8_findings
     findings += coverage.rule_r10(catalog_dir, limits_path, tts, today)
     sem_findings, checked = semantic.run(docs, profile, design_dir, root, catalog_dir, today, caps_path)  # #6
+    sem_findings, left_out = without_later_rules(sem_findings, frozen)
     findings += sem_findings
+    findings[at:at] = frozen_findings(frozen, not_asked, left_out)
     pur_findings, pur_checked = purpose.run(docs, root)  # #18: declaration consistency only
     findings += pur_findings
     checked.update(pur_checked)

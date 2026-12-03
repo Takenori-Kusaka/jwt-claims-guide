@@ -740,9 +740,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **cf-07**　（項目 7）入口で検証しても、各サービスでも検証しているか（すべてのホップの `validates` に中身があれば Yes）
 - 見る欄：`registry:hops#validates`
 - No なら：Major。詳しくは `q-gateway-bypass-path`
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`（未実装）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`
 - 根拠：slide:p06-flow-checklist、slide:p06-validation-split
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L46`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L46` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N28）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-08**　（項目 8）利用者が送った ID 系のヘッダーを、除去してから書き込んでいるか
 - 見る欄：`registry:hops#forwarded_headers`、`registry:hops#strip_inbound`
@@ -792,10 +792,10 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **q-single-aud-resource**　エージェント・クライアントは `resource` で宛先を要求し、出たトークンの `aud` が 1 つか
 - 見る欄：`registry:token_types#aud`、`registry:hops#aud`、`template:profiles/P4_ai_agent_delegation#tool-scopes`
 - No なら：Major
-- つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L56`（未実装）
+- つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L56`
 - 根拠：slide:p10-agent-checklist、RFC 8707 §2
 <!-- req:p10-agent-checklist.R3 -->
-- 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる）。機械で決まるが規則がまだ無いので（案：`lint:L56`（未実装））、規則ができるまでレビュアーが答える）
+- 区分：A 機械。lint の `lint:L56` が確かめる（レビュアーは答えない）
 
 ### 3.3 渡し方
 
@@ -837,14 +837,14 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p06-header-forwarding
 <!-- req:p06-header-forwarding.R4 -->
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L46`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L46` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N28）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-gateway-bypass-path"></a>
 
 **q-gateway-bypass-path**　入口を通らない経路（サービス間の直接の呼び出し・管理用の口・メッセージの経路）を範囲の図に書き、その経路でも検証しているか
 - 見る欄：`template:00_core#scope-boundary`、`registry:hops#validates`、`template:00_core#sequence`
 - No なら：Blocker〜Major（ヘッダーだけを見るサービスに、入口を通らずに届く）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`（未実装）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`
 - 根拠：slide:p06-validation-split、slide:p06-header-forwarding
 <!-- req:p06-validation-split.R8 req:p06-header-forwarding.R5 -->
 - 区分：C 人の判断（`q-outside-catalog` にまとめた。レビュアーはそちらで答える。この問いは既定では出さない）
@@ -987,10 +987,10 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-1-2**　（アンチパターン：署名を確かめずに中身で認可する）どの受け手も、署名を検証してからクレームを読むか（デコードだけの経路があれば No）
 - 見る欄：`registry:hops#validates`、`template:modules/M_token_validation#validation-order`
 - No なら：Blocker（誰でもクレームを書ける）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`（未実装）／事例 ガイドに事例の行なし（スライドの事例の欄は「—」）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`／事例 ガイドに事例の行なし（スライドの事例の欄は「—」）
 - 根拠：slide:p12-antipatterns-1、slide:p01-validation-order
 <!-- req:p12-antipatterns-1.R2 -->
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L46`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L46` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N28）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-validate-before-read"></a>
 
