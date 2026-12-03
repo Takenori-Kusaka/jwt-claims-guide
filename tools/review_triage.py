@@ -319,10 +319,12 @@ def class_line(tri, q):
     if c == 'A':
         lint = '・'.join(_lint_ref(r) for r in q.get('lint') or [])
         prop = '・'.join(_proposed_ref(r, tri) for r in q.get('proposed') or [])
+        # for good when every proposal was decided against
+        until = '' if all((tri['proposed_rules'].get(r) or {}).get('decision') for r in q.get('proposed') or []) else '規則ができるまで'
         rest = f'。規則が見ない残りは、`{q["rest"]}` でレビュアーが見る' if q.get('rest') else ''
         if lint:
             return (f'- 区分：A {name}。lint の {lint} が確かめる（レビュアーは答えない）'
-                    + (f'。規則が見ない残り（規則の案：{prop}）は、規則ができるまで書き手の自己点検で確かめる' if prop else '') + rest)
+                    + (f'。規則が見ない残り（規則の案：{prop}）は、{until}書き手の自己点検で確かめる' if prop else '') + rest)
         return f'- 区分：A {name}。答えを決める規則はまだ無い（案：{prop}）。規則ができるまでは、書き手の自己点検で確かめる'
     if c == 'B':
         return f'- 区分：B {name}（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）'

@@ -613,7 +613,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L16`
 - 根拠：slide:p09-minimize-derived、slide:p09-checklist、NIST SP 800-63C-4 §3.10
 <!-- req:p09-minimize-derived.R4 req:p09-checklist.R4 -->
-- 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N4（作らない））は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N4（作らない））は、書き手の自己点検で確かめる
 
 <a id="q-rar-per-audience"></a>
 
