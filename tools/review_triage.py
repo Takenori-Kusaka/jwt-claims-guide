@@ -305,8 +305,11 @@ def _lint_ref(rule):
     return f'`lint:{rule}`'
 
 
-def _proposed_ref(rule):
-    return rule if rule.startswith('N') else f'`lint:{rule}`（未実装）'
+def _proposed_ref(rule, tri):
+    """A proposal that was decided against (`decision`) says so: the question stays where it is for good."""
+    if not rule.startswith('N'):
+        return f'`lint:{rule}`（未実装）'
+    return rule + ('（作らない）' if (tri['proposed_rules'].get(rule) or {}).get('decision') else '')
 
 
 def class_line(tri, q):
@@ -315,11 +318,13 @@ def class_line(tri, q):
     name = tri['classes'][c]['name']
     if c == 'A':
         lint = '・'.join(_lint_ref(r) for r in q.get('lint') or [])
-        prop = '・'.join(_proposed_ref(r) for r in q.get('proposed') or [])
+        prop = '・'.join(_proposed_ref(r, tri) for r in q.get('proposed') or [])
+        # for good when every proposal was decided against
+        until = '' if all((tri['proposed_rules'].get(r) or {}).get('decision') for r in q.get('proposed') or []) else '規則ができるまで'
         rest = f'。規則が見ない残りは、`{q["rest"]}` でレビュアーが見る' if q.get('rest') else ''
         if lint:
             return (f'- 区分：A {name}。lint の {lint} が確かめる（レビュアーは答えない）'
-                    + (f'。規則が見ない残り（規則の案：{prop}）は、規則ができるまで書き手の自己点検で確かめる' if prop else '') + rest)
+                    + (f'。規則が見ない残り（規則の案：{prop}）は、{until}書き手の自己点検で確かめる' if prop else '') + rest)
         return f'- 区分：A {name}。答えを決める規則はまだ無い（案：{prop}）。規則ができるまでは、書き手の自己点検で確かめる'
     if c == 'B':
         return f'- 区分：B {name}（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）'
@@ -330,7 +335,7 @@ def class_line(tri, q):
             return f'- 区分：C {name}（`{q["merged_into"]}` にまとめた。レビュアーはそちらで答える。この問いは既定では出さない）'
         if q.get('step'):
             return f'- 区分：C {name}（レビュアーが、手順の段 {q["step"]} で確かめる。短い一覧には出さない）'
-        until = ('。機械で決まるが規則がまだ無いので（案：' + '・'.join(_proposed_ref(r) for r in q['until_rule']) + '）、規則ができるまでレビュアーが答える') if q.get('until_rule') else ''
+        until = ('。機械で決まるが規則がまだ無いので（案：' + '・'.join(_proposed_ref(r, tri) for r in q['until_rule']) + '）、規則ができるまでレビュアーが答える') if q.get('until_rule') else ''
         prio = '既定で出す' if q['priority'] in tri['budget']['default_priorities'] else '時間があれば' if q['priority'] in tri['budget']['optional_priorities'] else '既定では出さない'
         return f'- 区分：C {name}（レビュアーが答える。優先 {q["priority"]}＝{prio}。出す条件：{cond}{warn}{until}）'
     return f'- 区分：D {name}（レビュアーは答えず、`review:escalation#{q["escalation"]}` の基準で回す）'
@@ -511,7 +516,7 @@ def short_list_text(tri, root=ROOT):
           '| 問い ID | いまの規則 | 規則の案 |',
           '| --- | --- | --- |']
     for q in pend:
-        L.append(f'| `{q["id"]}` | ' + ('・'.join(_lint_ref(r) for r in q.get('lint') or []) or '無い') + ' | ' + '・'.join(_proposed_ref(r) for r in q['proposed']) + ' |')
+        L.append(f'| `{q["id"]}` | ' + ('・'.join(_lint_ref(r) for r in q.get('lint') or []) or '無い') + ' | ' + '・'.join(_proposed_ref(r, tri) for r in q['proposed']) + ' |')
     rest = [q for q in cq if q['priority'] not in b['default_priorities'] + b['optional_priorities']]
     L += ['',
           '<a id="more"></a>',
@@ -599,7 +604,7 @@ def pr_template_text(tri, root=ROOT):
         mark = '**【レビュアーが必ず抜き取る】** ' + mark if x.get('group') else mark
         rule = ''
         if x['kind'] == 'A':
-            rule = '（規則の案：' + '・'.join(x['rules']) + ('。いまの lint が一部を見る' if x['lint'] else '') + '）'
+            rule = '（規則の案：' + '・'.join(_proposed_ref(r, tri) if r.startswith('N') else r for r in x['rules']) + ('。いまの lint が一部を見る' if x['lint'] else '') + '）'
         return f'- [ ] {mark}{x["text"]}{rule} — {ids}'
     L = ['<!-- このファイルは python tools/review_triage.py --write が templates/review/triage.yaml から作る。手で直さない -->',
          '<!-- 設計書（台帳の YAML と design.md）の PR 用。PR を作る URL に ?template=design_doc.md を付けると、この様式になる -->',
@@ -623,7 +628,7 @@ def pr_template_text(tri, root=ROOT):
     L += [item(x) for x in lines if x['kind'] == 'B' and not x['when']]
     conds = []
     for x in lines:
-        for c in x['when']:
+        for c in x['when'] if x['kind'] == 'B' else ():  # the class A lines have their own section
             if c not in conds:
                 conds.append(c)
     for c in conds:

@@ -4,12 +4,20 @@
 # info finding (FROZEN) naming the events it did not ask. Every other design is asked every event, whatever the version
 # comment of its files says, so the author of a design cannot exempt it. A changed catalog_answers.yaml loses the
 # exemption (FROZEN warn). Adding an entry is a deliberate change in a PR, with the reason (tools/claim_lint/RULES.md R2).
+# `rules_not_run`: rules added after the record was written. The design.md of a record embeds its lint result, so a new
+# finding would make render --check fail on a file that must not change (#68). claim_lint names the findings it left out
+# in the FROZEN info. They are left out only while the files those rules read have the sha256 of `rules_not_run_sha256`.
+# Errors are never left out (core.without_later_rules).
 designs:
   - path: research/pilot/scenario-b
     catalog_answers_sha256: 2a729f75483becde04b48dd28f103441ab27d3c635ce914d8bfcba729f3d81b3
     version: "0.2.0"
+    rules_not_run: [L46, L56]
+    rules_not_run_sha256: {hops.yaml: c5b8f7c324414b5e216966d63364c33f02e43cc623973269413318af0122e626, token_types.yaml: 65e64dd23eed727b3c72384e84f848723b24072f383398e54331cc452e9e5106}
     reason: "パイロット（#9）のブラインド記入の記録（2026-11-24）。レビューの記録と sha256 で結ばれていて変えない"
   - path: research/pilot/scenario-c
     catalog_answers_sha256: 235f123b5fd9f47a82cff40ce78c509ba50eba652caa2a18584a7b6a8eeb5157
     version: "0.2.0"
+    rules_not_run: [L46, L56]
+    rules_not_run_sha256: {hops.yaml: 46080b91dea8828ed70383d40ec6e2bf1f9092353d473b65e27e550fe185f289, token_types.yaml: 66270eb191c6e7f635537355591b4dd31335a5dcae0ffe5705823df16ef35b93}
     reason: "パイロット（#9）のブラインド記入の記録（2026-11-24）。レビューの記録と sha256 で結ばれていて変えない"

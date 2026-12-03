@@ -86,9 +86,9 @@ def test_every_question_has_one_class_and_a_reason():
     assert sorted(got) == sorted(q['id'] for q in questions) and len(got) == len(set(got)) == 168
     assert all(q['class'] in 'ABCD' and q['why'].strip() for q in tri['questions'])
     c = rt.counts(tri)
-    assert (c['A'], c['B'], c['C'], c['D']) == (81, 36, 47, 4)
-    assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (39, 23, 19)
-    assert (c['C_priority_1'], c['C_priority_2'], c['C_priority_3'], c['C_until_rule']) == (19, 10, 18, 4)
+    assert (c['A'], c['B'], c['C'], c['D']) == (82, 36, 46, 4)
+    assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (39, 27, 16)
+    assert (c['C_priority_1'], c['C_priority_2'], c['C_priority_3'], c['C_until_rule']) == (18, 10, 18, 3)
     assert c['open_prompts'] == 6
 
 
@@ -180,7 +180,9 @@ def test_every_question_of_perspectives_shows_its_class():
     # a question that an existing rule decides says so, and tells the reviewer not to answer
     assert 'lint の `lint:L5` が確かめる（レビュアーは答えない）' in f['dc-01']
     assert '規則が見ない残りは、`q-value-vocabulary` でレビュアーが見る' in f['dc-09']
-    assert '規則ができるまでレビュアーが答える' in f['q-single-aud-resource']
+    assert '規則ができるまでレビュアーが答える' in f['q-agent-short-lived-no-rt']
+    assert 'lint の `lint:L56` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N29）' in f['q-single-aud-resource']   # #68
+    assert '規則の案：N4（作らない）' in f['q-minimal-per-recipient']
     assert '`q-revocation-delivery` にまとめた' in f['q-relies-on-at-expiry']
 
 
@@ -190,13 +192,13 @@ def test_author_self_check_is_grouped_and_marks_what_the_reviewer_samples():
     lines = [x for x in text.split('\n') if x.startswith('- [ ] ')]
     want = {q['id'] for q in tri['questions'] if q['class'] == 'B' or q.get('interim') == 'B'}
     got = [i for x in lines for i in re.findall(r'`([a-z0-9-]+)`', x.rsplit(' — ', 1)[1])]
-    assert set(got) == want and len(got) == len(set(got)) == 78
-    assert len(lines) == 55
+    assert set(got) == want and len(got) == len(set(got)) == 79
+    assert len(lines) == 56
     # the 25-question answers are one line; questions waiting for the same rule are one line
     assert sum('`pa-03`' in x and '`pa-25`' in x and '`pa-trace`' in x for x in lines) == 1
     # that line holds the most checks behind one tick: the reviewer always samples it at step 0
     assert [x for x in lines if '【レビュアーが必ず抜き取る】' in x] == [x for x in lines if '`pa-03`' in x]
-    assert sum('`cf-07`' in x and '`ap-1-2`' in x and 'L46' in x for x in lines) == 1
+    assert sum('`cf-07`' in x and '`ap-1-2`' in x and 'N28' in x for x in lines) == 1
     # the data-layer Blocker items are marked: the reviewer samples three of the marked lines at step 0
     marked = [x for x in lines if '【No なら Blocker】' in x]
     assert len(marked) == 13 and sum('`cd-0' in x or '`cd-10`' in x for x in marked) >= 5
@@ -328,7 +330,7 @@ def test_misread_traits_of_the_first_measurement():
             x['answer'] = '対象外'
     assert rt.read_traits(a)['long_running']['state'] == 'off'
     # neither change moves a priority 1 question: the default lists keep their size
-    assert len(rt.selected(tri, rt.traits(rt.load_design(os.path.join(cal, 'control-b'))))) == 18
+    assert len(rt.selected(tri, rt.traits(rt.load_design(os.path.join(cal, 'control-b'))))) == 17
     by = rt.by_id(tri)
     # A12: set 2 (#82) missed it again (C17, by answering Yes), so #88 added the hint; the priority stays 2
     assert '業務の ID' in by['q-audit-correlation']['hint'] and by['q-audit-correlation']['priority'] == 2
@@ -354,7 +356,7 @@ def test_misses_of_the_second_measurement():
     for qid in ('q-audit-correlation', 'q-original-principal', 'q-copies-outlive', 'q-long-running'):
         assert by[qid]['priority'] == 2
     cal = os.path.join(ROOT, 'research', 'template-design', 'calibration')
-    assert len(rt.selected(tri, rt.traits(rt.load_design(os.path.join(cal, 'control-b'))))) == 18
+    assert len(rt.selected(tri, rt.traits(rt.load_design(os.path.join(cal, 'control-b'))))) == 17
     sheet, _ = rt.design_sheet(tri, os.path.join(ROOT, 'templates', 'examples', 'scenario-b'), seed='88')
     assert '1 つずつ確かめる。1 つでも満たさなければ No' in sheet and 'No の理由を 1 つ見つけても止めずに' in sheet
 
@@ -426,7 +428,7 @@ def test_short_list_differs_by_design_and_stays_short():
     tri = rt.load(ROOT)
     n = {k: rt.load_of(tri, traits_of(k), rt.on_traits(design(k))) for k in DESIGNS}
     # by default: the priority 1 questions of the design (10-17) and three open prompts
-    assert {k: (v['questions'], v['prompts']) for k, v in n.items()} == {'A': (11, 3), 'B': (18, 3), 'pilot-B': (16, 3), 'pilot-C': (15, 3)}
+    assert {k: (v['questions'], v['prompts']) for k, v in n.items()} == {'A': (11, 3), 'B': (17, 3), 'pilot-B': (15, 3), 'pilot-C': (14, 3)}
     assert {k: (v['optional_questions'], v['more_prompts']) for k, v in n.items()} == {'A': (7, 2), 'B': (9, 3), 'pilot-B': (8, 2), 'pilot-C': (5, 3)}
     lo, hi = tri['budget']['questions']
     for k, v in n.items():
@@ -451,9 +453,11 @@ def test_short_list_differs_by_design_and_stays_short():
     assert '`q-lint-workaround`' in open(os.path.join(ROOT, 'templates', 'review', 'procedure.md'), encoding='utf-8').read()
     assert len(rt.prompts(tri, traits_of('pilot-C'))) == 6
     # machine-decidable questions without a rule are back on the list of the designs they matter for
-    assert {'q-single-aud-resource', 'q-agent-short-lived-no-rt', 'dc-05'} <= ids(rt.selected(tri, traits_of('pilot-C')))
-    assert {'q-identifier-choice', 'q-single-aud-resource', 'q-agent-short-lived-no-rt'} <= ids(rt.selected(tri, traits_of('pilot-B')))
+    assert {'q-agent-short-lived-no-rt', 'dc-05'} <= ids(rt.selected(tri, traits_of('pilot-C')))
+    assert {'q-identifier-choice', 'q-agent-short-lived-no-rt'} <= ids(rt.selected(tri, traits_of('pilot-B')))
     assert not {'q-identifier-choice', 'q-single-aud-resource', 'q-agent-short-lived-no-rt', 'dc-05'} & ids(rt.selected(tri, traits_of('A')))
+    # since #68 L56 sees the hops and the author checks the rest (N29): no design asks a person
+    assert all('q-single-aud-resource' not in ids(rt.selected(tri, traits_of(k))) for k in DESIGNS)
     # a lint warning brings the question of show_on_lint in, whatever its priority
     with_warn = rt.selected(tri, traits_of('pilot-C'), warn_rules={'L69'})
     assert 'q-role-explosion' in ids(with_warn) and len(with_warn) == n['pilot-C']['questions'] + 1
@@ -516,7 +520,9 @@ def test_pilot_majors_are_each_mapped_once_and_the_totals_add_up():
         for fid, m in cov['majors'][review].items():
             assert m['class'] == majors[fid]['triage'][0], (review, fid)   # the class of the re-attribution
             kinds[m['kind']] = kinds.get(m['kind'], 0) + 1
-            if m['kind'] in ('direct', 'fitted', 'returned'):
+            if m.get('now'):   # returned to a person in #56 (the totals are of then); a rule decides it since (#68)
+                assert m['kind'] == 'returned' and by[m['by']]['lint'] == [m['now']]
+            elif m['kind'] in ('direct', 'fitted', 'returned'):
                 assert m['by'] in shown, (review, fid, m['by'])
                 if m['by'] not in default:   # an open prompt that is not among the three shown by default for this design
                     later.append(f'{review} {fid}')
@@ -524,7 +530,7 @@ def test_pilot_majors_are_each_mapped_once_and_the_totals_add_up():
                 assert m['class'] == 'C'
             if m['kind'] in ('direct', 'returned'):   # the question was cited by the re-attribution
                 assert m['by'] in majors[fid]['cited_id'], (review, fid)
-            if m['kind'] == 'returned':
+            if m['kind'] == 'returned' and not m.get('now'):
                 assert m['class'] == 'A' and by[m['by']].get('until_rule')
             if m['kind'] == 'machine':
                 assert rc.resolve(ROOT, 'lint:' + m['by'], {}) is None

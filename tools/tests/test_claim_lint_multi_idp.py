@@ -95,7 +95,8 @@ def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     # compared Auth0's Actions with the claim that Auth0 adds (C-auth0-roles); what its author confirmed is about Keycloak
     # R2 U29・U30 (#63): events added for designs of registry 0.3.0 and later; the fixture is 0.3.0 and the pilot did not
     # answer them (the pilot itself is 0.2.0, so they are not asked of it)
-    assert warns == [('L11', 'C-sub-unread'), ('L69', 'C-groups'), ('R2', 'U29'), ('R2', 'U30'), ('R3b', 'I26')]
+    # L56 (#68): the two audiences of KC_AT and ENTRA_AT, the finding B-R1 F02 of the pilot
+    assert warns == [('L11', 'C-sub-unread'), ('L56', 'hop H2'), ('L56', 'hop H3'), ('L69', 'C-groups'), ('R2', 'U29'), ('R2', 'U30'), ('R3b', 'I26')]
 
 
 def test_the_workarounds_are_gone_from_the_fixture():

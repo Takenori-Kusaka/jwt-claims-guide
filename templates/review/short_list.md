@@ -3,7 +3,7 @@
 
 <!-- このファイルは python tools/review_triage.py --write が templates/review/triage.yaml から作る。手で直さない -->
 
-レビュアーが答える問いの全部です。1 つの設計で答えるのは、このうち設計の性質に当たる分だけで、**その 1 枚は `python tools/review_triage.py --design <設計書のディレクトリ>` が作ります**。既定で出すのは優先 1 の問い（設計ごとに 10〜18 問）と、開いた問い 3 つです。時間の目安は、問いに答えるのに 30〜60 分、レビューの全体（手順の段 0〜6）で 70〜110 分です（LLM の見積もり。**人では測っていません**。#20）。この文書の作り方・ここに無い問いの行き先は、末尾の 8. にあります。
+レビュアーが答える問いの全部です。1 つの設計で答えるのは、このうち設計の性質に当たる分だけで、**その 1 枚は `python tools/review_triage.py --design <設計書のディレクトリ>` が作ります**。既定で出すのは優先 1 の問い（設計ごとに 10〜17 問）と、開いた問い 3 つです。時間の目安は、問いに答えるのに 30〜60 分、レビューの全体（手順の段 0〜6）で 70〜110 分です（LLM の見積もり。**人では測っていません**。#20）。この文書の作り方・ここに無い問いの行き先は、末尾の 8. にあります。
 
 <a id="traits"></a>
 
@@ -18,8 +18,8 @@
 | 組織独自のクレームがある | 採用の行に、名前空間つきの行、または登録名でない（registered_ref が無い）認可・識別子の行がある | 0 | 1 | 0 |
 | 個人情報を載せる | 採用の行の pii_category に「該当なし」以外がある | 0 | 1 | 0 |
 | 発行者（IdP）が複数ある | 採用の種別の issuers の iss のホストが 2 種類以上、または upstream_issuer のある採用の行がある（同じ IdP のレルム違いは数えない）。または catalog_answers.yaml の idp が、名前の違う IdP を 2 つ以上並べた配列（台帳 0.3.0、#58） | 1 | 1 | 0 |
-| トークンの交換・作り直しがある | ホップに kind が exchange・reissue の行がある、または catalog_answers の lite_criteria.delegation_or_exchange が Yes | 3 | 1 | 0 |
-| 委任がある（代理で動く主体がいる） | 採用の行に act・may_act がある、採用の種別に max_delegation_depth がある、または catalog_answers の questions.q-actor が「要る」。どれも無いのに lite_criteria.delegation_or_exchange が Yes なら「読めない（要確認）」として問いを出す | 6 | 2 | 0 |
+| トークンの交換・作り直しがある | ホップに kind が exchange・reissue の行がある、または catalog_answers の lite_criteria.delegation_or_exchange が Yes | 2 | 1 | 0 |
+| 委任がある（代理で動く主体がいる） | 採用の行に act・may_act がある、採用の種別に max_delegation_depth がある、または catalog_answers の questions.q-actor が「要る」。どれも無いのに lite_criteria.delegation_or_exchange が Yes なら「読めない（要確認）」として問いを出す | 5 | 2 | 0 |
 | 操作ごとの承認がある | 採用の行かホップに authorization_details がある。時間枠の承認（break-glass の申請の ID など、1 つの操作に結びつかない承認）は数えない。authorization_details が無く、承認の ID（名前か value_vocabulary の値に approval を含む行）があれば、読んだ欄にその行を書き、操作ごとかを段 1 で確かめる（#80） | 2 | 0 | 0 |
 | マルチテナント | catalog_answers の lite_criteria.multitenant が Yes。この回答が無いときだけ、採用の種別の tenant_binding の有無で読む | 1 | 1 | 0 |
 | トークンの値を DB の層まで運ぶ | ホップに kind が db_connection の行がある | 1 | 0 | 0 |
@@ -33,7 +33,7 @@
 
 <a id="questions"></a>
 
-## 2. 問い（優先 1。既定で出す 19 問のうち、設計の性質に当たるもの）
+## 2. 問い（優先 1。既定で出す 18 問のうち、設計の性質に当たるもの）
 
 問いは 1 文です。**自分の言葉で答えを 1 行書けるか**を確かめ、書けない・設計書から読み取れないなら指摘にします。斜体は手がかり（見る場所と、あわせて確かめること）で、問いだけで答えられるなら読まなくてかまいません。「見る欄」は、開く設計書の節（`template:…`）と台帳の列（`registry:…`）です。No のときの重大度の目安と根拠は、観点書の同じ ID の問いにあります。
 
@@ -57,7 +57,6 @@
 
 | 問い ID | 問い | 出す条件 |
 | --- | --- | --- |
-| `q-single-aud-resource` | **1 つのアクセストークンの宛先（aud）は 1 つか**<br>*種別とホップの aud を見る。2 つ以上なら、1 つのトークンが両方の経路で通る*<br>見る欄：`registry:token_types#aud`、`registry:hops#aud`、`template:profiles/P4_ai_agent_delegation#tool-scopes`<br>（機械で決まる問い。lint の規則ができるまで） | トークンの交換・作り直しがある・委任がある（代理で動く主体がいる） |
 | `q-no-passthrough` | **交換・作り直しを頼める相手と、割り当てる宛先・範囲が、規則として決まっているか**<br>*hops の exchanger と、交換の規則の節（P4 の delegation-policy）を見る。頼んではいけない相手や、広すぎる範囲が通らないか*<br>見る欄：`registry:hops#exchanger`、`template:profiles/P4_ai_agent_delegation#delegation-policy` | トークンの交換・作り直しがある・委任がある（代理で動く主体がいる） |
 | `q-step-up-path-coverage` | **追加の認証が要る操作は、どの経路から呼ばれても同じ条件で確かめられるか**<br>*設計書の追加認証の節と hops の validates・custom_claims を見る。直接・代理・交換の後・非同期の経路*<br>見る欄：`template:00_core#step-up`、`registry:hops#custom_claims`、`registry:hops#validates` | 認証の強さ・新しさで判断する |
 | `ap-2-7` | **代理の主体が、代理であることを示さない（act の無い）トークンを手に入れられる経路はないか**<br>*act の行の carried_in と、種別の holder を見る。本人のトークンをそのまま使える経路、act の無いトークンを出してよい相手の限り方*<br>見る欄：`registry:questions#q-actor`、`template:profiles/P4_ai_agent_delegation#delegation-mode` | 委任がある（代理で動く主体がいる） |
@@ -173,6 +172,8 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `lint:L31` | `dc-10`・`pa-11`・`q-writer-distinguished`・`cd-04` |
 | `lint:L37` | `dc-07`・`pa-09`・`q-consumer-expression` |
 | `lint:L43` | `cf-06` |
+| `lint:L46` | `cf-07`・`q-unverified-claim-extraction`・`ap-1-2` |
+| `lint:L56` | `q-single-aud-resource` |
 | `lint:L62` | `q-rt-policy-by-client` |
 | `lint:L65` | `q-payload-readable`・`q-confidential-reaches-reader` |
 | `lint:L66` | `q-confidential-reaches-reader`・`q-nested-jwt-both-layers` |
@@ -185,7 +186,7 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `lint:R3b` | `q-hook-failure` |
 | `lint:R8` | `dc-11`・`pa-13`・`ap-2-1`・`q-size-limit` |
 
-規則がまだ無い問い・規則が一部しか見ない問い（42 問）は、規則ができるまで、書き手の提出前のチェックリストに置いています。規則の案は triage.yaml の `proposed_rules` と、その一覧の issue（#68）にあります。
+規則がまだ無い問い・規則が一部しか見ない問い（43 問）は、規則ができるまで、書き手の提出前のチェックリストに置いています。規則の案は triage.yaml の `proposed_rules` と、その一覧の issue（#68）にあります。
 
 | 問い ID | いまの規則 | 規則の案 |
 | --- | --- | --- |
@@ -207,22 +208,23 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `ap-2-3` | `lint:L1a` | `lint:L24`（未実装） |
 | `q-no-secret-or-raw-pii` | `lint:L70`・`lint:L71` | `lint:L51`（未実装） |
 | `q-hook-adds-raw-pii` | 無い | N14 |
-| `q-minimal-per-recipient` | `lint:L16` | N4 |
+| `q-minimal-per-recipient` | `lint:L16` | N4（作らない） |
 | `q-agent-delegation-claims` | `lint:L12` | N24 |
 | `cf-03` | 無い | `lint:L41`（未実装） |
 | `cf-04` | 無い | `lint:L41`（未実装） |
 | `cf-06` | `lint:L43` | N25 |
-| `cf-07` | 無い | `lint:L46`（未実装） |
+| `cf-07` | `lint:L46` | N28 |
 | `cf-10` | 無い | `lint:L45`（未実装） |
 | `q-hop-lifetime` | `lint:L16` | N27 |
+| `q-single-aud-resource` | `lint:L56` | N29 |
 | `ap-2-6` | 無い | `lint:L41`（未実装） |
-| `q-unverified-claim-extraction` | 無い | `lint:L46`（未実装） |
+| `q-unverified-claim-extraction` | `lint:L46` | N28 |
 | `q-txn-scope-fixed` | `lint:L11`・`lint:L16` | N25 |
 | `q-txn-required-claims` | `lint:L7` | N8 |
 | `ap-2-9` | `lint:L17`・`lint:L9`・`lint:R1` | N18 |
 | `q-internal-delegation-token` | `lint:L9`・`lint:L17`・`lint:R1` | N18 |
 | `q-token-not-in-url` | 無い | `lint:L54`（未実装） |
-| `ap-1-2` | 無い | `lint:L46`（未実装） |
+| `ap-1-2` | `lint:L46` | N28 |
 | `q-typ-distinguishes` | `lint:L27`・`lint:R1` | N9 |
 | `q-required-rejected` | `lint:L7` | N6 |
 | `q-unwrapped-value-authz` | `lint:L67` | N15 |
@@ -263,13 +265,13 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 
 ## 8. ここに無い問いの行き先と、この文書について
 
-観点書（[perspectives.md](perspectives.md)）の 168 問を 1 問ずつ振り分け（[triage.yaml](triage.yaml)）、人が判断する 47 問を残しました。
+観点書（[perspectives.md](perspectives.md)）の 168 問を 1 問ずつ振り分け（[triage.yaml](triage.yaml)）、人が判断する 46 問を残しました。
 
 | 区分 | 数 | 誰が確かめるか |
 | --- | --- | --- |
-| A 機械 | 81 | claim_lint（[RULES.md](../../tools/claim_lint/RULES.md)）。レビュアーは、設計書の 1. に貼られた結果で error が 0 であることだけを見る（手順の段 0）。うち 19 問は規則がまだ無く、23 問は規則が一部しか見ない。この分は、規則ができるまで書き手の自己点検にも置く（6.） |
+| A 機械 | 82 | claim_lint（[RULES.md](../../tools/claim_lint/RULES.md)）。レビュアーは、設計書の 1. に貼られた結果で error が 0 であることだけを見る（手順の段 0）。うち 16 問は規則がまだ無く、27 問は規則が一部しか見ない。この分は、規則ができるまで書き手の自己点検にも置く（6.） |
 | B 書き手の自己点検 | 36 | 書き手が、提出前のチェックリスト（PR のテンプレート `.github/PULL_REQUEST_TEMPLATE/design_doc.md`）で確かめる。レビュアーは、印の無い行を読み、25 問の回答の行と、No なら Blocker の行から 2 件を抜き取って欄を開く（手順の段 0） |
-| C 人の判断 | 47 | レビュアー。優先 1 の 19 問（既定）、優先 2 の 10 問（時間があれば）、優先 3 の 18 問（出さない）。優先 1 のうち 4 問は、機械で決まるが規則がまだ無いので、規則ができるまでレビュアーが答える |
+| C 人の判断 | 46 | レビュアー。優先 1 の 18 問（既定）、優先 2 の 10 問（時間があれば）、優先 3 の 18 問（出さない）。優先 1 のうち 3 問は、機械で決まるが規則がまだ無いので、規則ができるまでレビュアーが答える |
 | D 専門家 | 4 | レビュアーは答えず、[escalation.md](escalation.md) の基準に当たる行を回す（5.） |
 
 - 作成方法：本資料は生成AI（Claude）を使って作成し、筆者が確認して公開しています。人による点検は未実施

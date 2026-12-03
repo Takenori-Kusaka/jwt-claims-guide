@@ -13,7 +13,7 @@
 ## 1. CI の結果
 
 <!-- render:ci-result:begin -->
-`python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md`（profile full）：**error 0、warn 6、info 31**（claims 46・token_types 24・catalog_events 64）。OK
+`python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md`（profile full）：**error 0、warn 7、info 31**（claims 46・token_types 24・catalog_events 64）。OK
 
 | 規則 | 重大度 | 対象 | 内容 |
 | --- | --- | --- | --- |
@@ -54,6 +54,7 @@
 | `L16` | info | `hop H15` | aud を上流（H14）の invoice-mcp から、行き先の 1 つの宛先 invoices に替える（aud_replacement。理由：MCP の認可は AGENT_AT の宛先を invoice-mcp だけにし、受け取ったトークンを上流に渡すことを禁じる。交換は宛先を invoices の 1 つに替える絞り込みで、宛先を足していない） |
 | `L18` | warn | `C-employee-id` | 廃止予定（deprecated、sunset_on 2027-03-31）のクレームを読む受け手：gateway・payroll |
 | `L27` | info | `token_type KC_AT` | at+jwt の REQUIRED の client_id（RFC 9068 §2.2）が無いことを、台帳の却下の行で逸脱として記録している |
+| `L56` | warn | `hop H2` | 1 つの KC_AT の宛先（aud）が 4 つ（orders・ledger・docs・payroll）。どの宛先でも通るので、漏れたときの範囲が広がる。宛先ごとに発行する（RFC 8707 の resource）か、できない理由と、宛先を絞る場所をホップの note に書く |
 
 R8 KC_AT：ヘッダー 86・ペイロード 828・署名 256 バイト（ceil(4/3*86) + ceil(4/3*828) + ceil(4/3*256) + 2 = 115 + 1104 + 342 + 2 = 1563; + 7 (Bearer) = 1570）。nginx-large-client-header-buffers 1585／8192 バイト
 
@@ -269,7 +270,7 @@ flowchart LR
 | U26 | breaks_when | （なし） | 送信者制約を DPoP か mTLS にするとき |
 | q-holder | questions.needed | True | False |
 
-**claim_lint**：記入例 error 0・warn 6・info 31、変種 error 0・warn 6・info 28（どちらも profile full。この表は、いまのリポジトリの規則での結果）
+**claim_lint**：記入例 error 0・warn 7・info 31、変種 error 0・warn 7・info 28（どちらも profile full。この表は、いまのリポジトリの規則での結果）
 
 | 規則 | 重大度 | 対象 | 出る側 | 内容 |
 | --- | --- | --- | --- | --- |
