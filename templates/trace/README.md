@@ -260,9 +260,9 @@ python -m pytest tools/tests                 # trace_check.py のテスト（通
 
 CI の依存は、`tools/requirements-ci.txt` でハッシュまで固定しています（`pip install --require-hashes --no-deps`）。
 
-CI には node と Playwright を入れていません。そのため、`tools/tests` のうち次のテストは CI では skip になります。手元で実行してください。
-- `test_slide_ids.py` のうち、node を要するもの（デッキのビルド）
-- `test_viewer.py`
+trace の CI（`.github/workflows/trace.yml`）には node と Playwright を入れていません。そのため、`tools/tests` のうち次のテストは、この CI では skip になります。
+- `test_slide_ids.py` のうち、node を要するもの（デッキのビルド）：手元で実行してください
+- ブラウザのテスト（`test_viewer.py` と、エディターの `test_claims_*_ui.py`・`test_claims_editor_ux.py`）：`.github/workflows/browser.yml` が実行します
 
 ## 作成方法と点検状況
 

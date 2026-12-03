@@ -49,6 +49,7 @@ DESIGN = ('claims.yaml', 'token_types.yaml', 'hops.yaml', 'catalog_answers.yaml'
 A = os.path.join(ROOT, 'templates', 'examples', 'scenario-a')
 # the time of the page (#85): the default seed of the row sample has the date in it, so the rows drawn (and with them the
 # number of required rows) change from day to day. The tests do not depend on the day: CLAIMS_UI_NOW runs them on another
+# (in UTC, with Z at the end)
 NOW = os.environ.get('CLAIMS_UI_NOW', '2026-12-03T01:02:03Z')
 
 
@@ -583,7 +584,7 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual(pg.problems, [])
 
     def test_the_default_seed_takes_the_day_from_the_clock_of_the_page(self):
-        for day in ('2026-12-31', '2027-01-01'):  # not the day of the browser (NOW)
+        for day in ('2026-12-31', '2027-01-02'):  # not the day of the browser (NOW); the second draws a 既定どおり row, the first does not
             with self.subTest(day=day):
                 pg = self.page()
                 pg.evaluate('d => { ClaimsReview.clock = () => new Date(d + "T12:00:00Z"); }', day)
