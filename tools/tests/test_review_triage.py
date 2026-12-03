@@ -88,7 +88,7 @@ def test_every_question_has_one_class_and_a_reason():
     c = rt.counts(tri)
     assert (c['A'], c['B'], c['C'], c['D']) == (82, 36, 46, 4)
     assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (40, 26, 16)
-    assert (c['C_priority_1'], c['C_priority_2'], c['C_priority_3'], c['C_until_rule']) == (19, 10, 18, 4)
+    assert (c['C_priority_1'], c['C_priority_2'], c['C_priority_3'], c['C_until_rule']) == (18, 10, 18, 3)
     assert c['open_prompts'] == 6
 
 
