@@ -72,7 +72,7 @@
     - レポートの値は、すべて Markdown のための処理をします（`&`・`<`・`>` は実体参照、`` ` ``・`*`・`_`・`[`・`]`・`~`・`\` はバックスラッシュ、`|` は全角、行の頭の `#`・`>` も文字のまま）。メモに `<!--` と書いても、後ろの節（7. の「人による点検は未実施」など）は隠れません。使った教材の版は、review.yaml に記録した版（`materials`。無ければ 1 行目の `template_version`）を書き、今の教材と違えば両方を出します
     - レビューの記録の自動保存に失敗したときは、設計書と同じく画面の上に警告を出し続け、記録は書き出していないものとして扱います。自動保存した記録がある設計書を開いたときの確かめで Esc を押す（「あとで決める」）と、自動保存した記録は残したまま、レビューの記録の自動保存を止めます（上書きしない）
     - シナリオ B のレビューに渡した指示文は `research/reviews/scenario-b-editor-review-prompt-2026-11-23.md` にあります。「前のレビューを読んでいない」は自己申告で、24 件のうち約 11 件は主題が前のレビュー（`review-report.md`）と重なります（PR #52 の独立点検）。その約 11 件は、独立に見つかった証拠には数えません
-  - ブラウザのテスト（`tools/tests/test_claims_review_ui.py`、Playwright。CI では動かず、ローカルで実行）：最初の画面から「レビューを開始」・確認済み・コメント・提出までの流れ（900px と 1280px）、行の変更で印が外れて前と後を並べること、再レビューで変わった行だけを出すこと、問題の一覧から行と欄へ移ること、確認事項の絞り込み（性質・読めない性質・優先・時間があれば・行の抜き取り）、`claims-review/1` の読み込みと移行、独立レビュー、外部に送らないこと、記録を黙って消さないこと、別のタブの知らせ。クレームの詳細のタブは `tools/tests/test_claims_detail_ui.py`、確認事項と `tools/review_triage.py` の一致は `tools/tests/test_claims_editor_ux.py`
+  - ブラウザのテスト（`tools/tests/test_claims_review_ui.py`、Playwright。CI では `.github/workflows/browser.yml` が実行）：最初の画面から「レビューを開始」・確認済み・コメント・提出までの流れ（900px と 1280px）、行の変更で印が外れて前と後を並べること、再レビューで変わった行だけを出すこと、問題の一覧から行と欄へ移ること、確認事項の絞り込み（性質・読めない性質・優先・時間があれば・行の抜き取り）、`claims-review/1` の読み込みと移行、独立レビュー、外部に送らないこと、記録を黙って消さないこと、別のタブの知らせ。クレームの詳細のタブは `tools/tests/test_claims_detail_ui.py`、確認事項と `tools/review_triage.py` の一致は `tools/tests/test_claims_editor_ux.py`
 - **外部に送信しない**：CSP（`<meta>`）は `default-src 'none'` を基本に、`connect-src 'self'`（Pyodide がこのサイトの `vendor/pyodide/` と `data/claim_lint.zip` を GET するため）、`script-src 'self' 'wasm-unsafe-eval'`（WebAssembly のコンパイルを許すだけで、JavaScript の `eval` は許さない。外すと Pyodide が起動しないことをテストで確かめた）、`worker-src blob:`（claim_lint の worker を blob: から起動し、このページの CSP を引き継がせる。GitHub Pages は CSP のヘッダーを付けられないので、URL から起動した worker には CSP が効かない）、`style-src 'self'`（エディターは shadow root の中に置き、CodeMirror のスタイルを constructed stylesheet で当てる）です。外部の CDN は使いません
   - 確かめ方（`research/claims-editor/network-log.json`）：
     - Playwright（Chromium）のネットワークの記録で、サンプル B を開く・claim_lint を読み込んで検査する・編集して再検査する・自動保存を有効にする・zip で書き出す・各画面を見る、の間の全リクエスト（ページと worker）が、同じオリジンへの GET だけであること
@@ -101,6 +101,6 @@
 python tools/build_claims_viewer.py           # docs/claims/data/ と vendor/MANIFEST.json を書く
 python tools/build_claims_viewer.py --check   # 食い違えば終了コード 1
 python -m pytest -q tools/tests/test_build_claims_viewer.py
-python -m pytest -q tools/tests/test_claims_editor_ui.py   # Playwright（pip install playwright && python -m playwright install chromium）。CI では飛ばす
+python -m pytest -q tools/tests/test_claims_editor_ui.py   # Playwright（pip install playwright && python -m playwright install chromium）。CI では browser.yml が、ほかのブラウザのテストと一緒に流す
 CLAIMS_EDITOR_EVIDENCE=research/claims-editor python -m pytest -q tools/tests/test_claims_editor_ui.py   # 証跡（画面・ネットワークの記録・CLI との一致・読み込みの測定）も保存する
 ```

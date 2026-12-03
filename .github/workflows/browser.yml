@@ -1,0 +1,42 @@
+# The browser tests of the slides and of the design editor, in headless Chromium (#85). They were only run by hand before,
+# and 5 failures stayed on main unnoticed. The claims and trace workflows have no browser and skip them.
+name: browser
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25   # about 5 minutes on a desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (pinned by hash)
+        run: |
+          python -m pip install --require-hashes --no-deps -r tools/requirements-ci.txt
+          python -m pip install --require-hashes --no-deps -r tools/requirements-ui-ci.txt
+      - name: Install Chromium (the version that this Playwright fixes) and the fonts it needs
+        run: python -m playwright install --with-deps --only-shell chromium
+      - name: Browser tests (slides, editor, row details, review)
+        run: >
+          python -m pytest -q -rs --junitxml="$RUNNER_TEMP/browser.xml" tools/tests/test_viewer.py
+          tools/tests/test_claims_detail_ui.py tools/tests/test_claims_editor_ux.py
+          tools/tests/test_claims_editor_ui.py tools/tests/test_claims_review_ui.py
+      - name: No test was skipped (without a browser the tests skip themselves, and the step above would pass)
+        run: |
+          python - "$RUNNER_TEMP/browser.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          suites = list(ET.parse(sys.argv[1]).getroot().iter('testsuite'))
+          n, skipped = (sum(int(s.get(k)) for s in suites) for k in ('tests', 'skipped'))
+          print(f'{n} tests, {skipped} skipped')
+          sys.exit(0 if n and not skipped else 1)
+          PY

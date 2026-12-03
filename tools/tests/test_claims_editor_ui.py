@@ -6,7 +6,7 @@
   CLAIMS_EDITOR_EVIDENCE=research/claims-editor python -m pytest -q tools/tests/test_claims_editor_ui.py   # also save
       screenshots, the network log and the load measurements
 
-Skipped when Playwright or its browser is not installed (CI: the workflows have no browser; run them locally).
+Skipped when Playwright or its browser is not installed (CI: .github/workflows/browser.yml installs them and fails on a skip).
 docs/ is served by a local HTTP server, as GitHub Pages serves it (the slide viewer at /, the editor at /claims/).
 Checks: the page opens empty and loads no sample; the six entry points (files, folder, drag and drop, paste, skeleton,
 samples A and B); an edit shows JSON Schema and claim_lint diagnostics in the editor (line markers) and on the preview

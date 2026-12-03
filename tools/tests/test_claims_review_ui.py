@@ -6,7 +6,7 @@
   CLAIMS_EDITOR_REDESIGN=research/claims-editor/ux-redesign python -m pytest -q tools/tests/test_claims_review_ui.py
       # also save the screenshots (900 and 1280 wide) and the network log
 
-Skipped when Playwright or its browser is not installed (the CI jobs have no browser; run them locally). One test per
+Skipped when Playwright or its browser is not installed (.github/workflows/browser.yml installs them and fails on a skip). One test per
 criterion of #67:
   the whole flow from the first screen: 「レビューを開始」 -> a row marked 「確認済み」 -> a comment (未提出) -> 「レビューを
   提出」 with a verdict, and the review.yaml written passes tools/review_record.py check; a row that changes loses its
@@ -17,6 +17,7 @@ criterion of #67:
 Kept from #50: the independent review (hidden until submitted, leaving it is asked and recorded), review.yaml byte for
 byte with the Python writer, the report equal to the committed one, nothing sent, nothing dropped without a question.
 """
+import datetime
 import functools
 import http.server
 import json
@@ -45,11 +46,34 @@ except ImportError:  # pragma: no cover
     sync_playwright = None
 
 DESIGN = ('claims.yaml', 'token_types.yaml', 'hops.yaml', 'catalog_answers.yaml')
+A = os.path.join(ROOT, 'templates', 'examples', 'scenario-a')
+# the time of the page (#85): the default seed of the row sample has the date in it, so the rows drawn (and with them the
+# number of required rows) change from day to day. The tests do not depend on the day: CLAIMS_UI_NOW runs them on another
+NOW = os.environ.get('CLAIMS_UI_NOW', '2026-12-03T01:02:03Z')
 
 
 def read(path):
     with open(path, encoding='utf-8') as f:
         return f.read().replace('\r\n', '\n')
+
+
+def default_seed(design, day):
+    """The seed the editor makes when the reviewer gives none: the hash of the claims (RFC 8785) and the day."""
+    return row_hash.sha256_hex(row_hash.jcs(row_hash.load(design)['claims']['claims']))[:8] + '-' + day
+
+
+def expected(design, day):
+    """What a first review of the design shows, counted from its files and not from the page (#85): rows (all), required
+    (anchors: the organisation's, authorization and identifier claims, and the rows drawn by the default seed), questions (of
+    the default list), na (the 対象外 answers to the catalogue, confirmed together)."""
+    docs = row_hash.load(design)
+    rows, _ = row_hash.anchors(docs)
+    tri, reg = review_triage.load(ROOT), review_triage.load_design(design)
+    org = {'claims:' + c['id'] for c in docs['claims']['claims'] if c.get('decision') not in ('却下', '既定どおり')
+           and (c.get('namespace') or c.get('usage') in ('authz', 'identifier'))}
+    drawn = {'claims:' + i for i in review_triage.row_sample(tri, reg, default_seed(design, day))[0]}
+    return {'rows': len(rows), 'required': org | drawn, 'questions': len(review_triage.selected(tri, review_triage.on_traits(reg))),
+            'na': sorted(a for a, _, _, r in rows if a.startswith('catalog_answers:') and r.get('answer') == '対象外')}
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -84,6 +108,7 @@ class ReviewFlow(unittest.TestCase):
 
     def context(self, width=1280, height=900):
         ctx = self.browser.new_context(viewport={'width': width, 'height': height}, accept_downloads=True)
+        ctx.clock.set_fixed_time(NOW)  # Date only; the timers run
         ctx.requests = []
         ctx.on('request', lambda r: ctx.requests.append({'method': r.method, 'url': r.url, 'type': r.resource_type}))
         self.addCleanup(ctx.close)
@@ -200,13 +225,15 @@ class ReviewFlow(unittest.TestCase):
                 bar = pg.inner_text('#rv-progress')
                 total = int(pg.get_attribute('#rv-progress', 'data-req-total'))
                 qs = int(pg.get_attribute('#rv-progress', 'data-q-total'))
-                self.assertEqual((total, qs), (7, 11))  # sample A: 117 rows in all
-                self.assertEqual(pg.get_attribute('#rv-progress', 'data-total'), '117')
+                want = expected(A, NOW[:10])
+                self.assertEqual((total, qs), (len(want['required']), want['questions']))
+                self.assertEqual(pg.get_attribute('#rv-progress', 'data-total'), str(want['rows']))
                 self.assertIn(f'要確認 0 / {total} 行・確認事項 0 / {qs} 問・コメント 0 件・未提出', bar)
                 self.assertTrue(pg.is_visible('#rv-submit'))
                 self.go(pg, '#/review', 'レビューする行')
-                self.assertIn('1. 確認事項（0 / 11 問に回答）', pg.inner_text('#rv-order'))
+                self.assertIn(f'1. 確認事項（0 / {qs} 問に回答）', pg.inner_text('#rv-order'))
                 self.assertEqual(pg.get_attribute('#rv-filter', 'data-filter'), 'required')
+                self.assertEqual({e.get_attribute('data-anchor') for e in pg.locator('.rv-row').all()}, want['required'])
                 self.assertEqual(pg.locator('.rv-row').count(), total)
                 self.assertEqual(pg.locator('.rv-row [data-required]').count(), total)
                 # a row: opened with the keyboard, its values listed, marked 「確認済み」 -> it folds
@@ -420,7 +447,7 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual(pg.problems, [])
 
     def test_a_review_that_saw_a_few_rows_lists_only_the_changed_ones_and_starting_again_is_not_an_edit(self):
-        # the previous review marked 3 rows of 117 and submitted; the author changed one of them and one row it never saw
+        # the previous review marked 3 rows and submitted; the author changed one of them and one row it never saw
         a_dir = os.path.join(ROOT, 'templates', 'examples', 'scenario-a')
         seen = ['claims:C-roles', 'claims:C-tenant-id', 'claims:C-iss']
         text, n = self.rereview_yaml(a_dir, only=seen)
@@ -450,13 +477,14 @@ class ReviewFlow(unittest.TestCase):
         self.assertEqual(self.data(pg), before)
         self.assertFalse(pg.evaluate('() => ClaimsReview.unsaved()'))
         self.assertNotIn('未提出の変更あり', pg.inner_text('#rv-progress'))
-        # a review after a submission starts on the rows: only the changed row it had seen, not the 114 it never saw
+        # a review after a submission starts on the rows: only the changed row it had seen, not the ones it never saw
         self.poll(pg, '() => ((document.querySelector("main h1") || {}).textContent || "").includes("レビューする行")')
         self.assertEqual(pg.get_attribute('#rv-filter', 'data-filter'), 'changed')
         self.assertEqual([r.get_attribute('data-anchor') for r in pg.locator('.rv-row').all()], ['claims:C-tenant-id'])
-        self.assertIn('（115）', pg.inner_text('#rv-flt-todo'))  # the rows not seen (C-exp among them) are one press away
+        todo = expected(A, NOW[:10])['rows'] - 2  # all but the 2 rows it saw that did not change
+        self.assertIn(f'（{todo}）', pg.inner_text('#rv-flt-todo'))  # the rows not seen (C-exp among them) are one press away
         pg.click('#rv-flt-todo')
-        self.assertEqual(pg.locator('.rv-row').count(), 115)
+        self.assertEqual(pg.locator('.rv-row').count(), todo)
         self.assertEqual(pg.problems, [])
 
     def test_groups_that_need_no_judgement_are_confirmed_together(self):
@@ -464,11 +492,13 @@ class ReviewFlow(unittest.TestCase):
         self.sample(pg, 'a')
         self.start(pg, 'まとめる人')
         self.started(pg, 'まとめる人')
-        req = pg.get_attribute('#rv-progress', 'data-req-total')
+        want = expected(A, NOW[:10])
+        na = len(want['na'])
+        self.assertGreater(na, 1)
         pg.click('#rv-flt-other')
-        self.assertEqual(pg.locator('.rv-row').count(), 117 - int(req))
+        self.assertEqual(pg.locator('.rv-row').count(), want['rows'] - len(want['required']))
         grp = pg.locator('[data-bulk-group="catalog-na"]')
-        self.assertEqual(grp.get_attribute('data-rows'), '50')
+        self.assertEqual(grp.get_attribute('data-rows'), str(na))
         self.assertIn('まとめて確認', pg.inner_text('#rv-bulk'))
         pg.click('[data-bulk="catalog-na"]')
         self.assertIn('まとめて「確認済み」', pg.inner_text('#confirm'))
@@ -477,19 +507,24 @@ class ReviewFlow(unittest.TestCase):
         viewed = self.data(pg)['reviews'][0]['viewed']
         hashes = row_hash.row_hashes(os.path.join(ROOT, 'templates', 'examples', 'scenario-a'))['hashes']
         bulk = {a: r for a, r in viewed.items() if r.get('bulk')}
-        self.assertEqual(len(bulk), 50)
+        self.assertEqual(sorted(bulk), want['na'])
         self.assertTrue(all(r['hash'] == hashes[a] and a.startswith('catalog_answers:') for a, r in bulk.items()))
         self.assertEqual(pg.get_attribute('#rv-progress', 'data-req-viewed'), '0')  # the required rows are not touched
-        self.assertEqual(pg.get_attribute('#rv-progress', 'data-viewed'), '50')
-        self.assertEqual(pg.locator('[data-bulk-mark]').count(), 50)
+        self.assertEqual(pg.get_attribute('#rv-progress', 'data-viewed'), str(na))
+        self.assertEqual(pg.locator('[data-bulk-mark]').count(), na)
         # the record passes the checker, and the report counts the marks made together apart
         self.check_text(pg.evaluate('() => ClaimsReview.text()'), os.path.join(ROOT, 'templates', 'examples', 'scenario-a'))
-        self.assertIn('まとめて確認 50 行・1 行ずつ確認 0 行', pg.evaluate('() => ClaimsReview.reportText("まとめる人")'))
+        self.assertIn(f'まとめて確認 {na} 行・1 行ずつ確認 0 行', pg.evaluate('() => ClaimsReview.reportText("まとめる人")'))
         self.assertTrue(self.data(pg)['reviews'][0].get('updated'))  # an edit of the records (reported after a submission)
         self.assertEqual(pg.problems, [])
 
     def bulk_defaults(self, pg, name):
-        """Sample A: a review that marked the claims 既定どおり together; returns their anchors."""
+        """Sample A: a review that marked the claims 既定どおり together; returns their anchors. The review is of a day whose
+        default seed draws none of them (a drawn row is required, so it is not marked with its group)."""
+        default = {'claims:' + c['id'] for c in row_hash.load(A)['claims']['claims'] if c.get('decision') == '既定どおり'}
+        days = ((datetime.date(2026, 12, 1) + datetime.timedelta(i)).isoformat() for i in range(365))
+        day = next(d for d in days if not expected(A, d)['required'] & default)
+        pg.evaluate('d => { ClaimsReview.clock = () => new Date(d + "T12:00:00Z"); }', day)
         self.sample(pg, 'a')
         self.start(pg, name)
         self.started(pg, name)
@@ -546,6 +581,18 @@ class ReviewFlow(unittest.TestCase):
         self.poll(pg, 'n => Number(document.querySelector("#rv-progress").dataset.reqTotal) > n', arg=before)
         self.assert_bulk_only(pg, 'claims:' + hit, 0)
         self.assertEqual(pg.problems, [])
+
+    def test_the_default_seed_takes_the_day_from_the_clock_of_the_page(self):
+        for day in ('2026-12-31', '2027-01-01'):  # not the day of the browser (NOW)
+            with self.subTest(day=day):
+                pg = self.page()
+                pg.evaluate('d => { ClaimsReview.clock = () => new Date(d + "T12:00:00Z"); }', day)
+                self.sample(pg, 'a')
+                self.start(pg, '種の人')
+                self.started(pg, '種の人', rows=False)  # on 確認事項; the seed shown there is kept for the review
+                self.assertEqual(pg.input_value('#rv-row-seed'), default_seed(A, day))
+                self.assertEqual(pg.get_attribute('#rv-progress', 'data-req-total'), str(len(expected(A, day)['required'])))
+                self.assertEqual(pg.problems, [])
 
     # ------------------------------------------------------------------ criterion 7: the old form is read
     def test_a_claims_review_1_file_is_read_and_migrated(self):

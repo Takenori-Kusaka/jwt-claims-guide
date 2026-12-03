@@ -1,0 +1,12 @@
+# Playwright for .github/workflows/browser.yml (Python 3.12 on ubuntu-latest), installed after tools/requirements-ci.txt:
+#   python -m pip install --require-hashes --no-deps -r tools/requirements-ui-ci.txt
+# Hashes are the sha256 of the wheels on PyPI (manylinux x86_64, cp312 for greenlet). Playwright fixes the version of the
+# Chromium it downloads; that download is not checked by a hash here.
+playwright==1.62.0 \
+    --hash=sha256:ba33bae6a13b3d9d354c751cb618af357d20fe1d57767cbcce52079bbef17ad3
+greenlet==3.5.4 \
+    --hash=sha256:f88193799d43dbf8c8a806d6405c9c52fe2af40bf75072a606357b33cc336c7f
+pyee==13.0.1 \
+    --hash=sha256:af2f8fede4171ef667dfded53f96e2ed0d6e6bd7ee3bb46437f77e3b57689228
+typing_extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

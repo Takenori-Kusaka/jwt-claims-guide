@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = 'e464b6a92888';
+  const BUILD_ID = 'ccdf805944b9';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -623,7 +623,7 @@
     const reg = H.registry() || {};
     let text = '';
     try { text = CE.canonicalJson((reg.claims && reg.claims.claims) || null); } catch (e) { text = ''; }
-    return CE.sha256(text).slice(0, 8) + '-' + new Date().toISOString().slice(0, 10);
+    return CE.sha256(text).slice(0, 8) + '-' + now().slice(0, 10);
   }
   function rowSampleBox() {
     const b = (R.checklist && R.checklist.short && R.checklist.short.budget) || {};
