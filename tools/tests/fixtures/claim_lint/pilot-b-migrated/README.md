@@ -3,7 +3,7 @@
 `research/pilot/scenario-b/`（パイロット #9 のブラインド記入。**LLM による記入で、人による記入・検証ではない**）の台帳を、#58 で足した列で書き直したものです。パイロットの記録は証拠なので書き換えず、ここに写しを置きます。
 
 - 作り方：`python tools/tests/fixtures/claim_lint/pilot-b-migrated/migrate.py`（パイロットの 4 つの YAML を読み、下の表の変更だけを当てて書き出す。`--check` は、置いてあるファイルが書き出しと同じかを確かめる）。YAML は手で直しません
-- 検査：`python tools/claim_lint tools/tests/fixtures/claim_lint/pilot-b-migrated` が **error 0・warn 3・info 41**（2026-11-25）。テストは `tools/tests/test_claim_lint_multi_idp.py`（規則ごとに、この fixture の宣言を 1 つ壊して落ちることを確かめる）
+- 検査：`python tools/claim_lint tools/tests/fixtures/claim_lint/pilot-b-migrated` が **error 0・warn 5・info 41**（2026-12-16。2026-11-25 は warn 3。#63 で足したイベント U29・U30 の回答が無い R2 の warn が 2 件増えた）。テストは `tools/tests/test_claim_lint_multi_idp.py`（規則ごとに、この fixture の宣言を 1 つ壊して落ちることを確かめる）
 - 値：パイロットの値のままです。足した行の事実（IdP のクレームの名前と意味）は `tools/claim_lint/idp_claims.yaml` の出どころ（2026-11-25 に確認）によります。Cognito のクライアント認証の例外は、Amazon Cognito Developer Guide「The token endpoint」の「The token endpoint supports client_secret_basic and client_secret_post authentication.」によります（2026-11-25 に確認。private_key_jwt に対応しない、と書いた文は無く、挙がっていないことからの読み取り）
 - `design.md` は写していません（設計書の本文と `render` の区間は、パイロットの版のまま読んでください）
 
@@ -18,7 +18,7 @@
 | 5 | `typ` の欄に「JWT（…で区別する）」のような文を書いた（迷い 6） | L17 は文字列が違うので通るが、区別の宣言を機械が読めない | `typ` をヘッダーの値に戻し（Cognito・Okta は `(absent)`）、`kind_discriminator` を書いた | L17 が、typ が JWT の 5 種別を info（種類の違う組がすべて排他） |
 | 6 | Cognito のクライアント認証の例外を `rationale` の文に書いた（迷い 16） | 例外の値を機械が読めない | `issuance_profile.client_auth.exceptions` | L62 の指摘なし |
 
-残る warn 3 件：L69（C-groups）と L11（C-sub-unread）はパイロットの書き手が設計の判断として残したもの、R3b（I26）は上の 1 で新しく出たものです。
+残る warn 5 件：L69（C-groups）と L11（C-sub-unread）はパイロットの書き手が設計の判断として残したもの、R3b（I26）は上の 1 で新しく出たもの、R2 の 2 件は #63 で足したイベント U29・U30 への回答が無いもの（パイロットの値のままにするため、回答は足していない）です。
 
 ## 写しても変わらないこと
 

@@ -113,7 +113,7 @@ P2・P3・P6 のプロファイルと、Keycloak 以外の IdP のモジュー�
 
 プロファイルは「主体 × フロー」の型で、**信頼の境界ごとに 1 つ**選びます（00_core の 2. の図に、境界ごとに書く）。1 つの設計書で複数のプロファイルを組み合わせてかまいません（例：社員のブラウザの境界は P1、組織の網の中は P5、エージェントが利用者の代わりに呼ぶ経路は P4）。判断そのものは台帳に 1 回だけ書き、プロファイル・モジュールからは台帳の ID で参照します（#4 の方針）。
 
-**記入欄を書く場所**：プロファイル・モジュールの「記入欄」の表は、設計書（`design.md`）の付録 D「プロファイルとモジュールの記入欄」（`template:00_core#profile-fill-ins`）に書きます。`python tools/new_design.py <設計書のディレクトリ> --profile lite|full --use P1,P4,M_token_validation` が、選んだものの表を付録 D に足します（すでにある項目は書き換えません）。Full は記入欄のあるすべての項目、Lite は見出しが〔Lite・Full：記入〕で始まる項目だけです。P4 は Full だけなので、`--profile lite --use P4` は何も書かずに、`--profile full` を使うよう知らせて終わります。当てはまらない記入欄は消さずに、「無い」と理由を書きます（00_core の冒頭）。
+**記入欄を書く場所**：プロファイル・モジュールの「記入欄」の表は、設計書（`design.md`）の付録 D「プロファイルとモジュールの記入欄」（`template:00_core#profile-fill-ins`）に書きます。`python tools/new_design.py <設計書のディレクトリ> --profile full --use P1,P4,M_token_validation`（Lite なら `--profile lite --use P1,M_token_validation` のように P4 を除く）が、選んだものの表を付録 D に足します（すでにある項目は書き換えません）。Full は記入欄のあるすべての項目、Lite は見出しが〔Lite・Full：記入〕で始まる項目だけです。P4 は Full だけなので、`--profile lite --use P4` は何も書かずに、`--profile full` を使うよう知らせて終わります。当てはまらない記入欄は消さずに、「無い」と理由を書きます（00_core の冒頭）。
 
 | 境界・フロー | プロファイル |
 | --- | --- |
