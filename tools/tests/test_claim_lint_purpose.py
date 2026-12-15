@@ -105,7 +105,7 @@ def test_l12_outermost_act_for_actor_and_nested_for_via_pass():
     d = base()
     d['claims']['claims'].append(new_claim(id='C-act', name='act', namespace=None, type='object', path=['act'], answers=['q-actor']))
     d['claims']['claims'].append(new_claim(id='C-act-nested', name='act', namespace=None, type='object', path=['act', 'act'],
-                                           answers=['q-via'], does_not_answer=['q-actor']))
+                                           answers=['q-via'], does_not_answer=['q-actor'], enforced_at=[]))
     assert not by(run(d), 'L12')
 
 
@@ -170,5 +170,29 @@ def test_l12_one_directional_not_this_pair_fails():
 
 def test_l12_past_actor_id_under_nested_act_fails():
     d = base()
-    d['claims']['claims'].append(new_claim(id='C-act-act-sub', name='sub', namespace=None, path=['act', 'act', 'sub'], answers=['q-actor']))
+    d['claims']['claims'].append(new_claim(id='C-act-act-sub', name='sub', namespace=None, path=['act', 'act', 'sub'], answers=['q-actor'],
+                                           enforced_at=[]))  # C-v's enforced_at is not copied: only the q-actor part is under test
     assert [f['target'] for f in by(run(d), 'L12')] == ['C-act-act-sub']
+
+
+# ------------------------------------------------------------------ L12: a nested act used for an access decision (trace)
+@pytest.mark.parametrize('kw, needle', [
+    ({'usage': 'authz'}, 'usage authz'),
+    ({'usage': 'identifier'}, 'usage identifier'),
+    ({'usage': 'display', 'enforced_at': [{'service': 'saas-api', 'check': '入れ子の act.sub が agent:expense'}]}, 'enforced_at'),
+])
+def test_l12_nested_act_used_for_authz_fails(kw, needle):
+    d = base()
+    d['claims']['claims'].append(new_claim(id='C-act-prior', name='sub', namespace=None, path=['act', 'act', 'sub'],
+                                           answers=['q-via'], **kw))
+    f = by(run(d), 'L12')
+    assert [x['target'] for x in f] == ['C-act-prior'] and needle in f[0]['message'] and 'RFC 8693 §4.1' in f[0]['message']
+
+
+def test_l12_nested_act_kept_for_audit_and_outermost_act_for_authz_pass():
+    d = base()
+    d['claims']['claims'].append(new_claim(id='C-act', name='act', namespace=None, type='object', path=['act'], answers=['q-actor'],
+                                           usage='authz', enforced_at=[{'service': 'saas-api', 'check': '最も外側の act.sub を mTLS の相手と照合'}]))
+    d['claims']['claims'].append(new_claim(id='C-act-prior', name='sub', namespace=None, path=['act', 'act', 'sub'],
+                                           answers=['q-via'], usage='display', enforced_at=[]))
+    assert not by(run(d), 'L12')

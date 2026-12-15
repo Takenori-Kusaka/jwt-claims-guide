@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 362
-  実装済み: 345
+  未着手: 356
+  実装済み: 351
   後回し: 42
   扱わない: 1
-  core_未着手: 232
-  core_実装済み: 258
+  core_未着手: 226
+  core_実装済み: 264
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 130
@@ -950,8 +950,9 @@ requirements:
     text: "認可に使うのは最上位のクレームと最も外側の act だけにする"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, review:contrasts/act-txn-workload#misuse]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L12 は、入れ子の act の下の行を q-actor の答えにすること（従来）と、認可の判断に使う宣言（usage authz・identifier、enforced_at）を error にする（trace-18-19-8 で足した）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。L12 はホップの checks の文は読まない。記入例 B の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方で、記入例の担当（#6・#18）が直すまで残る（research/template-design/trace-18-19-8.md）"
   - id: p02-delegation-client.R2
     slide: slide:p02-delegation-client
     text: "act の中には識別のクレームだけを入れ、権限・exp・aud を入れない"
@@ -1265,8 +1266,9 @@ requirements:
     text: "preview の機能（委任の act）に依存する行には版と見直しの条件を書く"
     owner_issue: "#18"
     planned_items: [lint:L14, review:escalation#draft-spec]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L14 は refs が preview・プレビュー・早期アクセスを指す行に spec_version・revisit_trigger を求める（p10-vendor-features.R2 と同じ根拠）。refs に preview と書かずに preview の機能に頼る行は、L14 では見つからない"
   - id: p03-keycloak-aud-lightweight.R7
     slide: slide:p03-keycloak-aud-lightweight
     text: "リフレッシュで属性・ロールが反映され、RT が替わるかを IdP の挙動として記録する"
@@ -2749,8 +2751,9 @@ requirements:
     text: "tctx の項目ごとに、受け手が本文と照合する規則を書く"
     owner_issue: "#18"
     planned_items: [lint:L11, test:negative_tests#tctx-mismatch]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L11 は、tctx に enforced_at が無いこと、value_vocabulary の項目のうち enforced_at の check に出てこないものを error にする。参照の受け手は本文と tctx の食い違いを拒否する（test:negative_tests#tctx-mismatch）"
   # ---- 83 slide:p06-step-up-approval
   - id: p06-step-up-approval.R1
     slide: slide:p06-step-up-approval
@@ -4385,8 +4388,9 @@ requirements:
     text: "入れ子の act を アクセス制御の判断に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L12 は、入れ子の act の下の行を q-actor の答えにすること（従来）と、認可の判断に使う宣言（usage authz・identifier、enforced_at）を error にする（trace-18-19-8 で足した）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。L12 はホップの checks の文は読まない。記入例 B の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方で、記入例の担当（#6・#18）が直すまで残る（research/template-design/trace-18-19-8.md）"
   - id: p10-four-questions.R7
     slide: slide:p10-four-questions
     text: "新しい独自クレームを作る前に、これらの既存クレームで足りないかを確かめる"
@@ -4579,8 +4583,9 @@ requirements:
     text: "内側の act は記録として扱い、判断に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L12 は、入れ子の act の下の行を q-actor の答えにすること（従来）と、認可の判断に使う宣言（usage authz・identifier、enforced_at）を error にする（trace-18-19-8 で足した）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。L12 はホップの checks の文は読まない。記入例 B の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方で、記入例の担当（#6・#18）が直すまで残る（research/template-design/trace-18-19-8.md）"
   - id: p10-delegation-chain-depth.R5
     slide: slide:p10-delegation-chain-depth
     text: "委任トークンは署名し、テナントを検証し、失効でき、ログを残す（CVE-2025-55241 の逆）"
@@ -4845,8 +4850,9 @@ requirements:
     text: "Schema は additionalProperties を true にして知らないクレームで受け手を壊さず、必須クレームの欠落は拒否する"
     owner_issue: "#19"
     planned_items: [render:payload-schema, lint:L7]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "render の受け手向けの Schema は additionalProperties true（名前空間の中も）で、required_claims を required にする。L7 は required_claims の on_missing が拒否であることを求める"
   - id: p11-schema-contract-tests.R6
     slide: slide:p11-schema-contract-tests
     text: "廃止予定のクレームを読む受け手に警告を出す"

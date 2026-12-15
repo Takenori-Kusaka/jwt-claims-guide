@@ -102,6 +102,16 @@ def rule_l12(x):
         if _nested_act(c) and 'q-actor' in ans:  # name: act or name: sub under act.act
             x.add('L12', cid, f"入れ子の act の下（path {'.'.join(map(str, c.get('path') or []))}、過去の実行者）を「誰が代理して実行しているか」（q-actor）の答えにしている。"
                               '今の代理者は最も外側の act だけ（RFC 8693 §4.1）')
+    for c in x.adopted():  # a past actor used for an access decision (usage authz / identifier, or enforced_at)
+        if not _nested_act(c):
+            continue
+        x.count('L12')
+        why = [f"usage {c['usage']}"] if c.get('usage') in ('authz', 'identifier') else []
+        why += ['enforced_at'] if c.get('enforced_at') else []
+        if why:
+            x.add('L12', c.get('id'), f"入れ子の act の下（path {'.'.join(map(str, c.get('path') or []))}、過去の実行者）を認可の判断に使う宣言がある"
+                                      f"（{'・'.join(why)}）。入れ子の act は監査の記録としてだけ扱い、アクセス制御には最上位のクレームと"
+                                      '最も外側の act だけを使う（RFC 8693 §4.1）')
 
 
 # ------------------------------------------------------------------ L13: every question the use case needs has a mechanism
