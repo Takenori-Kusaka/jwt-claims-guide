@@ -612,6 +612,25 @@ def test_l72_shared_claim_with_25_answers_pass_and_blank_fails(tmp_path, example
     assert reqs['C-tenant-id']['rows'][8] == '未定' and len(reqs['C-tenant-id']['rows']) == 25
 
 
+def test_l72_shared_claim_without_status_is_checked_as_active_at_warn(tmp_path):
+    # #73: the reduced Lite generates status, so a Lite author does not write it; such a row was skipped by L72
+    d = base()
+    for c in d['claims']['claims']:
+        c.pop('status', None)
+    res = lint(tmp_path / 'none', d, profile='lite', md=False)
+    assert 'C-tenant-id' in [f['target'] for f in by(res, 'L72', 'warn')]
+    assert not by(res, 'L72', 'error')
+    assert all('status が無いので active とみなした' in f['message'] for f in by(res, 'L72'))
+    ok = lint(tmp_path / 'all', d, profile='lite')  # with the 25 answers of the example: nothing to say
+    assert not by(ok, 'L72')
+    # a row that writes status keeps the error, and sunset is still not checked
+    claim(d, 'C-tenant-id')['status'] = 'active'
+    claim(d, 'C-roles')['status'] = 'sunset'
+    res = lint(tmp_path / 'some', d, md=False)
+    assert [f['severity'] for f in by(res, 'L72') if f['target'] == 'C-tenant-id'] == ['error']
+    assert 'C-roles' not in [f['target'] for f in by(res, 'L72')]
+
+
 # ------------------------------------------------------------------ L73 (A17)
 def test_l73_a17_lite_for_a_multitenant_design_warns(tmp_path):
     res = core.run(EXAMPLE, profile='lite', today=TODAY)
