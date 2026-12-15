@@ -6,6 +6,12 @@
 
 ### 追加
 
+- 書き手の迷いが 3 回以上出た欄の案内（#64。パイロット #9 の結果。`research/template-design/pilot.md` の 6.）。**欄・列挙値・規則は変えていない**（既存の設計書の検査の結果は変わらない）。案内のうち仕様の当てはめでないものは、筆者の提案（追跡 #64）と書いた。直した案内だけを読んだ別の LLM のセッションの記入の記録は `research/template-design/issue-64-walkthrough.md`（人による確かめは #20）
+  - `registry/README.md`：7.1「値の選び方と、取り違えやすい組」（`issuance_profile` の項目ごとに、どの構成でどの値か。入口で作り直す構成の `at_format` は jwt で、phantom はクライアントに不透明なトークンしか渡らない構成だけ。エージェントの最初のトークンは、利用者のトークンを手に持つなら token_exchange、持たないなら authorization_code_pkce。IdP ごとに違う `client_auth` は `exceptions`）。3.1 の `volatility` を 1 つの定義（元になる事実の変化から、受け手がもとの値で判断しなくなるまでに要求が許す秒数。`never` は事実が寿命の間に変わりえない値だけ）に書き直した（`claims.schema.json` の説明も同じ文。検査は変えていない）。13.「カタログへの回答の書き方」を足した（13.1 該当／対象外の線引きと 3 つの型の例、13.2 `subject_states`、13.3 `pairwise` の主体の数え方）。作成方法の節は 14. に移した。版の行は台帳の版の軸なので変えていない
+  - **`subject_states` は対策の後の姿**（作成者の決定、2026-12-16）：設計書の `subject_states` には、この設計の対策を入れた後の、実際に起きる結果を書き、`basis` にその対策を台帳・目録・ホップの ID で書く。レビュアーはその対策の実在を確かめる。カタログの行列（`catalog/subject_state_matrix.md`）は対策の前の姿のまま。`registry/README.md` の 13.2、`catalog/subject_state_matrix.md` の「読み方」、`tools/claim_lint/RULES.md` の R4、`tools/claim_lint/coverage.py` の入力の説明、`tools/new_design.py` の骨組みのコメントを同じ文にそろえた
+  - `00_core.md`（0.7.1）：4. から 7.1 への案内。9.2 に `volatility` の定義と、要求に数値が無いときの決め方（目標 → 許す遅れ → 寿命 → 反映の遅れ）。11. に該当／対象外・`subject_states`・`pairwise` の要点
+  - `tools/template_sources.yaml`：追跡 issue に #64 を足した
+
 - パイロットのテンプレート外の指摘を戻した（#63。パイロット #9 の結果。`research/template-design/pilot.md` の 4.、`research/template-design/feedback-63.md`）。**人に渡す問いは足していない**（既定の短い一覧の問いの数は、記入例 A・B、パイロット B・C で変わらない）。書き手が書く欄・カタログの行・規則の案に戻した
   - `catalog/`（0.3.0。版は台帳の版にそろえた）：利用イベント U29（移行の期間の旧い経路）と U30（試験用の発行者・鍵・時計・口が本番に残る）を足した（30 件）。種の一覧 `pilot-outside`（2 項目）。マイナーの版で末尾に足した行の `asked_from`（その行を足した台帳の版）と、ファイルの `_added`（版の歴史）を足した。台帳のマイナーの版が `asked_from` と同じ間は、回答が無いことを R2 の warn にし、次のマイナーの版から error にする（猶予はマイナーの版 1 つ）。`tools/catalog_check.py` の ASKED が、今の版より後の値と、`_added` に載らない行・既存の行への `asked_from` を error にする。回答を問わないのは、`tools/claim_lint/frozen_designs.yaml` に載る凍結した記録（パイロットの 2 つ。sha256 つき）だけで、そのときは FROZEN の info を出す（`tools/claim_lint/RULES.md` の R2）。`subject_state_matrix.md` の「権限変更」に、IdP の手前の区間が行列の外にあることを書いた
   - `00_core.md`（0.7.0）：2.1 に「要求の言葉の区分」の行と記入欄の列、6. に要求の出どころの 1 行、9.2 に「元のデータからの経路」の行
