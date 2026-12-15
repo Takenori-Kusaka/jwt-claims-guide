@@ -34,7 +34,7 @@ try:
 except ImportError:  # pragma: no cover
     sync_playwright = None
 
-TAB_LABELS = ['概要', '値と型', '発行と元データ', '有効期間と更新', '保護', '使う側', '経緯', 'そのほか']
+TAB_LABELS = ['概要', '値と型', '発行とデータ源', '有効期間と更新', '保護', '使う側', '経緯', 'そのほか']
 HEAD_LABELS = ['名前', '意味', '型', '発行元', '入るトークン', '状態']
 
 

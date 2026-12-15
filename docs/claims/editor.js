@@ -12,7 +12,7 @@
   // hash of each file into its URL (?v=). Files of two builds read together (an index.html still in the browser's
   // cache, a newer file from the server) are found here: a banner asks for a reload, and the editor does not start on
   // the mixed files (no exception, nothing half working).
-  const BUILD_ID = '2b84343fb028';
+  const BUILD_ID = '46b27fafbcfa';
   const BUILDS = (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {});
   BUILDS['editor.js'] = BUILD_ID;
   const BUILD_INFO = window.CLAIMS_BUILD_INFO || { id: null, files: {} };
@@ -554,7 +554,7 @@
           h('ul', null,
             h('li', null, '1 つのファイルを開くとその画面、いくつか開くとダッシュボード（件数・問題・次にやること）が出ます。左のエディターで直すと、右の画面と、下の「問題」がすぐ変わります。'),
             h('li', null, 'レビューは、上の「レビューを開始」で始めます。行を見て「確認済み」にし、コメントをためて、最後に 1 回だけ「レビューを提出」します（前の記録のファイルがあれば一緒に開く）。'),
-            h('li', null, 'claim_lint は Pyodide で動く Python です。初めて使うときに、このサイトから約 13 MB を読み込みます。CSP で、このサイト以外への接続を禁じています。自動保存は、上のバーで有効にしたときだけ、このブラウザの localStorage に保存します。'),
+            h('li', null, 'claim_lint は Pyodide で動く Python です。初めて使うときに、このサイトから約 15 MB を読み込みます。CSP で、このサイト以外への接続を禁じています。自動保存は、上のバーで有効にしたときだけ、このブラウザの localStorage に保存します。'),
             h('li', null, 'キーボード：', h('kbd', null, 'Tab'), ' で移動、', h('kbd', null, 'Enter'), ' で押す。エディターの中の ', h('kbd', null, 'Tab'), ' はエディターから次へ移る（Tab ではインデントしない。インデントは空白で入れるか、行を選んで ', h('kbd', null, 'Ctrl'), '+', h('kbd', null, ']'), '・', h('kbd', null, 'Ctrl'), '+', h('kbd', null, '['), '）。', h('kbd', null, 'Ctrl'), '+', h('kbd', null, 'Shift'), '+', h('kbd', null, 'M'), ' でエディターの中の問題の一覧、', h('kbd', null, 'F8'), ' で次の問題。'))))));
     if (focus) st.querySelector('h1').focus();
   }
@@ -1036,7 +1036,7 @@
       tg.dataset.errors = String(c.error);
     }
     add(el, [h('span', { id: 'lint-state', 'data-state': lint.state }, ls),
-      lint.state === 'off' || lint.state === 'error' ? [' ', h('button', { type: 'button', class: 'link', id: 'btn-load-lint', onclick: loadLint, title: 'claim_lint を Python でブラウザの中で動かす（初めては約 13 MB を読み込み、数秒かかる）' }, '動かす')] : null,
+      lint.state === 'off' || lint.state === 'error' ? [' ', h('button', { type: 'button', class: 'link', id: 'btn-load-lint', onclick: loadLint, title: 'claim_lint を Python でブラウザの中で動かす（初めては約 15 MB を読み込み、数秒かかる）' }, '動かす')] : null,
       status.note ? [' ｜ ', h('span', { class: 'msg' }, status.note)] : null]);
   }
 

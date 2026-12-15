@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = '2b84343fb028';
+  const BUILD_ID = '46b27fafbcfa';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -481,7 +481,7 @@
   // design (readTraits); a condition that cannot be read carries a question (ask) and is asked of the reviewer, the
   // answer kept in review.yaml (traits).
   // the words of the screens (#67) in texts that come from the templates (the templates keep their own words)
-  const UI_TERMS = [['値の出どころ', '値の元データ'], ['出どころ', '元データ'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点書', '確認事項の一覧'], ['観点', '確認事項'],
+  const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点書', '確認事項の一覧'], ['観点', '確認事項'],
     ['縮小 Lite', 'Lite'], ['lint の', '自動の検査の'], ['lint', '自動の検査']];
   function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
   // The traits of the open design that the conditions of templates/review/triage.yaml name (#56): {condition: 'on' |
@@ -1019,9 +1019,11 @@
     if (r.kind === 'template' && r.path === '00_core') {
       const line = designHeadLine(r);
       const head = R.template_heads[r.ref] || {};
-      if (line) return h('button', { type: 'button', class: 'link see', 'data-see': label, 'data-see-line': String(line), title: `design.md の ${line} 行（${head.number || ''} ${head.title || ''}）をエディターで開く`,
-        onclick: () => CE.goto('design.md', line) }, label);
-      return h('a', { href: gh('templates/00_core.md', r.anchor), 'data-see': label, class: 'see', title: '設計書（design.md）が開かれていないので、テンプレートの節を開く' }, label);
+      // the button shows the section of the design (「設計書 2.1 主体の種類」); the ID of the reference is in the tooltip (#53)
+      const text = head.number || head.title ? ['設計書', head.number, head.title].filter(Boolean).join(' ') : label;
+      if (line) return h('button', { type: 'button', class: 'link see', 'data-see': label, 'data-see-line': String(line), title: `design.md の ${line} 行（${head.number || ''} ${head.title || ''}）をエディターで開く。参照の ID：${label}`,
+        onclick: () => CE.goto('design.md', line) }, text);
+      return h('a', { href: gh('templates/00_core.md', r.anchor), 'data-see': label, class: 'see', title: `設計書（design.md）が開かれていないので、テンプレートの節を開く。参照の ID：${label}` }, text);
     }
     if (r.kind === 'template') return h('a', { href: gh('templates/' + r.path + '.md', r.anchor), 'data-see': label, class: 'see', title: 'テンプレートのモジュール・プロファイルの欄（設計書の外）' }, label);
     if (r.kind === 'registry') return h('a', { href: gh(r.path === 'README' ? 'templates/registry/README.md' : 'templates/registry/' + r.path + '.yaml', r.anchor), 'data-see': label, class: 'see' }, label);
@@ -1654,12 +1656,12 @@
     } }, h('h2', { class: 'wide' }, '基本情報（任意。空のままでも書き出せます）'),
     h('p', { class: 'wide muted small' }, 'レポートの最初の表に載る補足です。分かるものだけ入れます。入れない欄は「記録なし」と出ます。'),
     fld('rv-ctx-commit', '対象の版（コミット）', t.commit), fld('rv-ctx-tnote', '対象の注記', t.note), fld('rv-ctx-lite_full', 'Lite／Full の確認', c.lite_full, true),
-    fld('rv-ctx-steps', '実施した手順の段', c.steps, true), fld('rv-ctx-roles_order', '役割の切り替えの順と日付', c.roles_order, true), fld('rv-ctx-materials', '教材の版の補足', c.materials, true),
+    fld('rv-ctx-steps', '実施した手順の段（段 0〜6）', c.steps, true), fld('rv-ctx-roles_order', '1 名で行ったときの、読む立場（受け手・攻撃者など）を切り替えた順と日付', c.roles_order, true), fld('rv-ctx-materials', '教材（確認事項の一覧・様式など）の版', c.materials, true),
     fld('rv-ctx-ci-error', 'CI：エラー', ci.error), fld('rv-ctx-ci-warn', 'CI：警告', ci.warn), fld('rv-ctx-ci-info', 'CI：情報', ci.info),
-    h('label', null, 'CI：profile', h('select', { id: 'rv-ctx-ci-profile' }, ['', 'full', 'lite'].map((x) => h('option', { value: x, selected: (ci.profile || '') === x ? true : null }, x || '—')))),
-    h('label', null, 'CI：設計書の 1. と', h('select', { id: 'rv-ctx-ci-match' }, [['', '—'], ['yes', '一致'], ['no', '一致しない']].map(([x, l]) => h('option', { value: x, selected: (own(ci, 'matches_design') ? (ci.matches_design ? 'yes' : 'no') : '') === x ? true : null }, l)))),
+    h('label', null, 'CI：Full／Lite', h('select', { id: 'rv-ctx-ci-profile' }, ['', 'full', 'lite'].map((x) => h('option', { value: x, selected: (ci.profile || '') === x ? true : null }, x || '—')))),
+    h('label', null, 'CI：設計書に貼った検査の結果と', h('select', { id: 'rv-ctx-ci-match' }, [['', '—'], ['yes', '一致'], ['no', '一致しない']].map(([x, l]) => h('option', { value: x, selected: (own(ci, 'matches_design') ? (ci.matches_design ? 'yes' : 'no') : '') === x ? true : null }, l)))),
     fld('rv-ctx-ci-note', 'CI：注記', ci.note, true),
-    fld('rv-ctx-human_check', '点検状況（7.）', c.human_check, true),
+    fld('rv-ctx-human_check', '人による点検の状況', c.human_check, true),
     h('div', { class: 'wide' }, h('button', { type: 'submit', class: 'primary', id: 'rv-ctx-save' }, '基本情報を記録する'), ' ',
       h('button', { type: 'button', id: 'rv-ctx-lint', disabled: lc ? null : true, title: lc ? '' : 'claim_lint が最新の内容で動いた後に使える', onclick: () => {
         $('#rv-ctx-ci-error').value = lc.error; $('#rv-ctx-ci-warn').value = lc.warn; $('#rv-ctx-ci-info').value = lc.info; $('#rv-ctx-ci-profile').value = lc.profile;

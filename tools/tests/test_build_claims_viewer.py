@@ -284,7 +284,12 @@ class Columns(unittest.TestCase):
         meta = data_of(expected()['data/meta.js'])
         self.assertEqual(len(meta['columns']['claims']), 74)  # 73 + idp_defined (#58)
         aw = [c for c in meta['columns']['claims'] if c['key'] == 'authoritative_writer'][0]
-        self.assertEqual([p['key'] for p in aw['parts']], ['stage', 'configurable_by'])
+        self.assertEqual([p['key'] for p in aw['parts']], ['stage', 'writer', 'configurable_by'])
+        # a field in two columns has its heading in both; a field named like a column takes that column's heading (#53)
+        parts = {c['key']: {p['key']: p['label'] for p in c.get('parts', [])} for c in meta['columns']['claims']}
+        self.assertEqual(parts['modifiers'].get('stage'), '書き手の段')
+        self.assertEqual(parts['consumer_access_path'], {'consumer': '受け手', 'via': '読む部品', 'note': '注記'})
+        self.assertEqual(parts['consumers_migration'].get('consumer'), '受け手')
 
     def test_a_missing_heading_fails_the_build(self):
         with open(os.path.join(ROOT, bcv.README), encoding='utf-8') as f:

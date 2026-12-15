@@ -10,7 +10,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). editor.js checks it; this module also checks editor.js when the
   // page has read every script, in case editor.js is the one of another build (it would not check anything)
-  const BUILD_ID = '2b84343fb028';
+  const BUILD_ID = '46b27fafbcfa';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['preview.js'] = BUILD_ID;
   addEventListener('DOMContentLoaded', () => {
     const ce = window.ClaimsEditor;
@@ -80,7 +80,7 @@
   function code(t) { return h('code', null, String(t)); }
   // the words of the screens (#67) in the headings that come from the generated tables (tools/claim_lint render keeps the
   // words of the templates; templates/glossary.md 5.1 has the table)
-  const UI_TERMS = [['値の出どころ', '値の元データ'], ['出どころ', '元データ'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン']];
+  const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン']];
   function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
   function badge(kind, symbol, text, title) {
     return h('span', { class: 'badge ' + kind, title: title || null }, h('span', { 'aria-hidden': 'true' }, symbol), text);
@@ -213,7 +213,7 @@
   // diagnostics by target (claim id, token type id, hop id, event id), from editor.js: JSON Schema (in the browser) and
   // claim_lint (Pyodide). Each has source 'schema' | 'claim_lint' | 'yaml'.
   function lintIndex() { return state.diag.byTarget; }
-  const SOURCE = { schema: 'Schema', claim_lint: '設計の規則', yaml: 'YAML', editor: 'エディター' };
+  const SOURCE = { schema: 'Schema', claim_lint: '設計の規則', yaml: 'YAML', editor: '行の名前（レビューの記録の付け先）' };
   function lintBadges(id) {
     const fs = lintIndex().get(id) || [];
     if (!fs.length) return null;
@@ -303,7 +303,7 @@
   }
   function partLabel(col, k) {
     const p = col && (col.parts || []).find((x) => x.key === k);
-    return p ? h('span', { title: k }, p.label, ' ', h('span', { class: 'muted' }, '(' + k + ')')) : k;
+    return p ? h('span', { title: k + '：' + ui(p.meaning) }, p.label, ' ', h('span', { class: 'muted' }, '(' + k + ')')) : k;
   }
   function miniTable(rows, col) {
     const keys = [];
@@ -539,9 +539,11 @@
   }
   function card(k, v, sub) { return h('div', { class: 'card' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, String(v)), sub ? h('div', { class: 'muted' }, sub) : null); }
 
+  // the stages at which a claim is written (authoritative_writer[].stage; slide p06-stage-map)
+  const STAGE_LEGEND = '書き手の段：① 認証時（IdP）・② 発行時のフック・③ 入口・④ サービス間・⑤ 追加認証・⑥ 承認・同意';
   const FILTERS = [
     ['token', '入るトークン', (c) => arr(c.carried_in).map(String)],
-    ['stage', '段階（書き手）', (c) => stages(c)],
+    ['stage', '書き手の段', (c) => stages(c)],
     ['decision', '採否', (c) => [String(c.decision || '（未記入）')]],
     ['row_kind', '行の種類', (c) => [ROW_KIND[rowKind(c)]]],
     ['data_category', '何のデータか（data_category）', (c) => arr(c.data_category).map(String)],
@@ -556,12 +558,12 @@
     const selects = FILTERS.map(([k, label]) => {
       const s = h('select', { id: 'f-' + k, 'data-filter': k }, h('option', { value: '' }, 'すべて'), opts[k].map((x) => h('option', { value: x }, x)));
       s.value = q.get(k) || '';
-      return h('label', null, label, s);
+      return h('label', k === 'stage' ? { title: STAGE_LEGEND } : null, label, s);
     });
     const count = h('p', { class: 'count', id: 'f-count', 'aria-live': 'polite' });
     const tbody = h('tbody');
     const tbl = h('div', { class: 'tablewrap' }, h('table', { 'data-table': 'claims' }, h('caption', null, 'クレーム（クリックかキーボードで詳細を開く）'),
-      h('thead', null, h('tr', null, ['ID', '名前', '型', '採否', '行の種類', '入るトークン', 'data_category', 'pii_category', '状態', '段階', '問題'].map((x) => h('th', { scope: 'col' }, x)))), tbody));
+      h('thead', null, h('tr', null, ['ID', '名前', '型', '採否', '行の種類', '入るトークン', '何のデータか', '個人情報の区分', '状態', '書き手の段', '問題'].map((x) => h('th', { scope: 'col', title: x === '書き手の段' ? STAGE_LEGEND : null }, x)))), tbody));
     function apply() {
       const params = {};
       const text = search.value.trim().toLowerCase();
@@ -601,7 +603,7 @@
     setTimeout(apply, 0);
     return [h('h1', { tabindex: '-1' }, 'クレーム一覧'),
       h('p', { class: 'lead' }, 'クレーム一覧（claims.yaml）の全部の行。「行の種類」は、クレーム一覧の README の 2.（Lite の印）の区分です（対応表の tier（core・full）とは別）。'),
-      form, count, tbl];
+      form, h('p', { class: 'muted small', id: 'f-stage-legend' }, STAGE_LEGEND), count, tbl];
   }
 
   // ---- one claim, as an entity page of a data catalogue (#67): six fields on top, the other columns in tabs.
@@ -759,9 +761,11 @@
       record('token_types', t)];
   }
   // a table built in the browser from the YAML (before claim_lint has run, or when render has no such table)
-  function registryTable(coll, rows, keys, view) {
+  // column headings of catalog_answers.yaml (the README column tables have no section for it)
+  const CATALOG_LABEL = { event: 'イベント', answer: '答え', token_types: 'トークン種別', assumption: '起きない前提', breaks_when: '前提が崩れる条件', note: '補足' };
+  function registryTable(coll, rows, keys, view, labels) {
     const cols = META.columns[coll] || [];
-    const lab = (k) => (cols.find((c) => c.key === k) || {}).label || k;
+    const lab = (k) => (labels && labels[k]) || (cols.find((c) => c.key === k) || {}).label || k;
     const kind = coll === 'catalog' ? 'catalog_answers' : coll;
     return h('div', { class: 'tablewrap' }, h('table', { 'data-table': coll },
       h('thead', null, h('tr', null, keys.map((k) => h('th', { scope: 'col' }, lab(k))), h('th', { scope: 'col' }, '検査'))),
@@ -863,7 +867,7 @@
       out.push(h('div', { class: 'cards' }, card('全件', c.total), card('発行', c.issue), card('利用', c.use), card('該当', c.applies), card('対象外', c.out_of_scope, `${c.out_of_scope_pct}%`),
         card('未回答', (c.missing || []).length)), paras(s.notes), s.tables.map((t) => table(t)));
     } else {
-      out.push(registryTable('catalog', answers().map((a) => Object.assign({ id: a.event }, a)), ['event', 'answer', 'token_types', 'assumption', 'breaks_when', 'note']));
+      out.push(registryTable('catalog', answers().map((a) => Object.assign({ id: a.event }, a)), ['event', 'answer', 'token_types', 'assumption', 'breaks_when', 'note'], null, CATALOG_LABEL));
     }
     return out;
   }
@@ -883,9 +887,9 @@
       h('span', { 'data-lint-state': st }, 'claim_lint：', { off: '未読み込み', loading: '読み込み中', running: '検査中', fresh: '最新の内容で検査済み', stale: '編集後に未検査', error: '失敗', unavailable: '使えない（file://）' }[st] || st)));
     if (state.hooks.setProfile) {
       const sel = h('select', { id: 'lint-profile', onchange: (e) => state.hooks.setProfile(e.target.value) },
-        h('option', { value: 'full' }, 'full（既定）'), h('option', { value: 'lite' }, 'lite（Lite。R2・R4 を warn に下げ、必須の列が減る）'));
+        h('option', { value: 'full' }, 'Full（既定）'), h('option', { value: 'lite' }, 'Lite（R2・R4 を warn に下げ、必須の列が減る）'));
       sel.value = prof || 'full';
-      out.push(h('p', null, h('label', { for: 'lint-profile' }, 'claim_lint の profile：'), sel, ' ',
+      out.push(h('p', null, h('label', { for: 'lint-profile' }, '検査の規則（Full／Lite）：'), sel, ' ',
         h('span', { class: 'muted' }, 'CLI の ', code('python tools/claim_lint <dir> --profile <profile> --also-scan <dir>/design.md'), ' と同じ検査です。')));
     }
     if (st !== 'fresh' && st !== 'stale' && st !== 'running') out.push(needBundle('claim_lint の指摘'));
@@ -915,7 +919,8 @@
   }
   function viewTables() {
     const ids = ['decision-rows', 'data-sources', 'question-mechanism'];
-    const out = [h('h1', { tabindex: '-1' }, '判断の行・データ源・問いと仕組み'), h('p', { class: 'lead' }, '設計書（design.md）の生成の区間と同じ表です（tools/claim_lint/RENDER.md の 1.）。')];
+    const out = [h('h1', { tabindex: '-1' }, '判断の行・データ源・問いと仕組み'), h('p', { class: 'lead' }, '「判断の行」は、クレームの候補ごとに、採ったか却下したか・その理由・前提・見直す条件を 1 行にした表です。「データ源」は値の元の情報源と書き手を、「問いと仕組み」は、受け手が答えたい問いにどのクレームで答えるかを並べます。'),
+      h('p', { class: 'muted small' }, '設計書（design.md）の生成の区間と同じ表です（tools/claim_lint/RENDER.md の 1.）。')];
     const ss = ids.map((i) => section(i)).filter(Boolean);
     if (!ss.length) return out.concat(needBundle('判断の行・データ源・問い × 仕組み'));
     out.push(h('nav', { class: 'toc', 'aria-label': '表' }, ss.map((s) => h('a', { href: '#t-' + s.id, onclick: jump }, ui(s.title)))));
@@ -977,7 +982,7 @@
       error: '読み込めませんでした。', unavailable: 'このページをファイルとして直接開いているので動きません（Web サーバーから開いてください）。' }[st] || '';
     return h('div', { class: 'note warn', 'data-need-lint': what }, h('p', null, `${what}は、設計の規則の検査（claim_lint、Python で書いた検査をブラウザの中で動かす）が作る表です。`, msg),
       st === 'off' || st === 'error' ? h('p', null, h('button', { type: 'button', class: 'primary', 'data-action': 'load-lint', onclick: () => state.hooks.loadLint && state.hooks.loadLint() },
-        '設計の規則も検査する'), h('span', { class: 'muted' }, '（claim_lint。初めては約 13 MB をこのサイトから読み込みます。外部には送信しません）')) : null);
+        '設計の規則も検査する'), h('span', { class: 'muted' }, '（claim_lint。初めては約 15 MB をこのサイトから読み込みます。外部には送信しません）')) : null);
   }
   function staleNote() {
     return B().stale ? h('div', { class: 'note warn', 'data-stale': '1' }, h('p', null, badge('warn', '…', '古い'), ' 編集の後、まだ claim_lint を実行し終えていません。この画面の生成した表は、前の検査の時点のものです。')) : null;

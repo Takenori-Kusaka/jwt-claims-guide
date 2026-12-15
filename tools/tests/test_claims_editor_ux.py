@@ -532,6 +532,12 @@ class EditorUX(unittest.TestCase):
         hint.locator('summary').click()
         self.assertTrue(hint.locator('p').is_visible())
         self.assertTrue(pg.locator('#q-q-revocation-delivery [data-see]').count())
+        # a reference to a section of the design shows its number and title; the ID is in the tooltip (#53)
+        sees = pg.eval_on_selector_all('[data-see^="template:00_core#"]', 'els => els.map(e => [e.textContent, e.title, e.dataset.see])')
+        self.assertTrue(sees)
+        for text, title, ref in sees:
+            self.assertTrue(text.startswith('設計書 ') and 'template:' not in text, text)
+            self.assertIn(ref, title)
         self.assertEqual(pg.locator('#q-dc-01').count(), 0)
         pg.check('#q-q-revocation-delivery input[value="no"]')
         self.poll(pg, '() => ClaimsReview.data().reviews.some(r => r.answers["q-revocation-delivery"] && r.answers["q-revocation-delivery"].answer === "no")')

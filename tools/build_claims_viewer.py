@@ -79,7 +79,7 @@ CLAIM_TABS = [
                          'does_not_answer', 'registered_ref', 'catalog_refs', 'catalog_refs_reason', 'flat_alias', 'paired_id']),
     ('value', '値と型', ['type', 'shape', 'allowed_values', 'value_vocabulary', 'composite_format', 'value_normalization',
                         'max_bytes', 'max_items', 'typical_items', 'overflow_strategy', 'path', 'mandatory', 'sd', 'display']),
-    ('issue', '発行と元データ', ['issuers', 'upstream_issuer', 'authoritative_writer', 'modifiers', 'provenance', 'issue_events',
+    ('issue', '発行とデータ源', ['issuers', 'upstream_issuer', 'authoritative_writer', 'modifiers', 'provenance', 'issue_events',
                               'carried_in', 'source_system', 'verification_method', 'last_verified', 'source_max_length']),
     ('lifetime', '有効期間と更新', ['volatility', 'recompute_trigger', 'propagation_delay', 'on_revoke', 'status', 'sunset_on']),
     ('protect', '保護', ['confidential_from', 'confidentiality_measure', 'integrity_until', 'pii_category', 'data_category',
@@ -166,11 +166,16 @@ def columns():
         for k, c in by_key.items():
             if k in props:
                 continue
-            parent = next((x for x in cols if k in nested.get(x['key'], [])), None)
-            if parent is None:
+            parents = [x for x in cols if k in nested.get(x['key'], [])]
+            if not parents:
                 problems.append(f'{README}: {key}.{k} is in the column table but not a property of {rel}')
-            else:
+            for parent in parents:  # a field in several columns (stage, consumer) has its heading in each (#53)
                 parent.setdefault('parts', []).append(dict(c, label=ui_terms(c['label'])))
+        # a field inside a column with the name of a column (note) takes the heading of that column (#53)
+        for x in cols:
+            for k in nested.get(x['key'], []):
+                if k in props and k in by_key and not any(p['key'] == k for p in x.get('parts', [])):
+                    x.setdefault('parts', []).append(dict(by_key[k], label=ui_terms(by_key[k]['label'])))
         out[key] = cols
     return out, problems
 
@@ -221,7 +226,7 @@ def review_links():
 
 # the words of the screens (#67): the column headings of templates/registry/README.md are shown with these words; the
 # README and the templates keep theirs (templates/glossary.md has the table)
-UI_TERMS = [('値の出どころ', '値の元データ'), ('出どころ', '元データ'), ('台帳の行', 'クレーム'), ('台帳', 'クレーム一覧'), ('ホップ', '経路'),
+UI_TERMS = [('値の出どころ', '値の由来（誰が確かめた値か）'), ('出どころ', 'データ源'), ('台帳の行', 'クレーム'), ('台帳', 'クレーム一覧'), ('ホップ', '経路'),
             ('観点', '確認事項'), ('縮小 Lite', 'Lite'), ('載るトークン', '入るトークン')]
 
 

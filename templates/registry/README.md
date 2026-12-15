@@ -117,10 +117,12 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | --- | --- | --- | --- | --- | --- |
 | `issuers` | 付与してよい発行者 | このクレームを付けてよい `iss`。受け手はこれ以外からの値を信じない | なし | slide:p11-registry-fields、slide:p04-single-issuer | 生成 |
 | `upstream_issuer` | 上流の発行者 | 中継・ブローカー・宣言的な写像で上流の値を写すときの、上流の `iss` と正規化の規則 | なし | slide:p02-saml-attributes、slide:p03-absorb-idp-differences、slide:p11-translation-layer | Full のみ |
-| `authoritative_writer` | 段階ごとの書き手 | 段階ごとに 1 つの書き手と、その設定を変えられる者（`configurable_by`） | `writer`（一部） | slide:p00-claims-are-contracts、slide:p06-stage-map、gate1.md の 5.（A01） | 手で書く |
-| `stage` | 段階 | ① 認証時〜⑥ 承認・同意（`authoritative_writer`・`modifiers` の中） | なし | slide:p06-stage-map | 手で書く |
+| `authoritative_writer` | 段ごとの書き手 | 書き手の段（`stage`）ごとに 1 つの書き手と、その設定を変えられる者（`configurable_by`） | `writer`（一部） | slide:p00-claims-are-contracts、slide:p06-stage-map、gate1.md の 5.（A01） | 手で書く |
+| `stage` | 書き手の段 | クレームを書く段：① 認証時（IdP）・② 発行時のフック・③ 入口・④ サービス間・⑤ 追加認証・⑥ 承認・同意（`authoritative_writer`・`modifiers` の中。対応表の段階（core・full）とは別） | なし | slide:p06-stage-map | 手で書く |
+| `writer` | 書き手 | その段で値を書く部品・サービス（IdP・発行時のフック・入口など。`authoritative_writer`・`modifiers` の中） | `writer`（一部） | slide:p06-stage-map | 手で書く |
 | `configurable_by` | 設定を変えられる者 | platform・tenant_admin・end_user・client・caller（`authoritative_writer`・`modifiers` の中。トークン目録の `lifetime_set_by` も同じ値） | `writer`（一部） | gate1.md の 5.（A01、L31 の拡張） | 手で書く |
 | `modifiers` | 追加・抑止・上書きをする者 | 書き手の後に値を足す・消す・上書きする者（フック・入口） | `writer`（一部） | #3 の本文、v0-columns.md の 2. | Full のみ |
+| `action` | すること | 追加・抑止・上書きのどれか（`modifiers` の中） | `writer`（一部） | #3 の本文、v0-columns.md の 2. | Full のみ |
 | `provenance` | 値の出どころ | 発行者が確かめた値・管理者が設定した値・本人が編集できる値・呼び出し側の申告 | `writer`（一部） | slide:p04-split-by-writer、slide:p11-registry-fields（「書ける者」） | Full のみ |
 | `issue_events` | 発行イベント | カタログ（`templates/catalog/issue_events.yaml`）のイベントの ID | なし | #2、slide:p06-stage-map | 生成 |
 
@@ -149,9 +151,15 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `carried_in` | 載るトークン種別 | トークン目録の ID。ホップは `hops.yaml` | `token`（一部） | #3 の本文、v0-columns.md の 1. #1 | 手で書く（却下の行は書かない） |
 | `consumers` | 許可された受け手 | 読んでよいサービス（契約。誰も読まないなら `[]`） | なし | slide:p11-registry-fields、slide:p11-why-govern | 手で書く |
 | `consumer_access_path` | 受け手の読み方 | 受け手がどの部品で読むか（ライブラリ・入口のヘッダー・メッシュ・CEL など） | なし | slide:p04-design-checklist（「ツール」） | Full のみ |
+| `consumer` | 受け手 | 値を読むサービスの名前（`consumer_access_path`・`consumers_migration` の中） | なし | slide:p04-design-checklist（「ツール」） | Full のみ |
+| `via` | 読む部品 | token_library（トークンのライブラリ）・gateway_header（入口が付けたヘッダー）・mesh_policy（メッシュのポリシー）・cel・jsonpath・sdk・other（`consumer_access_path` の中） | なし | slide:p04-design-checklist（「ツール」） | Full のみ |
 | `consumers_migration` | 受け手の移行状況 | 新しい形への移行の、受け手ごとの状態 | なし | slide:p11-change-procedure | Full のみ |
 | `on_missing` | 欠落時の挙動 | 拒否・既定値・無視（意味は `absent_semantics`） | なし | slide:p04-reject-missing-required、slide:p04-absent-null-false-empty | 手で書く |
 | `enforced_at` | 照合する場所 | どのサービスが何と何を照合するか。任意の `against`（何と照合するか：iss・aud・api_config（受け手の側で固定した値）・data_layer（保存データ）・other_claim（`with` に台帳の ID）・format（型と長さだけ））は #6 で足した。L9・L31 は、テナントの管理者などが書ける値を、その人が書けないもの（iss・API の設定・データ層）と照合しているかをこれで見る | `checks`（一部。ケースの ID は `evidence`） | #3 の本文、#18 の L11、#6 の L9・L31（author-proposal、tracking #6） | 手で書く |
+| `service` | サービス | 照合するサービスの名前（`enforced_at` の中） | `checks`（一部） | #3 の本文 | 手で書く |
+| `check` | 確かめること | そのサービスが何と何を照合するか（文。`enforced_at` の中） | `checks`（一部） | #3 の本文 | 手で書く |
+| `against` | 照合の相手 | iss・aud・api_config・data_layer・other_claim・format（`enforced_at` の中。意味は `enforced_at` の行） | なし | #6 の L9・L31（author-proposal、tracking #6） | 手で書く |
+| `with` | 照合するクレーム | `against` が other_claim のときの、台帳の行の ID（`enforced_at` の中） | なし | #6 の L9・L31（author-proposal、tracking #6） | 手で書く |
 
 #### サイズ
 
