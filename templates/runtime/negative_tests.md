@@ -421,7 +421,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 題材と環境：シナリオ B。オフライン（CI）
 - 作るトークン・要求：入れ子の act.act.sub を特権の主体（admin-console）にし、scope に invoices.refund を足したトークン（署名は正しい）で返金と支払い。最も外側を admin-console にして invoice-mcp を内側に入れたトークン、深さ 4 の連鎖、mTLS の相手と違う act.sub、act の無いトークン
 - 期待する結果：認可は最も外側の act.sub（今の代理者）だけで決まる。入れ子に admin-console があっても返金は `actor-not-allowed`（invoice-mcp に許した操作は H15 の scope の pay だけ）、支払いは invoice-mcp として通る（入れ子の act があること自体では拒否しない）。外側が admin-console なら `actor-mismatch`、深さ 4 は `delegation-too-deep`、act が無ければ `missing-claim`
-- 注：RFC 8693 §4.1 は、入れ子の act は情報であり、アクセス制御には最も外側の act だけを使うとしている。そのため参照の受け手は、入れ子の act の中身を判断に使わない。深さの上限（TASK_AT の max_delegation_depth 3、ケーススタディの depth_rule）は連鎖の長さだけを数える**組織の規則**で、RFC の規則ではない。記入例の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方なので、参照の受け手は実装していない（記入例の担当 #6・#18 に返す）。L12 は「入れ子の act を q-actor の答えにしていないか」を宣言で見る
+- 注：RFC 8693 §4.1 は、入れ子の act は情報であり、アクセス制御には最も外側の act だけを使うとしている。そのため参照の受け手は、入れ子の act の中身を判断に使わない。深さの上限（TASK_AT の max_delegation_depth 3、ケーススタディの depth_rule）は連鎖の長さだけを数える**組織の規則**で、RFC の規則ではない。記入例の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方なので、参照の受け手は実装していない（記入例の担当 #6・#18 に返す）。L12 は「入れ子の act を q-actor の答えにしていないか」と、入れ子の act を別の行にしたときの認可の宣言（usage authz・identifier、enforced_at）を宣言で見る。enforced_at の check やホップの checks の文に書いた入れ子の act（H15 の「その内側が」）は見ない（triage.yaml の案 N24）
 
 <a id="req-wl-changed"></a>
 

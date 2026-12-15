@@ -86,6 +86,17 @@ def test_l11_scope_in_at_unused_warns():
     assert not [x for x in run(d) if x['rule'] == 'L11']
 
 
+def test_l11_asvs_part_skips_an_audit_only_sub_under_nested_act():
+    """PR #101 check: an audit-only act.act.sub row in an AT was asked for enforced_at by the ASVS part of L11, and
+    writing one is an L12 error. The ASVS part looks at top-level rows only; the top-level sub is still asked."""
+    d = base()
+    d['claims']['claims'].append(new_claim(id='C-act-prior', name='sub', namespace=None, path=['act', 'act', 'sub'],
+                                           carried_in=['AT'], usage='display', consumers=[], enforced_at=[], answers=['q-via']))
+    assert not [x for x in run(d) if x['rule'] in ('L11', 'L12') and x['target'] == 'C-act-prior']
+    claim(d, 'C-sub')['enforced_at'] = []
+    assert sorted(x['target'] for x in run(d) if x['rule'] == 'L11' and 'ASVS' in x['message']) == ['C-scope', 'C-sub']
+
+
 # ------------------------------------------------------------------ L12
 def test_l12_same_question_in_answers_and_does_not_answer_fails():
     d = base()

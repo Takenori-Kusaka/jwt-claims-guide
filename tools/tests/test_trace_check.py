@@ -348,9 +348,17 @@ CALIB_OK = ('<a id="nested-act-authz"></a>\n## nested-act-authz（#12 の例 1�
             '<a id="exchange-widens"></a>\n## exchange-widens（#12 の例 8）\n- 正解の ID：`A03`\n')
 
 
-def _calib(ref):
+# the calib:errors# items in the order of the #12 body: the k-th is example k (planned_items.yaml)
+CALIB_ORDER = ['nested-act-authz', 'req-wl-rewrite', 'external-at-inside', 'txn-as-at', 'act-without-peer-auth',
+               'tctx-unchecked', 'tenant-unchecked', 'exchange-widens', 'freshness-unmitigated', 'rt-unprotected']
+
+
+def _calib(ref, order=CALIB_ORDER):
     items = copy.deepcopy(ITEMS)
-    items['items'].append({'ref': ref, 'issue': '#12', 'origin': 'issue', 'title': 'calibration'})
+    for slug in order:
+        items['items'].append({'ref': 'calib:errors#' + slug, 'issue': '#12', 'origin': 'issue', 'title': 'calibration'})
+    if ref not in [i['ref'] for i in items['items']]:
+        items['items'].append({'ref': ref, 'issue': '#12', 'origin': 'issue', 'title': 'calibration'})
 
     def change(r):
         r.update(status='実装済み', owner_issue='#12', planned_items=[ref])
@@ -368,6 +376,23 @@ def test_implemented_calib_resolves_to_the_index_and_the_answer_key(tmp_path, ca
     items, reqs = _calib('calib:errors#nested-act-authz')
     code, out = run(build(tmp_path, items=items, reqs=reqs, files=_calib_files(CALIB_OK)), capsys)
     assert code == 0, out
+
+
+def test_implemented_calib_name_must_match_the_example_number(tmp_path, capsys):
+    # PR #101 check: a part named exchange-widens (example 8) that said 「#12 の例 1」 and `A01` passed
+    swapped = '<a id="exchange-widens"></a>\n## exchange-widens（#12 の例 1）\n- 正解の ID：`A01`\n<!-- req:p01-validate.R1 -->\n'
+    items, reqs = _calib('calib:errors#exchange-widens')
+    code, out = run(build(tmp_path, items=items, reqs=reqs, files=_calib_files(swapped)), capsys)
+    assert code == 1 and 'is example 8 of #12' in out, out
+    # the order of planned_items.yaml gives the number: with nested-act-authz planned second, its part (例 1) fails
+    items, reqs = _calib('calib:errors#nested-act-authz', order=['req-wl-rewrite', 'nested-act-authz'])
+    code, out = run(build(tmp_path, items=items, reqs=reqs, files=_calib_files(CALIB_OK)), capsys)
+    assert code == 1 and 'is example 2 of #12' in out, out
+    # every 「#12 の例 N」 of the part counts, not only the first
+    two = CALIB_OK.replace('- 正解の ID：`A01`', '- 正解の ID：`A01`（#12 の例 8 とは別）')
+    items, reqs = _calib('calib:errors#nested-act-authz')
+    code, out = run(build(tmp_path, items=items, reqs=reqs, files=_calib_files(two)), capsys)
+    assert code == 1 and '「#12 の例 1・8」' in out, out
 
 
 @pytest.mark.parametrize('ref, index, key, message', [

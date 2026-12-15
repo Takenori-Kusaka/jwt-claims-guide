@@ -288,23 +288,37 @@ def resolve_calib(root, path, anchor):
 
     The index is not frozen, so the req: marker goes there; the seeded designs and the answer key are frozen by sha256
     and are not edited. The part must name the example of the #12 body (「#12 の例 N」) and at least one error ID of the
-    answer key (`A01`), and every ID named must be in seeded_errors.yaml with that issue_example."""
+    answer key (`A01`), and every ID named must be in seeded_errors.yaml with that issue_example.
+
+    N is not taken from the index alone: the calib:<index>#… items of planned_items.yaml are listed in the order of the
+    #12 body, so the k-th of them is example k. Every 「#12 の例 N」 in the part must be that number (PR #101 check: a
+    part named exchange-widens that said 「#12 の例 1」 and `A01` passed)."""
     problem, scope = _md_part(root, os.path.join(CALIB_DIR, path + '.md'), anchor)
     if problem:
         return problem, None
+    ref = f'calib:{path}#{anchor}'
+    items_path = os.path.join(root, ITEMS_FILE)
+    planned = [i.get('ref') for i in ((yaml_load(_read(items_path)) or {}).get('items') or []) if isinstance(i, dict)] \
+        if os.path.isfile(items_path) else []
+    order = [r for r in planned if isinstance(r, str) and r.startswith(f'calib:{path}#')]
+    if ref not in order:
+        return f'{ref} is not among the calib:{path}# items of {ITEMS_FILE} (their order gives the example number)', None
+    want = order.index(ref) + 1
     key = os.path.join(root, CALIB_KEY)
     if not os.path.isfile(key):
         return f'{CALIB_KEY} does not exist', None
     errors = {e.get('id'): e for e in (yaml_load(_read(key)) or {}).get('errors') or [] if isinstance(e, dict)}
-    m = CALIB_EXAMPLE_RE.search(scope)
+    named = {int(n) for n in CALIB_EXAMPLE_RE.findall(scope)}
     ids = CALIB_ID_RE.findall(scope)
-    if not m or not ids:
-        return f'calib:{path}#{anchor} names no 「#12 の例 N」 or no error ID of {CALIB_KEY} (`A01`)', None
+    if not named or not ids:
+        return f'{ref} names no 「#12 の例 N」 or no error ID of {CALIB_KEY} (`A01`)', None
+    if named != {want}:
+        return f'{ref} is example {want} of #12 (order in {ITEMS_FILE}), but the part names 「#12 の例 {"・".join(map(str, sorted(named)))}」', None
     for i in ids:
         if i not in errors:
-            return f'calib:{path}#{anchor}: error {i} is not in {CALIB_KEY}', None
-        if errors[i].get('issue_example') != int(m.group(1)):
-            return f'calib:{path}#{anchor}: error {i} is issue_example {errors[i].get("issue_example")}, not {m.group(1)}', None
+            return f'{ref}: error {i} is not in {CALIB_KEY}', None
+        if errors[i].get('issue_example') != want:
+            return f'{ref}: error {i} is issue_example {errors[i].get("issue_example")}, not {want}', None
     return None, scope
 
 

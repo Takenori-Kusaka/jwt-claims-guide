@@ -67,7 +67,9 @@ def rule_l11(x):
             for it in items:
                 if str(it) not in text:
                     x.add('L11', cid, f'tctx の項目 {it} を照合する規則が enforced_at にない')
-        if c.get('namespace') is None and c.get('name') in ASVS_CLAIMS and \
+        # ASVS 10.3.2 is about the top-level sub / scope / authorization_details: a row under act (act.sub, act.act.sub)
+        # names a (past) actor and is kept for the audit trail, so it is not asked for enforced_at (L12 forbids it)
+        if c.get('namespace') is None and c.get('name') in ASVS_CLAIMS and len(c.get('path') or []) <= 1 and \
                 any(x.tt.get(t, {}).get('kind') == 'access_token' for t in c.get('carried_in') or []):
             x.count('L11')
             if not c.get('enforced_at'):

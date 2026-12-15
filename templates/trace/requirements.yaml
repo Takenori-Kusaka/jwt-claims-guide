@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 351
-  実装済み: 356
+  未着手: 356
+  実装済み: 351
   後回し: 42
   扱わない: 1
-  core_未着手: 221
-  core_実装済み: 269
+  core_未着手: 226
+  core_実装済み: 264
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 130
@@ -950,9 +950,9 @@ requirements:
     text: "認可に使うのは最上位のクレームと最も外側の act だけにする"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, review:contrasts/act-txn-workload#misuse]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "L12 は、入れ子の act の下の行を q-actor の答えにすること（従来）と、認可の判断に使う宣言（usage authz・identifier、enforced_at）を error にする（trace-18-19-8 で足した）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。L12 はホップの checks の文は読まない。記入例 B の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方で、記入例の担当（#6・#18）が直すまで残る（research/template-design/trace-18-19-8.md）"
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
   - id: p02-delegation-client.R2
     slide: slide:p02-delegation-client
     text: "act の中には識別のクレームだけを入れ、権限・exp・aud を入れない"
@@ -2508,9 +2508,9 @@ requirements:
     text: "アクセス制御に使うのはトップレベルのクレームと今の実行者までとし、ネストした過去の act は情報としてだけ扱う"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "入れ子の act の部分は L12（宣言）と test:negative_tests#nested-act（参照の受け手）。calib:errors#nested-act-authz は #12 の正解 A01（入れ子の act で許可する誤り）。L12 はホップの checks の文を読まない（記入例 B の H15。research/template-design/trace-18-19-8.md）"
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。calib:errors#nested-act-authz は #12 の正解 A01 に解決する"
   - id: p05-confused-deputy.R3
     slide: slide:p05-confused-deputy
     text: "仲介するサービスは、呼び出し元のための処理を自分の広い権限で下流に依頼しない（自分のための代理かを確かめる）"
@@ -2754,7 +2754,7 @@ requirements:
     planned_items: [lint:L11, test:negative_tests#tctx-mismatch]
     status: 実装済み
     tier: core
-    note: "L11 は、tctx に enforced_at が無いこと、value_vocabulary の項目のうち enforced_at の check に出てこないものを error にする。参照の受け手は本文と tctx の食い違いを拒否する（test:negative_tests#tctx-mismatch）"
+    note: "L11 は、tctx に enforced_at が無いこと、value_vocabulary の項目のうち enforced_at の check の文に出てこないもの（部分一致）を error にする。参照の受け手は本文と tctx の食い違いを拒否する（test:negative_tests#tctx-mismatch）。限界：value_vocabulary を書かない tctx は、照合の規則が 1 つあれば通る。受け手（consumers）ごとに規則があるかは見ない（triage.yaml の案 N25 の (2)）"
   # ---- 83 slide:p06-step-up-approval
   - id: p06-step-up-approval.R1
     slide: slide:p06-step-up-approval
@@ -2978,9 +2978,9 @@ requirements:
     text: "ネストした act（過去の実行者）は監査用とし、認可に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "同上（L12、test:negative_tests#nested-act、#12 の正解 A01）"
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。calib:errors#nested-act-authz は #12 の正解 A01 に解決する"
   - id: p06-audit-trail.R3
     slide: slide:p06-audit-trail
     text: "承認の記録を指す ID（authorization_details・同意 ID）を残す"
@@ -4392,9 +4392,9 @@ requirements:
     text: "入れ子の act を アクセス制御の判断に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "L12 は、入れ子の act の下の行を q-actor の答えにすること（従来）と、認可の判断に使う宣言（usage authz・identifier、enforced_at）を error にする（trace-18-19-8 で足した）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。L12 はホップの checks の文は読まない。記入例 B の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方で、記入例の担当（#6・#18）が直すまで残る（research/template-design/trace-18-19-8.md）"
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
   - id: p10-four-questions.R7
     slide: slide:p10-four-questions
     text: "新しい独自クレームを作る前に、これらの既存クレームで足りないかを確かめる"
@@ -4587,9 +4587,9 @@ requirements:
     text: "内側の act は記録として扱い、判断に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "L12 は、入れ子の act の下の行を q-actor の答えにすること（従来）と、認可の判断に使う宣言（usage authz・identifier、enforced_at）を error にする（trace-18-19-8 で足した）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。L12 はホップの checks の文は読まない。記入例 B の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方で、記入例の担当（#6・#18）が直すまで残る（research/template-design/trace-18-19-8.md）"
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
   - id: p10-delegation-chain-depth.R5
     slide: slide:p10-delegation-chain-depth
     text: "委任トークンは署名し、テナントを検証し、失効でき、ログを残す（CVE-2025-55241 の逆）"
@@ -4980,7 +4980,7 @@ requirements:
     planned_items: [template:profiles/P5_internal_propagation#edge-conversion, calib:errors#external-at-inside]
     status: 実装済み
     tier: core
-    note: "成果物は calib:errors#external-at-inside だけ（#12 の正解 B02：外部の AT を入口で替えずに内部へ流す誤り）。レビューで見つけるべき誤りの見本があることを示すだけで、lint（L41）は無い"
+    note: "成果物はテンプレートの問い（template:profiles/P5_internal_propagation#edge-conversion）と calib:errors#external-at-inside（#12 の正解 B02：外部の AT を入口で替えずに内部へ流す誤り）。calib はレビューで見つけるべき誤りの見本があることを示すだけで、lint（L41）は無い"
   - id: p11-translation-layer.R3
     slide: slide:p11-translation-layer
     text: "共通の検証ライブラリ・公式パーサ経由でだけクレームを読ませ、各サービスに生で解析させない"
