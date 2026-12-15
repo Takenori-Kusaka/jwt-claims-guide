@@ -6,6 +6,9 @@
 
 ### 追加
 
+- claim_lint の規則 L46・L56（#68。どちらも warn。採否の理由は `research/template-design/rules-68.md`）：検証しないと宣言したホップ（L46）と、1 つのアクセストークン・内部トークンの宛先が 2 つ以上のホップ（L56）
+  - `review/triage.yaml`：`q-single-aud-resource` を、人（優先 1）から機械（L56）と書き手の自己点検（残り。案 N29）に移した。`cf-07`・`ap-1-2`・`q-unverified-claim-extraction` は L46 が一部を見る。残りを案 N28 にした。案 N2・N4 は作らないと決めた。自己点検は 55 → 56 行
+  - **既存の設計書への影響**：当たる設計書では warn が増え、design.md の生成の区間が変わる（`python tools/claim_lint render <設計書> --write` で作り直す）。記入例 B は warn が 6 → 7 件
 - パイロットのテンプレート外の指摘を戻した（#63。パイロット #9 の結果。`research/template-design/pilot.md` の 4.、`research/template-design/feedback-63.md`）。**人に渡す問いは足していない**（既定の短い一覧の問いの数は、記入例 A・B、パイロット B・C で変わらない）。書き手が書く欄・カタログの行・規則の案に戻した
   - `catalog/`（0.3.0。版は台帳の版にそろえた）：利用イベント U29（移行の期間の旧い経路）と U30（試験用の発行者・鍵・時計・口が本番に残る）を足した（30 件）。種の一覧 `pilot-outside`（2 項目）。マイナーの版で末尾に足した行の `asked_from`（その行を足した台帳の版）と、ファイルの `_added`（版の歴史）を足した。台帳のマイナーの版が `asked_from` と同じ間は、回答が無いことを R2 の warn にし、次のマイナーの版から error にする（猶予はマイナーの版 1 つ）。`tools/catalog_check.py` の ASKED が、今の版より後の値と、`_added` に載らない行・既存の行への `asked_from` を error にする。回答を問わないのは、`tools/claim_lint/frozen_designs.yaml` に載る凍結した記録（パイロットの 2 つ。sha256 つき）だけで、そのときは FROZEN の info を出す（`tools/claim_lint/RULES.md` の R2）。`subject_state_matrix.md` の「権限変更」に、IdP の手前の区間が行列の外にあることを書いた
   - `00_core.md`（0.7.0）：2.1 に「要求の言葉の区分」の行と記入欄の列、6. に要求の出どころの 1 行、9.2 に「元のデータからの経路」の行
