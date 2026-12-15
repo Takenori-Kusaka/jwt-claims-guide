@@ -10,7 +10,7 @@
 
 ## 提出前の自己点検（書き手が確かめる）
 
-書き手が自分の設計書を開けば確かめられることを、55 行にまとめました（観点書 `templates/review/perspectives.md` の 78 問に当たる。行の末尾が問いの ID で、見る欄は観点書の同じ ID の問いにある）。レビュアーは、ここの問いには答えません。
+書き手が自分の設計書を開けば確かめられることを、56 行にまとめました（観点書 `templates/review/perspectives.md` の 79 問に当たる。行の末尾が問いの ID で、見る欄は観点書の同じ ID の問いにある）。レビュアーは、ここの問いには答えません。
 満たす行に印を付け、満たさない・当てはまらない行は、印を付けずに行の末尾に理由を書いてください。レビュアーは、印の無い行を読み、**25 問の回答の行（必ず）と、【No なら Blocker】の行から 2 件を抜き取って、欄を開きます**（手順の段 0）。
 区分と理由は `templates/review/triage.yaml` にあります。量と分け方は筆者の提案です（追跡 #56）。
 
@@ -34,9 +34,6 @@
 
 - [ ] （問 21）委任のトークンに載るなら、`act`・承認 ID との関係（誰の値か、どちらで照合するか）が書いてあるか — `pa-21`
 - [ ] エージェントを独立した主体（自分の `client_id`・ワークロードの ID）として登録し、自分の資格情報で動くか（共有アカウントや利用者のトークンを借りていれば No） — `q-agent-own-identity`
-
-### 当てはまるときだけ：認証の強さ・新しさで判断する
-
 
 ### 当てはまるときだけ：トークンの値を DB の層まで運ぶ
 
@@ -67,13 +64,14 @@
 - [ ] （アンチパターン：型を決めない・配列を区切り文字列にする）型と形が台帳で 1 つに固定され、受け手のスキーマ（`schemas/*.consumer.schema.json`）と一致しているか（規則の案：L24。いまの lint が一部を見る） — `ap-2-3`
 - [ ] **【No なら Blocker】** どのトークンのクレームも、認証の秘密（パスワード・API キー）と平文の個人情報（生年月日・住所など）を含まない、と台帳の `data_category`・`pii_category` から言えるか（規則の案：L51。いまの lint が一部を見る） — `q-no-secret-or-raw-pii`
 - [ ] 書き手がフック（authoritative_writer の writer にフック・hook・Lambda）の行で、pii_category が個人情報・要配慮個人情報なら warn（規則の案：N14） — `q-hook-adds-raw-pii`
-- [ ] 個人情報の行で、carried_in の種別の holder・visible_to に、consumers に無い相手がいれば warn（L6・L65 の拡張）（規則の案：N4。いまの lint が一部を見る） — `q-minimal-per-recipient`
+- [ ] 個人情報の値を、トークンを運ぶだけの持ち主のほかに、使わない相手（consumers に無い）が読めない。読めるなら、渡す理由を行の rationale に書いてある（規則の案：N4（作らない）。いまの lint が一部を見る） — `q-minimal-per-recipient`
 - [ ] 受け手の照合の宣言（claims の enforced_at の check、hops の validates.checks）に、入れ子の act のパス（act.act・act.act.sub など、act が 2 つ以上つながる名前）があり、同じ文に拒否・打ち消しの語（拒否・拒む・reject・使わない・照合しない・読まない）が無ければ warn（L12 の拡張。L12 は path に act が 2 つある台帳の行だけを見る）（規則の案：N24。いまの lint が一部を見る） — `q-agent-delegation-claims`
 - [ ] （項目 3）外部のトークンは入口で終わらせ、内部専用の形（内部の発行者・内部の `aud`）に替えているか（規則の案：L41） — `cf-03`・`cf-04`・`ap-2-6`
 - [ ] Txn-Token の種別（kind が txn_token）を運ぶホップで、(1) ホップに運び方の列 transport を足して宣言にし、txn_token_header でなければ warn（L43 は目録の種別ごとの transport だけを見る。代わりの案：validates.checks・note が Authorization ヘッダーを名指し、同じ文に打ち消し〔読まない・使わない・受けない〕が無ければ warn）、(2) ホップの to（受け手）が tctx の行の consumers・enforced_at.service に無ければ warn（L11 は consumers に挙げた受け手だけを見る）（規則の案：N25。いまの lint が一部を見る） — `cf-06`・`q-txn-scope-fixed`
-- [ ] **【No なら Blocker】** （項目 7）入口で検証しても、各サービスでも検証しているか（すべてのホップの `validates` に中身があれば Yes）（規則の案：L46） — `cf-07`・`q-unverified-claim-extraction`・`ap-1-2`
+- [ ] **【No なら Blocker】** すべてのホップで、トークンを受け取って使う側が、署名・iss・exp・aud を自分で確かめると validates.checks に書いてある（入口の検証に任せない。受け取って保持するだけのホップは、どこが検証するかを書いてある）（規則の案：N28。いまの lint が一部を見る） — `cf-07`・`q-unverified-claim-extraction`・`ap-1-2`
 - [ ] （項目 10）`sub`・`act`・`txn`・承認 ID を分けて記録し、トークン全文は記録しない、と `log_policy` に書いてあるか（規則の案：L45） — `cf-10`・`ap-2-8`
 - [ ] ホップの max_lifetime が、そのホップが運ぶ種別（token_type）の max_lifetime より短ければ warn（ホップの寿命は運ぶトークンの受け入れの上限。短く書くと L16 が上流との比較を見落とす）（規則の案：N27。いまの lint が一部を見る） — `q-hop-lifetime`
+- [ ] クライアント・代理の主体が、トークンを要求するときに resource で宛先を 1 つ指定すると書いてある。種別の aud に宛先が 2 つ以上あるなら、1 つのトークンに入るのは 1 つで、宛先ごとに別のトークンを取ると書いてある（規則の案：N29。いまの lint が一部を見る） — `q-single-aud-resource`（当てはまるときだけ：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる））
 - [ ] 採用の Txn-Token の required_claims に、草案の必須（iat・aud・exp・txn・sub・scope・req_wl）がそろう（規則の案：N8。いまの lint が一部を見る） — `q-txn-required-claims`
 - [ ] **【No なら Blocker】** 内部・委任のトークン種別（internal_token・txn_token と、act を運ぶ種別）に log_policy を求める（規則の案：N18。いまの lint が一部を見る） — `ap-2-9`・`q-internal-delegation-token`
 - [ ] どのトークンも、URL・クエリ・リダイレクトの断片以外で運ぶ、と目録の `transport` から言えるか（WebSocket など、ヘッダーを付けられない経路の扱いが書いてあるか）（規則の案：L54） — `q-token-not-in-url`

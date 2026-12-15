@@ -25,7 +25,8 @@ to a reviewer: nothing in a design tells which of the eight it is.
 Checks (errors), for every set:
   C1  every file of every design carries its marker; seeded files have `.broken` in the name, control files do not
   C2  claim_lint (Full profile, --also-scan design.md) on the staged design gives the counts and the warn rows of the set's
-      expected_lint.yaml (error 0 for all: a reviewer returns a design with a lint error unread)
+      expected_lint.yaml (error 0 for all: a reviewer returns a design with a lint error unread), plus the warnings of
+      the rules added after the measurement (LINT_LATER)
   C3  render --check passes on the staged design. Set 1 was rendered and measured before the render fix of #82 (BD5: a
       closed vocabulary of an object claim became an enum on "type": "object"); its files stay as measured (C6). For set 1
       only, the files of RENDER_DRIFT may differ, and only if the current render writes exactly the recorded sha256
@@ -83,7 +84,9 @@ MATERIALS = ('templates/review/short_list.md', 'templates/review/perspectives.md
 MATERIAL_DIRS = ('templates/review/contrasts',)
 # C3 for set 1: the payload schemas that the render fix of #82 (BD5) writes differently. Set 1 keeps the files it was
 # measured with (commitments.sha256); the current render must give exactly these sha256 (CRLF read as LF), nothing else.
+# The same for a rule added after the measurement (#68): the generated section of design.md holds the lint result.
 RENDER_DRIFT = {
+    'seeded-a': {'design.md': '74b6a0520af265d43f3fd5e2b8fb0c10f37db386e2916c222c096a4c8e6bc3cc'},  # L56 (LINT_LATER)
     'seeded-b': {
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
@@ -93,6 +96,11 @@ RENDER_DRIFT = {
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
+}
+# C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
+# given (it is in commitments.sha256); these rows are added to it, one finding each.
+LINT_LATER = {
+    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'],  # #68
 }
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}
@@ -232,6 +240,13 @@ def lint_summary(res):
     rows = sorted({(f['rule'], str(f['target'])) for f in res['findings'] if f['severity'] == 'warn'})
     return {'error': res['counts']['error'], 'warn': res['counts']['warn'], 'info': res['counts']['info'],
             'warn_rows': [f'{r} {t}' for r, t in rows]}
+
+
+def with_later(design, want):
+    later = LINT_LATER.get(design)
+    if not later or not want:
+        return want
+    return dict(want, warn=want['warn'] + len(later), warn_rows=sorted(want['warn_rows'] + later))
 
 
 def traits(dirpath):
@@ -498,9 +513,9 @@ def check(errors, sets=None):
                     for rel in stage(d):
                         errors.append(f'C1 {d}/{rel}: marker 「{marker_of(d)}」 missing or not in the exact form')
                     got = lint_summary(lint(TARGET))
-                    want = expected.get(d)
+                    want = with_later(d, expected.get(d))
                     if got != want:
-                        errors.append(f'C2 {d}: claim_lint gives {json.dumps(got, ensure_ascii=False)}, expected_lint.yaml '
+                        errors.append(f'C2 {d}: claim_lint gives {json.dumps(got, ensure_ascii=False)}, expected_lint.yaml (with LINT_LATER) '
                                       f'has {json.dumps(want, ensure_ascii=False)}')
                     trait_rows[d] = traits(TARGET)
                     mats[d] = os.path.join(tmp, d)

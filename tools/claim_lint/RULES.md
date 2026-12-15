@@ -60,6 +60,8 @@ error が 1 件でもあれば終了コード 1 です。error の規則は抑�
 | L31 | `usage` が authz・identifier のクレームの `provenance` が「本人が編集できる値」「呼び出し側の申告」。書き手（`authoritative_writer`・`modifiers`）の `configurable_by` に platform 以外（tenant_admin・end_user・client・caller）がいるのに、`enforced_at` に iss・API 側の設定・データ層との照合（`against` の iss・api_config・data_layer）がない。他のクレームとの照合（`against: [other_claim]` と `with`）は、その相手が同じ条件を満たせば通る（#16 の A01）（req:p03-cognito-pre-token-hook.R4 req:p04-split-by-writer.R2 req:p07-three-db-paths.R4 req:p07-row-level-security.R2 req:p07-cloud-attributes.R1） | error | slide:p04-split-by-writer、slide:p07-row-level-security | 7／7（`against` の列がなかった）／0／0 <!-- req:p12-antipatterns-1.R7 req:p12-review-viewpoints.R15 --> |
 | L37 | 認可のクレーム（`usage: authz`）が無いときに拒否しない（`on_missing` が既定値・無視）のに、`absent_semantics.absent` がない。台帳に `effect`（許可・制限）の列がまだないので、「許可のクレームで無いときに許す」の向きは見ていない（一部の実装） | error | slide:p04-absent-null-false-empty | 1／0／0／0 |
 | L43 | 採用した Txn-Token の運搬（`transport`）が `txn_token_header` でない。外部の AT を含める宣言は見ていない | warn | draft-ietf-oauth-transaction-tokens-11 §12.1（Txn-Token ヘッダーを使う、MUST）・§12（Authorization ヘッダーを使わない、MUST NOT）。独立点検で本文を確かめた、slide:p06-transaction-tokens | 0（Txn-Token を却下）／0／—／0 <!-- req:p06-transaction-tokens.R1 --> |
+| L46 | トークンを受け取って使うホップ（`kind` が entry・service・exchange・reissue・browser。セッションは除く）の受け手が、検証しないと宣言している（`validates.mode: none`）。**検証すると書いたホップの中身（`validates.checks`）は見ていない**。自由記述なので、語で読むと正しい設計に指摘が出る（下の「優先の規則」）。DB・ブローカーのホップは見ない：ブローカーから受け取る側には、検証を交換先に任せる形があり、`none` だけでは決まらない（対照 B の H12・対照 D の H21）（#68） | warn | slide:p06-validation-split、slide:p06-flow-checklist | 1／0／—／0 |
+| L56 | アクセストークン・内部トークン（`access_token`・`internal_token`）を運ぶホップの `aud` が 2 つ以上。ホップに `aud` が無いとき、採用の種別を運ぶホップが無いときは、種別の `aud` を見る。種別が宛先を並べていても、ホップごとに 1 つなら出ない（1 つのトークンの宛先は 1 つ）。理由があって 2 つ以上にする設計（シナリオ B の H2：Keycloak が `resource` に対応しない）でも出る。理由はホップの `note` に、ホップが無ければ種別の `rationale` に書く（書いても warn は残る。ホップを書かない Lite で、宛先ごとに別のトークンを出す種別にも出る）。ID トークン・アサーション・Txn-Token と、`kind: jwt` の種別は見ない。`resource` で宛先を要求するかと、種別の複数の宛先が 1 つのトークンに入るかは、台帳に列が無いので見ない（案 N29）（#68。パイロット #9 の指摘 B-R1 F02） | warn | slide:p10-agent-checklist、RFC 8707 §2（`resource`。複数も許す）・§3（1 つを勧める。宛先が複数のトークンは、どの宛先でも有効）。禁止ではない | 1／0／—／0 |
 | L62 | `issuance_profile` の選択から `templates/registry/issuance_effects.yaml` で導かれる要件（`check` の `op`：present・absent・equals・includes・all_consumers・not_required）を台帳が満たしていない。宣言から決められない検査（`grant:` の値）は info。**#58**：`when` は、項目の `value` か、IdP ごとの例外（`exceptions`）のどれかの値が条件に当たれば成り立つとして読む（L63・L64・L15 の公開クライアントの判定も同じ）。要件の `check` のうち発行方式そのものを見るもの（`issuance_profile.<項目>`）は、`value` と例外の値の**すべて**が満たすときだけ合格にする。`exceptions` が設計書の IdP のすべてにある（`value` を使う IdP が無い）は error（例外ではなく `value` を変える）。`exceptions` の `idp` が `catalog_answers.yaml` の `idp` に無い、値が `value` と同じ、同じ IdP が 2 回ある、は warn | warn（全 IdP の例外は error） | 表の行ごとの `refs` | 0（どの行の when も成り立たない）／0／—／0 |
 | L63 | FAPI 2.0（`conformance_profile: fapi2_security`）なのに、AT に送信者制約がない、PAR・PKCE を使わない（`E-fapi2`） | warn | FAPI 2.0 Security Profile（Final）§5.3.2.1・§5.3.2.2 | 0／0／—／0 |
 | L64 | mTLS を入口で終端するのに、証明書を渡すヘッダーに、同名を捨てる規則と入口だけが書けるという信頼境界がない（`E-mtls-entry`） | warn | RFC 8705 §6.5、author-proposal（tracking #3） | 0／0／—／0 |
@@ -96,10 +98,23 @@ R8 の info「同じクレームが 2 つ以上の種別に載る」から、名
 ### 未実装の規則
 
 - **未実装（full）**：対応表で提案した lint のうち、**#6・#18 が担当する要件では** tier が full の要件にしか結びつかないもの。v1.0.0 の後に需要を見て進める（#11）
-  - full の要件にしか結びつかない：L26・L28・L29・L30・L32・L33・L35・L38・L39・L40・L42・L44・L46・L47・L48・L49・L50・L51・L52・L53・L54・L56・L57・L58・L59
+  - full の要件にしか結びつかない：L26・L28・L29・L30・L32・L33・L35・L38・L39・L40・L42・L44・L47・L48・L49・L50・L51・L52・L53・L54・L57・L58・L59
   - ほかの issue の core の要件にも結びつくが、その要件はほかの成果物（観点書・25 問の様式・台帳の README）でも解決する：L24（p04-design-checklist.R5・p11-pre-add-questions-1.R8）、L34（p04-design-checklist.R3・p11-pre-add-questions-1.R4）、L36（p04-design-checklist.R6）、L41（p12-antipatterns-2.R6・p12-review-viewpoints.R8）、L45（p12-antipatterns-2.R8・p12-review-viewpoints.R17）、L55（p12-antipatterns-2.R7）、L60（p11-pre-add-questions-2.R7）、L61（p12-review-viewpoints.R3）。担当は #3・#4・#5。担当の issue が lint を要ると決めたら、その tier の要件として #6 で実装する
-- **一部だけ実装**：L21（シーケンス図）、L37（`effect` の列が #3 にない）、L43（外部の AT を含める宣言）、L6（ログの出力設定）、L67（ヘッダー以外の写し先に何を求めるか）、L17（typ・alg_allowlist などの有無は R1 に任せる）、L5（失効の手段とクレームの結びつきは note の ID だけ）、L16（最初の発行で受け手ごとに絞ったかは見ない）。対応表のこれらの要件は未着手のまま
+- **一部だけ実装**：L46（`validates.checks` の中身）、L56（`resource` での要求）、L21（シーケンス図）、L37（`effect` の列が #3 にない）、L43（外部の AT を含める宣言）、L6（ログの出力設定）、L67（ヘッダー以外の写し先に何を求めるか）、L17（typ・alg_allowlist などの有無は R1 に任せる）、L5（失効の手段とクレームの結びつきは note の ID だけ）、L16（最初の発行で受け手ごとに絞ったかは見ない）。対応表のこれらの要件は未着手のまま
 - **対応表で core だが、実装済みにしていない要件**：テンプレート（#4）・観点書（#5）・実行テスト（#8）・`render`・`calib` の成果物が要るもの、要件の文が規則より広いもの（例：p04-single-issuer.R1「書くのは組織の発行者 1 か所」は L4 の「段階ごとに 1 つ」より広い）。`python tools/trace_check.py` の #6 の行が数を示す
+
+## 優先の規則（#68）
+
+L46・L56 を足しました。採否の理由と、当てた結果の全体は `research/template-design/rules-68.md` にあります。どちらも新しい規則なので warn です。
+
+| 規則 | 機会（記入例 A・B、パイロット B・C、対照 A〜D のホップの和。L56 は、運ぶホップの無い採用の種別（1 つ）も数える） | 指摘 | 誤検知 |
+| --- | --- | --- | --- |
+| L46 | 82 | 0 | 0 |
+| L56 | 54 | 3（シナリオ B の H2、パイロット B の H2・H3） | 0（3 件とも、宛先が 2 つ以上あるのは事実。シナリオ B の H2 は理由が書いてある） |
+
+- **L46 は、当たる実例がまだありません**（テストの書き換えだけで確かめた）。誤りを埋めた設計書 A〜D にも、L46 の対象のホップで、検証しないと宣言したものはありません（DB・ブローカーと、トークンの無いホップにはある）
+- L56 は、誤りを埋めた設計書 A（`seeded-a`）の 8 つのホップに当たります
+- **凍結した記録**（パイロット B・C）には、後から足した規則の指摘を出しません（`frozen_designs.yaml` の `rules_not_run`）。`catalog_answers.yaml` に加えて `hops.yaml`・`token_types.yaml` の sha256 も記録と合うときだけです。design.md が lint の結果を含むので、指摘が増えると変えられない記録が `render --check` で落ちるためです。外した指摘は FROZEN の info に名前を出します。error は外しません
 
 ## 複数の IdP と作り直しのホップ（#58）
 

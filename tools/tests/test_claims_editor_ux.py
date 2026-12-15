@@ -482,7 +482,7 @@ class EditorUX(unittest.TestCase):
             pg.click('#rv-q-why summary')
             reasons = dict(tuple(r) for r in pg.evaluate('''() => Array.from(document.querySelectorAll('[data-table="hidden-reasons"] tbody tr'))
               .map(tr => [tr.cells[0].textContent, Number(tr.cells[1].textContent)])'''))
-            self.assertEqual(reasons[next(k for k in reasons if k.startswith('自動の検査で確かめる'))], 81)
+            self.assertEqual(reasons[next(k for k in reasons if k.startswith('自動の検査で確かめる'))], 82)
             # the traits table: 当たる / 当たらない / 読めない, the same states as review_triage.py
             shown = {el.get_attribute('data-trait'): el.get_attribute('data-trait-value') for el in pg.locator('#rv-traits [data-trait]').all()}
             self.assertEqual(shown, {c: {'on': 'true', 'off': 'false', 'unknown': 'null'}[v] for c, v in states.items() if c != 'always'}, key)
