@@ -162,7 +162,8 @@ def columns():
         for p in props:
             if p not in by_key:
                 problems.append(f'{README}: {key}.{p} (a property of {rel}) has no row in the column table')
-        cols = [dict(by_key[p], label=ui_terms(by_key[p]['label']), lite=ui_terms(by_key[p]['lite'])) for p in props if p in by_key]
+        cols = [dict(by_key[p], label=ui_terms(by_key[p]['label']), lite=ui_terms(by_key[p]['lite']),
+                     meaning=screen_text(by_key[p]['meaning'])) for p in props if p in by_key]
         for k, c in by_key.items():
             if k in props:
                 continue
@@ -170,12 +171,13 @@ def columns():
             if not parents:
                 problems.append(f'{README}: {key}.{k} is in the column table but not a property of {rel}')
             for parent in parents:  # a field in several columns (stage, consumer) has its heading in each (#53)
-                parent.setdefault('parts', []).append(dict(c, label=ui_terms(c['label'])))
+                parent.setdefault('parts', []).append(dict(c, label=ui_terms(c['label']), meaning=screen_text(c['meaning'])))
         # a field inside a column with the name of a column (note) takes the heading of that column (#53)
         for x in cols:
             for k in nested.get(x['key'], []):
                 if k in props and k in by_key and not any(p['key'] == k for p in x.get('parts', [])):
-                    x.setdefault('parts', []).append(dict(by_key[k], label=ui_terms(by_key[k]['label'])))
+                    x.setdefault('parts', []).append(dict(by_key[k], label=ui_terms(by_key[k]['label']),
+                                                          meaning=screen_text(by_key[k]['meaning'])))
         out[key] = cols
     return out, problems
 
@@ -227,13 +229,61 @@ def review_links():
 # the words of the screens (#67): the column headings of templates/registry/README.md are shown with these words; the
 # README and the templates keep theirs (templates/glossary.md has the table)
 UI_TERMS = [('値の出どころ', '値の由来（誰が確かめた値か）'), ('出どころ', 'データ源'), ('台帳の行', 'クレーム'), ('台帳', 'クレーム一覧'), ('ホップ', '経路'),
-            ('観点', '確認事項'), ('縮小 Lite', 'Lite'), ('載るトークン', '入るトークン')]
+            ('観点', '確認事項'), ('縮小 Lite', 'Lite'), ('載るトークン', '入るトークン'),
+            ('適合のプロファイル', '準拠するプロファイル')]
 
 
 def ui_terms(text):
     for a, b in UI_TERMS:
         text = text.replace(a, b)
     return text
+
+
+# the development history (issue and PR numbers, the pilot's finding IDs) is kept in the README, not shown on the
+# screens (#53: a reader of the screen cannot use 「#63。パイロット #9 の O5」). Rule IDs stay; the screen gives them a
+# tooltip from review.rules.
+DEV_REFS = [(re.compile(r'パイロット（#\d+）で Major の指摘'), '試しのレビューで重大（Major）な指摘'),
+            (re.compile(r'（(?:#\d+|PR #\d+|パイロット)[^（）]*）'), ''),              # （#63。パイロット #9 の O5）
+            (re.compile(r'（([^（）]*?)(?:。|、)?#\d+(?:[^（）]*?PR #\d+[^（）]*)?）'), r'（\1）'),  # （…。#58）
+            (re.compile(r'は #\d+ で足した。'), 'も書ける。'),
+            (re.compile(r'（#\d+ の PR #\d+ で分けた）'), ''),
+            (re.compile(r'（）'), '')]
+
+
+def screen_text(text):
+    """Column meanings as the screens show them: the words of the screens, without development numbers."""
+    keep = ('人事の台帳', '社員台帳')  # ledgers of the organisation, not the claim registry
+    text = text or ''
+    for i, k in enumerate(keep):
+        text = text.replace(k, f'\uE000{i}\uE000')
+    text = ui_terms(text)
+    for i, k in enumerate(keep):
+        text = text.replace(f'\uE000{i}\uE000', k)
+    for pat, rep_ in DEV_REFS:
+        text = pat.sub(rep_, text)
+    return text
+
+
+def rule_summaries():
+    """review.rules: {rule ID: its first sentence in tools/claim_lint/RULES.md}, the tooltip of a rule ID on the screens
+    (#53). The first row of an ID is its definition; links, file names and development numbers are left out."""
+    out = OrderedDict()
+    for line in _read('tools/claim_lint/RULES.md').split('\n'):
+        m = re.match(r'^\|\s*([A-Z][A-Z_]*\d*[a-z]?)\s*\|(.*?)\|', line)
+        if not m or m.group(1) == 'ID' or m.group(1) in out:
+            continue
+        t = re.sub(r'<!--.*?-->', '', m.group(2))
+        t = re.sub(r'（req:[^（）]*）|req:\S+', '', t)
+        t = t.replace('**', '').replace('`', '').strip()
+        first = re.split(r'(?<=。)', t, maxsplit=1)[0].strip()
+        if len(first) > 110:
+            first = first[:108] + '…'
+        out[m.group(1)] = screen_text(first)
+    # the checks of the editor itself (docs/claims/editor.js), not of claim_lint
+    out.update({'YAML': 'YAML として読めるか（字下げ・引用符・コロンの書き方）。',
+                'YAML11': 'YAML 1.1 の読み方で値が変わる書き方（yes・no・on・off・先頭が 0 の数など）。設計の規則の検査と同じ読み方で読む。',
+                'ANCHOR': 'レビューの記録が指す行の名前が一意で、行の中身から照合用の値を計算できるか。'})
+    return out
 
 
 REF_TICK = re.compile(r'`((?:review|template|registry|catalog|lint|test):[A-Za-z0-9_][A-Za-z0-9_./-]*(?:#[A-Za-z0-9_][A-Za-z0-9_.-]*)?)`')
@@ -349,11 +399,14 @@ def review_bundle():
                                     'max_prompts': tri['budget']['default_prompts'], 'budget': tri['budget'],
                                     'source': 'templates/review/triage.yaml', 'doc': 'templates/review/short_list.md'},
                           'conditions': [{'id': k, 'label': v['label'], 'read': v['read']} for k, v in tri['conditions'].items()],
-                          'units': tri['units'], 'priorities': {str(k): v for k, v in tri['priorities'].items()},
+                          'units': tri['units'], 'priorities': {str(k): screen_text(v) for k, v in tri['priorities'].items()},
                           'open_prompts': [dict({'id': p['id'], 'ask': p['ask'], 'show_when': p['show_when'], 'prefer_when': p.get('prefer_when') or []},
                                                 **({'hint': p['hint']} if p.get('hint') else {}))
                                            for p in tri['open_prompts']]},
             'template_heads': dict(sorted(heads.items())),
+            # what each rule checks, the tooltip of a rule ID (#53). Here, not in meta.js: rule IDs are shown only after a
+            # design is opened, and the first screen stays light (#49)
+            'rules': rule_summaries(),
             'contrasts': contrasts,
             'decision_tree': {'file': dt_rel, 'sections': [{'id': a, 'title': h['title'], 'number': h['number']}
                                                             for a, h in _md_heads(dt_rel).items()]},
@@ -383,6 +436,30 @@ def names():
     return {'events': ev, 'questions': questions, 'token_kinds': kinds, 'slides': slides}
 
 
+# the titles of the GitHub issues that own requirements of the trace table (gh issue view, 2026-12-16): the trace
+# screen names an owner by its title, not only by its number (#53). A new owner without a title stops the build.
+OWNER_TITLES = {
+    '#2': '発行・利用イベントのカタログを全体に広げる', '#3': 'クレーム一覧（台帳）v1 の列',
+    '#4': '設計書テンプレートの MVP', '#5': 'レビュー教材の MVP', '#6': '設計の規則の検査：意味の規則',
+    '#8': '実行での照合の確認', '#13': '共通規約と完了の定義', '#16': 'シナリオ A で一通り通す',
+    '#17': '設計の規則の検査：網羅の規則', '#18': '設計の規則の検査：目的と仕組みの宣言の整合',
+    '#19': '設計書の表をクレーム一覧から作る', '#21': '需要が出たら着手する拡張', '#22': 'スライドと成果物の対応表',
+}
+
+
+def part_names():
+    """{p04: 'Part 4 設計原則'} from the L.section() of the deck files (deck/p00.js .. p12.js)."""
+    out = {}
+    for n in sorted(os.listdir(os.path.join(ROOT, 'deck'))):
+        m = re.match(r'^(p\d\d)\.js$', n)
+        if not m:
+            continue
+        sec = re.search(r"L\.section\('([^']+)'\)", _read('deck/' + n))
+        if sec:
+            out[m.group(1)] = sec.group(1)
+    return out
+
+
 def trace_counts():
     data = yaml.safe_load(_read('templates/trace/requirements.yaml'))
     reqs = data['requirements']
@@ -394,11 +471,15 @@ def trace_counts():
         part = r['slide'].split(':', 1)[1][:3]  # slide:p04-... -> p04
         parts.setdefault(part, Counter())[(r['tier'], r['status'])] += 1
     owner = Counter((r['owner_issue'], r['status']) for r in reqs)
+    missing = sorted({r['owner_issue'] for r in reqs} - set(OWNER_TITLES))
+    if missing:
+        raise SystemExit('build_claims_viewer: OWNER_TITLES has no title for ' + ', '.join(missing))
+    pn = part_names()
     return {'source': 'templates/trace/requirements.yaml', 'total': len(reqs), 'tiers': tiers, 'statuses': statuses,
             'tier_status': {t: {s: by[(t, s)] for s in statuses} for t in tiers},
-            'parts': [{'part': p, 'tier_status': {t: {s: c[(t, s)] for s in statuses} for t in tiers}}
+            'parts': [{'part': p, 'name': pn.get(p, ''), 'tier_status': {t: {s: c[(t, s)] for s in statuses} for t in tiers}}
                       for p, c in sorted(parts.items())],
-            'owners': [{'owner': o, 'status': {s: owner[(o, s)] for s in statuses}}
+            'owners': [{'owner': o, 'title': OWNER_TITLES[o], 'status': {s: owner[(o, s)] for s in statuses}}
                        for o in sorted({r['owner_issue'] for r in reqs}, key=lambda x: int(x.lstrip('#')))]}
 
 

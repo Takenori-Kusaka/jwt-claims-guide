@@ -492,6 +492,12 @@ class EditorUX(unittest.TestCase):
             if pg.locator('#rv-row-seed').count():
                 pg.fill('#rv-row-seed', 'PR-72')
                 self.assertEqual(pg.get_attribute('#rv-row-sample', 'data-rows').split(), rt.row_sample(tri, reg, 'PR-72')[0], key)
+                # the sentence is words and links, not an array turned into a string (#53: 「,19, 行から ,3, 行）：,,http://…」)
+                sample = pg.inner_text('#rv-row-sample')
+                self.assertRegex(sample, r'^答える行（認可・識別子に使う \d+ 行から \d+ 行）：C-', key)
+                self.assertNotIn('http', sample, key)
+                self.assertNotIn(',', sample, key)
+                self.assertEqual(pg.locator('#rv-row-sample a[data-sample-row]').count(), len(rt.row_sample(tri, reg, 'PR-72')[0]), key)
             counts[key] = len(want)
             if key == 'b':
                 # "if time remains": the priority 2 questions and the other open prompts are one press away
@@ -538,6 +544,12 @@ class EditorUX(unittest.TestCase):
         for text, title, ref in sees:
             self.assertTrue(text.startswith('設計書 ') and 'template:' not in text, text)
             self.assertIn(ref, title)
+        # the other places are named in words too: the column of a file, a module of the templates (#53)
+        sees = pg.eval_on_selector_all('#q-q-revocation-delivery [data-see], [data-see^="registry:claims#"]', 'els => els.map(e => [e.textContent, e.title, e.dataset.see])')
+        for text, title, ref in sees:
+            self.assertNotIn(':', text.replace('：', ''), text)
+            self.assertIn(ref, title)
+        self.assertIn('観点の問い q-revocation-delivery', pg.inner_text('#q-q-revocation-delivery h3'))
         self.assertEqual(pg.locator('#q-dc-01').count(), 0)
         pg.check('#q-q-revocation-delivery input[value="no"]')
         self.poll(pg, '() => ClaimsReview.data().reviews.some(r => r.answers["q-revocation-delivery"] && r.answers["q-revocation-delivery"].answer === "no")')

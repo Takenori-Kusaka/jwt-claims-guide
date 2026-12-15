@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = '46b27fafbcfa';
+  const BUILD_ID = '64f23b23be18';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -482,7 +482,7 @@
   // answer kept in review.yaml (traits).
   // the words of the screens (#67) in texts that come from the templates (the templates keep their own words)
   const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点書', '確認事項の一覧'], ['観点', '確認事項'],
-    ['縮小 Lite', 'Lite'], ['lint の', '自動の検査の'], ['lint', '自動の検査']];
+    ['縮小 Lite', 'Lite'], ['lint の', '自動の検査の'], ['lint', '自動の検査'], ['適合のプロファイル', '準拠するプロファイル']];
   function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
   // The traits of the open design that the conditions of templates/review/triage.yaml name (#56): {condition: 'on' |
   // 'off' | 'unknown'}. The same reading as read_traits() of tools/review_triage.py (tools/tests/test_claims_editor_ux.py
@@ -634,7 +634,8 @@
       const v = seed.value.trim() || defaultRowSeed();
       st.rowSeed = seed.value.trim() || null;
       const r = rowSample(v);
-      out.replaceChildren(r.rows.length ? ['答える行（認可・識別子に使う ', String(r.population), ' 行から ', String(r.rows.length), ' 行）：', r.rows.map((i, k) => [k ? '・' : '', h('a', { href: P.route('claim', i), 'data-sample-row': i }, i)]),
+      out.textContent = '';
+      add(out, r.rows.length ? ['答える行（認可・識別子に使う ', String(r.population), ' 行から ', String(r.rows.length), ' 行）：', r.rows.map((i, k) => [k ? '・' : '', h('a', { href: P.route('claim', i), 'data-sample-row': i }, i)]),
         r.own ? `。${r.own} は、組織独自の認可の行として必ず入れた 1 行です。` : '。組織独自の認可の行（名前空間つき）はありません。'] : '認可・識別子に使う行がありません。');
       out.dataset.rows = r.rows.join(' ');
       st.reqMemo = null;
@@ -762,7 +763,7 @@
     const name = p + 'rv-a-' + x.id;
     const others = visible().filter((rv) => rv !== m && rv.answers[x.id]);
     const el = h('article', { class: 'rv-q', id: p + 'q-' + x.id, 'data-q': x.id, 'data-answer': a, 'data-shown': t ? (t.show ? '1' : '0') : null },
-      h('h3', null, H.inlineRepo(ui(x.ask || x.text)), ' ', h('span', { class: 'muted small' }, x.id), x.priority ? h('span', { class: 'chip', title: ((R.checklist.priorities || {})[String(x.priority)]) || '' }, '優先 ' + x.priority) : null),
+      h('h3', null, H.inlineRepo(ui(x.ask || x.text)), ' ', h('span', { class: 'muted small', title: questionKind(x.id) }, `（${questionKind(x.id)} ${x.id}）`), ' ', x.priority ? h('span', { class: 'chip', title: ((R.checklist.priorities || {})[String(x.priority)]) || '' }, '優先 ' + x.priority) : null),
       x.hint ? h('details', { class: 'rv-hint small' }, h('summary', null, '補足'), h('p', { class: 'muted' }, H.inlineRepo(ui(x.hint)))) : null,
       t ? h('p', { class: 'rv-why small', 'data-why': '1' }, h('span', { class: 'muted' }, t.show ? 'なぜ出たか：' : '出していない理由：'), t.why) : null,
       h('p', { class: 'rv-see' }, h('span', { class: 'muted' }, '見る場所：'), x.see_refs.map((r, i) => [i ? '、' : '', seeLink(r)])),
@@ -1007,14 +1008,36 @@
     }
     return null;
   }
+  // the names of the places a question points at, in words (#53): 「クレーム一覧の「型」の欄」; the ID is in the tooltip
+  const COLL_NAME = { claims: 'クレーム一覧', token_types: 'トークン目録', hops: '経路', questions: '問いの一覧', README: 'クレーム一覧の説明' };
+  function colName(coll, key) {
+    const meta = (window.CLAIMS_VIEWER_DATA || {}).meta || {};
+    const c = ((meta.columns || {})[coll] || []).find((x) => x.key === key);
+    return c ? c.label : key;
+  }
+  // the lists the questions come from (the prefix of their ID; templates/review/perspectives.md)
+  const QUESTION_KIND = { dc: '設計のチェックリスト', pa: '追加前の 25 問', ap: 'アンチパターン', cd: 'データ層の規則', cf: '流れの規則', q: '観点の問い', op: '開いた問い' };
+  function questionKind(id) { const k = String(id).split('-')[0]; return own(QUESTION_KIND, k) ? QUESTION_KIND[k] : '確認事項'; }
+  function seeText(r) {
+    const head = R.template_heads[r.ref] || {};
+    const sec = [head.number, head.title].filter(Boolean).join(' ');
+    if (r.kind === 'registry' && ['claims', 'token_types', 'hops'].includes(r.path) && r.anchor) return `${COLL_NAME[r.path]}の「${colName(r.path, r.anchor)}」の欄`;
+    if (r.kind === 'registry') return (COLL_NAME[r.path] || r.path) + (r.anchor ? `（${r.anchor}）` : '');
+    if (r.kind === 'template' && r.path === 'claim_request') return 'クレームの追加の申請：' + (sec || r.anchor || '');
+    if (r.kind === 'template' && /^modules\//.test(r.path)) return 'テンプレートのモジュール：' + (sec || r.path.slice(8));
+    if (r.kind === 'template' && /^profiles\//.test(r.path)) return 'テンプレートのプロファイル：' + (sec || r.path.slice(9));
+    if (r.kind === 'template' && sec) return 'テンプレート：' + sec;
+    return r.ref;
+  }
   function seeLink(ref) {
     const r = ref;
     const label = r.ref;
+    const words = seeText(r);
     if (r.kind === 'registry' && ['claims', 'token_types', 'hops'].includes(r.path) && r.anchor) {
-      return h('a', { href: P.route('review', 'col') + '/' + r.path + '/' + encodeURIComponent(r.anchor), 'data-see': label, class: 'see' }, label);
+      return h('a', { href: P.route('review', 'col') + '/' + r.path + '/' + encodeURIComponent(r.anchor), 'data-see': label, class: 'see', title: '参照の ID：' + label }, words);
     }
     if (r.kind === 'template' && r.path === 'claim_request' && /^q\d\d$/.test(r.anchor)) {
-      return h('a', { href: '#/review/pa?q=' + Number(r.anchor.slice(1)), 'data-see': label, class: 'see' }, label);
+      return h('a', { href: '#/review/pa?q=' + Number(r.anchor.slice(1)), 'data-see': label, class: 'see', title: '参照の ID：' + label }, words);
     }
     if (r.kind === 'template' && r.path === '00_core') {
       const line = designHeadLine(r);
@@ -1025,8 +1048,8 @@
         onclick: () => CE.goto('design.md', line) }, text);
       return h('a', { href: gh('templates/00_core.md', r.anchor), 'data-see': label, class: 'see', title: `設計書（design.md）が開かれていないので、テンプレートの節を開く。参照の ID：${label}` }, text);
     }
-    if (r.kind === 'template') return h('a', { href: gh('templates/' + r.path + '.md', r.anchor), 'data-see': label, class: 'see', title: 'テンプレートのモジュール・プロファイルの欄（設計書の外）' }, label);
-    if (r.kind === 'registry') return h('a', { href: gh(r.path === 'README' ? 'templates/registry/README.md' : 'templates/registry/' + r.path + '.yaml', r.anchor), 'data-see': label, class: 'see' }, label);
+    if (r.kind === 'template') return h('a', { href: gh('templates/' + r.path + '.md', r.anchor), 'data-see': label, class: 'see', title: `テンプレートのモジュール・プロファイルの欄（設計書の外）。参照の ID：${label}` }, words);
+    if (r.kind === 'registry') return h('a', { href: gh(r.path === 'README' ? 'templates/registry/README.md' : 'templates/registry/' + r.path + '.yaml', r.anchor), 'data-see': label, class: 'see', title: '参照の ID：' + label }, words);
     if (r.kind === 'catalog') return h('a', { href: gh('templates/catalog/' + r.path + (r.path === 'sources' ? '.md' : '.yaml'), r.anchor), 'data-see': label, class: 'see' }, label);
     if (r.kind === 'review') return h('a', { href: gh('templates/review/' + r.path + '.md', r.anchor), 'data-see': label, class: 'see' }, label);
     return code(label);
@@ -1450,7 +1473,7 @@
     const qs = R.questions.filter((x) => x.see_refs.some((r) => r.kind === 'registry' && r.path === coll && r.anchor === col));
     const out = [h('p', null, h('a', { href: P.route('review') }, '← レビューする行'), ' ・ ', h('a', { href: P.route('review', 'checklist') }, '確認事項の一覧')),
       h('h1', { tabindex: '-1', 'data-column': coll + '.' + col }, `欄：${c ? c.label : col}`),
-      h('p', { class: 'muted small' }, '項目の名前：', code(`registry:${coll}#${col}`)),
+      h('p', { class: 'muted small' }, `${COLL_NAME[coll] || coll}の欄。教材の中の参照の ID：`, code(`registry:${coll}#${col}`)),
       c && c.meaning ? h('p', { class: 'lead' }, H.inline(c.meaning)) : null,
       qs.length ? h('details', { open: true }, h('summary', null, `この欄を見る確認事項 ${qs.length} 件`), h('ul', null, qs.map((x) => h('li', null, h('a', { href: P.route('review', 'checklist', { q: x.id, all: '1' }) }, x.id), ' ', H.inlineRepo(x.text))))) : null];
     if (isProfile) {

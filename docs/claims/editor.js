@@ -12,7 +12,7 @@
   // hash of each file into its URL (?v=). Files of two builds read together (an index.html still in the browser's
   // cache, a newer file from the server) are found here: a banner asks for a reload, and the editor does not start on
   // the mixed files (no exception, nothing half working).
-  const BUILD_ID = '46b27fafbcfa';
+  const BUILD_ID = '64f23b23be18';
   const BUILDS = (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {});
   BUILDS['editor.js'] = BUILD_ID;
   const BUILD_INFO = window.CLAIMS_BUILD_INFO || { id: null, files: {} };
@@ -554,6 +554,7 @@
           h('ul', null,
             h('li', null, '1 つのファイルを開くとその画面、いくつか開くとダッシュボード（件数・問題・次にやること）が出ます。左のエディターで直すと、右の画面と、下の「問題」がすぐ変わります。'),
             h('li', null, 'レビューは、上の「レビューを開始」で始めます。行を見て「確認済み」にし、コメントをためて、最後に 1 回だけ「レビューを提出」します（前の記録のファイルがあれば一緒に開く）。'),
+            h('li', null, 'Full と Lite は設計書の 2 つの書き方です。Full は全部の列を書きます。Lite は小さな設計向けで、省ける列があり、検査の規則のいくつかが警告に下がります（サンプルの名前の後ろに書いてあります）。'),
             h('li', null, 'claim_lint は Pyodide で動く Python です。初めて使うときに、このサイトから約 15 MB を読み込みます。CSP で、このサイト以外への接続を禁じています。自動保存は、上のバーで有効にしたときだけ、このブラウザの localStorage に保存します。'),
             h('li', null, 'キーボード：', h('kbd', null, 'Tab'), ' で移動、', h('kbd', null, 'Enter'), ' で押す。エディターの中の ', h('kbd', null, 'Tab'), ' はエディターから次へ移る（Tab ではインデントしない。インデントは空白で入れるか、行を選んで ', h('kbd', null, 'Ctrl'), '+', h('kbd', null, ']'), '・', h('kbd', null, 'Ctrl'), '+', h('kbd', null, '['), '）。', h('kbd', null, 'Ctrl'), '+', h('kbd', null, 'Shift'), '+', h('kbd', null, 'M'), ' でエディターの中の問題の一覧、', h('kbd', null, 'F8'), ' で次の問題。'))))));
     if (focus) st.querySelector('h1').focus();
@@ -1074,6 +1075,8 @@
     else if (d.anchorKind === 'issuance_profile') location.hash = P.route('profile');
   }
   // the fields left empty (rule TODO, #60) come last, as one folded group: there can be many of them in a design being written
+  // what a rule checks (data/review.js, loaded when a design is opened; #53)
+  function ruleTitle(rule) { const r = ((window.CLAIMS_VIEWER_DATA || {}).review || {}).rules || {}; return own(r, rule) ? `${rule}：${r[rule]}` : null; }
   function shownProblems() { const l = problemList().filter((d) => problems.sev[d.severity]); return l.filter((d) => d.rule !== 'TODO').concat(l.filter((d) => d.rule === 'TODO')); }
   function stepProblem(dir) {
     const list = shownProblems();
@@ -1122,7 +1125,7 @@
       h('td', null, h('button', { type: 'button', class: 'link pb-msg', onclick: () => { problems.cur = i; renderProblems(); gotoProblem(d); } }, String(d.message))),
       h('td', { class: 'pb-place' }, problemPlace(d)),
       h('td', { class: 'pb-file' }, d.file ? (d.line ? `${d.file}:${d.line}` : d.file) : '—'),
-      h('td', null, code(d.rule))));
+      h('td', null, h('code', { title: ruleTitle(d.rule) }, String(d.rule)))));
     });
     const head = () => h('thead', null, h('tr', null, ['重大度', '文面', '場所', 'ファイルと行', '規則'].map((x) => h('th', { scope: 'col' }, x))));
     const nTodo = todoBody.children.length;

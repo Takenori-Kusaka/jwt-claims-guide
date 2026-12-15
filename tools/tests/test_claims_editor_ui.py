@@ -309,7 +309,26 @@ class ClaimsEditor(unittest.TestCase):
         self.assertEqual(heads[:6], ['イベント', '答え', 'トークン種別', '起きない前提', '前提が崩れる条件', '補足'])
         self.go(pg, '#/lint', '問題')
         self.assertIn('Full／Lite', pg.inner_text('label[for="lint-profile"]'))
+        self.assertIn('小さな設計向け', pg.inner_text('#lite-note'))
         self.lint_fresh(pg)
+        # every rule ID on the screens says what the rule checks (#53)
+        self.go(pg, '#/lint', '問題')
+        rules = pg.eval_on_selector_all('table[data-table="diagnostics"] tbody th code', 'els => els.map(e => [e.textContent, e.title])')
+        self.assertTrue(rules)
+        self.assertEqual([r for r, t in rules if not t.startswith(r + '：')], [])
+        self.go(pg, '#/overview', 'シナリオ B')
+        self.assertTrue(all(pg.eval_on_selector_all('#dash-lint li code', 'els => els.map(e => !!e.title)')))
+        # the event names of the catalogue, the units of the lifetimes, the parts and owners of the trace table
+        self.go(pg, '#/catalog', 'カタログへの回答')
+        self.assertIn('認可コード', pg.inner_text('main'))
+        self.go(pg, '#/tokens', 'トークン目録')
+        self.assertTrue(any('（秒）' in x or '秒' in x for x in pg.locator('main table').first.locator('thead th, tbody td').all_inner_texts()))
+        self.go(pg, '#/profile', '発行方式')
+        self.assertNotIn('claims[name=', pg.inner_text('main'))
+        self.assertNotIn('適合のプロファイル', pg.inner_text('main'))
+        self.go(pg, '#/trace', '対応表')
+        self.assertIn('Part 4 設計原則', pg.inner_text('table[data-table="trace-parts"]'))
+        self.assertIn('レビュー教材', pg.inner_text('table[data-table="trace-owners"]'))
         screens = [('#/overview', 'シナリオ B'), ('#/claims', 'クレーム一覧'), ('#/ledger', 'クレームを 1 件ずつ開く'), ('#/claim/C-tenant-id', 'C-tenant-id'),
                    ('#/tokens', 'トークン目録'), ('#/token/KC_AT', 'KC_AT'), ('#/profile', '発行方式'), ('#/hops', '経路の一覧'),
                    ('#/lifecycle', '寿命の 4 つの層'), ('#/catalog', 'カタログへの回答'), ('#/lint', '問題'), ('#/tables', '判断の行・データ源・問いと仕組み'),
