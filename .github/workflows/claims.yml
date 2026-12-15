@@ -190,10 +190,11 @@ jobs:
           # the keys are made at run time so that no secret-looking literal is committed
           rand_key() { head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
           rand_hex() { head -c 32 /dev/urandom | sha256sum | cut -c1-64; }
-          # #66: gitleaks drops a value that contains one of its stop words (such as "feed"): measured locally with
-          # gitleaks 8.30.1, 3 of 300 random keys and 1 of 300 random hashes, so about 1 run in 50 failed. A value that must
-          # be found is first scanned alone, in a file outside every allowlisted path, and drawn again if it is not found;
-          # 20 misses in a row mean the rule itself no longer finds such values, and the step fails
+          # #66: gitleaks drops a value that contains one of its stop words (such as "feed"). Measured locally with gitleaks
+          # 8.30.1, 3 of 300 random keys and 1 of 300 random hashes were not found; that gives an estimate of 1.5-2 % of
+          # runs failing, and four failed runs were seen. A value that must be found is first scanned alone, in a file
+          # outside every allowlisted path, and drawn again if it is not found; 20 misses in a row mean the rule itself no
+          # longer finds such values, and the step fails
           found_value() {
             p="$RUNNER_TEMP/gitleaks-probe"
             for _ in $(seq 1 20); do
