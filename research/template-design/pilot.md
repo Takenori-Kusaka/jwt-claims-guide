@@ -224,18 +224,18 @@ lint の働きは、記入の途中にあります。
 
 | # | 指摘 | 重大度 | 中身 | 戻し先の案 | 状態 |
 | --- | --- | --- | --- | --- | --- |
-| O1 | B-R1 T1 | Major | 別の発行者・別の時計が書いた `iat` を、台帳の時刻と比べている。観点書は `exp` のずれ（`ap-1-8`）だけを問う | 観点書 | 戻した：`M_token_validation` の 6.（時刻の比較）（#63。[feedback-63.md](feedback-63.md)） |
-| O2 | B-R1 T4 | Major | 要求の「社員」の区分（契約社員など）ごとに、守りが成り立つかを問う欄が無い | テンプレート（00_core の主体の一覧）、観点書 | 戻した：`00_core` の 2.1（要求の言葉の区分）（#63。[feedback-63.md](feedback-63.md)） |
-| O3 | B-R1 T5 | Major | 署名鍵の保管と、漏えい時の手順。`q-key-rotation` は公開と廃止の順序だけを問う | 観点書（`q-key-rotation` を広げる）、M_token_validation | 戻した：`M_token_validation` の 8.（保管・漏えい時）、規則の案 N19（#63。[feedback-63.md](feedback-63.md)） |
-| O4 | B-R1 T6、B-R2 R2-10 | Minor | `jti` を 1 回だけ受け入れるときの、記録先・複数台・障害時の扱い | 観点書（O7 と同じ問いにまとめる） | 戻した：`M_token_validation` の 6.（1 回だけ受ける値）、規則の案 N21（#63。[feedback-63.md](feedback-63.md)） |
-| O5 | B-R2 R2-06 | Major | 人事の異動が IdP のグループに届くまでの経路と遅れ。鮮度の問いは、IdP で外した後しか見ない | テンプレート（台帳のデータ源・鮮度の欄）、カタログ（主体の状態） | 戻した：`00_core` の 9.2、台帳の `source_system`、主体の状態の行列（#63。[feedback-63.md](feedback-63.md)） |
-| O6 | B-R2 R2-19 | Minor | 要求に無い操作を設計が足した。要求と突き合わせる問いが無い | レビューの手順（要求への辿り）、観点書 | 戻した：`00_core` の 6.（要求の出どころ）（#63。[feedback-63.md](feedback-63.md)） |
-| O7 | C-R1 F08、C-R2 F03 | Major | 承認の確かめと消費の間の競合と、再送のときの冪等 | 観点書（一回限りの値の消費）、P4 の承認の節 | 戻した：P4 の 5.（消費の競合と再送）（#63。[feedback-63.md](feedback-63.md)） |
-| O8 | C-R2 F04 | Major | 同意が MCP サーバーの `resource` を束縛しない。信頼しないサーバー宛ての発行を問う欄が無い | P4 の MCP の必須チェック表、カタログ（発行イベント） | 戻した：P4 の 4.（許す宛先）（#63。[feedback-63.md](feedback-63.md)） |
-| O9 | C-R2 F24 | Minor | 証明書の更新と、`cnf` で束縛したトークン・RT の関係 | カタログ（送信者制約の鍵の更新）、観点書 | 戻した：`M_sender_constraint` の 4.、規則の案 N22（#63。[feedback-63.md](feedback-63.md)） |
-| Q1 | B-R1 T3、B-R2 R2-07、C-R2 F06 | Major | 移行期間の旧経路の守り。4 回のうち 3 回で出た | カタログ（問いの例から、イベントの行に上げる） | 戻した：カタログ U29（#63。[feedback-63.md](feedback-63.md)） |
-| Q2 | B-R2 R2-24、C-R2 F27 | Minor | 試験用の口・時計・鍵が本番に残る | カタログ（同上） | 戻した：カタログ U30、規則の案 N20（#63。[feedback-63.md](feedback-63.md)） |
-| X1 | （5. の突き合わせで見つかった） | — | 入口で作り直すと、元の発行者（どの IdP か）が内部トークンから消える。監査で追う値を問う欄が無く、2 回のレビューも指摘しなかった | 観点書、P5 | 一部誤り（`q-via` があり、B は答えた）。補足として P5 の 1.、規則の案 N23（#63。[feedback-63.md](feedback-63.md)） |
+| O1 | B-R1 T1 | Major | 別の発行者・別の時計が書いた `iat` を、台帳の時刻と比べている。観点書は `exp` のずれ（`ap-1-8`）だけを問う | 観点書 | 戻した：`M_token_validation` の 6.（時刻の比較）（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O2 | B-R1 T4 | Major | 要求の「社員」の区分（契約社員など）ごとに、守りが成り立つかを問う欄が無い | テンプレート（00_core の主体の一覧）、観点書 | 戻した：`00_core` の 2.1（要求の言葉の区分）（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O3 | B-R1 T5 | Major | 署名鍵の保管と、漏えい時の手順。`q-key-rotation` は公開と廃止の順序だけを問う | 観点書（`q-key-rotation` を広げる）、M_token_validation | 戻した：`M_token_validation` の 8.（保管・漏えい時）、規則の案 N19（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O4 | B-R1 T6、B-R2 R2-10 | Minor | `jti` を 1 回だけ受け入れるときの、記録先・複数台・障害時の扱い | 観点書（O7 と同じ問いにまとめる） | 戻した：`M_token_validation` の 6.（1 回だけ受ける値）、規則の案 N21（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O5 | B-R2 R2-06 | Major | 人事の異動が IdP のグループに届くまでの経路と遅れ。鮮度の問いは、IdP で外した後しか見ない | テンプレート（台帳のデータ源・鮮度の欄）、カタログ（主体の状態） | 戻した：`00_core` の 9.2、台帳の `source_system`、主体の状態の行列（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O6 | B-R2 R2-19 | Minor | 要求に無い操作を設計が足した。要求と突き合わせる問いが無い | レビューの手順（要求への辿り）、観点書 | 戻した：`00_core` の 6.（要求の出どころ）（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O7 | C-R1 F08、C-R2 F03 | Major | 承認の確かめと消費の間の競合と、再送のときの冪等 | 観点書（一回限りの値の消費）、P4 の承認の節 | 戻した：P4 の 5.（消費の競合と再送）（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)・[9dc714c](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/9dc714ccc686ec069733f09cb3d8cde528343558)） |
+| O8 | C-R2 F04 | Major | 同意が MCP サーバーの `resource` を束縛しない。信頼しないサーバー宛ての発行を問う欄が無い | P4 の MCP の必須チェック表、カタログ（発行イベント） | 戻した：P4 の 4.（許す宛先）（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| O9 | C-R2 F24 | Minor | 証明書の更新と、`cnf` で束縛したトークン・RT の関係 | カタログ（送信者制約の鍵の更新）、観点書 | 戻した：`M_sender_constraint` の 4.、規則の案 N22（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
+| Q1 | B-R1 T3、B-R2 R2-07、C-R2 F06 | Major | 移行期間の旧経路の守り。4 回のうち 3 回で出た | カタログ（問いの例から、イベントの行に上げる） | 戻した：カタログ U29（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)・[9dc714c](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/9dc714ccc686ec069733f09cb3d8cde528343558)） |
+| Q2 | B-R2 R2-24、C-R2 F27 | Minor | 試験用の口・時計・鍵が本番に残る | カタログ（同上） | 戻した：カタログ U30、規則の案 N20（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)・[9dc714c](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/9dc714ccc686ec069733f09cb3d8cde528343558)） |
+| X1 | （5. の突き合わせで見つかった） | — | 入口で作り直すと、元の発行者（どの IdP か）が内部トークンから消える。監査で追う値を問う欄が無く、2 回のレビューも指摘しなかった | 観点書、P5 | 一部誤り（`q-via` があり、B は答えた）。補足として P5 の 1.、規則の案 N23（#63。[feedback-63.md](feedback-63.md)。コミット [155b218](https://github.com/Takenori-Kusaka/jwt-claims-guide/commit/155b21879c3f9c07363a5e6a6769fbef875db79d)） |
 
 後からの注（2026-11-27、#63）：12 件とも戻し先を決め、「状態」の列に書きました。指摘ごとの確かめ、戻した項目、開いた問いとの関係、人に渡す問いの数の前後は [`feedback-63.md`](feedback-63.md) にあります。人に渡す問いは足していません。X1 は前提の一部が誤りでした（`q-via` の欄があり、ブラインドの B は入口の監査ログに IdP の iss を残すと答えていた。5. の B-8 の「テンプレートの不足」は、欄があったので判断の違いに近い）。下の段落は、書いた時点の記録として残します。
 
@@ -273,7 +273,7 @@ lint の働きは、記入の途中にあります。
 | B-5 | `tenant_id` | 必須（固定値 corp） | 行なし | 判断の違い | 迷い 17 は、Entra の `tid` の固定を `tenant_binding` に書くかどうか（書くと L9 が動く）で、組織の `tenant_id` を作るかどうかの迷いではない。関係する可能性はあるが、記録は支えない |
 | B-6 | `user_id` | 必須 | 行なし（内部トークンの `sub` に、社員台帳の利用者の ID を入れる） | 判断の違い | 役割は同じで、名前が違う |
 | B-7 | `v`（名前空間の版） | 採用 | 行なし（名前空間を `flat_prefix` にした） | 判断の違い | `object` にすると版のクレームとその 25 問が要る（迷い 10）。テンプレートの負担が判断に効いている |
-| B-8 | `idp` | 採用（監査と障害調査） | 行なし。検討した記録も無い | **テンプレートの不足** | 作り直しで元の発行者が消えるときに、監査で追う値を問う欄・問いが無い。レビューも指摘しなかった（4. の X1） |
+| B-8 | `idp` | 採用（監査と障害調査） | 行なし。検討した記録も無い | **テンプレートの不足** | 作り直しで元の発行者が消えるときに、監査で追う値を問う欄・問いが無い。レビューも指摘しなかった（4. の X1）（後からの注（#63）：`00_core` の 6. の `q-via` があり、この設計書は入口の監査ログに IdP の `iss` を残すと答えていた。欄はあり、判断の違いに近い。`feedback-63.md` の X1） |
 | B-9 | `sid`（内部トークン） | 採用（IdP のセッション一覧と照合。実験 B12） | ログアウトトークンにだけ載せる。B12 は社員台帳のログアウトの時刻と `iat` の比較で守る | 判断の違い | レビューはブラインドの方式の弱さを 3 件指摘した（B-R1 F04・T1・T2） |
 | B-10 | 入口でだけ読む 18 個（`oid`・`tid`・`uid`・`cid`・`token_use`・`cognito:groups`・`realm_access`・`hasgroups`・`_claim_names` など） | 条件付き採用（入口の正規化でのみ読む） | 行なし | **テンプレートの不足** | 行にすると L1b が error にする（迷い 4）。2 回のレビューがどちらも Major（B-R1 F01・B-R2 R2-03）。#58 |
 | B-11 | `employee_id` | 条件付き採用（社員番号をキーにする旧システム宛てだけ） | 採用。方針は同じだが、内部トークンの必須クレームに入っていて全宛先に要ることになる | **テンプレートの不足** | 判断は一致、記入が食い違い。必須クレームとホップの載せるクレームを照らす規則が無い（B-R1 F03・B-R2 R2-15） |
@@ -452,7 +452,14 @@ Major の 37 件を、区分と出どころで分けると次のとおりです�
 
 ## 11. 関門 2 の判定案
 
-**これは案です。判定は作成者が行います。**
+**判定（2026-11-25、作成者が承認）：続ける。** 下の案のとおりです（[#9 のコメント](https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/9#issuecomment-7161927625)）。
+
+- LLM による記入とレビューの記録だけに基づく、**暫定の判定**です。人による確かめ（#20）の結果が出たら見直します
+- 「絞る」「方針を変える」に当たる根拠が出なかったことが理由です。lint の側の効果、指摘の正しさ、人が記入にかかる時間は、確かめていません
+- #12 に進む前に直すものは #58・#60・#61、並行して進めるものは #56・#67 としました
+- 下の「作成者に決めてほしいこと」の 5.（P4 の Lite）は、#61 で案 0（P4 は Full だけ）に決まりました。1.・2.・4. はこの判定で決まりました。3.（「迷いが多い」の線）・6.・7.・8. は、決めた記録がありません
+
+以下は、判定の前に書いた案です（書き換えていません）。
 
 ### 3 つの基準と、当てはめ
 
@@ -499,7 +506,7 @@ Major の 37 件を、区分と出どころで分けると次のとおりです�
 | xlsx との食い違いの一覧と原因 | 満たす（B 11・C 12。分類は LLM。xlsx の誤りと言えるものは 0） | 5. |
 | 迷いが 3 回以上出た欄を、改善の issue にしている | 満たす（6 つの欄 → #58・#61・#64） | 6. |
 | Lite と Full の所要時間の実測値と、Lite の判定基準を変えた差分か変えない理由 | 満たす（LLM の時間だけ。変えない。理由は 8.）。**人の時間は無い** | 8.、#20 |
-| 関門 2 の判定を記録している | **案まで**。判定は作成者 | 11. |
+| 関門 2 の判定を記録している | 満たす（2026-11-25、作成者が「続ける」と判定。暫定で、#20 の後に見直す） | 11. |
 | 完了の定義（#13） | **未了**。この文書に含まれる事実の全件点検（`research/reviews/` の記録）と、別のセッションによる点検は、まだ行っていない | — |
 
 ## 13. 改善の issue

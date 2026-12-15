@@ -4,7 +4,7 @@
 > テンプレートです。候補と検討の問いだけを載せ、採否の理由の見本は載せません（理由の写し書きを防ぐため。#4 の方針）。判断は台帳（claims.yaml など）に 1 回だけ書き、ここからは ID で参照します。
 
 - 使う場面：入口（ゲートウェイ）から内側のサービス、サービスからサービス、サービスからキュー・ワーカーへと、利用者の文脈を運ぶ境界。`00_core.md` の「範囲と信頼の境界」で、入口より内側の境界に P5 を書く
-- 組み合わせ：外側のログインは P1、エージェントの委任は P4。検証の設定は `template:modules/M_token_validation`、データ層は `template:modules/M_data_layer`
+- 組み合わせ：外側のログインは P1、エージェントの委任は P4。信頼の境界を越えず、委任も交換も無いエージェントが自分の権限で API を呼ぶ設計は、P4 ではなくこの P5 で書きます（`templates/README.md` の「Lite と Full の判定」、#61）。検証の設定は `template:modules/M_token_validation`、データ層は `template:modules/M_data_layer`
 - Lite での扱い：〔Full：記入／Lite：参照〕。入口で交換する設計は、#4 の判定（委任・トークン交換があるか）で Full になります。交換・作り直しのホップは、Lite でもホップの表（`hops.yaml`）を手で書きます（`templates/registry/README.md` の 3.4）
 - 作成方法：本資料は生成AI（Claude）を使って作成し、筆者が確認して公開しています。人による点検は未実施。
 
