@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 356
-  実装済み: 351
+  未着手: 351
+  実装済み: 356
   後回し: 42
   扱わない: 1
-  core_未着手: 226
-  core_実装済み: 264
+  core_未着手: 221
+  core_実装済み: 269
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 130
@@ -2508,8 +2508,9 @@ requirements:
     text: "アクセス制御に使うのはトップレベルのクレームと今の実行者までとし、ネストした過去の act は情報としてだけ扱う"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "入れ子の act の部分は L12（宣言）と test:negative_tests#nested-act（参照の受け手）。calib:errors#nested-act-authz は #12 の正解 A01（入れ子の act で許可する誤り）。L12 はホップの checks の文を読まない（記入例 B の H15。research/template-design/trace-18-19-8.md）"
   - id: p05-confused-deputy.R3
     slide: slide:p05-confused-deputy
     text: "仲介するサービスは、呼び出し元のための処理を自分の広い権限で下流に依頼しない（自分のための代理かを確かめる）"
@@ -2810,8 +2811,9 @@ requirements:
     text: "交換のサービスで縮小を実際に検証し、上流を超えるトークンが出ないことを試験で確かめる"
     owner_issue: "#8"
     planned_items: [test:negative_tests#exchange-narrowing, calib:errors#exchange-widens]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "試験は test:negative_tests#exchange-narrowing。calib:errors#exchange-widens は #12 の正解 A02・A03（交換で aud・寿命が上流を超える誤り）。calib はレビューで見つけるべき誤りの見本で、試験の代わりではない"
   - id: p06-narrow-downstream.R4
     slide: slide:p06-narrow-downstream
     text: "Keycloak の交換で絞り込みだけを許す設定（downscope の executor）を使い、scope で宛先が足される点を記録する"
@@ -2976,8 +2978,9 @@ requirements:
     text: "ネストした act（過去の実行者）は監査用とし、認可に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "同上（L12、test:negative_tests#nested-act、#12 の正解 A01）"
   - id: p06-audit-trail.R3
     slide: slide:p06-audit-trail
     text: "承認の記録を指す ID（authorization_details・同意 ID）を残す"
@@ -3667,8 +3670,9 @@ requirements:
     text: "剥奪後、宣言した許容時間以内に拒否されることを実行で確かめる"
     owner_issue: "#8"
     planned_items: [test:negative_tests#revocation-latency, calib:errors#freshness-unmitigated]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "試験は test:negative_tests#revocation-latency。calib:errors#freshness-unmitigated は #12 の正解 A04・B14（寿命が許容より長いのに対策が無い誤り）"
   - id: p08-stale-claims.R4
     slide: slide:p08-stale-claims
     text: "古さの上限はリフレッシュまでの時間であることを、再計算の契機とともに書く"
@@ -4974,8 +4978,9 @@ requirements:
     text: "入口で外部のトークンを組織の内部トークンに交換する"
     owner_issue: "#4"
     planned_items: [template:profiles/P5_internal_propagation#edge-conversion, calib:errors#external-at-inside]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "成果物は calib:errors#external-at-inside だけ（#12 の正解 B02：外部の AT を入口で替えずに内部へ流す誤り）。レビューで見つけるべき誤りの見本があることを示すだけで、lint（L41）は無い"
   - id: p11-translation-layer.R3
     slide: slide:p11-translation-layer
     text: "共通の検証ライブラリ・公式パーサ経由でだけクレームを読ませ、各サービスに生で解析させない"

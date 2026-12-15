@@ -21,7 +21,7 @@ an error) and checks:
     MIN_REASON characters that differ from the text and from each other (their substance is checked by
     review, not here);
 (d) for status 実装済み, every planned item resolves to an existing artifact (see RESOLVERS), template /
-    review / test items name an anchor, and the resolved part of the artifact contains the marker
+    review / test / calib items name an anchor, and the resolved part of the artifact contains the marker
     `req:<requirement id>` (a reverse reference). Kinds without a resolver cannot be 実装済み yet;
 (e) prints counts by status, tier x status, owner issue and slide kind, checks the `summary` block, and
     checks that templates/trace/new_items.md matches what --write-new-items generates.
@@ -99,7 +99,7 @@ GRAMMAR = {
     'deferred': (None, 'forbidden', True),
     'none': ({'out-of-scope'}, 'forbidden', True),
 }
-ANCHOR_REQUIRED_WHEN_DONE = {'template', 'review', 'test'}
+ANCHOR_REQUIRED_WHEN_DONE = {'template', 'review', 'test', 'calib'}
 
 
 # ------------------------------------------------------------------ YAML without silent duplicates
@@ -277,6 +277,37 @@ def resolve_ci(root, path, anchor):
     return f'.github/workflows/{path}.yml does not exist', None
 
 
+CALIB_DIR = os.path.join('research', 'template-design', 'calibration')
+CALIB_KEY = os.path.join(CALIB_DIR, 'seeded_errors.yaml')  # the answer key of #12 (frozen: commitments.sha256)
+CALIB_EXAMPLE_RE = re.compile(r'#12 の例 (\d+)')
+CALIB_ID_RE = re.compile(r'`([A-Z]\d{2})`')
+
+
+def resolve_calib(root, path, anchor):
+    """calib:<index>#<slug> -> the <a id="<slug>"></a> part of research/template-design/calibration/<index>.md (#12).
+
+    The index is not frozen, so the req: marker goes there; the seeded designs and the answer key are frozen by sha256
+    and are not edited. The part must name the example of the #12 body (「#12 の例 N」) and at least one error ID of the
+    answer key (`A01`), and every ID named must be in seeded_errors.yaml with that issue_example."""
+    problem, scope = _md_part(root, os.path.join(CALIB_DIR, path + '.md'), anchor)
+    if problem:
+        return problem, None
+    key = os.path.join(root, CALIB_KEY)
+    if not os.path.isfile(key):
+        return f'{CALIB_KEY} does not exist', None
+    errors = {e.get('id'): e for e in (yaml_load(_read(key)) or {}).get('errors') or [] if isinstance(e, dict)}
+    m = CALIB_EXAMPLE_RE.search(scope)
+    ids = CALIB_ID_RE.findall(scope)
+    if not m or not ids:
+        return f'calib:{path}#{anchor} names no 「#12 の例 N」 or no error ID of {CALIB_KEY} (`A01`)', None
+    for i in ids:
+        if i not in errors:
+            return f'calib:{path}#{anchor}: error {i} is not in {CALIB_KEY}', None
+        if errors[i].get('issue_example') != int(m.group(1)):
+            return f'calib:{path}#{anchor}: error {i} is issue_example {errors[i].get("issue_example")}, not {m.group(1)}', None
+    return None, scope
+
+
 RESOLVERS = {
     'registry': resolve_registry,
     'template': lambda root, p, a: _md_part(root, os.path.join('templates', p + '.md'), a),
@@ -287,7 +318,9 @@ RESOLVERS = {
     'ci': resolve_ci,
     # render:<table> -> the <a id="<table>"></a> part of tools/claim_lint/RENDER.md (#19)
     'render': lambda root, p, a: _md_part(root, os.path.join('tools', 'claim_lint', 'RENDER.md'), p),
-    # calib, guide: not built yet -> add a resolver here when the artifact exists.
+    # calib:<index>#<slug> -> research/template-design/calibration/<index>.md, checked against the answer key (#12)
+    'calib': resolve_calib,
+    # guide: not built yet -> add a resolver here when the artifact exists.
     # deferred, none: never 実装済み.
 }
 

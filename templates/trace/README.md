@@ -7,12 +7,12 @@
 
 各 issue（#3・#4・#5・#6・#8・#17・#18・#19 など）の完了基準は、「この issue が担当する要件が、すべて実装済みになっている（`trace-check` で確かめる）」です。担当の要件は、下の「件数」の表と `python tools/trace_check.py` の出力で確かめます。
 
-## 件数（2026-12-16 時点。#19 の claim-lint render、#6 の意味の規則、#18 の目的と仕組みの規則、#4 のテンプレートの MVP、#5 のレビュー教材の MVP、#8 の実行テストと、#18・#19・#8 の未着手の点検（`research/template-design/trace-18-19-8.md`）の後）
+## 件数（2026-12-16 時点。#19 の claim-lint render、#6 の意味の規則、#18 の目的と仕組みの規則、#4 のテンプレートの MVP、#5 のレビュー教材の MVP、#8 の実行テストと、#18・#19・#8 の未着手の点検と `calib` の解決の手段（`research/template-design/trace-18-19-8.md`）の後）
 
 <!-- counts:begin -->
 - スライド 159 枚：設計判断 135 枚、知識 7 枚、構造 17 枚。教材の行 10 件（知識のスライドは全件）
-- 要件 750 件：未着手 356、実装済み 351、後回し 42、扱わない 1
-- 段階（2026-11-22 に確定）：core 490 件（未着手 226・実装済み 264）、full 260 件（未着手 130・実装済み 87・後回し 42・扱わない 1）。確定の後の変更 7 件（`tier_changes`。#10 で足した要件を core にした 6 件と、#6 で L10 を MVP に移したときに足した要件 1 件）
+- 要件 750 件：未着手 351、実装済み 356、後回し 42、扱わない 1
+- 段階（2026-11-22 に確定）：core 490 件（未着手 221・実装済み 269）、full 260 件（未着手 130・実装済み 87・後回し 42・扱わない 1）。確定の後の変更 7 件（`tier_changes`。#10 で足した要件を core にした 6 件と、#6 で L10 を MVP に移したときに足した要件 1 件）
 - `review:` の成果物を持つ要件：core 167／490 件、full 72／260 件
 - **扱わない 1 件／全 750 件（0.1%）**
 - 成果物 522 件：issue の本文にあるもの 262 件、対応表で足した提案 260 件（`new_items.md`）
@@ -21,14 +21,14 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | #2 | 12 | 5 | 7 | 11（実装済み 1） | 0 | 0 | 0 |
 | #3 | 152 | 118 | 34 | 98（実装済み 54） | 0 | 0 | 32 |
-| #4 | 199 | 154 | 45 | 77（実装済み 122） | 0 | 0 | 69 |
+| #4 | 199 | 154 | 45 | 76（実装済み 123） | 0 | 0 | 69 |
 | #5 | 120 | 75 | 45 | 26（実装済み 94） | 0 | 0 | 86 |
 | #6 | 148 | 78 | 70 | 122（実装済み 26） | 0 | 0 | 36 |
-| #8 | 50 | 37 | 13 | 10（実装済み 40） | 0 | 0 | 32 |
+| #8 | 50 | 37 | 13 | 8（実装済み 42） | 0 | 0 | 32 |
 | #13 | 2 | 2 | 0 | 2 | 0 | 0 | 0 |
 | #16 | 2 | 2 | 0 | 1（実装済み 1） | 0 | 0 | 0 |
 | #17 | 2 | 2 | 0 | 1（実装済み 1） | 0 | 0 | 0 |
-| #18 | 17 | 14 | 3 | 7（実装済み 10） | 0 | 0 | 3 |
+| #18 | 17 | 14 | 3 | 5（実装済み 12） | 0 | 0 | 3 |
 | #19 | 3 | 3 | 0 | 1（実装済み 2） | 0 | 0 | 0 |
 | #21 | 42 | 0 | 42 | 0 | 42 | 0 | 1 |
 | #22 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -140,7 +140,7 @@ python tools/trace_check.py --update-hash <スライド ID> [...] --reviewed-on 
 
 ただし、ここで確かめるのは「成果物があり、そこから要件を指している」ことまでです。**中身が要件を満たしているかは、担当の PR のレビューで確かめます。** 検査は、それを保証しません。
 
-解決の手段がまだない種類（`render`・`calib`・`guide`・`deferred`・`none`）は、実装済みにできません。
+解決の手段がまだない種類（`guide`・`deferred`・`none`）は、実装済みにできません。
 
 #### 扱わないの確かめ方
 
@@ -219,9 +219,9 @@ python tools/trace_check.py --tier core --require-done   # core に未着手が�
 | `catalog` | `catalog:issue_events#hook_invoked`、`catalog:token_kinds` | #2 | `templates/catalog/<パス>.yaml` の、そのキーか `id` のノード（`.md` ならアンカーの節） |
 | `test` | `test:negative_tests#alg-none`、`test:consumer_contract#unknown-claim-ignored` | #8 | `templates/runtime/<パス>.md` のアンカーの節 |
 | `ci` | `ci:claims#secret-scan` | #16 | `.github/workflows/<パス>.yml` のそのジョブ |
-| `render` | `render:payload-schema` | #19 | 解決の手段なし。作ったときに `trace_check.py` の `RESOLVERS` に足す |
-| `calib` | `calib:errors#exchange-widens` | #12 | 同上 |
-| `guide` | `guide:split-slide-64` | #10 | 同上。スライドを足したら、要件の `slide` と分類を新しい ID で更新する |
+| `render` | `render:payload-schema` | #19 | `tools/claim_lint/RENDER.md` の、`<a id="<パス>"></a>` の節 |
+| `calib` | `calib:errors#exchange-widens` | #12 | `research/template-design/calibration/<パス>.md`（正解の索引）のアンカーの節。アンカーが要る。節には「#12 の例 N」と正解の ID（`A01` の形）を書き、その ID が `seeded_errors.yaml` にあって `issue_example` が N であることも確かめる。正解と設計書は sha256 で固定しているので、`req:` は索引に書く |
+| `guide` | `guide:split-slide-64` | #10 | 解決の手段なし。作ったときに `trace_check.py` の `RESOLVERS` に足す。スライドを足したら、要件の `slide` と分類を新しい ID で更新する |
 | `deferred` | `deferred:idp-entra` | #21・#7・#20 | 実装済みにできない。着手したら、具体的な種類の項目に付け替える |
 | `none` | `none:out-of-scope` | #22 | 実装済みにできない |
 

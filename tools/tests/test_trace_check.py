@@ -334,12 +334,58 @@ def test_implemented_registry_marker_in_property(tmp_path, capsys):
 
 def test_implemented_unbuilt_kind_fails(tmp_path, capsys):
     items = copy.deepcopy(ITEMS)
-    items['items'].append({'ref': 'calib:size-budget', 'issue': '#19', 'origin': 'proposed', 'title': 'calibration'})
+    items['items'].append({'ref': 'guide:split-slide', 'issue': '#10', 'origin': 'proposed', 'title': 'guide'})
 
     def change(r):
-        r.update(status='実装済み', owner_issue='#19', planned_items=['calib:size-budget'])
+        r.update(status='実装済み', owner_issue='#10', planned_items=['guide:split-slide'])
     code, out = run(build(tmp_path, items=items, reqs=with_req(change)), capsys)
-    assert code == 1 and 'kind calib has no artifact to resolve yet' in out
+    assert code == 1 and 'kind guide has no artifact to resolve yet' in out
+
+
+# calib:errors#<slug> -> research/template-design/calibration/errors.md, checked against the answer key (#12)
+CALIB_KEY_TEXT = 'errors:\n- {id: A01, issue_example: 1}\n- {id: A03, issue_example: 8}\n- {id: C01}\n'
+CALIB_OK = ('<a id="nested-act-authz"></a>\n## nested-act-authz（#12 の例 1）\n- 正解の ID：`A01`\n<!-- req:p01-validate.R1 -->\n'
+            '<a id="exchange-widens"></a>\n## exchange-widens（#12 の例 8）\n- 正解の ID：`A03`\n')
+
+
+def _calib(ref):
+    items = copy.deepcopy(ITEMS)
+    items['items'].append({'ref': ref, 'issue': '#12', 'origin': 'issue', 'title': 'calibration'})
+
+    def change(r):
+        r.update(status='実装済み', owner_issue='#12', planned_items=[ref])
+    return items, with_req(change)
+
+
+def _calib_files(index, key=CALIB_KEY_TEXT):
+    files = {'research/template-design/calibration/errors.md': index}
+    if key is not None:
+        files['research/template-design/calibration/seeded_errors.yaml'] = key
+    return files
+
+
+def test_implemented_calib_resolves_to_the_index_and_the_answer_key(tmp_path, capsys):
+    items, reqs = _calib('calib:errors#nested-act-authz')
+    code, out = run(build(tmp_path, items=items, reqs=reqs, files=_calib_files(CALIB_OK)), capsys)
+    assert code == 0, out
+
+
+@pytest.mark.parametrize('ref, index, key, message', [
+    ('calib:errors#nested-act-authz', None, CALIB_KEY_TEXT, 'errors.md does not exist'),
+    ('calib:errors', CALIB_OK, CALIB_KEY_TEXT, 'names no #anchor'),
+    ('calib:errors#tenant-unchecked', CALIB_OK, CALIB_KEY_TEXT, 'has no anchor <a id="tenant-unchecked"></a>'),
+    ('calib:errors#exchange-widens', CALIB_OK, CALIB_KEY_TEXT, 'does not contain the reverse reference req:p01-validate.R1'),
+    ('calib:errors#nested-act-authz', CALIB_OK, None, 'seeded_errors.yaml does not exist'),
+    ('calib:errors#nested-act-authz', CALIB_OK.replace('`A01`', '`A09`'), CALIB_KEY_TEXT, 'error A09 is not in'),
+    ('calib:errors#nested-act-authz', CALIB_OK.replace('`A01`', '`A03`'), CALIB_KEY_TEXT, 'error A03 is issue_example 8, not 1'),
+    ('calib:errors#nested-act-authz', CALIB_OK.replace('`A01`', 'A01'), CALIB_KEY_TEXT, 'no error ID'),
+    ('calib:errors#nested-act-authz', CALIB_OK.replace('（#12 の例 1）', ''), CALIB_KEY_TEXT, 'no 「#12 の例 N」'),
+])
+def test_implemented_calib_fails(tmp_path, capsys, ref, index, key, message):
+    items, reqs = _calib(ref)
+    files = _calib_files(index, key) if index is not None else {'research/template-design/calibration/seeded_errors.yaml': key}
+    code, out = run(build(tmp_path, items=items, reqs=reqs, files=files), capsys)
+    assert code == 1 and message in out, out
 
 
 def _render_done(r):
