@@ -704,13 +704,13 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `jti` | `KC_AT`・`LOGOUT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT`・`DPOP` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 該当なし |
 | `client_id` | `EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`AGENT_AT`・`TASK_AT` | 5430 秒 | `never` | 0 秒 | `exchange`・`reissue` | 寿命の間に変わらない（never） | — | クライアントを無効にしたら新しい発行が止まる |
 | `azp` | `KC_AT`・`IDT`・`EXT_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh` | 寿命の間に変わらない（never） | — | 該当なし |
-| `scope` | `KC_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 330 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange` | 寿命の間に変わらない（never） | — | 寿命（300 秒）の間は変わらない。タスクの範囲を変えるときは交換し直す |
-| `act` | `AGENT_AT`・`TASK_AT` | 330 秒 | `never` | 0 秒 | `exchange` | 寿命の間に変わらない（never） | — | 委任を取り消したら、STS は交換を断る。発行済みの AGENT_AT・TASK_AT は寿命（300 秒）まで残る（ケーススタディ C9） |
+| `scope` | `KC_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 330 秒 | 660 秒 | 660 秒 | `login`・`refresh`・`exchange` | — | — | 寿命（300 秒）の間は変わらない。タスクの範囲を変えるときは交換し直す。許可を取り消しても、KC_AT の受け入れの上限（330 秒）の間は INT_AT が作り直され、その INT_AT も 330 秒残るので、最悪 660 秒（00_core の 9.2 の順 4） |
+| `act` | `AGENT_AT`・`TASK_AT` | 330 秒 | 330 秒 | 330 秒 | `exchange` | — | — | 委任を取り消したら、STS は交換を断る。発行済みの AGENT_AT・TASK_AT は寿命（300 秒）まで残る（ケーススタディ C9） |
 | `cnf` | `AGENT_AT`・`TASK_AT` | 330 秒 | `never` | 0 秒 | `exchange` | 寿命の間に変わらない（never） | — | 該当なし |
 | `htm` | `DPOP` | 90 秒 | `never` | 0 秒 | `never` | 寿命の間に変わらない（never） | — | 該当なし |
 | `htu` | `DPOP` | 90 秒 | `never` | 0 秒 | `never` | 寿命の間に変わらない（never） | — | 該当なし |
 | `ath` | `DPOP` | 90 秒 | `never` | 0 秒 | `never` | 寿命の間に変わらない（never） | — | 該当なし |
-| `authorization_details` | `AGENT_AT`・`TASK_AT` | 330 秒 | `never` | 0 秒 | `exchange` | 寿命の間に変わらない（never） | — | 承認を取り消したら交換を断る。発行済みの TASK_AT は寿命（300 秒）まで残るので、invoices は支払いの前に承認の記録の状態を引く |
+| `authorization_details` | `AGENT_AT`・`TASK_AT` | 330 秒 | 0 秒 | 0 秒 | `exchange` | 超える（AGENT_AT 330 秒・TASK_AT 330 秒 > 許容 0 秒） | AGENT_AT：DB の確認（0 秒）<br>TASK_AT：DB の確認（0 秒） | 承認を取り消したら交換を断る。発行済みの TASK_AT は寿命（300 秒）まで残るので、invoices は支払いの前に承認の記録の状態を引く |
 | `txn` | `TXN` | 330 秒 | `never` | 0 秒 | `reissue` | 寿命の間に変わらない（never） | — | 該当なし |
 | `req_wl` | `TXN` | 330 秒 | `never` | 0 秒 | `reissue` | 寿命の間に変わらない（never） | — | 該当なし |
 | `tctx` | `TXN` | 330 秒 | `never` | 0 秒 | `reissue` | 寿命の間に変わらない（never） | — | 該当なし |
@@ -881,13 +881,13 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-jti` | `jti` | 発行者・クライアントの乱数 | ② Keycloak と外部の IdP（設定できる主体：platform）<br>③ 入口の STS（設定できる主体：platform）<br>④ TTS（設定できる主体：platform）<br>⑥ DPoP の proof を作るクライアント（設定できる主体：client） | `I01`・`I02`・`I06`・`I09`・`I13`・`I21`・`I22`・`I30` | `login`・`refresh`・`exchange`・`reissue` | `never` | 0 秒 |
 | `C-client-id` | `client_id` | STS のクライアントの登録 | ② 外部の IdP（設定できる主体：platform）<br>③ 入口の STS（クライアント認証の結果）（設定できる主体：platform） | `I01`・`I06`・`I13`・`I21` | `exchange`・`reissue` | `never` | 0 秒 |
 | `C-azp` | `azp` | IdP のクライアントの登録 | ② Keycloak と外部の IdP（設定できる主体：platform） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
-| `C-scope` | `scope` | STS のクライアントごとの許可（エージェント・ツールの登録） | ② Keycloak（クライアントスコープ）（設定できる主体：platform）<br>③ 入口の STS（作り直しで呼び出し先の操作だけに絞る）（設定できる主体：platform）<br>④ TTS（取引の最も狭い目的）（設定できる主体：platform）<br>⑥ 入口の STS（CIBA の同意・交換で絞る）（設定できる主体：platform） | `I01`・`I02`・`I06`・`I13`・`I21`・`I22` | `login`・`refresh`・`exchange` | `never` | 0 秒 |
-| `C-act` | `act` | STS の委任の記録（利用者がエージェントに与えた委任） | ⑥ 入口の STS（CIBA の委任・トークン交換）（設定できる主体：platform） | `I06`・`I13` | `exchange` | `never` | 0 秒 |
+| `C-scope` | `scope` | STS のクライアントごとの許可（エージェント・ツールの登録） | ② Keycloak（クライアントスコープ）（設定できる主体：platform）<br>③ 入口の STS（作り直しで呼び出し先の操作だけに絞る）（設定できる主体：platform）<br>④ TTS（取引の最も狭い目的）（設定できる主体：platform）<br>⑥ 入口の STS（CIBA の同意・交換で絞る）（設定できる主体：platform） | `I01`・`I02`・`I06`・`I13`・`I21`・`I22` | `login`・`refresh`・`exchange` | 660 秒 | 660 秒 |
+| `C-act` | `act` | STS の委任の記録（利用者がエージェントに与えた委任） | ⑥ 入口の STS（CIBA の委任・トークン交換）（設定できる主体：platform） | `I06`・`I13` | `exchange` | 330 秒 | 330 秒 |
 | `C-cnf` | `cnf` | トークンの要求に付いた DPoP の proof の公開鍵 | ⑥ 入口の STS（トークンの要求に付いた DPoP の proof の鍵）（設定できる主体：platform） | `I06`・`I13`・`I29` | `exchange` | `never` | 0 秒 |
 | `C-dpop-htm` | `htm` | クライアントの要求 | ⑥ DPoP の proof を作るクライアント（設定できる主体：client） | `I30` | `never` | `never` | 0 秒 |
 | `C-dpop-htu` | `htu` | クライアントの要求 | ⑥ DPoP の proof を作るクライアント（設定できる主体：client） | `I30` | `never` | `never` | 0 秒 |
 | `C-dpop-ath` | `ath` | クライアントが持つ AT | ⑥ DPoP の proof を作るクライアント（設定できる主体：client） | `I30` | `never` | `never` | 0 秒 |
-| `C-authorization-details` | `authorization_details` | 承認の記録（STS の承認の DB） | ⑥ 入口の STS（承認の記録から）（設定できる主体：platform） | `I13`・`I06`・`I14` | `exchange` | `never` | 0 秒 |
+| `C-authorization-details` | `authorization_details` | 承認の記録（STS の承認の DB） | ⑥ 入口の STS（承認の記録から）（設定できる主体：platform） | `I13`・`I06`・`I14` | `exchange` | 0 秒 | 0 秒 |
 | `C-txn` | `txn` | TTS の乱数 | ④ TTS（設定できる主体：platform） | `I22` | `reissue` | `never` | 0 秒 |
 | `C-req-wl` | `req_wl` | TTS に接続したワークロードの mTLS の証明書（SPIFFE の X.509-SVID） | ④ TTS（要求したワークロードの mTLS の相手の ID）（設定できる主体：platform） | `I22` | `reissue` | `never` | 0 秒 |
 | `C-tctx` | `tctx` | TTS の経路と操作の表 | ④ TTS（入口の経路の表）（設定できる主体：platform） | `I22` | `reissue` | `never` | 0 秒 |
@@ -915,7 +915,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 ## 11. カタログへの回答
 
 <!-- render:catalog-summary:begin -->
-`catalog_answers.yaml`：全 64 件（発行 34・利用 30）のうち 64 件に回答。該当 33 件、**対象外 31 件／全 64 件（48%）**。
+`catalog_answers.yaml`：全 64 件（発行 34・利用 30）のうち 64 件に回答。該当 34 件、**対象外 30 件／全 64 件（47%）**。
 
 **該当**
 
@@ -943,6 +943,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `U07` | RP が Back-Channel Logout のログアウトトークンを受けて検証する | `LOGOUT` | portal がログアウトトークンを検証し（iss・aud・iat・jti・events・sid、nonce が無いこと）、sid の一致するセッションを消す |
 | `U09` | 受け手が未知の kid を見て JWKS を取り直す（署名鍵のローテーションと JWKS のキャッシュ） | `KC_AT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT`・`LOGOUT`・`IDT` | 受け手は iss ごとに JWKS を 3600 秒キャッシュし、未知の kid の取り直しは 300 秒に 1 回まで、負のキャッシュは 300 秒 |
 | `U10` | 受け手が AT をトークン交換の subject_token として提示する | `AGENT_AT` | invoice-mcp が AGENT_AT を subject_token として sts に提示する（I06） |
+| `U11` | 入口が外部のトークンを検証し、ヘッダーに転記して内側へ渡す | `KC_AT`・`EXT_AT`・`INT_AT` | 入口は外部のトークンを検証し、クレームをヘッダーに転記せず INT_AT に作り直す。それでも、クライアントが付けた同名の x-user-* のヘッダーは外から届くので、入口が大文字小文字・アンダースコア・重複を含めて捨てる（ケーススタディ B4〜B6。registry/README.md の 13.1 の (4) の但し書き）。入口の内側に、ヘッダーだけを読む旧いサービスをつなぐなら、forwarded_headers に strip_inbound と written_only_by を宣言する |
 | `U12` | サービス間で文脈を伝搬する（Txn-Token・mTLS・SPIFFE） | `TXN` | orders から ledger へ Txn-Token を改変せずに渡し、通信相手は mTLS で確かめる |
 | `U13` | 非同期の処理（キュー・イベント・ワークフロー）で主体を引き継ぐ | — | ledger が支払いのイベントを events に出し、payment-worker が受ける。メッセージには主体の間接参照（ハッシュした user_id）と txn と approval の ID だけを入れ、トークンを入れない（H12・H13） |
 | `U14` | ログ・監査・トレースにクレームを残す | — | 監査ログに、誰の権限で（sub）・誰が実行したか（act・req_wl・mTLS の相手）・何の承認で（approval の ID）・どの取引か（txn）を別々の項目で残す。トークンの全文は残さない（jti だけ） |
@@ -981,7 +982,6 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `I34` | OID4VCI の Pre-Authorized Code での発行（検証可能な資格情報の発行のための AT） | 検証可能な資格情報（OID4VCI）を発行しない。社員証のデジタル化はこの例の範囲外（ガイドの範囲外） | 社員証などの検証可能な資格情報を Keycloak の oid4vc-vci で発行するとき |
 | `U05` | 受け手がトークンイントロスペクションで有効性とクレームを問い合わせる | イントロスペクションを使わない。重要な操作の鮮度は、ledger が Keycloak の管理 API でセッション（sid）と部署を引き直して確かめる（ケーススタディ B11・B12） | 受け手の全体で剥奪を即時に反映する必要が出たとき、または不透明なトークンに替えるとき |
 | `U08` | クライアントが AT で UserInfo を呼ぶ | portal は UserInfo を呼ばない。表示名とメールは IDT から得る | IDT に載せない属性（電話番号など）を画面に出す必要が出たとき |
-| `U11` | 入口が外部のトークンを検証し、ヘッダーに転記して内側へ渡す | 入口は外部のトークンをヘッダーに転記せず、INT_AT に作り直す。クライアントが付けた x-user-* のヘッダーは、大文字小文字・アンダースコア・重複を含めて捨てる（ケーススタディ B4〜B6） | 入口の内側に、トークンを検証できずヘッダーだけを読む旧いサービスをつなぐとき。その場合は forwarded_headers に strip_inbound と written_only_by を宣言する |
 | `U16` | 受け手が状態リスト（Token Status List）で失効を確かめる | 状態リストを確かめない（目録の STATUSLIST は却下） | 状態リストを出す発行者（グループ会社の IdP など）のトークンを受けるとき |
 | `U17` | 受け手が SET（SSF・CAEP）を受けて、トークンを拒み、セッションを終える | SET を受けない（目録の SET は却下）。セッションの終了は Back-Channel Logout（U07）で受ける | グループ会社の IdP のリスクの検知やセッションの剥奪を、入口に届ける必要が出たとき |
 | `U18` | RP が Front-Channel Logout の要求（iframe の iss・sid）を受けてセッションを終える | Front-Channel Logout を使わない。Back-Channel Logout（U07）だけで受ける | サーバーから到達できない RP（ブラウザだけのアプリ）をつなぐとき |

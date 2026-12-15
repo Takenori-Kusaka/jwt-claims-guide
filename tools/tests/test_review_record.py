@@ -43,10 +43,40 @@ def test_schemas_are_valid_2020_12():
         assert schema['properties']['format'] == {'const': fmt}
 
 
+# Rows of scenario B changed after the recorded review (2026-11-23). The record is kept as it was (templates/CONTRIBUTING.md
+# 3., レビューの記録がある設計書を変えるとき), so these viewed marks are stale; any other stale mark is a failure.
+# #64: volatility of scope / act / authorization_details is seconds, not never; the db_lookup note of AGENT_AT names
+# C-authorization-details (L5)
+CHANGED_AFTER_REVIEW = {'claims:C-act', 'claims:C-authorization-details', 'claims:C-scope', 'token_types:AGENT_AT'}
+
+
+def _new_notes(notes):
+    """The notes other than the stale marks of the rows changed after the recorded review."""
+    return [n for n in notes if not any(a in n for a in CHANGED_AFTER_REVIEW)]
+
+
+def current_example():
+    """The recorded review with its viewed marks moved to today's rows of scenario B (in memory only): the tests below
+    check the record's logic on a review that is current, which the committed record is not for CHANGED_AFTER_REVIEW."""
+    d = example()
+    hashes = row_hash.row_hashes(B)['hashes']
+    for rv in d['reviews']:
+        for a, m in (rv.get('viewed') or {}).items():
+            if a in CHANGED_AFTER_REVIEW:
+                m['hash'] = hashes[a]
+        for sub in rv.get('submissions') or []:
+            sub['viewed'] = {a: hashes[a] if a in CHANGED_AFTER_REVIEW else h for a, h in (sub.get('viewed') or {}).items()}
+    return d
+
+
 def test_the_example_passes_and_is_current():
     errs, notes = rr.check(example(), B)
-    assert errs == [] and notes == []
-    assert rr.main(['check', EXAMPLE, '--design', B, '--fail-on-stale']) == 0
+    assert errs == []
+    stale = {a for a in CHANGED_AFTER_REVIEW if any(a in n for n in notes)}
+    assert stale == CHANGED_AFTER_REVIEW
+    assert all(any(a in n for a in CHANGED_AFTER_REVIEW) for n in notes), notes
+    assert rr.main(['check', EXAMPLE, '--design', B]) == 0
+    assert rr.main(['check', EXAMPLE, '--design', B, '--fail-on-stale']) == 1
 
 
 def test_the_example_is_a_real_review_of_all_questions_labelled_llm():
@@ -109,12 +139,13 @@ def test_an_edited_row_takes_its_viewed_mark_away(tmp_path):
     p.write_text(text.replace(f'  - id: {hop}\n', f'  - id: {hop}\n    x_changed: 1\n', 1), encoding='utf-8')
     errs, notes = rr.check(example(), str(design))
     assert errs == []
+    notes = _new_notes(notes)
     assert any(a in n and '前回の確認から変更あり' in n for n in notes) and len(notes) == 1
     assert rr.main(['check', EXAMPLE, '--design', str(design)]) == 0
     assert rr.main(['check', EXAMPLE, '--design', str(design), '--fail-on-stale']) == 1
     # a comment changes nothing
     p.write_text(text.replace(f'  - id: {hop}\n', f'  - id: {hop}  # a comment\n', 1), encoding='utf-8')
-    assert rr.check(example(), str(design))[1] == []
+    assert _new_notes(rr.check(example(), str(design))[1]) == []
     # a removed row: the record is reported, not dropped
     p.write_text(text.replace(f'  - id: {hop}\n', f'  - id: {hop}-renamed\n', 1), encoding='utf-8')
     notes = rr.check(example(), str(design))[1]
@@ -426,17 +457,17 @@ def test_a_v1_record_with_a_schema_error_is_not_migrated_silently():
 
 
 def test_submitted_is_the_latest_submission():
-    d = example()
+    d = current_example()
     rv = d['reviews'][0]
     rv['submitted'] = None
     assert any('submitted is null' in e for e in rr.check(d)[0])
-    d = example()
+    d = current_example()
     d['reviews'][0]['submissions'] = []
     assert any('no submission' in e for e in rr.check(d)[0])
-    d = example()
+    d = current_example()
     d['reviews'][0]['submitted'] = '2026-11-24'
     assert any('latest submission' in e for e in rr.check(d)[0])
-    d = example()
+    d = current_example()
     rv = d['reviews'][0]
     rv['submissions'].append({'at': '2026-11-25T10:00:00Z', 'verdict': 'request_changes', 'summary': '2 回目', 'viewed': {}, 'unresolved': 3})
     rv['submitted'] = '2026-11-25T10:00:00Z'
@@ -479,7 +510,7 @@ def test_the_snapshot_of_a_viewed_mark_must_hash_to_it():
     row = next(c for c in docs['claims']['claims'] if c['id'] == 'C-iss')
     text = row_hash.jcs(row)
     assert hashlib.sha256(text.encode('utf-8')).hexdigest() == hashes['claims:C-iss']
-    d = example()
+    d = current_example()
     m = d['reviews'][0]['viewed']['claims:C-iss']
     m['snapshot'] = text
     assert rr.check(d, B) == ([], [])
@@ -491,7 +522,7 @@ def test_the_snapshot_of_a_viewed_mark_must_hash_to_it():
 def test_an_approval_of_rows_that_changed_is_old(tmp_path, capsys):
     design = tmp_path / 'b'
     shutil.copytree(B, design)
-    d = example()
+    d = current_example()
     rv = d['reviews'][0]
     rv['submissions'].append({'at': '2026-11-25T10:00:00Z', 'verdict': 'approve', 'viewed': {a: m['hash'] for a, m in rv['viewed'].items()}})
     rv['submitted'] = '2026-11-25T10:00:00Z'
@@ -516,7 +547,7 @@ def test_an_approval_of_rows_that_changed_is_old(tmp_path, capsys):
 
 
 def test_report_section_9_lists_submissions_states_and_viewed_rows():
-    d = example()
+    d = current_example()
     rv = d['reviews'][0]
     text = rr.report(d, B, rr.review_data())
     sec9 = text.split('## 9. 確認済みの行と提出の記録')[1]

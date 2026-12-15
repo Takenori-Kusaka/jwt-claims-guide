@@ -516,8 +516,8 @@ claims:
     authoritative_writer: [{stage: "②", writer: Keycloak, configurable_by: [platform, tenant_admin]}]
     issue_events: [I01, I02]
     source_system: 認可要求の scope とクライアントスコープの設定
-    volatility: never
-    propagation_delay: 0
+    volatility: 330
+    propagation_delay: 330
     recompute_trigger: [login, refresh]
     on_revoke: 該当なし
     carried_in: [AT]
