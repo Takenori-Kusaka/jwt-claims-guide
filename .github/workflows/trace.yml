@@ -13,7 +13,9 @@ permissions:
 jobs:
   trace:
     runs-on: ubuntu-latest
-    timeout-minutes: 20   # the whole tools/tests suite takes 6-10 minutes on the runner (#50 added the review tests)
+    # the whole job took 10-20 minutes on the runner in December 2026 (19 min 34 s on PR #96, and the push run of the same
+    # commit was cancelled at 20 minutes); 35 minutes leaves room for a slow runner without hiding a hang
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
