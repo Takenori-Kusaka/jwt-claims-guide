@@ -186,7 +186,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 
 | 列 | 見出し | 意味 | ケーススタディの列（区分） | 根拠 | 縮小 Lite |
 | --- | --- | --- | --- | --- | --- |
-| `status` | 状態 | proposed・active・deprecated・sunset（定義の寿命） | `status`（意味が違う：標準の状態） | slide:p11-registry-fields、slide:p11-change-procedure | 生成 |
+| `status` | 状態 | proposed・active・deprecated・sunset（定義の寿命）。書かない行は、lint（L72 の追加前の 25 問）では active とみなす（#73）。`claim_lint render` の寿命の表は、どの行にも書いていなければ「状態」の列を出さない | `status`（意味が違う：標準の状態） | slide:p11-registry-fields、slide:p11-change-procedure | 生成 |
 | `sunset_on` | 廃止日 | deprecated の行の期限（L18） | なし | slide:p11-change-procedure | Full のみ |
 | `owner` | 持ち主 | 意味・値・鮮度に責任を持つ部門 | なし | slide:p11-ownership、slide:p11-registry-fields | 手で書く |
 | `change_controller` | 変更の管理者 | 登録名は仕様の発行元、組織のクレームは台帳の持ち主（11.） | `change_controller`（同じ：標準の行） | slide:p11-ownership、IANA JWT Claims registry（Change Controller の欄） | 生成 |

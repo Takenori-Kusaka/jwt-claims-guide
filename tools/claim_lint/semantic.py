@@ -1464,17 +1464,23 @@ def claim_requests(design_dir):
 def rule_l72(x):
     reqs = claim_requests(x.design_dir)
     for c in x.claims:
-        if c.get('namespace') is None or c.get('decision') != '採用' or c.get('status') not in ('proposed', 'active', 'deprecated'):
+        # #73: status is a generated column in the reduced Lite, so a Lite author leaves it out. A row without status is
+        # read as active and checked too, at warn for now (an error would fail Lite designs that pass today: a major
+        # version, templates/CONTRIBUTING.md); a row that writes status keeps the error
+        unset = c.get('status') is None
+        if c.get('namespace') is None or c.get('decision') != '採用' or not (unset or c.get('status') in ('proposed', 'active', 'deprecated')):
             continue
         x.count('L72')
+        sev = WARN if unset else None
+        note = '（status が無いので active とみなした。#73）' if unset else ''
         r = reqs.get(c.get('id'))
         if not r:
             x.add('L72', c.get('id'), '共有クレーム（組織の名前空間、status が proposed 以上）に、追加前の 25 問の回答（claim_request_*.md）がない'
-                                      '（slide:p11-pre-add-questions-1 の「答えられない問いが残るなら共有クレームにしない」）')
+                                      '（slide:p11-pre-add-questions-1 の「答えられない問いが残るなら共有クレームにしない」）' + note, severity=sev)
             continue
         missing = [n for n in range(1, 26) if UNANSWERED.match(r['rows'].get(n, ''))]
         if missing:
-            x.add('L72', c.get('id'), f"{r['file']} の 25 問のうち、問 {'・'.join(map(str, missing))} が空欄か未定")
+            x.add('L72', c.get('id'), f"{r['file']} の 25 問のうち、問 {'・'.join(map(str, missing))} が空欄か未定" + note, severity=sev)
 
 
 # ------------------------------------------------------------------ L73: Lite criteria (A17 of gate1.md 5.)

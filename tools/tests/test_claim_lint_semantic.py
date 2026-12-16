@@ -612,6 +612,42 @@ def test_l72_shared_claim_with_25_answers_pass_and_blank_fails(tmp_path, example
     assert reqs['C-tenant-id']['rows'][8] == '未定' and len(reqs['C-tenant-id']['rows']) == 25
 
 
+def test_l72_shared_claim_without_status_is_checked_as_active_at_warn(tmp_path):
+    # #73: the reduced Lite generates status, so a Lite author does not write it; such a row was skipped by L72
+    d = base()
+    for c in d['claims']['claims']:
+        c.pop('status', None)
+    res = lint(tmp_path / 'none', d, profile='lite', md=False)
+    assert 'C-tenant-id' in [f['target'] for f in by(res, 'L72', 'warn')]
+    assert not by(res, 'L72', 'error')
+    assert all('status が無いので active とみなした' in f['message'] for f in by(res, 'L72'))
+    ok = lint(tmp_path / 'all', d, profile='lite')  # with the 25 answers of the example: nothing to say
+    assert not by(ok, 'L72')
+    # a blank answer (未定) in the 25 questions of a row without status: warn too
+    blank = tmp_path / 'blank'
+    blank.mkdir()
+    for n in os.listdir(EXAMPLE):
+        if n.startswith('claim_request_'):
+            shutil.copy(os.path.join(EXAMPLE, n), blank / n)
+    text = (blank / 'claim_request_tenant_id.md').read_text(encoding='utf-8')
+    row = '| 8 | ID・金額は文字列で運ぶか | 文字列（レルム名。数値にしない） |'
+    assert row in text
+    (blank / 'claim_request_tenant_id.md').write_text(text.replace(row, '| 8 | ID・金額は文字列で運ぶか | 未定 |'), encoding='utf-8')
+    for k, v in d.items():
+        with open(blank / (k + '.yaml'), 'w', encoding='utf-8') as f:
+            yaml.safe_dump(v, f, allow_unicode=True, sort_keys=False)
+    res = core.run(str(blank), profile='lite', today=TODAY)
+    found = [f for f in by(res, 'L72') if f['target'] == 'C-tenant-id']
+    assert [f['severity'] for f in found] == ['warn'] and '問 8' in found[0]['message']
+    assert 'status が無いので active とみなした' in found[0]['message']
+    # a row that writes status keeps the error, and sunset is still not checked
+    claim(d, 'C-tenant-id')['status'] = 'active'
+    claim(d, 'C-roles')['status'] = 'sunset'
+    res = lint(tmp_path / 'some', d, md=False)
+    assert [f['severity'] for f in by(res, 'L72') if f['target'] == 'C-tenant-id'] == ['error']
+    assert 'C-roles' not in [f['target'] for f in by(res, 'L72')]
+
+
 # ------------------------------------------------------------------ L73 (A17)
 def test_l73_a17_lite_for_a_multitenant_design_warns(tmp_path):
     res = core.run(EXAMPLE, profile='lite', today=TODAY)
