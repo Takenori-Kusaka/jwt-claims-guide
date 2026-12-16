@@ -12,7 +12,7 @@
   // hash of each file into its URL (?v=). Files of two builds read together (an index.html still in the browser's
   // cache, a newer file from the server) are found here: a banner asks for a reload, and the editor does not start on
   // the mixed files (no exception, nothing half working).
-  const BUILD_ID = '64f23b23be18';
+  const BUILD_ID = 'b153ea98f5d0';
   const BUILDS = (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {});
   BUILDS['editor.js'] = BUILD_ID;
   const BUILD_INFO = window.CLAIMS_BUILD_INFO || { id: null, files: {} };
@@ -546,8 +546,8 @@
           h('button', { type: 'button', class: 'link small', id: 'btn-review-folder', onclick: () => rvFolder.click() }, 'フォルダで選ぶ'), rvFolder),
         card('btn-paste', '貼り付け', 'YAML を貼り付けて開く', () => { paste.hidden = false; pasteArea.focus(); }),
         card('btn-skeleton', '空の雛形から始める', 'tools/new_design.py と同じ骨組み（記入例の理由は写さない）', () => startFrom(openSkeleton())),
-        card('btn-sample-a', 'サンプルを開く：シナリオ A', 'マルチテナント SaaS（Lite）。templates/examples/scenario-a', () => startFrom(openSample('a'))),
-        card('btn-sample-b', 'サンプルを開く：シナリオ B', '社内の業務システムと AI エージェント（Full）、レビューの記録つき。templates/examples/scenario-b', () => startFrom(openSample('b')))),
+        card('btn-sample-a', 'サンプルを開く：シナリオ A', 'マルチテナント SaaS（Lite：小さな設計向けの、省ける列がある書き方）。templates/examples/scenario-a', () => startFrom(openSample('a'))),
+        card('btn-sample-b', 'サンプルを開く：シナリオ B', '社内の業務システムと AI エージェント（Full：全部の列を書く書き方）、レビューの記録つき。templates/examples/scenario-b', () => startFrom(openSample('b')))),
       paste,
       h('div', { class: 'note', id: 'start-note' }, h('p', null, h('strong', null, '開いたファイルはどこにも送りません。'), '読み込みも検査（JSON Schema と claim_lint）もブラウザの中で行います。'),
         h('details', { id: 'start-more' }, h('summary', null, '詳しく'),
@@ -884,6 +884,22 @@
     if (ws.files.has(base)) return { file: base, path: [], anchor: null };
     return { file: null, path: [], anchor: null };
   }
+  // the messages of claim_lint as the screens show them (#53). The CLI and the rendered design keep their words (the
+  // frozen records are rendered from them); only the list of the editor says them in the words of the screens.
+  const SCREEN_MESSAGE = [
+    [/^(\S+(?:・\S+){2,}) の両方に載る/, '$1 のすべてに載る'],
+    [/#4 の定義では Full/g, 'テンプレートの「Lite と Full の判定」では Full'],
+    [/IdP モジュール #4 で/g, 'IdP のモジュール（テンプレート）で'],
+    [/#4 の改訂：/g, 'Lite の決まり：'],
+    [/の一覧（([^）]*)）とカタログの差集合は 0 件/g, 'の一覧（$1）のうち、カタログのイベントにひもづかない項目は 0 件'],
+    [/の一覧とカタログの差集合：/g, 'の一覧のうち、カタログのイベントにひもづかない項目：'],
+    [/（差集合に残る）/g, ''],
+    [/（hook_invoked: no）/g, '（カタログの「フックが呼ばれるか」が no）'],
+    [/hook_invoked (unknown|conditional)：/g, (m, v) => `フックが呼ばれるかは ${v === 'unknown' ? '未確認' : '条件しだい'}（hook_invoked: ${v}）：`],
+    [/hook_invoked を照合できない/g, 'フックが呼ばれるか（hook_invoked）を照合できない'],
+    [/hook_checked に書く/g, '回答の「確かめた記録」（hook_checked）に書く'],
+  ];
+  function screenMessage(m) { let t = String(m); SCREEN_MESSAGE.forEach(([re, to]) => { t = t.replace(re, to); }); return t; }
   function lintDiagnostics(result) {
     const out = [];
     ((result && result.findings) || []).forEach((x) => {
@@ -892,7 +908,7 @@
       let line = f ? locate(f, r.path) : null;
       const lm = /^(?:.*\/)?([^/:]+\.md):(\d+)/.exec(String(x.message));  // a slide reference in design.md: file:line
       if (lm && ws.files.has(lm[1])) { line = Number(lm[2]); r.file = lm[1]; }
-      out.push({ source: 'claim_lint', severity: x.severity, rule: x.rule, message: x.message, target: x.target, file: r.file, line,
+      out.push({ source: 'claim_lint', severity: x.severity, rule: x.rule, message: screenMessage(x.message), target: x.target, file: r.file, line,
         anchorKind: r.anchor && r.anchor[0], anchorId: r.anchor && r.anchor[1],
         column: (r.anchor && columnOfPath(r.anchor[0], r.path)) || columnInMessage(r.anchor, x.message) });
     });

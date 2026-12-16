@@ -313,13 +313,15 @@ class Columns(unittest.TestCase):
 
     def test_review_questions_are_linked_to_columns(self):
         meta = data_of(expected()['data/meta.js'])
-        usage = meta['review']['claims.usage']
+        self.assertNotIn('review', meta)  # loaded with data/review.js, not with the first screen (#53)
+        links = data_of(expected()['data/review.js'])['column_questions']
+        usage = links['claims.usage']
         self.assertIn('dc-01', [q['id'] for q in usage])
         self.assertTrue(all(q['url'].startswith('https://github.com/Takenori-Kusaka/jwt-claims-guide/blob/main/templates/review/') for q in usage))
         # a question may also name a planned column (`registry:claims#trust_boundary`（未実装）); the detail screen
         # shows the questions of the columns that exist
         cols = {c['key'] for c in meta['columns']['claims']}
-        linked = {k.split('.')[1] for k in meta['review'] if k.startswith('claims.')} & cols
+        linked = {k.split('.')[1] for k in links if k.startswith('claims.')} & cols
         self.assertGreater(len(linked), 30)
 
 

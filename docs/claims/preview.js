@@ -10,7 +10,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). editor.js checks it; this module also checks editor.js when the
   // page has read every script, in case editor.js is the one of another build (it would not check anything)
-  const BUILD_ID = '64f23b23be18';
+  const BUILD_ID = 'b153ea98f5d0';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['preview.js'] = BUILD_ID;
   addEventListener('DOMContentLoaded', () => {
     const ce = window.ClaimsEditor;
@@ -202,11 +202,11 @@
   function hopById(id) { return hops().find((x) => x.id === id); }
   // the name as the payload spells it, the same on every screen and in the generated tables (#53; render.py _full_name):
   // <namespace>.<name> inside an object-style namespace (a path), <namespace><name> in a flat_prefix namespace
-  function fullName(c) {
-    if (!c.namespace) return c.name || '';
-    const ns = rows(reg().claims, 'namespaces').find((n) => n.namespace === c.namespace);
-    return c.namespace + (ns && ns.style === 'flat_prefix' ? '' : '.') + (c.name || '');
-  }
+  function nsJoin(c) { const ns = rows(reg().claims, 'namespaces').find((n) => n.namespace === c.namespace); return ns && ns.style === 'flat_prefix' ? '' : '.'; }
+  function fullName(c) { return c.namespace ? c.namespace + nsJoin(c) + (c.name || '') : c.name || ''; }
+  // the namespace (muted) and the name, joined as in fullName
+  function nameParts(c) { return c.namespace ? h('span', { class: 'muted', title: NS_NOTE }, String(c.namespace) + nsJoin(c)) : null; }
+  const NS_NOTE = '名前空間。「名前空間.名前」は、名前空間のオブジェクトの中の名前（JSON の入れ子）。区切りが無いときは、名前空間を前に付けた 1 つの名前';
   function rowKind(c) {
     if (c.decision === '却下') return 'rejected';
     const read = Array.isArray(c.consumers) && c.consumers.length > 0;
@@ -230,6 +230,8 @@
   }
   // a rule ID with what the rule checks as its tooltip (review.rules, from tools/claim_lint/RULES.md; #53)
   // (in data/review.js, which is loaded when a design is opened)
+  // the review questions of a column (data/review.js; empty until it is loaded, then the screen is drawn again)
+  function columnQuestions(key) { return lookup(((window.CLAIMS_VIEWER_DATA || {}).review || {}).column_questions || {}, key) || []; }
   function ruleName(id) { return lookup(((window.CLAIMS_VIEWER_DATA || {}).review || {}).rules || {}, id) || ''; }
   function ruleCode(id) { const n = ruleName(id); return h('code', { class: 'rule', title: n ? `${id}：${n}` : null }, String(id)); }
   // the rule IDs in a text (L62, R8) get the same tooltip
@@ -347,6 +349,7 @@
     // upstream is one hop ID or a list of IDs (#58: a reissue hop that receives the tokens of several IdPs)
     if (coll === 'hops' && key === 'upstream') return [].concat(v || []).length ? h('span', null, [].concat(v || []).map((x, i) => [i ? '、' : null, hopLink(x)])) : none();
     if (coll === 'hops' && key === 'token_type') return v ? tokenLink(v) : none();
+    if (key === 'visible_to' && Array.isArray(v) && v.length) return h('span', { class: 'codes' }, v.map((x) => linkish(String(x), key)));
     return value(v, col);
   }
 
@@ -392,12 +395,12 @@
   function questionKind(id) { return lookup(QUESTION_KIND, String(id).split('-')[0]) || '確認事項'; }
   function column(coll, c, obj) {
     const has = Object.prototype.hasOwnProperty.call(obj, c.key);
-    const qs = (META.review || {})[coll + '.' + c.key] || [];
+    const qs = columnQuestions(coll + '.' + c.key);
     return h('div', { class: 'col' + (has ? '' : ' empty'), 'data-col': c.key },
       h('div', { class: 'ch' }, h('span', { class: 'lbl' }, c.label), h('code', { class: 'key' }, c.key),
         c.lite ? h('span', { class: 'lite', title: LITE_LEGEND }, 'Lite：' + c.lite) : null,
         c.meaning ? h('details', null, h('summary', null, '列の意味'), ruleTips(h('p', null, inline(c.meaning)))) : null,
-        qs.length ? h('details', { 'data-review': c.key }, h('summary', null, `レビューの問い ${qs.length} 件`),
+        qs.length ? h('details', { 'data-review': c.key }, h('summary', null, `確認事項 ${qs.length} 件`),
           h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url, title: questionKind(q.id) }, q.id), ' ', h('span', { class: 'muted small' }, `（${questionKind(q.id)}）`), ' ', q.text)))) : null),
       h('div', { class: 'cv' }, has ? columnValue(coll, c.key, obj[c.key], c) : '（未記入）'));
   }
@@ -413,12 +416,22 @@
       case 'seconds': return typeof v === 'number' ? v + ' 秒' : String(v);
       default:
         if (key === 'hop' && row && row.id && hopById(row.id)) return h('a', { href: route('hop', row.id) }, String(v));
-        if (key === 'label') return ui(String(v));  // the item names of the issuance profile table (the screen's words)
+        if (key === 'label') return ui(String(v));
+        if (key === 'question') return inline(String(v).replace('（pending）', '（この問いは整備中。仕組みはまだ決まっていない）'));  // the item names of the issuance profile table (the screen's words)
         return typeof v === 'object' ? value(v) : inline(String(v));
     }
   }
+  // the words of some values of the design (#53): 「hop:nginx」 is a service on a route, 「unverified」 is not checked
+  const VALUE_WORD = { yes: 'あり', no: 'なし', unverified: '未確認（実際には確かめていない）' };
+  function valueWord(s, key) {
+    if (key === 'visible_to' && /^hop:/.test(s)) return '経路上の ' + s.slice(4);
+    if (key === 'reuse_detection' && own(VALUE_WORD, s)) return VALUE_WORD[s];
+    return '';
+  }
   function linkish(s, key) {
-    if (key === 'event' && own(META.names.events, s)) return eventLabel(s);
+    const w = valueWord(s, key);
+    if (w) return h('span', null, code(s), h('span', { class: 'muted small' }, `（${w}）`));
+    if (key === 'event' && own(META.names.events, s)) return h('code', { title: META.names.events[s] }, s);  // the table has a name column
     if (claimById(s)) return claimLink(s);
     if (tokenById(s)) return tokenLink(s);
     if (hopById(s)) return hopLink(s);
@@ -582,6 +595,13 @@
     ['data_category', '何のデータか（data_category）', (c) => arr(c.data_category).map(String)],
     ['pii_category', '個人情報の区分', (c) => [String(c.pii_category || '（未記入）')]],
   ];
+  // an option of the filters with its words: 「IDT（ID トークン）」 (the kind of the token type, #53)
+  function optionText(k, x) {
+    if (k !== 'token') return x;
+    const t = tokenById(x);
+    const n = t && lookup(META.names.token_kinds, t.kind);
+    return n ? `${x}（${n}）` : x;
+  }
   function viewClaims(query) {
     const cs = claims();
     const q = new URLSearchParams(query || '');
@@ -589,7 +609,7 @@
     FILTERS.forEach(([k, , f]) => { const set = new Set(); cs.forEach((c) => f(c).forEach((x) => x && set.add(x))); opts[k] = Array.from(set).sort(); });
     const search = h('input', { type: 'search', id: 'f-q', value: q.get('q') || '', placeholder: 'ID・名前・意味・理由で探す', 'aria-describedby': 'f-hint' });
     const selects = FILTERS.map(([k, label]) => {
-      const s = h('select', { id: 'f-' + k, 'data-filter': k }, h('option', { value: '' }, 'すべて'), opts[k].map((x) => h('option', { value: x }, x)));
+      const s = h('select', { id: 'f-' + k, 'data-filter': k }, h('option', { value: '' }, 'すべて'), opts[k].map((x) => h('option', { value: x }, optionText(k, x))));
       s.value = q.get(k) || '';
       return h('label', k === 'stage' ? { title: STAGE_LEGEND } : null, label, s);
     });
@@ -615,7 +635,7 @@
         const d = lookup(DECISION, c.decision) || ['neutral', '•'];
         tbody.append(h('tr', { 'data-row': c.id, 'data-anchor': anchorOf('claims', c.id) },
           h('th', { scope: 'row' }, h('a', { href: route('claim', c.id) }, String(c.id))),
-          h('td', null, c.namespace ? h('span', { class: 'muted' }, c.namespace) : null, h('strong', null, c.name)),
+          h('td', null, nameParts(c), h('strong', null, c.name)),
           h('td', null, code(c.type || '—'), c.shape && c.shape !== 'single' ? [' ', h('span', { class: 'muted' }, c.shape)] : null),
           h('td', null, badge(d[0], d[1], c.decision)),
           h('td', null, ROW_KIND[rowKind(c)]),
@@ -635,7 +655,7 @@
       h('div', null, h('button', { type: 'button', onclick: () => { search.value = ''; FILTERS.forEach(([k]) => { $('#f-' + k).value = ''; }); apply(); } }, '絞り込みを解く')));
     setTimeout(apply, 0);
     return [h('h1', { tabindex: '-1' }, 'クレーム一覧'),
-      h('p', { class: 'lead' }, 'クレーム一覧（claims.yaml）の全部の行。行の種類：却下の行／受け手が読む行／受け手のない採用の行／省ける行（既定どおりで受け手のいない行。Lite では書く列が減る）。スライドと成果物の対応の段階（core・full）とは関係がありません。'),
+      h('p', { class: 'lead' }, 'クレーム一覧（claims.yaml）の全部の行。行の種類：却下の行／受け手が読む行／受け手のない採用の行／省ける行（既定どおりで受け手のいない行。Lite では書く列が減る）。Lite は小さな設計向けの書き方、Full は全部の列を書く書き方です。'),
       form, h('p', { class: 'muted small', id: 'f-decision-legend' }, DECISION_LEGEND), h('p', { class: 'muted small', id: 'f-stage-legend' }, STAGE_LEGEND), count, tbl];
   }
 
@@ -656,7 +676,7 @@
   }
   function claimColumn(c, obj) {
     const has = own(obj, c.key);
-    const qs = (META.review || {})['claims.' + c.key] || [];
+    const qs = columnQuestions('claims.' + c.key);
     return h('div', { class: 'col' + (has ? '' : ' empty'), 'data-col': c.key },
       h('div', { class: 'ch' }, h('span', { class: 'lbl' }, c.label), h('code', { class: 'key' }, c.key),
         has && c.meaning ? h('details', null, h('summary', null, '列の意味'), h('p', null, inline(c.meaning))) : null,
@@ -670,7 +690,7 @@
     const col = (k) => (own(c, k) ? columnValue('claims', k, c[k], (META.columns.claims || []).find((x) => x.key === k)) : blank());
     const item = (key, label, body) => h('div', { class: 'chi', 'data-head': key }, h('dt', null, label), h('dd', null, body));
     return h('dl', { class: 'chead', 'data-claim-head': c.id },
-      item('name', '名前', [c.namespace ? h('span', { class: 'muted' }, String(c.namespace)) : null, h('strong', null, String(c.name || '')), ' ', code(c.id)]),
+      item('name', '名前', [nameParts(c), h('strong', null, String(c.name || '')), ' ', code(c.id)]),
       item('description', '意味', col('description')),
       item('type', '型', [own(c, 'type') ? code(String(c.type)) : blank(), own(c, 'shape') && typeof c.shape === 'string' ? h('span', { class: 'muted' }, `（${c.shape}）`) : null]),
       item('issuers', '発行元', col('issuers')),
@@ -733,7 +753,7 @@
     mark(first);
     const pii = typeof c.pii_category === 'string' && c.pii_category !== '該当なし' ? badge('info', '◆', '個人情報：' + c.pii_category) : null;
     return [h('p', null, h('a', { href: route('claims') }, '← クレームの一覧')),
-      h('h1', { tabindex: '-1', 'data-anchor': anchorOf('claims', c.id) }, c.namespace ? h('span', { class: 'muted' }, String(c.namespace)) : null, String(c.name || ''), ' ', h('span', { class: 'muted' }, '(' + c.id + ')')),
+      h('h1', { tabindex: '-1', 'data-anchor': anchorOf('claims', c.id) }, nameParts(c), String(c.name || ''), ' ', h('span', { class: 'muted' }, '(' + c.id + ')')),
       h('p', { class: 'cbadges' }, pii, ' ', lintBadges(c.id), ' ', revealLink('claims', c.id)),
       claimHead(c),
       lintList(c.id, 'このクレームの問題'),
@@ -850,7 +870,7 @@
         h('p', { class: 'muted' }, '根拠：'), refs(e.refs || []), e.lint && e.lint.length ? h('p', { class: 'muted' }, '検査の規則：', e.lint.join('・')) : null));
     });
     if (rest.length) out.push(h('details', null, h('summary', null, `この選択では成り立たない条件 ${rest.length} 件`),
-      h('ul', null, rest.map((e) => h('li', null, code(e.id), ' ', (e.when || []).map((w) => code(w.field + ' = ' + JSON.stringify(w.equals !== undefined ? w.equals : w))))))));
+      h('ul', { 'data-effects-rest': '1' }, rest.map((e) => h('li', null, code(e.id), ' ', (e.when || []).map((w, i) => [i ? '、' : '', whenText(w)]))))));
     if (p) out.push(h('details', null, h('summary', null, '発行方式の選択の全項目（書いたままの値）'), record('issuance_profile', p, { noExtra: true })));
     return out;
   }
@@ -1106,7 +1126,7 @@
     registerView(name, view) { state.views[name] = view; },
     // the renderers of the preview, for the screens of #50 (text only)
     helpers: { value: (v, col) => value(v, col), columnValue: (coll, key, v) => columnValue(coll, key, v, (META.columns[coll] || []).find((c) => c.key === key)),
-      inline, inlineRepo, badge, lintBadges, foldable, foldKey, slideLink, revealLink, claimLink, tokenLink, hopLink, columns: (coll) => META.columns[coll] || [],
+      inline, inlineRepo, fullName, badge, lintBadges, foldable, foldKey, slideLink, revealLink, claimLink, tokenLink, hopLink, columns: (coll) => META.columns[coll] || [],
       registry: () => reg(), keepScroll: () => { render.keepScroll = true; render.focus = false; } },
     // focusColumn(kind, id, column) -> bool: go to the detail screen of the row and land on the column (#67)
     focusColumn,

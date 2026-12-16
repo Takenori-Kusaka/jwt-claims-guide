@@ -247,6 +247,7 @@ DEV_REFS = [(re.compile(r'パイロット（#\d+）で Major の指摘'), '試�
             (re.compile(r'（([^（）]*?)(?:。|、)?#\d+(?:[^（）]*?PR #\d+[^（）]*)?）'), r'（\1）'),  # （…。#58）
             (re.compile(r'は #\d+ で足した。'), 'も書ける。'),
             (re.compile(r'（#\d+ の PR #\d+ で分けた）'), ''),
+            (re.compile(r'#\d+ の ?'), ''),                                          # 「#4 の Lite の判定」
             (re.compile(r'（）'), '')]
 
 
@@ -264,6 +265,15 @@ def screen_text(text):
     return text
 
 
+# a first sentence that does not say what the messages of the rule are about
+RULE_SUMMARY_FIX = {
+    'L72': '組織の名前空間で採用した共有クレームに、追加前の 25 問の回答（claim_request_*.md）が無い。',
+    'REF': 'ファイルの間の参照（問いの ID・クレームの ID・トークン目録の ID・経路の ID）が実在する。',
+    'L10': '前の版と比べて、受け手を壊す変更（採用のクレームの削除・改名・型の変更など）が無いか。',
+    'L27': 'required_claims を宣言した JWT の種別に、必須のクレーム（exp・aud・iss。aud の無い IdP の AT では、宛先の確認に使う client_id などのクレーム）が無い。',
+}
+
+
 def rule_summaries():
     """review.rules: {rule ID: its first sentence in tools/claim_lint/RULES.md}, the tooltip of a rule ID on the screens
     (#53). The first row of an ID is its definition; links, file names and development numbers are left out."""
@@ -275,10 +285,14 @@ def rule_summaries():
         t = re.sub(r'<!--.*?-->', '', m.group(2))
         t = re.sub(r'（req:[^（）]*）|req:\S+', '', t)
         t = t.replace('**', '').replace('`', '').strip()
+        # the parenthesised details are left out (never cut inside a parenthesis), then the whole first sentence
+        while True:
+            u = re.sub(r'（[^（）]*）|\([^()]*\)', '', t)
+            if u == t:
+                break
+            t = u
         first = re.split(r'(?<=。)', t, maxsplit=1)[0].strip()
-        if len(first) > 110:
-            first = first[:108] + '…'
-        out[m.group(1)] = screen_text(first)
+        out[m.group(1)] = screen_text(RULE_SUMMARY_FIX.get(m.group(1), first))
     # the checks of the editor itself (docs/claims/editor.js), not of claim_lint
     out.update({'YAML': 'YAML として読めるか（字下げ・引用符・コロンの書き方）。',
                 'YAML11': 'YAML 1.1 の読み方で値が変わる書き方（yes・no・on・off・先頭が 0 の数など）。設計の規則の検査と同じ読み方で読む。',
@@ -398,7 +412,7 @@ def review_bundle():
                           'short': {'priorities': tri['budget']['default_priorities'], 'optional_priorities': tri['budget']['optional_priorities'],
                                     'max_prompts': tri['budget']['default_prompts'], 'budget': tri['budget'],
                                     'source': 'templates/review/triage.yaml', 'doc': 'templates/review/short_list.md'},
-                          'conditions': [{'id': k, 'label': v['label'], 'read': v['read']} for k, v in tri['conditions'].items()],
+                          'conditions': [{'id': k, 'label': v['label'], 'read': screen_text(v['read'])} for k, v in tri['conditions'].items()],
                           'units': tri['units'], 'priorities': {str(k): screen_text(v) for k, v in tri['priorities'].items()},
                           'open_prompts': [dict({'id': p['id'], 'ask': p['ask'], 'show_when': p['show_when'], 'prefer_when': p.get('prefer_when') or []},
                                                 **({'hint': p['hint']} if p.get('hint') else {}))
@@ -407,6 +421,9 @@ def review_bundle():
             # what each rule checks, the tooltip of a rule ID (#53). Here, not in meta.js: rule IDs are shown only after a
             # design is opened, and the first screen stays light (#49)
             'rules': rule_summaries(),
+            # the review questions of each column (the detail screens list them; #53: here, not in meta.js, to keep the
+            # first screen light)
+            'column_questions': review_links(),
             'contrasts': contrasts,
             'decision_tree': {'file': dt_rel, 'sections': [{'id': a, 'title': h['title'], 'number': h['number']}
                                                             for a, h in _md_heads(dt_rel).items()]},
@@ -785,7 +802,7 @@ def expected():
     if problems:
         raise SystemExit('build_claims_viewer: ' + '\n  '.join(['README column table does not match the schema:'] + problems))
     meta = {'format': 'claims-viewer-meta/1', 'generator': 'python tools/build_claims_viewer.py',
-            'columns': cols, 'review': review_links(), 'names': names(),
+            'columns': cols, 'names': names(),
             'datasets': [{'id': i, 'design': rel, 'label': label, 'profile': prof} for i, rel, label, prof in DATASETS],
             'skeleton_dir': SKELETON_DIR,
             'claim_tabs': claim_tabs(), 'claim_head': [{'label': label, 'columns': cols} for label, cols in CLAIM_HEAD],

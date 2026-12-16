@@ -542,7 +542,7 @@ class EditorUX(unittest.TestCase):
         sees = pg.eval_on_selector_all('[data-see^="template:00_core#"]', 'els => els.map(e => [e.textContent, e.title, e.dataset.see])')
         self.assertTrue(sees)
         for text, title, ref in sees:
-            self.assertTrue(text.startswith('設計書 ') and 'template:' not in text, text)
+            self.assertTrue(text.startswith('設計書') and 'template:' not in text, text)
             self.assertIn(ref, title)
         # the other places are named in words too: the column of a file, a module of the templates (#53)
         sees = pg.eval_on_selector_all('#q-q-revocation-delivery [data-see], [data-see^="registry:claims#"]', 'els => els.map(e => [e.textContent, e.title, e.dataset.see])')
@@ -665,6 +665,64 @@ class EditorUX(unittest.TestCase):
             self.bad = [b for b in self.bad if 'an issue number' not in b]
             self.assertTrue(text)
         self.assertEqual(self.bad, [], '\n'.join(self.bad))
+        self.assertEqual(pg.problems, [])
+
+    def test_the_screens_fit_a_1280_window_and_show_their_values_as_words(self):
+        # #53 (the third reading): at 1280px no screen widens the page (a wide table scrolls in its own frame, the tabs
+        # of a claim wrap), and no screen shows a value as code (JSON, a Markdown link, a doubled word)
+        pg = self.open(width=1280)
+        pg.click('#btn-sample-b')
+        self.poll(pg, '() => ClaimsEditor.state().open && ClaimsReview.ready()')
+        wide = '() => document.scrollingElement.scrollWidth - window.innerWidth'
+        for hsh in ('#/claims', '#/tokens', '#/hops', '#/catalog', '#/trace', '#/profile', '#/lint', '#/claim/C-roles'):
+            self.go(pg, hsh)
+            pg.wait_for_timeout(300)
+            self.assertLessEqual(pg.evaluate(wide), 0, hsh)
+        # every tab of the claim is inside the screen
+        self.assertTrue(pg.evaluate("""() => { const m = document.querySelector('main').getBoundingClientRect();
+          const t = Array.from(document.querySelectorAll('#claim-tabs [role="tab"]'));
+          return t.length > 3 && t.every((e) => { const r = e.getBoundingClientRect(); return r.right <= m.right + 1 && r.width > 0; }); }"""))
+        # one spelling of a claim name with its namespace: the list and the detail
+        name = pg.evaluate("""() => { const c = ClaimsPreview.helpers.registry().claims.claims.find((x) => x.namespace);
+          return [c.id, ClaimsPreview.helpers.fullName(c)]; }""")
+        self.go(pg, '#/claim/' + name[0])
+        pg.wait_for_timeout(300)
+        self.assertIn(name[1], pg.inner_text('main h1'))
+        self.go(pg, '#/claims')
+        pg.wait_for_timeout(300)
+        self.assertIn(name[1], pg.inner_text(f'main tr:has(a[href="#/claim/{name[0]}"])'))
+        # the questions: links instead of Markdown, no doubled words, the severities explained
+        self.go(pg, '#/review/checklist')
+        pg.wait_for_timeout(300)
+        pg.click('#rv-q-all')
+        pg.wait_for_timeout(300)
+        text = pg.inner_text('main')
+        for bad in ('[procedure.md](', '](./', '自動の検査 自動の検査', 'review:contrasts/', 'lint:L'):
+            self.assertNotIn(bad, text)
+        self.assertTrue(pg.eval_on_selector_all('main abbr[title]', 'els => els.some((e) => /^(Blocker|Major|Minor)$/.test(e.textContent))'))
+        # the messages of claim_lint in the words of the screens; the rule names close their brackets
+        self.go(pg, '#/lint')
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=120)
+        msgs = pg.evaluate('() => ClaimsEditor.diagnostics().map((d) => d.message)')
+        self.assertTrue(msgs)
+        for m in msgs:
+            self.assertIsNone(re.search(r'\S+・\S+・\S+ の両方', m), m)
+            for bad in ('#4', '差集合'):
+                self.assertNotIn(bad, m)
+        titles = pg.eval_on_selector_all('main abbr[title], table[data-table="diagnostics"] tbody th code[title]', 'els => els.map((e) => e.title)')
+        self.assertTrue(titles)
+        for t in titles:
+            self.assertEqual(t.count('（'), t.count('）'), t)
+            self.assertEqual(t.count('('), t.count(')'), t)
+        # the conditions that do not hold (drawn from the run of claim_lint) are words, not JSON
+        self.go(pg, '#/profile')
+        pg.wait_for_timeout(300)
+        rest = pg.eval_on_selector_all('[data-effects-rest] li', 'els => els.map((e) => e.textContent)')
+        self.assertTrue(rest)
+        for t in rest:
+            self.assertNotIn('{', t)
+            self.assertNotIn('"', t)
+        self.assertLessEqual(pg.evaluate(wide), 0)
         self.assertEqual(pg.problems, [])
 
     def test_the_py_mark_is_explained(self):

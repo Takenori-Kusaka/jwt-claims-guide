@@ -15,18 +15,18 @@
 | 性質 | 読み方 | 出る問い（優先 1） | 時間があれば（優先 2） | 出る開いた問い |
 | --- | --- | --- | --- | --- |
 | どの設計でも | 条件なし | 8 | 1 | 5 |
-| 組織独自のクレームがある | 採用の行に、名前空間つきの行、または登録名でない（registered_ref が無い）認可・識別子の行がある | 0 | 1 | 0 |
-| 個人情報を載せる | 採用の行の pii_category に「該当なし」以外がある | 0 | 1 | 0 |
-| 発行者（IdP）が複数ある | 採用の種別の issuers の iss のホストが 2 種類以上、または upstream_issuer のある採用の行がある（同じ IdP のレルム違いは数えない）。または catalog_answers.yaml の idp が、名前の違う IdP を 2 つ以上並べた配列（台帳 0.3.0、#58） | 1 | 1 | 0 |
+| 組織独自のクレームがある | 却下でない行（採用・既定どおり）に、名前空間つきの行、または登録名でない（registered_ref が無い）認可・識別子の行がある | 0 | 1 | 0 |
+| 個人情報を載せる | 却下でない行（採用・既定どおり）の pii_category に「該当なし」以外がある | 0 | 1 | 0 |
+| 発行者（IdP）が複数ある | 却下でない種別の issuers の iss のホストが 2 種類以上、または upstream_issuer のある却下でない行（採用・既定どおり）がある（同じ IdP のレルム違いは数えない）。または catalog_answers.yaml の idp が、名前の違う IdP を 2 つ以上並べた配列（台帳 0.3.0、#58） | 1 | 1 | 0 |
 | トークンの交換・作り直しがある | ホップに kind が exchange・reissue の行がある、または catalog_answers の lite_criteria.delegation_or_exchange が Yes | 3 | 1 | 0 |
-| 委任がある（代理で動く主体がいる） | 採用の行に act・may_act がある、採用の種別に max_delegation_depth がある、または catalog_answers の questions.q-actor が「要る」。どれも無いのに lite_criteria.delegation_or_exchange が Yes なら「読めない（要確認）」として問いを出す | 6 | 2 | 0 |
-| 操作ごとの承認がある | 採用の行かホップに authorization_details がある。時間枠の承認（break-glass の申請の ID など、1 つの操作に結びつかない承認）は数えない。authorization_details が無く、承認の ID（名前か value_vocabulary の値に approval を含む行）があれば、読んだ欄にその行を書き、操作ごとかを段 1 で確かめる（#80） | 2 | 0 | 0 |
-| マルチテナント | catalog_answers の lite_criteria.multitenant が Yes。この回答が無いときだけ、採用の種別の tenant_binding の有無で読む | 1 | 1 | 0 |
+| 委任がある（代理で動く主体がいる） | 却下でない行（採用・既定どおり）に act・may_act がある、却下でない種別に max_delegation_depth がある、または catalog_answers の questions.q-actor が「要る」。どれも無いのに lite_criteria.delegation_or_exchange が Yes なら「読めない（要確認）」として問いを出す | 6 | 2 | 0 |
+| 操作ごとの承認がある | 却下でない行（採用・既定どおり）かホップに authorization_details がある。時間枠の承認（break-glass の申請の ID など、1 つの操作に結びつかない承認）は数えない。authorization_details が無く、承認の ID（名前か value_vocabulary の値に approval を含む行）があれば、読んだ欄にその行を書き、操作ごとかを段 1 で確かめる（#80） | 2 | 0 | 0 |
+| マルチテナント | catalog_answers の lite_criteria.multitenant が Yes。この回答が無いときだけ、却下でない種別の tenant_binding の有無で読む | 1 | 1 | 0 |
 | トークンの値を DB の層まで運ぶ | ホップに kind が db_connection の行がある | 1 | 0 | 0 |
-| 認証の強さ・新しさで判断する | 採用の行に acr・amr・auth_time がある | 1 | 1 | 0 |
-| 送信者制約を選んだ | 採用の種別に sender_constraint が dpop・mtls の行がある、または catalog_answers の questions.q-holder が「要る」 | 0 | 0 | 1 |
-| 送信者制約を見送った | 採用のアクセストークン・内部トークンに、sender_constraint が none か未記入の行がある | 0 | 1 | 0 |
-| 長時間・非同期の処理がある | 採用の種別に long_running がある、ホップに kind が broker_connection の行がある、または catalog_answers の answers で U13（非同期の処理で主体を引き継ぐ。予約・バッチの後の実行を含む）が「該当」（#80） | 0 | 1 | 0 |
+| 認証の強さ・新しさで判断する | 却下でない行（採用・既定どおり）に acr・amr・auth_time がある | 1 | 1 | 0 |
+| 送信者制約を選んだ | 却下でない種別に sender_constraint が dpop・mtls の行がある、または catalog_answers の questions.q-holder が「要る」 | 0 | 0 | 1 |
+| 送信者制約を見送った | 却下でないアクセストークン・内部トークンに、sender_constraint が none か未記入の行がある | 0 | 1 | 0 |
+| 長時間・非同期の処理がある | 却下でない種別に long_running がある、ホップに kind が broker_connection の行がある、または catalog_answers の answers で U13（非同期の処理で主体を引き継ぐ。予約・バッチの後の実行を含む）が「該当」（#80） | 0 | 1 | 0 |
 
 - 性質は、**台帳が示すか、書き手が宣言していれば**当たります。読むためのファイルが無い・宣言どうしが食い違う性質は「読めない」として、問いを出します。黙って一覧を短くしません
 - 条件を 2 つ以上持つ問いは、どれか 1 つに当たれば出ます（上の表では、それぞれの行で数えています）

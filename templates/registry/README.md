@@ -141,7 +141,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | --- | --- | --- | --- | --- | --- |
 | `volatility` | 反映までに許す秒数 | 値が変わってから反映されるまでに許す秒数（0 以上の整数）。`0` は「変わったら即時に反映が要る」。トークンの寿命の間に値が変わらないもの（`exp`・`jti` のようなトークンごとの値、`sub` のような不変の識別子）は `never` と書き、`0` と書かない（#19 の PR #39 で分けた）。載るトークンの `max_lifetime` と比べる（L5） | `mutability`（一部） | slide:p04-token-is-snapshot、slide:p08-four-lifetimes | 手で書く |
 | `recompute_trigger` | 再計算の契機 | login・refresh・exchange・reissue・never | `freshness`（一部） | slide:p08-stale-claims、slide:p08-reissue-triggers、slide:p02-auth-strength-session | 生成 |
-| `propagation_delay` | 伝搬の遅れ | 変化が受け手に届くまでの最悪の秒数 | なし | slide:p08-stale-claims、slide:p11-registry-fields（「反映までの遅れ」） | 生成 |
+| `propagation_delay` | 反映の遅れ（秒） | 変化が受け手に届くまでの最悪の秒数 | なし | slide:p08-stale-claims、slide:p11-registry-fields（「反映までの遅れ」） | 生成 |
 | `on_revoke` | 剥奪の反映手段 | 剥奪したときにどの手段で反映するか | なし | slide:p01-self-contained-vs-reference、slide:p08-revocation-propagation | 手で書く |
 
 #### 伝搬と照合
@@ -175,7 +175,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | 列 | 見出し | 意味 | ケーススタディの列（区分） | 根拠 | 縮小 Lite |
 | --- | --- | --- | --- | --- | --- |
 | `confidential_from` | 読まれてはいけない相手 | browser・client・gateway・`hop:<サービス>`・logs・analytics・external_rp など。`[]` なら改ざん防止だけで足りる | なし | slide:p09-jws-is-readable、RFC 7519 §11.2 | 手で書く |
-| `confidentiality_measure` | 落ち着いた手段 | 載せない・派生値・参照・JWE のどれかと理由（`confidential_from` が空でなければスキーマで必須、空なら書けない） | なし | slide:p09-jwe-sd-jwt、slide:p09-minimize-derived | 手で書く |
+| `confidentiality_measure` | 秘匿の手段 | 載せない・派生値・参照・JWE のどれかと理由（`confidential_from` が空でなければスキーマで必須、空なら書けない） | なし | slide:p09-jwe-sd-jwt、slide:p09-minimize-derived | 手で書く |
 | `integrity_until` | 署名の保護が外れる場所 | ヘッダー・DB のセッションの文脈・キュー・ログ・キャッシュに写した場所と、写した先の信頼境界 | なし | slide:p07-trust-boundary、slide:p06-header-forwarding、v0-columns.md の 1. #4 | 手で書く |
 
 #### 個人情報と「何のデータか」
