@@ -72,7 +72,7 @@ python tools/claim_lint render templates/examples/scenario-a --validate tools/te
 
 ## 4. ペイロードの JSON Schema <a id="payload-schema"></a>
 
-slide:p11-schema-contract-tests の「台帳からトークン種別ごとのペイロードの JSON Schema を生成する」（req:p11-schema-contract-tests.R1）。採用・既定どおりの JWT のトークン種別ごとに、2 つの Schema（JSON Schema 2020-12）を `schemas/<ID>.consumer.schema.json`・`schemas/<ID>.issuer.schema.json` に生成します。
+slide:p11-schema-contract-tests の「台帳からトークン種別ごとのペイロードの JSON Schema を生成する」（req:p11-schema-contract-tests.R1）。受け手向けの Schema は `additionalProperties: true` で知らないクレームを通し、`required` で必須クレームの欠落を拒否する（req:p11-schema-contract-tests.R5。`tools/tests/test_claim_lint_render.py` の `test_schema_kinds_and_required`・`test_issuer_schema_rejects_what_the_registry_does_not_declare` で確かめる）。採用・既定どおりの JWT のトークン種別ごとに、2 つの Schema（JSON Schema 2020-12）を `schemas/<ID>.consumer.schema.json`・`schemas/<ID>.issuer.schema.json` に生成します。
 
 | | 受け手向け（`consumer`） | 発行側の適合の検査（`issuer`） |
 | --- | --- | --- |

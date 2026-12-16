@@ -16,6 +16,7 @@
 | [`protocol.md`](protocol.md) | 測定の手順・難しさの区分・目標の値・採点の規則・ブラインドの決まり・再測定の計画 |
 | [`seeded_errors.yaml`](seeded_errors.yaml) | 埋め込んだ誤りの一覧（正解）。場所・何が誤りか・種別・取り違えた問い・根拠（版付き）・難しさ・見つけるはずの経路。**レビュアーに渡さない** |
 | [`expected_lint.yaml`](expected_lint.yaml) | 4 つの設計書の claim_lint の結果（error・warn・info の件数と warn の行）。CI が実際の結果と比べる |
+| [`errors.md`](errors.md) | #12 の本文の「埋め込む誤りの例」10 件と正解の ID の対応。対応表の `calib:errors#<名前>` の解決先で、要件の印（`req:`）はここに書く（正解は固定しているため）。**レビュアーに渡さない** |
 | [`commitments.sha256`](commitments.sha256) | 目標と正解と設計書の sha256。測定の前に固定したことを、コミットの時刻と合わせて示す |
 | `seeded-a/` | 誤りを埋め込んだ設計書 A（P4：AI エージェントの委任が中心）。ファイル名に `.broken` |
 | `control-a/` | A の対照。A と同じ設計で、誤りを埋め込む前のもの |

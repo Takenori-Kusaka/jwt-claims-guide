@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 362
-  実装済み: 345
+  未着手: 356
+  実装済み: 351
   後回し: 42
   扱わない: 1
-  core_未着手: 232
-  core_実装済み: 258
+  core_未着手: 226
+  core_実装済み: 264
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 130
@@ -952,6 +952,7 @@ requirements:
     planned_items: [lint:L12, test:negative_tests#nested-act, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
   - id: p02-delegation-client.R2
     slide: slide:p02-delegation-client
     text: "act の中には識別のクレームだけを入れ、権限・exp・aud を入れない"
@@ -1265,8 +1266,9 @@ requirements:
     text: "preview の機能（委任の act）に依存する行には版と見直しの条件を書く"
     owner_issue: "#18"
     planned_items: [lint:L14, review:escalation#draft-spec]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L14 は refs が preview・プレビュー・早期アクセスを指す行に spec_version・revisit_trigger を求める（p10-vendor-features.R2 と同じ根拠）。refs に preview と書かずに preview の機能に頼る行は、L14 では見つからない"
   - id: p03-keycloak-aud-lightweight.R7
     slide: slide:p03-keycloak-aud-lightweight
     text: "リフレッシュで属性・ロールが反映され、RT が替わるかを IdP の挙動として記録する"
@@ -2508,6 +2510,7 @@ requirements:
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
     status: 未着手
     tier: core
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。calib:errors#nested-act-authz は #12 の正解 A01 に解決する"
   - id: p05-confused-deputy.R3
     slide: slide:p05-confused-deputy
     text: "仲介するサービスは、呼び出し元のための処理を自分の広い権限で下流に依頼しない（自分のための代理かを確かめる）"
@@ -2749,8 +2752,9 @@ requirements:
     text: "tctx の項目ごとに、受け手が本文と照合する規則を書く"
     owner_issue: "#18"
     planned_items: [lint:L11, test:negative_tests#tctx-mismatch]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L11 は、tctx に enforced_at が無いこと、value_vocabulary の項目のうち enforced_at の check の文に出てこないもの（部分一致）を error にする。参照の受け手は本文と tctx の食い違いを拒否する（test:negative_tests#tctx-mismatch）。限界：value_vocabulary を書かない tctx は、照合の規則が 1 つあれば通る。受け手（consumers）ごとに規則があるかは見ない（triage.yaml の案 N25 の (2)）"
   # ---- 83 slide:p06-step-up-approval
   - id: p06-step-up-approval.R1
     slide: slide:p06-step-up-approval
@@ -2807,8 +2811,9 @@ requirements:
     text: "交換のサービスで縮小を実際に検証し、上流を超えるトークンが出ないことを試験で確かめる"
     owner_issue: "#8"
     planned_items: [test:negative_tests#exchange-narrowing, calib:errors#exchange-widens]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "試験は test:negative_tests#exchange-narrowing。calib:errors#exchange-widens は #12 の正解 A02・A03（交換で aud・寿命が上流を超える誤り）。calib はレビューで見つけるべき誤りの見本で、試験の代わりではない"
   - id: p06-narrow-downstream.R4
     slide: slide:p06-narrow-downstream
     text: "Keycloak の交換で絞り込みだけを許す設定（downscope の executor）を使い、scope で宛先が足される点を記録する"
@@ -2975,6 +2980,7 @@ requirements:
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
     status: 未着手
     tier: core
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。calib:errors#nested-act-authz は #12 の正解 A01 に解決する"
   - id: p06-audit-trail.R3
     slide: slide:p06-audit-trail
     text: "承認の記録を指す ID（authorization_details・同意 ID）を残す"
@@ -3664,8 +3670,9 @@ requirements:
     text: "剥奪後、宣言した許容時間以内に拒否されることを実行で確かめる"
     owner_issue: "#8"
     planned_items: [test:negative_tests#revocation-latency, calib:errors#freshness-unmitigated]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "試験は test:negative_tests#revocation-latency。calib:errors#freshness-unmitigated は #12 の正解 A04・B14（寿命が許容より長いのに対策が無い誤り）"
   - id: p08-stale-claims.R4
     slide: slide:p08-stale-claims
     text: "古さの上限はリフレッシュまでの時間であることを、再計算の契機とともに書く"
@@ -4387,6 +4394,7 @@ requirements:
     planned_items: [lint:L12, test:negative_tests#nested-act]
     status: 未着手
     tier: core
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
   - id: p10-four-questions.R7
     slide: slide:p10-four-questions
     text: "新しい独自クレームを作る前に、これらの既存クレームで足りないかを確かめる"
@@ -4581,6 +4589,7 @@ requirements:
     planned_items: [lint:L12, test:negative_tests#nested-act]
     status: 未着手
     tier: core
+    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
   - id: p10-delegation-chain-depth.R5
     slide: slide:p10-delegation-chain-depth
     text: "委任トークンは署名し、テナントを検証し、失効でき、ログを残す（CVE-2025-55241 の逆）"
@@ -4845,8 +4854,9 @@ requirements:
     text: "Schema は additionalProperties を true にして知らないクレームで受け手を壊さず、必須クレームの欠落は拒否する"
     owner_issue: "#19"
     planned_items: [render:payload-schema, lint:L7]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "render の受け手向けの Schema は additionalProperties true（名前空間の中も）で、required_claims を required にする。L7 は required_claims の on_missing が拒否であることを求める"
   - id: p11-schema-contract-tests.R6
     slide: slide:p11-schema-contract-tests
     text: "廃止予定のクレームを読む受け手に警告を出す"
@@ -4968,8 +4978,9 @@ requirements:
     text: "入口で外部のトークンを組織の内部トークンに交換する"
     owner_issue: "#4"
     planned_items: [template:profiles/P5_internal_propagation#edge-conversion, calib:errors#external-at-inside]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "成果物はテンプレートの問い（template:profiles/P5_internal_propagation#edge-conversion）と calib:errors#external-at-inside（#12 の正解 B02：外部の AT を入口で替えずに内部へ流す誤り）。calib はレビューで見つけるべき誤りの見本があることを示すだけで、lint（L41）は無い"
   - id: p11-translation-layer.R3
     slide: slide:p11-translation-layer
     text: "共通の検証ライブラリ・公式パーサ経由でだけクレームを読ませ、各サービスに生で解析させない"
