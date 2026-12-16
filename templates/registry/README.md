@@ -9,13 +9,14 @@
 - 4. スライド 134 の 12 項目と台帳の列
 - 5. 設計のチェックリスト（スライド 61）と台帳の列
 - 6. 寿命の 4 つの層
-- 7. 発行方式の選択と、台帳で必要になるもの
+- 7. 発行方式の選択と、台帳で必要になるもの（7.1 値の選び方）
 - 8. 改ざん防止と流出防止（JWS と JWE）
 - 9. 「何のデータか」の語彙（data_category）
 - 10. SD-JWT VC のクレームのメタデータとの対応
 - 11. 組織の名前空間の持ち主
 - 12. ケーススタディとの照合
-- 13. 作成方法と点検状況
+- 13. カタログへの回答の書き方（該当／対象外・subject_states・pairwise）
+- 14. 作成方法と点検状況
 
 ## 1. ファイル
 
@@ -137,7 +138,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 
 | 列 | 見出し | 意味 | ケーススタディの列（区分） | 根拠 | 縮小 Lite |
 | --- | --- | --- | --- | --- | --- |
-| `volatility` | 反映までに許す秒数 | 値が変わってから反映されるまでに許す秒数（0 以上の整数）。`0` は「変わったら即時に反映が要る」。トークンの寿命の間に値が変わらないもの（`exp`・`jti` のようなトークンごとの値、`sub` のような不変の識別子）は `never` と書き、`0` と書かない（#19 の PR #39 で分けた）。載るトークンの `max_lifetime` と比べる（L5） | `mutability`（一部） | slide:p04-token-is-snapshot、slide:p08-four-lifetimes | 手で書く |
+| `volatility` | 反映までに許す秒数 | **何の変化を、何秒まで許すか**：このクレームの値の元になる事実（ロールの付与と剥奪、部署の異動、委任・同意の取り消し、テナントの停止など）が出どころ（`source_system`）で変わってから、受け手がもとの値で判断しなくなるまでに、要求が許す最大の秒数（0 以上の整数）。トークンを作り直したかどうかではなく、元になる事実の変化で数える。要求の側の許容で、設計の今の遅れ（`propagation_delay`）とは別の値（要求に数値が無いときの決め方は `templates/00_core.md` の 9.2）。`0` は「変わったら即時に反映が要る」。元になる事実がトークンの寿命の間に変わりえないもの（`exp`・`jti` のようなトークンごとの値、`sub` のような不変の識別子）だけを `never` と書き、`0` と書かない（#19 の PR #39 で分けた）。トークンごとに決まる値でも、元になる許可を取り消せるもの（`scope`・`authorization_details`・`act`）は `never` にせず秒数を書く（#64）。載るトークンの受け入れの上限（`max_lifetime`＋`max_clock_skew`）と比べる（L5） | `mutability`（一部） | slide:p04-token-is-snapshot、slide:p08-four-lifetimes、slide:p08-stale-claims | 手で書く |
 | `recompute_trigger` | 再計算の契機 | login・refresh・exchange・reissue・never | `freshness`（一部） | slide:p08-stale-claims、slide:p08-reissue-triggers、slide:p02-auth-strength-session | 生成 |
 | `propagation_delay` | 伝搬の遅れ | 変化が受け手に届くまでの最悪の秒数 | なし | slide:p08-stale-claims、slide:p11-registry-fields（「反映までの遅れ」） | 生成 |
 | `on_revoke` | 剥奪の反映手段 | 剥奪したときにどの手段で反映するか | なし | slide:p01-self-contained-vs-reference、slide:p08-revocation-propagation | 手で書く |
@@ -259,7 +260,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 
 ### 3.3 発行方式の選択（`token_types.yaml` の `issuance_profile`）
 
-どれも `{value, rationale, refs}` の形です（`forwarded_cert_header` を除く）。値ごとに台帳で必要になるものは 7. です。IdP が複数あり、ある IdP だけ値が違うときは、その項目に `exceptions`（`[{idp, value, rationale, refs}]`。`idp` は `catalog_answers.yaml` の `idp` の name、`value` は同じ語彙）を足します（#58。3.5）。
+どれも `{value, rationale, refs}` の形です（`forwarded_cert_header` を除く）。値ごとに台帳で必要になるものは 7.、どの構成のときにどの値を書くか（取り違えやすい組、入口で作り直す構成の `at_format`）は 7.1 です。IdP が複数あり、ある IdP だけ値が違うときは、その項目に `exceptions`（`[{idp, value, rationale, refs}]`。`idp` は `catalog_answers.yaml` の `idp` の name、`value` は同じ語彙）を足します（#58。3.5）。
 
 | 列 | 見出し | 意味 | 根拠 | 縮小 Lite |
 | --- | --- | --- | --- | --- |
@@ -495,6 +496,33 @@ slide:p08-four-lifetimes の 4 つの層を、どの列・宣言で表すかと�
 
 シナリオ A の選択（機密の BFF、送信者制約なし、JWT の AT、ローテーション）では、どの行の条件も成り立ちません。
 
+<a id="choosing-issuance-values"></a>
+### 7.1 値の選び方と、取り違えやすい組（#64）
+
+パイロット（#9）で、書き手が `at_format`・`client_auth`・`grants` の値に迷いました（`research/template-design/pilot.md` の 6.）。項目ごとに、どの構成のときにどの値かを書きます。`issuance_profile` は設計書に 1 つで、トークン種別ごとには書きません。対象は、クライアントが発行者（IdP・組織の STS）からトークンを得るところです。値は「この設計のクライアントと発行者が実際に使うもの」で、使えるが使わないものは書きません。入口が内部トークンを作り直す発行はホップ（`kind: reissue`）と目録の内部トークンの行で、ツールやサービスがトークン交換で下流のトークンを得る発行は `grants` の token_exchange と交換のホップ（`kind: exchange`）で表します。目録の行ごとに書ける発行方式は `sender_constraint` だけです（3.2。種別ごとに送信者制約が違う設計、たとえばポータルの AT は Bearer でエージェントの AT は DPoP、を表す）。ほかの項目は設計書に 1 つです。
+
+| 項目 | 構成と値 | 取り違えやすい組 | 根拠 |
+| --- | --- | --- | --- |
+| `client_type` | トークンをサーバー側（BFF・サービス）で持つ → confidential。ブラウザ・端末の中のアプリが持つ → public。FAPI の対象のクライアント → fapi | BFF の裏のブラウザを public と書く（トークンを持つのは BFF なので confidential） | RFC 6749 §2.1、slide:p06-grant-types |
+| `client_auth` | 機密のクライアントがトークン端点で使う方式を 1 つ書く。public なら none。鍵を登録して署名する → private_key_jwt。PKI の証明書で mTLS → tls_client_auth。登録した自己署名の証明書で mTLS → self_signed_tls_client_auth。共有の秘密 → client_secret_*。IdP が複数で、ある IdP だけ方式が違うときは、多くの IdP で使う方式を `value` に、違う IdP を `exceptions` に書く（3.5）。**選ぶ基準**：非対称の鍵の方式（private_key_jwt か、mTLS の tls_client_auth・self_signed_tls_client_auth）が推奨（RFC 9700 §2.5。RECOMMENDED で、共有の秘密を禁じてはいない）。共有の秘密（client_secret_*）を選ぶなら、選んだ理由（IdP がそれしか受けない、鍵の配布の仕組みがまだ無い など）を `rationale` に書く。ある IdP だけ共有の秘密になるなら、その IdP を `exceptions` に書く。FAPI 2.0 に準拠するなら mTLS か private_key_jwt のどちらか（必須）。mTLS の 2 つは、組織の認証局（PKI）がワークロードに証明書を出しているなら tls_client_auth、そうでなければ self_signed_tls_client_auth。どちらか決まらないときは、どちらの前提かを `rationale` と 12. に書く。IdP ごとに使える方式は、その IdP の文書で確かめて `refs` に URL と確かめた日を書く（この台帳には IdP ごとの一覧を置いていない） | private_key_jwt と client_secret_jwt（どちらも JWT を作るが、前者はクライアントの秘密鍵、後者は共有の秘密の HMAC）。tls_client_auth と self_signed_tls_client_auth（証明書の鎖を検証するか、登録した証明書と一致させるか）。`client_auth: tls_client_auth` と `sender_constraint: mtls`（前者はクライアント認証、後者はトークンを証明書に束縛すること。別々に使える） | OpenID Connect Core 1.0 §9、RFC 8705 §2.1・§2.2・§4、RFC 9700 §2.5、FAPI 2.0 Security Profile（Final）§5.3.2.1 |
+| `grants` | この設計の発行者が受け、クライアントが使う grant をすべて並べる（配列）。利用者がブラウザでログインする → authorization_code_pkce。RT を出す → refresh_token も。ワークロードが自分の権限でトークンを得る → client_credentials。手に持っているトークンを別の宛先・別の主体のトークンに替える → token_exchange | エージェントの最初のトークンを token_exchange で得るか authorization_code_pkce で得るか：**エージェントが利用者のトークンをすでに手に持っている**（ポータルなどから受け取る）なら token_exchange（交換の要求には、主体を表すトークン `subject_token` が必須）。エージェントが利用者のトークンを受け取らない構成で、利用者がエージェントのクライアントに同意する画面を通すなら authorization_code_pkce。エージェントに利用者のトークンを渡さない方針（借用の元を作らない）なら後者になる。3 つ目の場合として、利用者がその場にいない（エージェントが動き出してから、利用者が別の端末・ポータルで承認する）なら ciba（Client-Initiated Backchannel Authentication。利用者の承認を、エージェントではなく発行者が利用者に直接求める） | RFC 8693 §2.1、RFC 6749 §4.1、OpenID Connect Client-Initiated Backchannel Authentication Flow - Core 1.0 §1、slide:p06-grant-types |
+| `sender_constraint` | 漏れた AT をそのまま使われては困る → mtls（クライアントと受け手の間を、クライアント証明書の TLS でつなげる経路）か dpop（それ以外。ブラウザ・端末のクライアントでも、サーバーのワークロードでも使える）。種別ごとに違えば、目録の行の `sender_constraint` に書く（3.2）。どちらも使わない → none。宛先の絞り込み（`aud`）は「どこで使えるか」を狭めるだけで、宛先の受け手で漏れた AT が使われることは防がない。要求が「盗んだトークンの再利用」を防ぐ対象に挙げていれば、none にしない（筆者の提案）。一部の IdP だけが対応するときは、対応する方式を `value` に、対応しない IdP を `exceptions` に書き、その IdP の AT で残る危険を 12. に書く | 送信者制約（AT の束縛）と、クライアント認証の mTLS（上の行） | RFC 9449 §1、RFC 8705 §3 |
+| `tls_termination` | mtls のとき、入口で TLS を終端して証明書をヘッダーで渡す → at_entry。受け手まで TLS が届く → end_to_end。mtls でない → not_applicable | — | RFC 8705 §6.5 |
+| `at_format` | **クライアントが持ち、入口に送る AT の形式**で決める。クライアントの AT が JWT で、受け手（入口を含む）が手元で検証する → jwt。クライアントの AT が不透明で、受け手がイントロスペクションする → opaque_introspection。クライアントの AT が不透明で、**入口がイントロスペクションして内部の JWT に差し替える** → phantom | **入口で作り直す構成**：IdP の AT が JWT で、入口がそれを検証して内部トークンを発行し直すなら、phantom ではなく jwt と書き、作り直しはホップ（`kind: reissue`。`exchanger`・`added_claims`）と目録の内部トークンの行（`kind: internal_token`）で表す。phantom と書くと、E-phantom.1「外に出す AT に組織のクレームを載せない」が、JWT の AT に載る IdP のクレームにも当たる。phantom は、クライアントに不透明なトークンしか渡らない構成だけに使う。`volatility` が `0` のクレーム（00_core の 9.2）を受け手が都度問い合わせられないとき、また AT そのものを即時に止めたいときは、opaque_introspection を候補にする（受け手が毎回発行者に問い合わせる。筆者の提案） | slide:p06-edge-exchange、slide:p01-self-contained-vs-reference |
+| `rt_strategy` | 公開クライアントの RT は、送信者制約（sender_constrained）かローテーション（rotation_reuse_detection）のどちらかが要る。機密のクライアントの RT は、AS が RT とクライアントの結びつきを確かめるので（クライアント認証）、ローテーションをしない none も選べる（その理由を書く）。RT を出さないときも none | rotation と rotation_reuse_detection（後者は、古い RT の再利用を見つけたら系列を失効させる）。sender_constrained を選んだらローテーションは必須ではない。送信者制約を見送った機密のクライアントで迷ったら、rotation_reuse_detection を選ぶ（漏れた RT の再利用を見つけられる。筆者の提案） | RFC 9700 §2.2.2・§4.14.2、RFC 6749 §10.4 |
+| `request_protection` | 認可要求をブラウザの URL に載せたくない → par。要求に署名する → jar。細かい権限（支払いの承認など）を要求で運ぶ → rar。AT の宛先を要求で絞る → resource_indicators。どれも使わないなら空の配列。1 つの発行者が 2 つ以上の受け手（API）に AT を出し、AT を 1 つの受け手に絞りたい（AT は受け手ごとに宛先を絞るべき）のに、発行者が scope などほかの方法で宛先を決められないなら resource_indicators | rar（要求で権限の詳細を運ぶ）と resource_indicators（宛先を絞る） | RFC 9126 §1、RFC 9396 §2、RFC 8707 §2、RFC 9700 §2.3 |
+| `conformance_profile` | 規制・業界の要求で FAPI 2.0 に準拠する → fapi2_security。OAuth 2.1 の草案にそろえるだけ → oauth2_1。どちらも無い → none | — | FAPI 2.0 Security Profile（Final）§5.3.2.1 |
+
+`at_format` の 3 つの構成を、クライアントの手元のトークンで並べると次のとおりです。
+
+| 構成 | クライアントが持つ AT | 入口がすること | `at_format` | 台帳・目録で足すもの |
+| --- | --- | --- | --- | --- |
+| そのまま渡す | JWT | 検証して、同じ AT を内側へ渡す | jwt | — |
+| 入口で作り直す（パイロットのシナリオ B） | JWT（IdP ごとに形が違ってよい） | 検証し、内部トークンを発行し直す | jwt | 目録の内部トークンの行、`kind: reissue` のホップ（3.5） |
+| phantom token | 不透明 | イントロスペクションし、内部の JWT に差し替える | phantom | E-phantom の 3 つ（7.） |
+
+根拠の書き方：上の表の「この構成ならこの値」は、仕様の定義（列の根拠）からの当てはめです。`grants` の「エージェントに利用者のトークンを渡さないなら認可コード」と、`at_format` の「作り直しは jwt と書く」は、この台帳の書き方の決まりで、筆者の提案です（追跡 #64）。
+
 ## 8. 改ざん防止と流出防止（JWS と JWE）
 
 JWS が守るのは改ざんだけで、トークンを手にした者は中身を読めます（slide:p09-jws-is-readable）。そこで次の 3 つを宣言し、#6 の L65〜L67 で突き合わせます。
@@ -559,7 +587,57 @@ SD-JWT VC の Type Metadata のクレームのメタデータ（draft-ietf-oauth
 | 台帳の README の列ごとの説明に、3. の対応を載せる | **載せた**。3.1 の「ケーススタディの列（区分）」 |
 | ASVS を `asvs_ids` に書き、`refs` に書かない、をスキーマで確かめる | **実装した**。`refs` の `id` が ASVS で始まればスキーマの誤り（`claims.schema.json` の `$defs/ref`）。テスト：`test_asvs_is_not_written_in_refs` |
 
-## 13. 作成方法と点検状況
+<a id="catalog-answers"></a>
+## 13. カタログへの回答の書き方（`catalog_answers.yaml`。#64）
+
+パイロット（#9）で、書き手が「該当」と「対象外」の線引き、`subject_states` の結果、`pairwise` の主体の数え方に迷いました（`research/template-design/pilot.md` の 6.）。どの欄も、機械（claim_lint の R2・R4・R6）は形と理由の長さだけを見て、中身はレビューで見ます。ここで、書き手とレビュアーが同じ物差しを使うための決まりを書きます。**この節の決まりは筆者の提案です（追跡 #64）。**
+
+`catalog_answers.yaml` のキーと値の形（`answers`・`subject_states`・`pairwise`・`idp`・`questions`・`outside_enumeration`）は、`tools/claim_lint/RULES.md` の「網羅の規則の入力」の見本と、`python tools/new_design.py` が作る骨組み（キーが入り、値だけが空）にあります。このファイルには JSON Schema がありません（台帳・目録・ホップと違う。残っている課題）。
+
+### 13.1 「該当」と「対象外」の線引き
+
+**問いは「このイベントは、この設計で起こりうるか」です。「この設計がそのイベントの仕組みを使うか」でも「対策を入れたか」でもありません。**
+
+- **該当**：起こりうる。設計が選ばなくても、外からの入力・攻撃者・製品の既定・利用者の操作で起こりうるものを含む。対策は回答の `note` と、台帳・目録の行に書く
+- **対象外**：この設計では起こりえない。理由は次の 4 つのどれかで、`assumption` にどれかを書く：(1) イベントの担い手（カタログの `actor`・`issuer`）がこの設計に無い、(2) イベントで出る・使うトークンの種類（`tokens_issued`・`tokens_used`）を目録ですべて却下した、(3) 設定で止めた（止めた設定の名前と場所を書く）、(4) 設計のコードが行うときだけ起きる動作で、この設計はそれをしない。ただし (4) は、カタログの行（`lifetime_impact.note` など）が外からの入力への対策を求めていて、その入力がこの設計にも届き、この設計のどれかの部品がそれを読みうるときは使えない（該当にする）。届いても読む部品が無いときは (4) を使い、`assumption` に「読む部品が無い」ことを書く。`breaks_when` には、その前提が崩れる変更（部品を足す、種類を採用する、設定を戻す、その動作を実装する）を書く
+- カタログの行の担い手が `issuer: idp` のとき、「IdP」は利用者を認証してトークンを出す発行者のすべてを指す（製品の IdP でも、`kind: self_built` の組織の発行者でも）。この設計が受け入れるトークンを出す発行者のどれかでそのイベントが起きれば、該当にする（例：組織の STS はパスワードを扱わなくても、STS が受け入れるポータルの AT を出す IdP で資格情報を変えられるなら、I26 は該当）
+- 要求に部品の記述が無く、起こりうるかが決まらないときは、置いた前提を `assumption`（対象外なら）か `note`（該当なら）と、設計書の 12. に書く
+
+迷いの出た 3 つの型を、この決まりで決めると次のとおりです。
+
+| 型 | パイロットでの例 | 決め手 | 回答 |
+| --- | --- | --- | --- |
+| 対策として当たるイベント | U11（入口がヘッダーに転記して内側へ渡す）。新しい設計は転記しないが、外から同名のヘッダーが届くので、入口で消す必要がある | 入口（担い手）があり、カタログの行は「利用者が送った同名のヘッダーを消す」を求める。同名のヘッダーは外からの入力で届くので、(4) は使えない | 該当。`note` に「転記しない。外から来る同名のヘッダーは入口で消す」と、その宣言（ホップの `forwarded_headers`）を書く |
+| 設計が選ばなければ起きない仕組み | U02（DB の文脈を SET LOCAL で設定して行を絞る）。設計は、アプリの照会で持ち主を条件にして絞り、DB の文脈を使わない | DB の文脈の設定は、設計のコードが書かない限り起きない（(4)）。外からの入力では起こせない | 対象外。`assumption` に「DB の文脈を設定しない（照会の条件で絞る）」、`breaks_when` に「RLS・接続プールで文脈を設定する実装に変える」。データ層の照合そのものは台帳の `enforced_at`（`against: data_layer`）に書く |
+| 起きるが、扱い方を設計で選ぶもの | I26（資格情報の変更の後の発行）。その後に、すでにある委任（I06 で交換したトークン）を続けるか、一括で取り消すかを決める必要がある | 利用者が IdP でパスワードや MFA を変えられるなら、イベントは起きる。扱い方の選択は該当・対象外を変えない | 該当。続けるか取り消すかは `note` に書き、結果は `subject_states` の `subject-states/credential-change` の行に書く（13.2） |
+
+### 13.2 `subject_states`：対策を入れた後の、この設計での結果
+
+**`subject_states` の各セルには、この設計で実際に起きる結果を書きます。つまり、この設計の対策を入れた後の姿です。** `basis`（根拠）には、その結果にしている対策を、台帳・目録・ホップの ID で書きます（例：目録の `revocation` の手段、台帳の `on_revoke`・`enforced_at`、db_lookup の `note`）。対策が無いセルは、カタログの行列の結果と同じになります。そのときは `basis` に、カタログの根拠と、許す遅れ（何秒まで古い値を受け入れるか）を書きます。
+
+- カタログの行列（`templates/catalog/subject_state_matrix.md`）は、対策を入れる**前**の姿です。設計書の `subject_states` は、それを出発点にして、対策で変わったセルを書き換えたもの（**後**の姿）です
+- レビュアーは、結果がカタログの行列と違うセルについて、`basis` が名指しした対策が台帳・目録・ホップに実在するかを確かめます（名指しが無い、または実在しない対策で結果を変えていれば指摘する）
+- 例：停止（`subject-states/suspended`）の AT は、カタログでは「影響なし」（exp まで受理される）。設計が入口で利用者の台帳を毎回引いて止めるなら、結果は「失効」で、`basis` にその照合（台帳の行の ID と `enforced_at`）を書く
+- **対策が一部の操作にしか効かない**とき（経理台帳の API だけが都度問い合わせる など）は、対策の効かない操作での結果（弱いほうの結果）を書き、`basis` に「どの操作では、どの対策で止まるか」を書く。4 つの結果の値は、層ごとに 1 つしか書けないため
+- **使わない層**（RT を出さない設計の RT など）は、セルに結果を書かず、`unused_layers` にその層と理由を書く（R4）
+- 行列の 7 つの状態に無い変化（ログアウト、委任の取り消し）は、この欄に行を足せない（R4 は行列の状態だけを見る）。ログアウトは 00_core の 9.1（失効の手段と、剥奪が届くまでの秒数）と目録の `revocation` に、委任の取り消しは `act`・`authorization_details` の行の `volatility`・`on_revoke` と 00_core の 9.2 に書く。行列に行を足すのはカタログの変更で、残っている課題
+
+### 13.3 `pairwise` の主体の数え方
+
+**数える単位は種類（利用者・ワークロード・システムの 3 つ）です。** 種類ごとに「該当」か「対象外」を答え、行為者の数は数えません（2 つのエージェントがいても、ワークロードは 1 つの「該当」）。個々の行為者は、`combinations` の `note` に名前で書きます。**ある種類が該当かは、この設計で発行・交換されるトークンの主体（`sub`、委任なら `act` の行為者）として現れるかで決めます。** 部品がある（サービスとして動いている）だけでは該当にしません。
+
+| 部品 | ワークロードとして数えるとき | 数えないとき |
+| --- | --- | --- |
+| 入口（ゲートウェイ） | 自分の権限でトークンを得る（client credentials で社員台帳の API を呼ぶ、交換の要求者として自分のトークンを出す） | 利用者のトークンを検証し、利用者を主体とする内部トークンを作り直すだけ（入口は発行者で、主体ではない） |
+| ポータル・BFF | 自分の権限でトークンを得る（client credentials） | 利用者の代わりに認可コードでトークンを得て持つだけ（主体は利用者。トークン端点でのクライアント認証は主体に数えない） |
+| AI エージェント | 委任のトークンの `act` に現れる、または自分の権限でトークンを得る | — |
+| MCP のツール（ツールのサーバー） | 下流の API を呼ぶトークンを、自分の権限（client credentials）か、交換の要求者・行為者（`act`）として得る | 届いたトークンを検証して読むだけ（受け手で、主体ではない） |
+| 管理コンソール | 運用者が他人・他のテナントのデータを扱うトークン（2.2 の場面。`act` に運用者）→ システム | 管理者が自分の権限でログインして使うだけ → 利用者として数える（ワークロードではない） |
+| バッチ・運用者 | システムとして数える（2.2 の場面） | — |
+
+主体の種類を「対象外」にするときは、`reason` に「その種類が主体のトークンを、この設計のどの発行者も出さない」ことと、その前提が崩れる変更を書きます。
+
+## 14. 作成方法と点検状況
 
 本資料は生成AI（Claude）を使って作成し、筆者が確認して公開しています。
 

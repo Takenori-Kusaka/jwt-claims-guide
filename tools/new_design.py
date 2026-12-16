@@ -116,16 +116,19 @@ def build(dirpath, profile='full', use=(), with_hops=False):
     states = sorted(k for k in catalog_check.seed_items(load('templates/catalog/seeds.yaml'))[0]
                     if k.startswith(catalog_check.STATES + '/'))
     files['catalog_answers.yaml'] = header(dirpath, None, [
-        'カタログの全イベントへの回答（tools/claim_lint/RULES.md の R2）。answer は 該当 か 対象外',
+        'カタログの全イベントへの回答（tools/claim_lint/RULES.md の R2）。answer は 該当 か 対象外'
+        '（この設計で起こりうるかで決める。templates/registry/README.md の 13.1）',
         '対象外なら assumption（起きない前提）と breaks_when（前提が崩れる条件）を書く。名前だけを見て対象外にしない',
         'lite_criteria：templates/README.md の「Lite と Full の判定」の 5 問。answer は true か false',
         'idp（R3・R3b）：name は keycloak・auth0・cognito・entra・okta か、組織の発行者の名前。version も書く',
         'questions（L13）：templates/registry/questions.yaml の問いごとに needed: true か false。false なら reason。'
         'クレームでない仕組みで答える問いには channel を足す',
         'subject_states（R4）：行は主体の状態（templates/catalog/subject_state_matrix.md）、列は層。result は '
-        + '・'.join(catalog_check.RESULTS) + ' のどれか。basis に根拠を書く',
+        + '・'.join(catalog_check.RESULTS) + ' のどれか。この設計の対策を入れた後の結果を書き、basis にその対策（台帳・目録・ホップの ID）を書く'
+        '（カタログの行列は対策の前の姿。templates/registry/README.md の 13.2）',
         '  使わない層は、unused_layers に「層の名前: 理由」を書き、states の下のその層のセルを消す（両方にあると R4 が指摘する）',
-        'pairwise（R6）：subject_kinds の answer は 該当 か 対象外（対象外なら reason）。combinations に検討した組み合わせを足す：',
+        'pairwise（R6）：subject_kinds の answer は 該当 か 対象外（対象外なら reason）。トークンの主体（sub・act）として'
+        '現れる種類を数える（13.3）。combinations に検討した組み合わせを足す：',
         '  - {subject: 利用者, event: I01, stage: <カタログのそのイベントの stage の 1 文字>, note: <検討の記録>}',
         'outside_enumeration（R9）：カタログの外の場面を探した範囲（searched）と、その答え']) + _dump(
         {'lite_criteria': {k: _Flow(answer=None, reason='') for k in LITE_CRITERIA},

@@ -957,7 +957,7 @@
        "const": "never"
       }
      ],
-     "description": "Seconds allowed between a change of the value and its reflection; 0: the change must be reflected at once. never: the value does not change during the life of a token that carries it (per-token values such as exp or jti, immutable identifiers such as sub). Compared with max_lifetime of the carrying token types (L5 of #6)",
+     "description": "One definition (#64): the most seconds the requirement allows between a change of the fact behind the value at its source_system (a role granted or removed, a department moved, a delegation or consent withdrawn, a tenant suspended) and the moment consumers stop deciding on the old value. A tolerance of the requirement, not the delay of the design (propagation_delay). 0: the change must be reflected at once. never: only when the fact cannot change during the life of a token that carries it (per-token values such as exp or jti, immutable identifiers such as sub); a per-token value whose underlying grant can be withdrawn (scope, authorization_details, act) takes seconds. Compared with max_lifetime + max_clock_skew of the carrying token types (L5 of #6). templates/registry/README.md 3.1",
      "$comment": "Trace: req:p11-registry-fields.R10 req:p08-stale-claims.R1"
     },
     "recompute_trigger": {

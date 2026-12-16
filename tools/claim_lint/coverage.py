@@ -11,6 +11,9 @@ catalog_answers.yaml, sections read here (all top-level keys; `answers` is read 
   answers[].inherit       `idp-default` with `setting_checked` (Lite only)                         R2
   answers[].hook_checked  how the author confirmed the hook runs for this issuance                  R3b
   subject_states          {unused_layers: {layer: reason}, states: {state: {layer: {result, basis}}}}  R4
+                          result: what happens in this design AFTER its countermeasures (the catalogue matrix is the
+                          state before them); basis names the countermeasure by registry / inventory / hop ID, and a
+                          reviewer checks that it exists (templates/registry/README.md 13.2, #64). Not checked here
   pairwise                {subject_kinds: {kind: {answer, reason?}}, combinations: [...]}           R6
   outside_enumeration     {answer, respondent, date, searched: [...], found?: [...]}                R9, R3
 """

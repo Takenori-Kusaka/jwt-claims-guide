@@ -540,10 +540,10 @@ claims:
     provenance: 管理者が設定した値
     issue_events: [I01, I02, I06, I13, I21, I22]
     source_system: STS のクライアントごとの許可（エージェント・ツールの登録）
-    volatility: never
-    propagation_delay: 0
+    volatility: 660
+    propagation_delay: 660
     recompute_trigger: [login, refresh, exchange]
-    on_revoke: 寿命（300 秒）の間は変わらない。タスクの範囲を変えるときは交換し直す
+    on_revoke: 寿命（300 秒）の間は変わらない。タスクの範囲を変えるときは交換し直す。許可を取り消しても、KC_AT の受け入れの上限（330 秒）の間は INT_AT が作り直され、その INT_AT も 330 秒残るので、最悪 660 秒（00_core の 9.2 の順 4）
     carried_in: [KC_AT, INT_AT, INT_AT_LEDGER, INT_AT_DOCS, INT_AT_PAYROLL, TXN, AGENT_AT, TASK_AT]
     consumers: [gateway, orders, ledger, docs, payroll, invoice-mcp, invoices]
     on_missing: 拒否
@@ -597,8 +597,8 @@ claims:
     verification_method: STS が、交換を求めたクライアントの認証（private_key_jwt）と、利用者の委任の記録で確かめる
     issue_events: [I06, I13]
     source_system: STS の委任の記録（利用者がエージェントに与えた委任）
-    volatility: never
-    propagation_delay: 0
+    volatility: 330
+    propagation_delay: 330
     recompute_trigger: [exchange]
     on_revoke: 委任を取り消したら、STS は交換を断る。発行済みの AGENT_AT・TASK_AT は寿命（300 秒）まで残る（ケーススタディ C9）
     carried_in: [AGENT_AT, TASK_AT]
@@ -820,7 +820,7 @@ claims:
     verification_method: CIBA で本人が承認した記録（承認の ID・請求書・金額・相手先）を STS が引く
     issue_events: [I13, I06, I14]
     source_system: 承認の記録（STS の承認の DB）
-    volatility: never
+    volatility: 0
     propagation_delay: 0
     recompute_trigger: [exchange]
     on_revoke: 承認を取り消したら交換を断る。発行済みの TASK_AT は寿命（300 秒）まで残るので、invoices は支払いの前に承認の記録の状態を引く

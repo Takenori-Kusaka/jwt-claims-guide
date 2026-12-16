@@ -388,7 +388,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-azp` | `azp` | Keycloak のクライアントの設定 | ② Keycloak（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
 | `C-sid` | `sid` | Keycloak のセッション | ① Keycloak（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login` | `never` | 0 秒 |
 | `C-at-hash` | `at_hash` | Keycloak（同じ応答の AT） | ② Keycloak（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
-| `C-scope` | `scope` | 認可要求の scope とクライアントスコープの設定 | ② Keycloak（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
+| `C-scope` | `scope` | 認可要求の scope とクライアントスコープの設定 | ② Keycloak（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | 330 秒 | 330 秒 |
 | `C-nonce` | `nonce` | BFF のセッション | ① Keycloak（要求の値を写す）（設定できる主体：client） | `I01` | `login` | `never` | 0 秒 |
 | `C-name` | `name` | Keycloak のユーザーの firstName・lastName | ② Keycloak（Full name マッパー。ID トークンだけ）（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | 86400 秒 | 300 秒 |
 | `C-email` | `email` | Keycloak のユーザーの email | ② Keycloak（User Property マッパー。ID トークンだけ）（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | 86400 秒 | 300 秒 |
@@ -460,7 +460,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `U07` | RP が Back-Channel Logout のログアウトトークンを受けて検証する | Back-Channel Logout を使わない。IdP 側のセッションの終了は、BFF のリフレッシュの失敗で検知する（I09 と同じ前提） | IdP 側のセッションの終了を 330 秒より早く反映する必要が出たとき（I09 と同じ） |
 | `U08` | クライアントが AT で UserInfo を呼ぶ | 画面の表示名とメールは ID トークンから得るので、UserInfo を呼ばない | 表示に使う属性が増え、ID トークンに載せたくないとき |
 | `U10` | 受け手が AT をトークン交換の subject_token として提示する | API は AT を交換しない（I06 と同じ前提） | API が受け取った AT を subject_token にして、別のサービス宛てのトークンを得るようになったとき |
-| `U11` | 入口が外部のトークンを検証し、ヘッダーに転記して内側へ渡す | 入口（nginx）はトークンを検証せず、クレームをヘッダーに転記しない（I21 と同じ前提） | 入口で検証してヘッダーに転記する構成にするとき。利用者が送った同名ヘッダーを消す |
+| `U11` | 入口が外部のトークンを検証し、ヘッダーに転記して内側へ渡す | 入口（nginx）はトークンを検証せず、クレームをヘッダーに転記しない（I21 と同じ前提）。外から同名のヘッダーが届いても、saas-api は利用者の情報をヘッダーから読まず AT だけを読むので、読む部品が無い（registry/README.md の 13.1 の (4)） | 入口で検証してヘッダーに転記する構成にするとき、または saas-api か後ろのサービスがヘッダーの利用者の情報を読むようになったとき。利用者が送った同名ヘッダーを消す |
 | `U12` | サービス間で文脈を伝搬する（Txn-Token・mTLS・SPIFFE） | saas-api の後ろに内部のサービスがない（I22 と同じ前提） | saas-api が別の内部サービスを呼ぶようになったとき |
 | `U13` | 非同期の処理（キュー・イベント・ワークフロー）で主体を引き継ぐ | 非同期の処理がない。ある場合も AT を渡さない（ライフサイクル表の AT の行） | 請求書の一括処理などを、キューやジョブで動かすとき |
 | `U15` | クライアント・運用者が失効のエンドポイント（RFC 7009）や管理の操作でトークン・セッションを失効させる | BFF は失効のエンドポイントを呼ばない。ログアウトは RP-Initiated Logout（U06）で、SSO セッションと RT を失効させる | ログアウトせずに RT だけを失効させる操作（端末の紛失など）が要るとき |
