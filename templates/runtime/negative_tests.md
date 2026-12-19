@@ -172,7 +172,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 <!-- req:p01-validation-order.R7 req:p01-dangerous-header-params.R6 req:p01-client-made-jwts.R3 req:p01-id-token-vs-access-token.R1 req:p01-attack-patterns.R4 req:p03-cognito-token-use.R1 req:p06-return-results.R2 req:p06-flow-browser-to-db.R2 req:p08-logout.R1 -->
 
 - テスト ID：`test:negative_tests#typ-wrong`
-- 要件：`p01-validation-order.R7`（#8・core）、`p01-dangerous-header-params.R6`（#8・core）、`p01-client-made-jwts.R3`（#3・full）、`p01-id-token-vs-access-token.R1`（#5・core）、`p01-attack-patterns.R4`（#3・core）、`p03-cognito-token-use.R1`（#3・core）、`p06-return-results.R2`（#6・core）、`p06-flow-browser-to-db.R2`（#5・core）、`p08-logout.R1`（#8・full）
+- 要件：`p01-validation-order.R7`（#8・core）、`p01-dangerous-header-params.R6`（#8・core）、`p01-client-made-jwts.R3`（#3・full）、`p01-id-token-vs-access-token.R1`（#5・core）、`p01-attack-patterns.R4`（#3・core）、`p03-cognito-token-use.R1`（#3・core）、`p06-return-results.R2`（#6・core）、`p06-flow-browser-to-db.R2`（#5・core）、`p08-logout.R1`（#21・full。後回し）
 - claim-lint：`lint:L17`
 - スライド：`slide:p01-attack-patterns`、`slide:p01-client-made-jwts`、`slide:p01-dangerous-header-params`、`slide:p01-id-token-vs-access-token`、`slide:p01-validation-order`、`slide:p03-cognito-token-use`、`slide:p06-flow-browser-to-db`、`slide:p06-return-results`、`slide:p08-logout`
 - 題材と環境：シナリオ A。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
@@ -518,13 +518,13 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 <!-- req:p07-connection-pool.R2 req:p07-connection-pool.R3 req:p07-data-layer-checklist.R2 req:p07-data-layer-checklist.R11 -->
 
 - テスト ID：`test:negative_tests#pool-context-leak`
-- 要件：`p07-connection-pool.R2`（#8・full）、`p07-connection-pool.R3`（#4・core）、`p07-data-layer-checklist.R2`（#8・full）、`p07-data-layer-checklist.R11`（#8・full）
+- 要件：`p07-connection-pool.R2`（#21・full。後回し）、`p07-connection-pool.R3`（#4・core）、`p07-data-layer-checklist.R2`（#8・full）、`p07-data-layer-checklist.R11`（#8・full）
 - claim-lint：—（宣言で表せないので、静的な規則はない）
 - スライド：`slide:p07-connection-pool`、`slide:p07-data-layer-checklist`
 - 題材と環境：シナリオ A。実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：アプリのロール app_rls の 1 本の接続を使い回す。`SET LOCAL app.tenant = $1` をパラメータで実行する。set_config(…, true) で t2 を設定した次のトランザクションで、文脈もテナントの条件も書き忘れた集計を流す。文脈を空文字にする。誤りの例として set_config(…, false)（セッション単位）で t2 を設定する。参照の saas-api で bob（t2）の後に alice（t1）
 - 期待する結果：SET LOCAL はパラメータにできず Postgres がエラーを返す（だから set_config を使う）。次のトランザクションでは文脈が空で 0 行、空文字でも 0 行。セッション単位の設定は次の要求に漏れる（このテストが検出する）。参照の saas-api は t1 の行だけを返す
-- 注：PgBouncer の transaction pooling は試していない。そのため `p07-connection-pool.R2`（PgBouncer を含む）は未着手のままにした
+- 注：PgBouncer の transaction pooling は試していない。そのため `p07-connection-pool.R2`（PgBouncer を含む）は満たしていない。2026-12-19 に作成者の判断で後回し（#21）にした（動かす環境が要る）
 
 <a id="db-context-override"></a>
 
@@ -549,7 +549,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 | --- | --- | --- |
 | `test:negative_tests#legit-idp-variants-accepted` | `p04-reject-missing-required.R4` | シナリオ B の入口の正規化（groups の超過、aud の代わりの client_id）の参照実装がまだ無い |
 | `test:negative_tests#insufficient-acr` | `p06-step-up-approval.R1` | acr・auth_time で操作を分ける受け手の参照実装がまだ無い（シナリオ A は認証の強さで操作を分けない） |
-| `test:negative_tests#push-delivery-identity` | `p06-flow-partner-events.R5`・`p08-async-processing.R5` | push 配送の受け手の参照実装がまだ無い（シナリオ A・B に push 配送のホップが無い） |
+| `test:negative_tests#push-delivery-identity` | `p06-flow-partner-events.R5`・`p08-async-processing.R5`（2026-12-19 に後回し。#21） | push 配送の受け手の参照実装がまだ無い（シナリオ A・B に push 配送のホップが無い） |
 | `test:negative_tests#nested-inner-unsigned` | `p09-jwe-sd-jwt.R2`・`p09-checklist.R5` | ネストした JWT を受ける受け手が記入例に無い（担当は #4・#5） |
 
 ## 10. 自組織で使うとき
