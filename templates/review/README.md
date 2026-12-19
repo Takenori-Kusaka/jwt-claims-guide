@@ -21,7 +21,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳）をレビ�
 | [contrasts/](contrasts/) | 取り違えやすい概念の対比表（8 本）。各表に、解く問い・仕様上の単位・対比・扱わないこと・典型的な誤用・根拠 |
 | [escalation.md](escalation.md) | 専門家に回す基準（9 つ） |
 | [rationale_rubric.md](rationale_rubric.md) | 理由の採点基準（RR1〜RR7。各観点に合格と不合格の例。採点の範囲と迷いやすい点の決まり） |
-| [report_template.md](report_template.md) | レビューレポートの様式（出どころ 5 種・種別 5 種） |
+| [report_template.md](report_template.md) | レビューレポートの様式（出どころ 8 種と優先順・種別 5 種、手で書く節の置き場所） |
 | [review.schema.json](review.schema.json) | レビューの記録 `review.yaml` の JSON Schema（#50、#67。形の名前は `claims-review/2`。設計書のエディターのレビューが書き出す。レビュアーの名前は自己申告）。レビュアーごとに、確認済みの印（`viewed`。行の内容のハッシュに結びつく。承認ではない）、コメント（`comments`。未提出・未解決・解決済み）、提出ごとの判定（`submissions`。承認・変更を依頼・コメントのみ）を持つ |
 | [review.v1.schema.json](review.v1.schema.json) | 前の形（`claims-review/1`。行ごとの判定と指摘）の JSON Schema。前の形のファイルも読める（`tools/review_record.py` とエディターが、読むときに新しい形へ移す）。書き直すなら `python tools/review_record.py migrate` |
 | [escaped_defects.md](escaped_defects.md) | レビュー後に見つかった欠陥の記録 |

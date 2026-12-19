@@ -131,8 +131,42 @@
           "additionalProperties": false,
           "description": "The basic information of report_template.md 1. that the rows and answers do not give.",
           "properties": {
+            "design_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name of the design (report_template.md 1. 設計書の名前, and the title of the report when no label is given). #62."
+            },
             "lite_full": {
               "type": "string"
+            },
+            "step0": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "accepted"
+              ],
+              "description": "report_template.md 1. 段 0 の判定 (#62): accepted true when step 0 of procedure.md let the design in; false when it should have been returned (with the reason) and the reviewer went on all the same. The comments made after that carry reference: true (参考).",
+              "properties": {
+                "accepted": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "if": {
+                "properties": {
+                  "accepted": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "reason"
+                ]
+              }
             },
             "steps": {
               "type": "string"
@@ -311,7 +345,7 @@
             "count",
             "picked"
           ],
-          "description": "Rejection rationales drawn at random (procedure step 4): the rejected rows of claims.yaml ranked by sha256(seed + ':' + anchor), the first count.",
+          "description": "The draws of procedure.md step 4 with one seed, each ranked by sha256(seed + ':' + anchor): the rejected rows of claims.yaml (picked, the first count) and, since #62, the adopted rows of claims.yaml (adopted, the first adopted_count), whose rationales are scored, and the answers of catalog_answers.yaml (catalog, the first catalog_count), which are looked at one by one. A record made before #62 has picked only.",
           "properties": {
             "seed": {
               "type": "string",
@@ -323,6 +357,26 @@
               "maximum": 3
             },
             "picked": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/anchor"
+              }
+            },
+            "adopted_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "adopted": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/anchor"
+              }
+            },
+            "catalog_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "catalog": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/anchor"
@@ -393,6 +447,24 @@
                     "type": "integer"
                   },
                   "picked": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/anchor"
+                    }
+                  },
+                  "adopted_count": {
+                    "type": "integer"
+                  },
+                  "adopted": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/anchor"
+                    }
+                  },
+                  "catalog_count": {
+                    "type": "integer"
+                  },
+                  "catalog": {
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/anchor"
@@ -607,12 +679,16 @@
         },
         "origin": {
           "enum": [
-            "テンプレート項目",
+            "LLM",
+            "lint",
             "観点",
+            "テンプレート項目",
+            "カタログ",
             "カタログ外の質問",
-            "テンプレート外",
-            "LLM"
-          ]
+            "理由の採点",
+            "テンプレート外"
+          ],
+          "description": "report_template.md 出どころ (#62): the first that applies, in this order (the order of the table there)."
         },
         "kind": {
           "enum": [
@@ -637,6 +713,10 @@
         },
         "verdict_reason": {
           "type": "string"
+        },
+        "reference": {
+          "const": true,
+          "description": "参考 (#62): made after the reviewer went on with a design that step 0 should have returned (context.step0.accepted false). The report puts 参考 before the content."
         },
         "response": {
           "type": "object",
