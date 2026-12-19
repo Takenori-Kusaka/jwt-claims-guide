@@ -27,7 +27,7 @@ MVP（PR #43）の時点では、76 件の多くは観点書（#5）と試験（
 
 #4 の残りの 15 件は core 9 件、full 6 件です。
 
-上の全体と core の件数は、この PR の前後です。先に main に入った #3 の点検（PR #111、`research/template-design/trace-3.md`）と合わせた後は、全体が未着手 246・実装済み 455、core が未着手 135・実装済み 354 です（README の件数）。
+上の全体と core の件数は、この PR の前後です。先に main に入った #3 の点検（PR #111、`research/template-design/trace-3.md`）・#6 の点検（PR #108、`research/template-design/trace-6.md`）と合わせた後は、全体が未着手 228・実装済み 473、core が未着手 117・実装済み 372 です（README の件数）。
 
 ## この PR で足したもの
 
