@@ -625,14 +625,16 @@
       "status_list_token",
       "introspection_response_jwt"
      ],
-     "description": "ID of templates/catalog/token_kinds.yaml (tools/catalog_check.py checks)"
+     "description": "ID of templates/catalog/token_kinds.yaml (tools/catalog_check.py checks)",
+     "$comment": "Trace: req:p08-token-types-lifetimes.R1"
     },
     "decision": {
      "enum": [
       "採用",
       "却下",
       "既定どおり"
-     ]
+     ],
+     "$comment": "Trace: req:p08-token-types-lifetimes.R5"
     },
     "rationale": {
      "type": "string",
@@ -808,7 +810,7 @@
       "from",
       "header_key_params"
      ],
-     "$comment": "Trace: req:p01-key-rotation-jwks.R1"
+     "$comment": "Trace: req:p01-key-rotation-jwks.R1 req:p01-dangerous-header-params.R4 req:p01-dangerous-header-params.R5"
     },
     "required_claims": {
      "$comment": "Trace: req:p03-keycloak-aud-lightweight.R2 req:p01-validation-order.R8 req:p01-library-defaults.R2 req:p03-confusing-differences.R4 req:p12-antipatterns-1.R3 req:p03-cognito-token-use.R3",
@@ -831,7 +833,8 @@
     "max_lifetime": {
      "type": "integer",
      "minimum": 0,
-     "description": "Seconds; the absolute upper bound (for sessions and RTs the absolute lifetime)"
+     "description": "Seconds; the absolute upper bound (for sessions and RTs the absolute lifetime)",
+     "$comment": "Trace: req:p06-transaction-tokens.R3 req:p08-token-types-lifetimes.R1 req:p08-choosing-lifetime.R1"
     },
     "idle_timeout": {
      "type": "integer",
@@ -914,7 +917,8 @@
       "rotation",
       "reuse_detection"
      ],
-     "description": "For refresh tokens: rotation and whether reuse of an old RT revokes the family"
+     "description": "For refresh tokens: rotation and whether reuse of an old RT revokes the family",
+     "$comment": "Trace: req:p08-rotation.R1"
     },
     "sender_constraint": {
      "enum": [
