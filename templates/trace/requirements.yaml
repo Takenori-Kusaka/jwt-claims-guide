@@ -5125,7 +5125,7 @@ requirements:
     planned_items: [template:claim_request#q01, registry:claims#usage, registry:claims#answers, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 1、台帳の usage・answers（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-01 が見る）"
+    note: "trace-4：claim_request の問 1、台帳の usage・answers（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-01。人の判断（区分 C））"
   - id: p11-pre-add-questions-1.R2
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 2：寿命中に値が変わっても困らないか"
@@ -5133,7 +5133,7 @@ requirements:
     planned_items: [template:claim_request#q02, registry:claims#volatility, lint:L5, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 2、台帳の volatility と L5（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-02 が見る）"
+    note: "trace-4：claim_request の問 2、台帳の volatility と L5（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-02。L5 が見る（区分 A））"
   - id: p11-pre-add-questions-1.R3
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 3：既存の標準クレームで表せないか"
@@ -5141,7 +5141,7 @@ requirements:
     planned_items: [template:claim_request#q03, registry:claims#registered_ref, lint:L1a, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 3、台帳の registered_ref と L1a（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-03 が見る）。L1a は IANA の登録名の型・形と役割の名前を見るが、別の名前で標準と同じ意味のクレームを作ることは見ない"
+    note: "trace-4：claim_request の問 3、台帳の registered_ref と L1a（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-03。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））。L1a は IANA の登録名の型・形と役割の名前を見るが、別の名前で標準と同じ意味のクレームを作ることは見ない"
   - id: p11-pre-add-questions-1.R4
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 4：自組織の名前空間か。予約名と衝突しないか"
@@ -5157,7 +5157,7 @@ requirements:
     planned_items: [template:claim_request#q05, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 5（対応する列・規則は無い。自由記述）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-05 が見る）"
+    note: "trace-4：claim_request の問 5（対応する列・規則は無い。自由記述）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-05。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R6
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 6：トップレベルか、組織のオブジェクトの下か"
@@ -5165,7 +5165,7 @@ requirements:
     planned_items: [template:claim_request#q06, registry:claims#namespace, registry:claims#shape, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 6、台帳の namespace・shape（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-06 が見る）"
+    note: "trace-4：claim_request の問 6、台帳の namespace・shape（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-06。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R7
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 7：型は 1 つか。区切り文字列を避けたか"
@@ -5173,7 +5173,7 @@ requirements:
     planned_items: [template:claim_request#q07, registry:claims#type, registry:claims#shape, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 7、台帳の type・shape（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-07 が見る）"
+    note: "trace-4：claim_request の問 7、台帳の type・shape（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-07。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R8
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 8：ID・金額は文字列で運ぶか"
@@ -5189,7 +5189,7 @@ requirements:
     planned_items: [template:claim_request#q09, registry:claims#absent_semantics, registry:claims#on_missing, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 9、台帳の absent_semantics・on_missing（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-09 が見る）"
+    note: "trace-4：claim_request の問 9、台帳の absent_semantics・on_missing（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-09。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R10
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 10：大文字小文字・空白・比較方法は"
@@ -5197,7 +5197,7 @@ requirements:
     planned_items: [template:claim_request#q10, registry:claims#value_normalization, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#value_normalization。trace-4：claim_request の問 10、台帳の value_normalization（Full の列。req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-10 が見る）"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#value_normalization。trace-4：claim_request の問 10、台帳の value_normalization（Full の列。req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-10。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R11
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 11：誰が値を書けるか。自己申告と分けたか"
@@ -5205,7 +5205,7 @@ requirements:
     planned_items: [template:claim_request#q11, registry:claims#provenance, registry:claims#authoritative_writer, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 11、台帳の provenance・authoritative_writer（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-11 が見る）"
+    note: "trace-4：claim_request の問 11、台帳の provenance・authoritative_writer（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-11。L31 が見る（区分 A））"
   - id: p11-pre-add-questions-1.R12
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 12：名前と不変の ID を出し、ID で照合させるか"
@@ -5213,7 +5213,7 @@ requirements:
     planned_items: [template:claim_request#q12, lint:L3, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 12、L3（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-12 が見る）"
+    note: "trace-4：claim_request の問 12、L3（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-12。L3 が見る（区分 A））"
   - id: p11-pre-add-questions-1.R13
     slide: slide:p11-pre-add-questions-1
     text: "答えられない問いが残るなら共有クレームにせず、サービス内のローカルな属性にとどめる"
@@ -5230,7 +5230,7 @@ requirements:
     planned_items: [template:claim_request#q13, registry:claims#max_items, registry:claims#overflow_strategy, lint:R8, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 13、台帳の max_items・overflow_strategy と R8（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-13 が見る）"
+    note: "trace-4：claim_request の問 13、台帳の max_items・overflow_strategy と R8（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-13。R8 が見る（区分 A））"
   - id: p11-pre-add-questions-2.R2
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 14：全リクエストに載せる価値があるか。宛先ごとに絞れるか"
@@ -5238,7 +5238,7 @@ requirements:
     planned_items: [template:claim_request#q14, registry:claims#carried_in, registry:hops#custom_claims, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 14、台帳の carried_in とホップの custom_claims（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-14 が見る）"
+    note: "trace-4：claim_request の問 14、台帳の carried_in とホップの custom_claims（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-14。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R3
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 15：付与するのは単一の発行者だけか"
@@ -5246,7 +5246,7 @@ requirements:
     planned_items: [template:claim_request#q15, registry:claims#issuers, lint:L4, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 15、台帳の issuers と L4（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-15 が見る）"
+    note: "trace-4：claim_request の問 15、台帳の issuers と L4（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-15。L4 が見る（区分 A））"
   - id: p11-pre-add-questions-2.R4
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 16：検証を共通ライブラリで提供するか"
@@ -5254,7 +5254,7 @@ requirements:
     planned_items: [template:claim_request#q16, template:modules/M_token_validation#shared-validator, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_token_validation#shared-validator。trace-4：claim_request の問 16 と M_token_validation の 11.（共通の検証部品。trace-4 で記入欄に「読ませ方」を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-16 が見る）"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_token_validation#shared-validator。trace-4：claim_request の問 16 と M_token_validation の 11.（共通の検証部品。trace-4 で記入欄に「読ませ方」を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-16。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R5
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 17：ヘッダーに移すとき、同名ヘッダーの偽装（大文字小文字・アンダースコアの変種・重複）を除去するか"
@@ -5262,7 +5262,7 @@ requirements:
     planned_items: [template:claim_request#q17, lint:L8, test:negative_tests#spoofed-identity-header, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 17、L8（req: を足した）と試験 spoofed-identity-header、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-17 が見る）"
+    note: "trace-4：claim_request の問 17、L8（req: を足した）と試験 spoofed-identity-header、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-17。L8 が見る（区分 A））"
   - id: p11-pre-add-questions-2.R6
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 18：未検証の値を流すモードは無いか"
@@ -5270,7 +5270,7 @@ requirements:
     planned_items: [template:claim_request#q18, review:perspectives#q-no-unverified-passthrough-mode, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：review:perspectives#q-no-unverified-passthrough-mode。trace-4：claim_request の問 18（対応する列・規則は無い。自由記述）と M_token_validation の 10. の「未検証の値を流すモード」、q-no-unverified-passthrough-mode、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-18 が見る）"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：review:perspectives#q-no-unverified-passthrough-mode。trace-4：claim_request の問 18（対応する列・規則は無い。自由記述）と M_token_validation の 10. の「未検証の値を流すモード」、q-no-unverified-passthrough-mode、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-18。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R7
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 19：知らない受け手が無視しても安全か"
@@ -5286,7 +5286,7 @@ requirements:
     planned_items: [template:claim_request#q20, registry:claims#log_policy, registry:claims#pii_category, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 20、台帳の log_policy・pii_category（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-20 が見る）"
+    note: "trace-4：claim_request の問 20、台帳の log_policy・pii_category（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-20。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R9
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 21：委任なら act・承認 ID との関係は"
@@ -5294,7 +5294,7 @@ requirements:
     planned_items: [template:claim_request#q21, registry:questions#q-actor, template:profiles/P4_ai_agent_delegation#audit-correlation, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:profiles/P4_ai_agent_delegation#audit-correlation。trace-4：claim_request の問 21、問いの一覧の q-actor（req: を足した）と P4 の 8.、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-21 が見る）"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:profiles/P4_ai_agent_delegation#audit-correlation。trace-4：claim_request の問 21、問いの一覧の q-actor（req: を足した）と P4 の 8.、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-21。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R10
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 22：台帳に登録し、受け手を把握したか"
@@ -5302,7 +5302,7 @@ requirements:
     planned_items: [template:claim_request#q22, registry:claims#consumers, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 22、台帳の consumers（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-22 が見る）"
+    note: "trace-4：claim_request の問 22、台帳の consumers（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-22。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R11
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 23：形式を変えるときの移行計画はあるか"
@@ -5310,7 +5310,7 @@ requirements:
     planned_items: [template:claim_request#q23, template:00_core#definition-lifecycle, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 23、00_core の 9.3、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-23 が見る）"
+    note: "trace-4：claim_request の問 23、00_core の 9.3、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-23。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R12
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 24：改名・廃止の互換期間と並行発行は"
@@ -5318,7 +5318,7 @@ requirements:
     planned_items: [template:claim_request#q24, registry:claims#sunset_on, template:00_core#definition-lifecycle, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の問 24、台帳の sunset_on（req: を足した）と 00_core の 9.3、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-24 が見る）"
+    note: "trace-4：claim_request の問 24、台帳の sunset_on（req: を足した）と 00_core の 9.3、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-24。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R13
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 25：発行前の確認手段と、受け手の条件のテストは"
@@ -5334,7 +5334,7 @@ requirements:
     planned_items: [template:claim_request#form, template:00_core#decisions, registry:claims#rationale, review:perspectives#pre-add-questions, lint:L72]
     status: 実装済み
     tier: core
-    note: "trace-4：claim_request の 2. の「- 対象：」の行（L72 が台帳の ID で結ぶ）、00_core の 10.（判断の行は台帳の行から生成）、台帳の rationale（req: を足した）。台帳・判断の行から claim_request へ戻る結びつきと、rationale と回答の一致は機械では見ない（pa-trace は人の判断）"
+    note: "trace-4：claim_request の 2. の「- 対象：」の行（L72 が台帳の ID で結ぶ）、00_core の 10.（判断の行は台帳の行から生成）、台帳の rationale（req: を足した）。台帳・判断の行から claim_request へ戻る結びつきと、rationale と回答の一致は機械では見ない（pa-trace は書き手の自己点検。区分 B）"
   # ---- 151 slide:p11-audit-metrics
   - id: p11-audit-metrics.R1
     slide: slide:p11-audit-metrics

@@ -99,7 +99,7 @@ MVP（PR #43）の時点では、76 件の多くは観点書（#5）と試験（
 25 問の要件は、どれも次の 3 つで実装済みにしました。
 - `template:claim_request#qNN` が問いを出す
 - `lint:L72` が、組織の名前空間の採用の行（`status` が proposed 以上。書かなければ active とみなし warn）について、25 問の回答の欄が空・「未定」・「TBD」などでないことを error にする（`tools/claim_lint/semantic.py` の rule_l72）。**L72 は回答の中身を見ない**
-- 回答の中身は観点書の `pa-NN`（`review:perspectives#pre-add-questions`）が見る
+- 回答の中身は観点書の `pa-NN`（`review:perspectives#pre-add-questions`）。`review/triage.yaml` の区分では、pa-01 だけが人の判断（C）、pa-02・pa-11〜13・pa-15・pa-17 が既存の規則（A）、ほかは書き手の自己点検（B、または規則が一部だけの A）。レビュアーが回答を読むとは限らない（点検で直した。`research/reviews/trace-4-2026-12-19.md`）
 
 台帳の列と規則は、問いの答えを書く場所・一部を確かめる規則として計画の項目にあり、印を足しました。
 
@@ -127,7 +127,7 @@ MVP（PR #43）の時点では、76 件の多くは観点書（#5）と試験（
 | p11-pre-add-questions-2.R10 | 22 台帳と受け手 | 実装済み | `registry:claims#consumers` | — |
 | p11-pre-add-questions-2.R11 | 23 移行計画 | 実装済み | `template:00_core#definition-lifecycle` | — |
 | p11-pre-add-questions-2.R12 | 24 互換期間と並行発行 | 実装済み | `registry:claims#sunset_on`、`template:00_core#definition-lifecycle` | — |
-| p11-pre-add-questions-2.R14 | 回答を ADR と台帳の 1 件に | 実装済み | `template:claim_request#form`、`template:00_core#decisions`、`registry:claims#rationale` | 「- 対象：」の行の台帳の ID で L72 が結ぶ。判断の行は台帳の行から生成。台帳・判断の行から claim_request へ戻る結びつきと、`rationale` と回答の一致は機械では見ない（pa-trace は人の判断） |
+| p11-pre-add-questions-2.R14 | 回答を ADR と台帳の 1 件に | 実装済み | `template:claim_request#form`、`template:00_core#decisions`、`registry:claims#rationale` | 「- 対象：」の行の台帳の ID で L72 が結ぶ。判断の行は台帳の行から生成。台帳・判断の行から claim_request へ戻る結びつきと、`rationale` と回答の一致は機械では見ない（pa-trace は書き手の自己点検。区分 B） |
 
 ### 未着手のまま（15 件）
 
