@@ -89,9 +89,9 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '48e16f8741d94af9ba974758e99ad467ce7805030bae12928b21d57a2f16e93a'},  # L56 (LINT_LATER), R4 (#104), R11-R14 (#3, LINT_LATER)
+    'seeded-a': {'design.md': '17d9203387738aa610173177d6b65d0a91eb2beb0baadeaee311f08ead409022'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
     'seeded-b': {
-        'design.md': 'e1e35db5b81074fd140e641fae33cedb97af968828367f760a6fd513c1a1ae0d',  # R4 (#104), R11-R14 (#3, LINT_LATER)
+        'design.md': '581a20fffdd4484c4248e5e27ce3c1f691eaccc80fca11509ee7786144673b30',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
@@ -103,7 +103,7 @@ RENDER_DRIFT = {
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
     'seeded-c': {'design.md': 'aebcbbfddb98b4957bf408dfa6543f8f97cf539de3c59967f6c583e235b421bf'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
-    'seeded-d': {'design.md': 'f9f3dee80bc083821a5261e7655cfca9adabdd681b496e570f5256ea87844a88'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'seeded-d': {'design.md': '5d08c6c3e7fa0730e634b9aa19843a3ef9b09c0263d05f07567dd5c926e906c8'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
     'control-c': {'design.md': '4f52375e51c7fae84de437701c6d95f65e813b6c4e30894df55b74ea45822f61'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
     'control-d': {'design.md': 'e1d2220c750935e1504e9f845b179eb3315aa1fb4e0c8a8ca19615285f63a119'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
 }
@@ -121,9 +121,16 @@ R11_14 = {  # #3 (core-3): warnings of R11-R14, one entry per finding (research/
     'control-c': ["R13 C-acr", "R13 C-approval-ref", "R13 C-approval-ref", "R13 C-approval-ref", "R13 C-repair-id", "R13 C-repair-id", "R13 C-repair-id"],
     'control-d': ["R13 C-acr", "R13 C-agency-code", "R13 C-agency-code"],
 }
+# core-6 (#6, research/template-design/core-6-rules.md): the warn parts added for the core requirements report only seeded
+# errors (none on the four controls): seeded-a A14 and A09 (STAFF_AT carries the groups of A14 to the agent, and on the fallback path of A09 to the tools: L16 H4・H12・H13) and A15 (contact data in the
+# namespace: L6), seeded-b B11 (L16 H10) and B14 (PARTNER_AT of 24 h on hops declared 600 s: L16 H3・H5・H21), seeded-d D15
+# (L16 H30) and D12 (L16 H19)
+CORE6 = {'seeded-a': ['L16 hop H4', 'L16 hop H12', 'L16 hop H13', 'L6 C-customer-contact'],
+         'seeded-b': ['L16 hop H10', 'L16 hop H3', 'L16 hop H5', 'L16 hop H21'],
+         'seeded-d': ['L16 hop H30', 'L16 hop H19']}
 LINT_LATER = {
-    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104 + R11_14['seeded-a'],  # #68
-    **{d: list(R4_104) + R11_14[d] for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
+    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104 + CORE6['seeded-a'] + R11_14['seeded-a'],  # #68
+    **{d: list(R4_104) + CORE6.get(d, []) + R11_14[d] for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
 }
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}

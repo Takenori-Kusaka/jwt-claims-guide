@@ -42,6 +42,8 @@
 | `templates/review/triage.yaml` の dc-08 | 過大 | 問いは「受け手は完全一致で比べるか」まで言うが、R13 は value_normalization の欄があることだけを見て、`compare: case_insensitive` でも指摘しない（写しで確かめた） | 理由に、compare の値は規則が見ないことを書いた。区分は動かさない（要件 p04-design-checklist.R8 は「答える」で、欄の `compare` は必須。完全一致は p04-case-and-characters.R3 の実行テストが見る） |
 | `templates/registry/token_types.schema.json` の client_type の `$comment` | 曖昧 | `Trace:` が 2 度書かれている | 反映しない（trace_check は通る。次に触るときに 1 つにする） |
 | `registry_rules.py` の R12 | 曖昧 | typ が `application/at+jwt` でも warn になる。RFC 9068 §4 の受け手は受け入れるが、§2.1 は at+jwt を SHOULD とするので、指摘は文に合う | 反映しない |
+| `templates/examples/scenario-b/design.md` の 3.3（送信者制約の比較） | 不一致 | 記入例 B の warn が 7 から 9 に増えた（EXT_AT の R12、理由つき）のに、生成した比較の表が古く、CI（claims）が落ちた | `variant_compare.py --write` で作り直した |
+| `templates/examples/scenario-b/review-report-2026-11-23.md`、`test_review_record.py` | 不一致 | 記入例 B の 10 行（C-acr・C-roles・C-tenant-id など）に答えの列を足したので、2026-11-23 のレビューの記録で確認済みの印が古くなり、CI（trace・browser）が落ちた | `templates/CONTRIBUTING.md` 3. の手順どおり、記録は変えずにレポートを作り直し、変わった行を `CHANGED_AFTER_REVIEW` に足した |
 | パイロット B の FROZEN の info | 曖昧 | 省いた指摘が 1 件ずつ並び、同じ行が繰り返される（R12 KC_AT が 2 回など）。生成した節には入らない | 反映しない |
 
 R13 が較正の対照の全設計で出る件は、#104 の R4 と同じく「新しく求める列が無い」だけで、較正の期待値を変えず LINT_LATER に 1 件ずつ載せる扱いが一貫している。誤検知としては数えない、とする記録の判断に同意する。
