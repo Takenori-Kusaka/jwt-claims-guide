@@ -65,13 +65,12 @@ def default_seed(design, day):
 
 def expected(design, day):
     """What a first review of the design shows, counted from its files and not from the page (#85): rows (all), required
-    (anchors: the organisation's, authorization and identifier claims, and the rows drawn by the default seed), questions (of
-    the default list), na (the 対象外 answers to the catalogue, confirmed together)."""
+    (anchors: the rows looked at one by one - adopted claims and token types, every hop, #62 - and the rows drawn by the
+    default seed), questions (of the default list), na (the 対象外 answers to the catalogue, confirmed together)."""
     docs = row_hash.load(design)
     rows, _ = row_hash.anchors(docs)
     tri, reg = review_triage.load(ROOT), review_triage.load_design(design)
-    org = {'claims:' + c['id'] for c in docs['claims']['claims'] if c.get('decision') not in ('却下', '既定どおり')
-           and (c.get('namespace') or c.get('usage') in ('authz', 'identifier'))}
+    org = set(review_record.required_rows(docs))
     drawn = {'claims:' + i for i in review_triage.row_sample(tri, reg, default_seed(design, day))[0]}
     return {'rows': len(rows), 'required': org | drawn, 'questions': len(review_triage.selected(tri, review_triage.on_traits(reg))),
             'na': sorted(a for a, _, _, r in rows if a.startswith('catalog_answers:') and r.get('answer') == '対象外')}

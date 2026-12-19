@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = 'c16b8a591d30';
+  const BUILD_ID = '4fdec3babf12';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -200,10 +200,12 @@
   // ---- 要確認の行 (the re-check of PR #72): the rows a reviewer marks by default. Marking every row (119 in sample A,
   // 157 in B) is more than a review can take; most of them need no judgement. A row is required when it changed since
   // the last review, is one of the rows sampled for the per-row questions (the same draw as tools/review_triage.py),
-  // has a problem (error or warn), is an adopted claim of the organisation's own (a namespace) or used for
-  // authorization or as an identifier (not 既定どおり), or has an open comment of the reviewer (pending or unresolved:
-  // in a review after a submission, the reviewer checks the fix). Another reviewer's comments do not make a row required. The other rows are 「そのほかの行（任意）」.
-  const REQ_WHY = { changed: '前回から変更', sample: '抜き取り', problem: '問題あり', org: '組織独自・認可・識別子', comment: 'コメントあり' };
+  // has a problem (error or warn), is looked at one by one by the procedure (#62, the decision of 2026-12-19: the adopted
+  // rows of claims and token types and every hop; procedure.md 段 3, 行ごとの確認), is an answer of the catalogue drawn
+  // by the sampling of 段 4 (the other answers are not required), or has an open comment of the reviewer (pending or
+  // unresolved: in a review after a submission, the reviewer checks the fix). Another reviewer's comments do not make a
+  // row required. The other rows are 「そのほかの行（任意）」.
+  const REQ_WHY = { changed: '前回から変更', sample: '抜き取り', problem: '問題あり', adopted: '採用の行・ホップ', comment: 'コメントあり' };
   function lastSubmission(m) { return m && m.submissions.length ? m.submissions[m.submissions.length - 1] : null; }
   // changed since the last review: the reviewer's mark, or the last submission, names another content of the row
   function changedSince(m, a) {
@@ -213,9 +215,8 @@
     const sub = lastSubmission(m);
     return !!sub && own(sub.viewed, a.anchor) && sub.viewed[a.anchor] !== a.hash;
   }
-  function isOrgClaim(a) {
-    const r = a.row;
-    return a.kind === 'claims' && isObj(r) && r.decision !== '却下' && r.decision !== '既定どおり' && (hasValue(r.namespace) || r.usage === 'authz' || r.usage === 'identifier');
+  function isOneByOne(a) {
+    return a.kind === 'hops' || ((a.kind === 'claims' || a.kind === 'token_types') && isObj(a.row) && a.row.decision === '採用');
   }
   // Map anchor -> [reasons] of the rows required now
   function required(rows) {
@@ -224,13 +225,14 @@
     const out = new Map();
     const put = (a, why) => { if (!out.has(a)) out.set(a, []); if (!out.get(a).includes(why)) out.get(a).push(why); };
     const sample = new Set(R && R.checklist && R.checklist.short && R.checklist.short.budget && R.checklist.short.budget.row_sample ? rowSample(currentSeed()).rows.map((i) => 'claims:' + i) : []);
+    ((m && m.sampling && m.sampling.catalog) || []).forEach((a) => sample.add(a));   // the answers of the catalogue drawn in 段 4
     const probs = new Set(CE.diagnostics().filter((d) => (d.severity === 'error' || d.severity === 'warn') && d.anchorKind && d.anchorId).map((d) => d.anchorKind + ':' + d.anchorId));
     (rows || rowsNow()).forEach((a) => {
       if (a.hash === null) return;
       if (changedSince(m, a)) put(a.anchor, 'changed');
       if (sample.has(a.anchor)) put(a.anchor, 'sample');
       if (probs.has(a.anchor)) put(a.anchor, 'problem');
-      if (isOrgClaim(a)) put(a.anchor, 'org');
+      if (isOneByOne(a)) put(a.anchor, 'adopted');
       if (m && m.comments.some((c) => c.state !== 'resolved' && (c.anchors || []).includes(a.anchor))) put(a.anchor, 'comment');   // my own open comments
     });
     if (!rows) { st.reqMemo = out; queueMicrotask(() => { st.reqMemo = null; }); }
@@ -1072,7 +1074,7 @@
       startAs(n, kind, model.value.trim(), ind.checked);
     } },
     h('h2', { id: 'rv-start-h' }, 'レビューを開始'),
-    h('p', { class: 'muted', id: 'rv-start-order' }, '順番：1. 確認事項（この設計書に当てはまる問いに答える）→ 2. 要確認の行（変わった行・抜き取りの行・問題のある行・組織独自のクレームなど。1 つずつ見て「確認済み」を付ける）→ 3. 最後に 1 回だけ、総評と判定を付けて「レビューを提出」。そのほかの行は任意です。気づいた点は、どこからでもコメントにためます。'),
+    h('p', { class: 'muted', id: 'rv-start-order' }, '順番：1. 確認事項（この設計書に当てはまる問いに答える）→ 2. 要確認の行（変わった行・抜き取りの行・問題のある行・採用のクレームと種別・ホップなど。1 つずつ見て「確認済み」を付ける）→ 3. 最後に 1 回だけ、総評と判定を付けて「レビューを提出」。そのほかの行は任意です。気づいた点は、どこからでもコメントにためます。'),
     h('label', { class: 'rv-field' }, '名前（自己申告）', name),
     h('p', { class: 'muted small', id: 'rv-name-hint' }, 'ログインは無く、名前は記録に書くだけです。本当の承認は、GitHub の pull request のレビューで行います。'),
     h('fieldset', { class: 'rv-ans' }, h('legend', null, 'レビューするのは'), radio('human', '人'), radio('llm', 'LLM')), mbox,
@@ -1190,7 +1192,7 @@
     const out = [h('h1', { tabindex: '-1' }, 'レビューする行')];
     if (!m) {
       const n = st.file.reviews.length;
-      out.push(h('p', { class: 'lead' }, '要確認の行（変わった行・抜き取りの行・問題のある行・組織独自のクレームなど）を 1 つずつ見て「確認済み」にし、気づいた点をコメントにためて、最後に 1 回だけ提出します。'),
+      out.push(h('p', { class: 'lead' }, '要確認の行（変わった行・抜き取りの行・問題のある行・採用のクレームと種別・ホップなど）を 1 つずつ見て「確認済み」にし、気づいた点をコメントにためて、最後に 1 回だけ提出します。'),
         h('p', null, h('button', { type: 'button', class: 'primary', id: 'rv-begin', onclick: openStart }, 'レビューを開始')),
         n ? h('p', { class: 'muted', 'data-reviewers': String(n) }, `この設計書には、レビュアー ${n} 人の記録があります。` + (hiding() ? '独立レビューなので、始めて提出するまで中身は出しません。' : ''), ' ', h('a', { href: P.route('review', 'record') }, '提出と記録を見る')) : null,
         selfDeclared());
@@ -1522,34 +1524,39 @@
     const seed = h('input', { type: 'text', id: 'rv-seed', value: sm ? sm.seed : '', 'aria-describedby': 'rv-seed-hint' });
     const cnt = h('select', { id: 'rv-seed-count' }, ['2', '3'].map((x) => h('option', { value: x, selected: String(sm ? sm.count : 3) === x ? true : null }, x + ' 件')));
     const cands = rejectedAnchors();
-    const out = [h('p', { class: 'muted', id: 'rv-seed-hint' }, `claims.yaml の却下の行（${cands.length} 行）から、乱数の種で 2〜3 行を選び、理由（rationale）を rationale_rubric.md の RR1〜RR7 で採点します。選び方は sha256(種 + ":" + 行の名前) の順で、種を記録するので、同じ種なら誰がやっても同じ行になります（tools/review_record.py sample）。`),
+    const C = F.COUNTS;
+    const out = [h('p', { class: 'muted', id: 'rv-seed-hint' }, `1 つの乱数の種で、claims.yaml の却下の行（${cands.length} 行）から ${C.rejected} 行（2 行にもできる）と採用の行（${adoptedAnchors().length} 行）から ${C.adopted} 行を選び、理由（rationale）を rationale_rubric.md の RR1〜RR7 で採点します。カタログへの回答（${catalogAnchors().length} 行）からも ${C.catalog} 行を選び、要確認の行にします（1 行ずつ確認する。ほかの回答は任意）。選び方は sha256(種 + ":" + 行の名前) の順で、種を記録するので、同じ種なら誰がやっても同じ行になります（tools/review_record.py sample、procedure.md の段 4）。`),
       h('form', { class: 'filters', onsubmit: (e) => {
         e.preventDefault();
         if (!seed.value.trim()) { const r = new Uint8Array(4); crypto.getRandomValues(r); seed.value = Array.from(r).map((x) => x.toString(16).padStart(2, '0')).join(''); }
-        const picked = draw(seed.value.trim(), Number(cnt.value));
-        const pop = populationHash();
-        const same = sm && sm.seed === seed.value.trim() && sm.count === Number(cnt.value) && (!sm.population || sm.population === pop);
-        const next = { seed: seed.value.trim(), count: Number(cnt.value), picked, population: pop };
+        const s = seed.value.trim();
+        const picked = draw(s, Number(cnt.value));
+        const pop = populationHash(true);
+        const same = sm && sm.seed === s && sm.count === Number(cnt.value) && (sm.adopted !== undefined || sm.catalog !== undefined) && (!sm.population || sm.population === pop);
+        const next = { seed: s, count: Number(cnt.value), picked, adopted_count: C.adopted, adopted: draw(s, C.adopted, adoptedAnchors()),
+          catalog_count: C.catalog, catalog: draw(s, C.catalog, catalogAnchors()), population: pop };
         if (sm && same && sm.scores) next.scores = sm.scores;
         if (sm && !same) {
           // the earlier draw is kept, not replaced silently (tools/review_record.py sample --reseed does the same)
-          const old = { seed: sm.seed, count: sm.count, picked: sm.picked, replaced_at: now(), reason: 'エディターで引き直した' + (sm.population && sm.population !== pop ? '（抜き取りの母集団が変わった）' : '') };
-          if (sm.population) old.population = sm.population;
-          if (sm.scores) old.scores = sm.scores;
+          const old = { seed: sm.seed, count: sm.count, picked: sm.picked, replaced_at: now(), reason: 'エディターで引き直した' + (sm.population && sm.population !== populationHash(sm.adopted !== undefined || sm.catalog !== undefined) ? '（抜き取りの母集団が変わった）' : '') };
+          ['adopted_count', 'adopted', 'catalog_count', 'catalog', 'population', 'scores'].forEach((k) => { if (sm[k] !== undefined) old[k] = sm[k]; });
           next.reason = old.reason;
           next.previous = (sm.previous || []).concat([old]);
-          const kept = {}; Object.keys(sm.scores || {}).forEach((a) => { if (picked.includes(a)) kept[a] = sm.scores[a]; });
+          const kept = {}; Object.keys(sm.scores || {}).forEach((a) => { if (picked.includes(a) || next.adopted.includes(a)) kept[a] = sm.scores[a]; });
           if (Object.keys(kept).length) next.scores = kept;
         } else if (sm && sm.previous) { next.previous = sm.previous; if (sm.reason) next.reason = sm.reason; }
         m.sampling = next;
         changed(true);
-      } }, h('label', null, '乱数の種（空なら作る）', seed), h('label', null, '件数', cnt), h('div', null, h('button', { type: 'submit', id: 'rv-draw' }, '抜き取る')))];
-    if (sm && sm.population && sm.population !== populationHash()) {
-      out.push(h('p', { class: 'note warn', id: 'rv-pop-changed', role: 'status' }, '⚠ 抜き取りの母集団が変わった：記録した後に、却下の行か、その内容が変わりました。記録した抜き取りは、その時のクレーム一覧では正しいものです。引き直すなら「抜き取る」を押します（前の抜き取りは previous に残ります）。'));
+      } }, h('label', null, '乱数の種（空なら作る）', seed), h('label', null, '却下の行の件数', cnt), h('div', null, h('button', { type: 'submit', id: 'rv-draw' }, '抜き取る')))];
+    if (sm && sm.population && sm.population !== populationHash(sm.adopted !== undefined || sm.catalog !== undefined)) {
+      out.push(h('p', { class: 'note warn', id: 'rv-pop-changed', role: 'status' }, '⚠ 抜き取りの母集団が変わった：記録した後に、抜き取る元の行（却下・採用の行、カタログへの回答）か、その内容が変わりました。記録した抜き取りは、その時のクレーム一覧では正しいものです。引き直すなら「抜き取る」を押します（前の抜き取りは previous に残ります）。'));
     }
     if (sm) {
-      out.push(h('p', { id: 'rv-picked', 'data-picked': sm.picked.join(' ') }, `種 ${sm.seed} で選んだ行：`, h('span', { class: 'codes' }, sm.picked.map(rowLink))));
-      sm.picked.forEach((a) => {
+      out.push(h('p', { id: 'rv-picked', 'data-picked': sm.picked.join(' ') }, `種 ${sm.seed} で選んだ却下の行：`, h('span', { class: 'codes' }, sm.picked.map(rowLink))));
+      if (sm.adopted !== undefined) out.push(h('p', { id: 'rv-picked-adopted', 'data-picked': sm.adopted.join(' ') }, '採用の行：', h('span', { class: 'codes' }, sm.adopted.map(rowLink))));
+      else out.push(h('p', { class: 'muted', id: 'rv-picked-adopted' }, 'この抜き取りは #62 より前の記録で、採用の行とカタログへの回答を引いていません。引くなら「抜き取る」を押します（前の抜き取りは previous に残ります）。'));
+      if (sm.catalog !== undefined) out.push(h('p', { id: 'rv-picked-catalog', 'data-picked': sm.catalog.join(' ') }, 'カタログへの回答（要確認の行になる）：', h('span', { class: 'codes' }, sm.catalog.map(rowLink))));
+      sm.picked.concat(sm.adopted || []).forEach((a) => {
         const r = CE.rowOf(a);
         const sc = (sm.scores && sm.scores[a]) || {};
         const sid = a.replace(/[^A-Za-z0-9_-]/g, '_');
@@ -1565,11 +1572,21 @@
     }
     return out;
   }
-  function rejectedAnchors() { return CE.anchors().filter((a) => a.kind === 'claims' && a.row && a.row.decision === '却下').map((a) => a.anchor).sort(); }
-  // sha256 of the population of the draw ('<anchor> <row hash>' per rejected row, sorted): tools/review_record.py population
-  function populationHash() { return CE.sha256(rejectedAnchors().map((a) => a + ' ' + (CE.rowHash(a) || '')).join('\n')); }
-  function draw(seed, count) {
-    return rejectedAnchors().map((a) => [CE.sha256(seed + ':' + a), a]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)).slice(0, count).map((x) => x[1]);
+  function rowsOf(kind, decision) { return CE.anchors().filter((a) => a.kind === kind && a.row && (decision === undefined || a.row.decision === decision)).map((a) => a.anchor).sort(); }
+  function rejectedAnchors() { return rowsOf('claims', '却下'); }
+  function adoptedAnchors() { return rowsOf('claims', '採用'); }
+  function catalogAnchors() { return rowsOf('catalog_answers'); }
+  // the rows looked at one by one (#62, procedure.md 段 3: the adopted rows of claims and token types, every hop;
+  // tools/review_record.py required_rows)
+  function requiredAnchors() { return rowsOf('claims', '採用').concat(rowsOf('token_types', '採用'), rowsOf('hops')).sort(); }
+  // sha256 of the population of the draw ('<anchor> <row hash>' per rejected row, sorted; with full, the adopted rows and
+  // the answers of the catalogue follow): tools/review_record.py population
+  function populationHash(full) {
+    const rows = rejectedAnchors().concat(full ? adoptedAnchors().concat(catalogAnchors()) : []);
+    return CE.sha256(rows.map((a) => a + ' ' + (CE.rowHash(a) || '')).join('\n'));
+  }
+  function draw(seed, count, from) {
+    return (from || rejectedAnchors()).map((a) => [CE.sha256(seed + ':' + a), a]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)).slice(0, count).map((x) => x[1]);
   }
 
   // ---- the 25 answers of claim_request_*.md
@@ -1669,12 +1686,15 @@
   function rowBadges(anchor) { const set = anchorSet(); return visible().filter((rv) => own(rv.viewed, anchor)).map((rv) => markBadge(rv.viewed[anchor], anchor, rv, set)); }
   function date(t) { return String(t || '').slice(0, 10); }
   // what the report needs of the design as it is now (the twin of tools/review_record.py report: hashes, docs)
-  function env() { const hashes = {}; rowsNow().forEach((a) => { if (a.hash) hashes[a.anchor] = a.hash; }); return { hashes, rejected: rejectedAnchors().length }; }
+  function env() {
+    const hashes = {}; rowsNow().forEach((a) => { if (a.hash) hashes[a.anchor] = a.hash; });
+    return { hashes, rejected: rejectedAnchors().length, adopted: adoptedAnchors().length, catalog: catalogAnchors().length, required: requiredAnchors() };
+  }
   function viewReportFull(query) {
     const out = viewReport(query);
     const m = mine();
-    if (m) out.push(h('details', { id: 'rv-report-more' }, h('summary', null, 'レポートに足す記録（専門家に回した項目・戻す事項・却下の理由の抜き取り）'),
-      escalationBlock(m), feedbackBlock(m), h('h2', { id: 'rv-a-sample', tabindex: '-1' }, '却下の理由の抜き取り'), samplingBlock(m)));
+    if (m) out.push(h('details', { id: 'rv-report-more' }, h('summary', null, 'レポートに足す記録（専門家に回した項目・戻す事項・理由とカタログへの回答の抜き取り）'),
+      escalationBlock(m), feedbackBlock(m), h('h2', { id: 'rv-a-sample', tabindex: '-1' }, '理由（却下・採用）とカタログへの回答の抜き取り'), samplingBlock(m)));
     return out;
   }
 

@@ -267,7 +267,10 @@ def _evil_review():
 
 
 def test_report_escapes_every_value():
-    text = rr.report(_evil_review(), B, rr.review_data(), label='<!-- label', version='0.4.0')
+    full = rr.report(_evil_review(), B, rr.review_data(), label='<!-- label', version='0.4.0')
+    # the one HTML comment is the fixed mark of the last line (#62): closed on the same line, after every value
+    assert full.count('<!--') == 1 and full.endswith('\n' + rr.HAND_MARK + '\n')
+    text = full.replace(rr.HAND_MARK, '')
     for bad in ('<!--', '<script', '</details>', '<img', '<b>', '[link](', ' `code`'):
         assert bad not in text, bad
     assert '&lt;!-- hide the rest' in text and '&lt;script&gt;' in text and '\\`code\\`' in text and 'a &amp; b' in text
@@ -587,3 +590,171 @@ def test_traits_are_booleans_by_id():
     assert rr.check(d)[0]
     d['reviews'][0]['traits'] = {'audited': 'yes'}
     assert rr.check(d)[0]
+
+
+# ------------------------------------------------------------------ #62: the procedure and the tools agree
+PROCEDURE = os.path.join(ROOT, 'templates', 'review', 'procedure.md')
+FORMAT_JS = os.path.join(ROOT, 'docs', 'claims', 'review-format.js')
+
+
+def test_the_draws_of_step_4_are_the_same_in_the_procedure_the_tool_and_the_editor():
+    with open(PROCEDURE, encoding='utf-8') as f:
+        step4 = f.read().split('<a id="step-4"></a>', 1)[1].split('<a id="step-5"></a>', 1)[0]
+    assert f'**却下の行 {rr.REJECTED_COUNT} 件**' in step4
+    assert f'**採用の行 {rr.ADOPTED_COUNT} 件**' in step4
+    assert f'**カタログへの回答 {rr.CATALOG_COUNT} 件**' in step4
+    assert 'それぞれ 5 件' not in step4.split('パイロット #9 の 4 回とも')[0]  # the old 「採用・却下からそれぞれ 5 件」 is gone
+    with open(FORMAT_JS, encoding='utf-8') as f:
+        js = f.read()
+    assert f'const COUNTS = {{ rejected: {rr.REJECTED_COUNT}, adopted: {rr.ADOPTED_COUNT}, catalog: {rr.CATALOG_COUNT} }};' in js
+    assert f"const HAND_MARK = '{rr.HAND_MARK}';" in js and f"const REFERENCE_MARK = '{rr.REFERENCE_MARK}';" in js
+    with open(os.path.join(ROOT, 'templates', 'review', 'report_template.md'), encoding='utf-8') as f:
+        form = f.read()
+    assert rr.HAND_MARK in form
+    item = next(x for x in form.split('\n') if x.startswith('| 抜き取りの結果 |'))
+    assert f'却下の行 {rr.REJECTED_COUNT} 件と採用の行 {rr.ADOPTED_COUNT} 件' in item and f'カタログへの回答 {rr.CATALOG_COUNT} 件' in item
+
+
+def test_the_sample_command_prints_the_three_draws(capsys):
+    assert rr.main(['sample', '--seed', 's-62', B]) == 0
+    out = capsys.readouterr().out.split('\n')
+    docs = row_hash.load(B)
+    d = rr.draw_all('s-62', docs)
+    heads = [k for k, x in enumerate(out) if x.startswith('# ')]
+    assert len(heads) == 3
+    assert out[heads[0] + 1:heads[1]] == d['picked'] and len(d['picked']) == rr.REJECTED_COUNT
+    assert out[heads[1] + 1:heads[2]] == d['adopted'] and len(d['adopted']) == rr.ADOPTED_COUNT
+    assert [x for x in out[heads[2] + 1:] if x] == d['catalog'] and len(d['catalog']) == rr.CATALOG_COUNT
+    adopted = {f'claims:{c["id"]}' for c in docs['claims']['claims'] if c.get('decision') == '採用'}
+    assert set(d['adopted']) <= adopted and all(a.startswith('catalog_answers:') for a in d['catalog'])
+    assert d['picked'] == rr.sample('s-62', rr.REJECTED_COUNT, docs)  # the rejected rows are drawn as before
+
+
+def _with_full_draw():
+    d = current_example()
+    rv = d['reviews'][0]
+    docs = row_hash.load(B)
+    sm = dict(rr.draw_all(rv['sampling']['seed'], docs), scores=dict(rv['sampling']['scores']))
+    sm['population'] = rr.population(docs, row_hash.row_hashes(B)['hashes'], True)
+    a0 = sm['adopted'][0]
+    sm['scores'][a0] = {'RR1': '満', 'RR2': '否', 'RR3': '満', 'RR4': '対象外', 'RR5': '満', 'RR6': '満', 'RR7': '満', 'pass': False,
+                        'note': '採用の理由に見直しの条件が無い'}
+    rv['sampling'] = sm
+    return d, a0
+
+
+def test_the_scores_of_adopted_rows_are_recorded_and_reported():
+    d, a0 = _with_full_draw()
+    assert rr.check(d, B)[0] == []
+    assert rr.load_text(rr.dump(d)) == d
+    text = rr.report(d, B, rr.review_data())
+    sec1 = text.split('## 2. ')[0]
+    assert f'採用の行 {len(rr._adopted(row_hash.load(B)))} 行から {rr.ADOPTED_COUNT} 行' in sec1
+    assert '1 件を採点、合格 0・不合格 1（未採点 1）' in sec1 and 'カタログへの回答' in sec1
+    sec6 = text.split('## 6. ')[1].split('## 7. ')[0]
+    assert f'| {rr.md(rr._short(a0))} | rationale（採用） | 満 | 否 |' in sec6 and '| rationale（却下） |' in sec6
+    assert '採用の理由に見直しの条件が無い' in sec6
+    assert review_check.check_report(ROOT, text) == []
+    # a draw of the adopted rows or of the catalogue that the seed does not give is an error, as for the rejected rows
+    for key in ('adopted', 'catalog'):
+        e = copy.deepcopy(d)
+        e['reviews'][0]['sampling'][key] = list(reversed(e['reviews'][0]['sampling'][key]))
+        assert any(f'for {key}' in x for x in rr.check(e, B)[0]), key
+    # a score of a row that was not drawn
+    e = copy.deepcopy(d)
+    e['reviews'][0]['sampling']['scores']['claims:C-not-drawn'] = {'pass': True}
+    assert any('scored but not picked' in x for x in rr.check(e, B)[0])
+
+
+def test_reseed_draws_the_three_groups_and_keeps_the_old_draw(tmp_path):
+    y = tmp_path / 'review.yaml'
+    shutil.copy(EXAMPLE, y)
+    who = example()['reviews'][0]['reviewer']['name']
+    assert rr.main(['sample', B, '--reseed', '--file', str(y), '--reviewer', who, '--reason', '#62 の抜き取りに合わせた']) == 0
+    sm = rr.load(str(y))['reviews'][0]['sampling']
+    want = rr.draw_all(sm['seed'], row_hash.load(B))
+    assert [sm[k] for k in ('picked', 'adopted', 'catalog')] == [want[k] for k in ('picked', 'adopted', 'catalog')]
+    assert sm['previous'][-1]['picked'] == example()['reviews'][0]['sampling']['picked'] and 'adopted' not in sm['previous'][-1]
+    assert not any('sampling' in e for e in rr.check(rr.load(str(y)), B)[0])
+
+
+def test_the_rows_looked_at_one_by_one_are_counted_in_the_report():
+    docs = row_hash.load(B)
+    req = rr.required_rows(docs)
+    assert {a.split(':')[0] for a in req} == {'claims', 'token_types', 'hops'}
+    assert all(r.get('decision') == '採用' for a, k, _, r in row_hash.anchors(docs)[0] if a in req and k != 'hops')
+    assert len([a for a in req if a.startswith('hops:')]) == len(docs['hops']['hops'])
+    d, _ = _with_full_draw()
+    text = rr.report(d, B, rr.review_data())
+    viewed = d['reviews'][0]['viewed']
+    one = [a for a in req if a in viewed and not viewed[a].get('bulk')]
+    cat = d['reviews'][0]['sampling']['catalog']
+    assert rr.coverage_text(len(req), len(one), len(cat), sum(1 for a in cat if a in viewed and not viewed[a].get('bulk'))) in text
+    assert 'カタログへの回答（段 4 の抜き取り）：抜き取りの記録なし' in rr.report(example(), B, rr.review_data())
+
+
+def test_hand_written_sections_below_the_mark_are_kept_and_not_compared(tmp_path, capsys):
+    out = tmp_path / 'review-report.md'
+    assert rr.main(['report', EXAMPLE, '--design', B, '-o', str(out)]) == 0
+    gen = out.read_text(encoding='utf-8')
+    assert gen.endswith(rr.HAND_MARK + '\n')
+    hand = ('\n## 手で書いた節：開いた問いで辿ったこと\n\n| 開いた問い | 辿った範囲（見た欄・考えた場面） | 気づき（指摘 ID。無ければ「なし」） |\n'
+            '| --- | --- | --- |\n| op-1 | 9. と hops | なし |\n')
+    out.write_text(gen + hand, encoding='utf-8', newline='\n')
+    capsys.readouterr()
+    assert rr.main(['report', EXAMPLE, '--design', B, '--check', str(out)]) == 0
+    assert 'not compared' in capsys.readouterr().out
+    assert review_check.check_report(ROOT, out.read_text(encoding='utf-8')) == []
+    # writing the report again keeps the sections written by hand
+    assert rr.main(['report', EXAMPLE, '--design', B, '-o', str(out)]) == 0
+    assert out.read_text(encoding='utf-8') == gen + hand
+    # a hand edit above the mark is still found
+    out.write_text((gen + hand).replace('## 6. 理由の採点（抜き取り）\n', '## 6. 理由の採点（抜き取り）\n\n手で足した行\n'), encoding='utf-8', newline='\n')
+    assert rr.main(['report', EXAMPLE, '--design', B, '--check', str(out)]) == 1
+
+
+def test_design_name_human_check_step0_and_reference_comments():
+    d = current_example()
+    rv = d['reviews'][0]
+    rv['context']['design_name'] = '社内業務システム＋AI エージェントの委任'
+    text = rr.report(d, B, rr.review_data())
+    assert text.startswith('# レビューレポート：社内業務システム＋AI エージェントの委任\n')
+    assert '| 設計書の名前 | 社内業務システム＋AI エージェントの委任 |' in text
+    assert '| 人による検証か | いいえ（LLM によるレビュー。人による検証ではない） |' in text
+    assert '| 段 0 の判定 | 記録なし |' in text
+    assert rr.report(d, B, rr.review_data(), label='ラベル').startswith('# レビューレポート：ラベル\n')  # --label still wins
+    # a comment marked 参考 needs step0 accepted: false, with the reason
+    rv['comments'][1]['reference'] = True
+    assert any('reference' in e for e in rr.check(d, B)[0])
+    rv['context']['step0'] = {'accepted': False}
+    assert any('step0' in e for e in rr.check(d, B)[0])
+    rv['context']['step0'] = {'accepted': False, 'reason': 'Full の判定なのに Lite の欄で書いた'}
+    assert rr.check(d, B)[0] == [] and rr.load_text(rr.dump(d)) == d
+    text = rr.report(d, B, rr.review_data())
+    assert '| 段 0 の判定 | 返すべきだった（Full の判定なのに Lite の欄で書いた）。返さずに続けて読んだ。その後の指摘 1 件は参考' in text
+    sec2 = text.split('## 2. ')[1].split('## 3. ')[0]
+    assert sum(1 for x in sec2.split('\n') if rr.REFERENCE_MARK in x) == 1
+    assert review_check.check_report(ROOT, text) == []
+    rv['reviewer']['kind'] = 'human'
+    assert '| 人による検証か | はい（' in rr.report(d, B, rr.review_data())
+
+
+def test_the_origins_and_their_order_are_those_of_report_template():
+    form = review_check.report_form(ROOT)
+    with open(rr.SCHEMA, encoding='utf-8') as f:
+        enum = json.load(f)['$defs']['comment']['properties']['origin']['enum']
+    assert form['origins'] == enum == ['LLM', 'lint', '観点', 'テンプレート項目', 'カタログ', 'カタログ外の質問', '理由の採点', 'テンプレート外']
+    with open(rr.SCHEMA_V1, encoding='utf-8') as f:
+        v1 = json.load(f)
+    assert set(v1['$defs']['finding']['properties']['origin']['enum']) <= set(enum)  # the records of before keep their words
+
+
+@pytest.mark.parametrize('d,r', PILOT_REVIEWS)
+def test_the_pilot_reports_of_the_form_before_62_still_pass(d, r):
+    with open(_pilot(d, r, 'review-report.md'), encoding='utf-8') as f:
+        assert review_check.check_report(ROOT, f.read()) == []
+
+
+def test_a_report_with_only_some_of_the_items_of_62_fails():
+    text = _report().replace('| 人による検証か | いいえ（LLM によるレビュー。人による検証ではない） |\n', '')
+    assert [e[0] for e in review_check.check_report(ROOT, text)] == ['RP3']
