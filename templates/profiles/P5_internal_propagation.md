@@ -12,7 +12,7 @@
 ## 1. 入口での変換〔Full：記入／Lite：参照〕
 
 項目 ID：`template:profiles/P5_internal_propagation#edge-conversion`
-<!-- req:p03-confusing-differences.R1 req:p03-absorb-idp-differences.R1 req:p03-absorb-idp-differences.R3 req:p04-reject-missing-required.R2 req:p04-reject-missing-required.R3 req:p05-one-request-carries.R5 req:p10-vendor-features.R1 req:p11-translation-layer.R1 req:p11-translation-layer.R2 req:p12-priorities-deferrals.R2 -->
+<!-- req:p03-confusing-differences.R1 req:p03-absorb-idp-differences.R1 req:p03-absorb-idp-differences.R3 req:p04-reject-missing-required.R2 req:p04-reject-missing-required.R3 req:p05-one-request-carries.R5 req:p10-vendor-features.R1 req:p11-translation-layer.R1 req:p11-translation-layer.R2 req:p12-priorities-deferrals.R2 req:p03-confusing-differences.R2 -->
 
 決めること：外部の IdP のトークンを入口で検証して終わらせ、組織の内部トークンに作り替えるか。作り替えるなら、IdP ごとの差（利用者のキー・ロールの位置・宛先の表し方・グループの超過・製品の独自クレーム）を、入口で 1 回だけ吸収する規則。
 

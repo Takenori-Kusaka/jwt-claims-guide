@@ -247,7 +247,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `tenant_binding` | テナントの束縛 | iss・aud・tid・org_id・クレームのどれでテナントを決めるか（L9） | slide:p05-multitenancy、v0-columns.md の 1. #9 | 手で書く |
 | `key_rotation` | 鍵のローテーション | 周期、署名に使う前に公開する時間、古い鍵を外すまでの時間 | slide:p01-key-rotation-jwks | 手で書く |
 | `unknown_kid` | 未知の kid | 取り直しの最短間隔・負のキャッシュ・取り直しに失敗したとき | slide:p01-key-rotation-jwks、gate1.md の 5.（A09） | 手で書く |
-| `jwks_cache_ttl` | JWKS のキャッシュ TTL | 秒 | slide:p01-key-rotation-jwks | 手で書く |
+| `jwks_cache_ttl` | JWKS のキャッシュ TTL | 受け手が JWKS をキャッシュする秒数（更新の周期。知らない kid での取り直しは `unknown_kid`）。採用の JWT の種別に無ければ L17 が error にする（値が十分かは見ない） | slide:p01-key-rotation-jwks | 手で書く |
 | `signing_key_scope` | 署名鍵のスコープ | テナントごと・共有・クライアントごと | slide:p05-multitenancy | 手で書く |
 | `stored_at` | 保存場所 | browser・bff_server・idp・rp_server・service_memory・none | #3 の本文、slide:p06-flow-browser-to-db | 手で書く |
 | `transport` | 運搬経路 | Authorization（Bearer・DPoP）・Cookie・応答の本文など。認可コードと JARM の応答のほかは URL（`redirect_query`）で運べない（スキーマで拒む） | slide:p09-url-browser、slide:p08-copies-outlive-token | 手で書く |
@@ -445,7 +445,8 @@ slide:p11-registry-fields（#3 の本文でいう「スライド 134」。#10 �
 <a id="slide-61-map"></a>
 ## 5. 設計のチェックリスト（スライド 61）と台帳の列
 
-slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）で問うので、対応表の要件はまだ未着手です（`review:perspectives#design-checklist` が要る）。
+<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R9 req:p04-design-checklist.R11 req:p04-design-checklist.R12 -->
+slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）の `review:perspectives#design-checklist` が 12 の観点を問い、答えはこの表の列に残します。任意の列（`prior_art_search`・`consumer_access_path`・`absent_semantics`・`value_normalization`・`provenance`）は、書いたかどうかを機械では確かめません。観点書の該当の問い（`dc-02`・`dc-04`・`dc-07`・`dc-08`）は区分 A で、レビュアーは答えず、規則の案（N1・N6）ができるまでは書き手の自己点検（`.github/PULL_REQUEST_TEMPLATE/design_doc.md`）に置いています。`dc-10` は L31 が見ますが、`provenance` が空の行には出ません。そのため、対応表の要件のうち、答えを任意の列だけに残す「既存」「ツール」「欠落」（null・false・空配列）「比較」「書き手」（申告の値と分けたか）と、規則がまだ無い「名前」（予約名の照合、案 L34）・「型」（ID を文字列にしているか、案 L24）・「形」（連結・文字列化した複数値、案 L36）は未着手です。実装済みは、答えを必須の列と規則が求める「載せるか」「識別子」「サイズ」「必須」の 4 つです（`research/template-design/trace-3.md`、`research/reviews/trace-3-2026-12-19.md`）。
 
 | 観点 | 確認すること（スライド） | 列 |
 | --- | --- | --- |
@@ -563,7 +564,7 @@ SD-JWT VC の Type Metadata のクレームのメタデータ（draft-ietf-oauth
 - **持ち主**：台帳・名前空間・スキーマを持つ中央の 1 チーム（`namespaces[].owner`）。登録を承認する（slide:p11-ownership）
 - **割り当て**：名前空間の下の名前は、この台帳への登録（PR と、共有クレームなら追加前の 25 問）でだけ割り当てる（`namespaces[].assignment`。slide:p11-reserved-names）
 - **変更の管理者**：組織のクレームの `change_controller` は、この持ち主（記入例では「SaaS 基盤チーム」）。登録名のクレームの `change_controller` は仕様の発行元
-- 変更の承認は PR で行い、履歴は Git で持つ（4. の 12）。名前空間の下の名前が台帳に登録されているかを機械で確かめるのは #6 の L1b・L34
+- 変更の承認は PR で行い、履歴は Git で持つ（4. の 12）。名前空間の下の名前が台帳に登録されているかを、規則（claim_lint の L）はまだ確かめません。L1b が見るのは、台帳の行の名前空間が `namespaces` に宣言されているかまでです。発行の設定に台帳に無いクレームがあるかの規則（案 L61）と、予約名との照合（案 L34）は未実装です。Keycloak だけは、`claim_lint drift` の D1 が、設定が出すのに台帳に無いクレームを検出します（`tools/claim_lint/DRIFT.md`）
 
 ## 12. ケーススタディとの照合
 
