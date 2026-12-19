@@ -354,8 +354,11 @@ class EditorUX(unittest.TestCase):
         self.assertEqual(pg.evaluate('() => location.hash'), '#/dashboard')
         # an error and a row changed after its review
         pg.evaluate('() => ClaimsEditor.replaceText("claims.yaml", "  - id: C-iss\\n", "  - id: C-iss\\n    x_bogus: 1\\n")')
-        self.poll(pg, '() => document.querySelector("#dash-todo [data-todo-kind=error]") && document.querySelector("#dash-todo [data-todo-kind=stale]")')
-        self.assertIn('claims:C-iss', pg.inner_text('#dash-todo [data-todo-kind=stale]'))
+        # sample B already has 4 rows changed after its recorded review (#64, CHANGED_AFTER_REVIEW of test_review_record.py),
+        # so the C-iss item is looked for among the stale items, not taken as the first one
+        stale_iss = '#dash-todo [data-todo-kind=stale]:has-text("claims:C-iss")'
+        self.poll(pg, '() => document.querySelector("#dash-todo [data-todo-kind=error]") && [...document.querySelectorAll("#dash-todo [data-todo-kind=stale]")].some(e => e.textContent.includes("claims:C-iss"))')
+        self.assertEqual(pg.locator(stale_iss).count(), 1)
         self.assertTrue(pg.locator('#dash-counts a[data-dash="claims"]').count())
         self.assertTrue(pg.is_visible('#dash-lint'))
         self.assertTrue(pg.is_visible('[data-dash-summary="review"]'))
@@ -363,7 +366,7 @@ class EditorUX(unittest.TestCase):
             pg.set_viewport_size({'width': w, 'height': 900})
             pg.wait_for_timeout(200)
             self.shot(pg, f'{w}_03_dashboard')
-        pg.click('#dash-todo [data-todo-kind=stale] a')
+        pg.click(stale_iss + ' a')
         self.h1(pg, '(C-iss)')
         self.go(pg, '#/dashboard', 'ダッシュボード')
         pg.click('#dash-todo [data-todo-kind=error] a')
@@ -482,7 +485,7 @@ class EditorUX(unittest.TestCase):
             pg.click('#rv-q-why summary')
             reasons = dict(tuple(r) for r in pg.evaluate('''() => Array.from(document.querySelectorAll('[data-table="hidden-reasons"] tbody tr'))
               .map(tr => [tr.cells[0].textContent, Number(tr.cells[1].textContent)])'''))
-            self.assertEqual(reasons[next(k for k in reasons if k.startswith('自動の検査で確かめる'))], 81)
+            self.assertEqual(reasons[next(k for k in reasons if k.startswith('自動の検査で確かめる'))], 82)
             # the traits table: 当たる / 当たらない / 読めない, the same states as review_triage.py
             shown = {el.get_attribute('data-trait'): el.get_attribute('data-trait-value') for el in pg.locator('#rv-traits [data-trait]').all()}
             self.assertEqual(shown, {c: {'on': 'true', 'off': 'false', 'unknown': 'null'}[v] for c, v in states.items() if c != 'always'}, key)

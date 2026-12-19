@@ -645,9 +645,12 @@ answers:
   - AGENT_AT
   note: invoice-mcp が AGENT_AT を subject_token として sts に提示する（I06）
 - event: U11
-  answer: 対象外
-  assumption: 入口は外部のトークンをヘッダーに転記せず、INT_AT に作り直す。クライアントが付けた x-user-* のヘッダーは、大文字小文字・アンダースコア・重複を含めて捨てる（ケーススタディ B4〜B6）
-  breaks_when: 入口の内側に、トークンを検証できずヘッダーだけを読む旧いサービスをつなぐとき。その場合は forwarded_headers に strip_inbound と written_only_by を宣言する
+  answer: 該当
+  token_types:
+  - KC_AT
+  - EXT_AT
+  - INT_AT
+  note: 入口は外部のトークンを検証し、クレームをヘッダーに転記せず INT_AT に作り直す。それでも、クライアントが付けた同名の x-user-* のヘッダーは外から届くので、入口が大文字小文字・アンダースコア・重複を含めて捨てる（ケーススタディ B4〜B6。registry/README.md の 13.1 の (4) の但し書き）。入口の内側に、ヘッダーだけを読む旧いサービスをつなぐなら、forwarded_headers に strip_inbound と written_only_by を宣言する
 - event: U12
   answer: 該当
   token_types:

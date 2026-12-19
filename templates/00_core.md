@@ -199,7 +199,7 @@ flowchart LR
 項目 ID：`template:00_core#issuance-profile`
 <!-- req:p06-grant-types.R1 req:p08-rotation.R2 req:p09-url-browser.R2 -->
 
-決めること：クライアントの種類・クライアント認証・grant・送信者制約・AT の形式・RT の方式・要求の保護・準拠するプロファイル。値と理由は `token_types.yaml` の `issuance_profile` に書き、この節は render が生成します。選択ごとに台帳で必要になるもの（`templates/registry/issuance_effects.yaml`）と、それを満たしている台帳の行も表示されます。**トークン目録（5.）とクレームの表は、この選択の結果として読めるように書きます**（例：送信者制約を DPoP にすると、AT に `cnf.jkt` の行と、目録に DPoP の proof の行が要る）。
+決めること：クライアントの種類・クライアント認証・grant・送信者制約・AT の形式・RT の方式・要求の保護・準拠するプロファイル。値と理由は `token_types.yaml` の `issuance_profile` に書き、この節は render が生成します。選択ごとに台帳で必要になるもの（`templates/registry/issuance_effects.yaml`）と、それを満たしている台帳の行も表示されます。**トークン目録（5.）とクレームの表は、この選択の結果として読めるように書きます**（例：送信者制約を DPoP にすると、AT に `cnf.jkt` の行と、目録に DPoP の proof の行が要る）。どの構成のときにどの値を書くか（取り違えやすい組、入口で作り直す構成の `at_format`、エージェントの最初のトークンの `grants`、IdP ごとに違う `client_auth`）は `templates/registry/README.md` の 7.1 にあります。
 
 | 項目 | 検討の問い | 候補（スキーマの値） | 部品 | 根拠 |
 | --- | --- | --- | --- | --- |
@@ -215,7 +215,7 @@ flowchart LR
 <!-- render:issuance-profile:begin -->
 <!-- render:issuance-profile:end -->
 
-根拠：templates/registry/README.md の 3.3 と 7.、templates/registry/issuance_effects.yaml、tools/claim_lint/RENDER.md の 5.
+根拠：templates/registry/README.md の 3.3 と 7.・7.1、templates/registry/issuance_effects.yaml、tools/claim_lint/RENDER.md の 5.
 
 <a id="token-inventory"></a>
 ## 5. トークン目録〔Lite：生成〕
@@ -413,7 +413,7 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 項目 ID：`template:00_core#freshness`
 <!-- req:p08-stale-claims.R1 req:p08-reissue-triggers.R2 req:p08-four-lifetimes.R1 -->
 
-決めること：クレームを発行時点の写しとみなし、クレームごとに「値が変わってから反映されるまでに許す時間」（台帳の `volatility`）と、載るトークンの寿命（受け入れの上限＝`max_lifetime`＋`max_clock_skew`）を並べます。**寿命のほうが長いクレームには対策を書きます。** 外部の IdP の属性を取り込むなら、取り込み方（初回だけか、毎回か）も値の鮮度として書きます。
+決めること：クレームを発行時点の写しとみなし、クレームごとに「値の元になる事実が変わってから反映されるまでに許す時間」（台帳の `volatility`。定義は下の段落）と、載るトークンの寿命（受け入れの上限＝`max_lifetime`＋`max_clock_skew`）を並べます。**寿命のほうが長いクレームには対策を書きます。** 外部の IdP の属性を取り込むなら、取り込み方（初回だけか、毎回か）も値の鮮度として書きます。
 
 | 対策の候補 | 中身 | 台帳・目録の列 | 根拠 |
 | --- | --- | --- | --- |
@@ -423,13 +423,26 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 | 再発行の契機 | 利用者の状態が変わったら新しいトークンを取り直す | 台帳の `recompute_trigger` | slide:p08-reissue-triggers |
 | 元のデータからの経路 | IdP の手前（人事の台帳など）で変わる値は、IdP のグループ・属性に届くまでの経路（SCIM・人事の連携・人手）と遅れを、反映までの秒数に含める。人手なら上限が無いことを書く（#63 で足した。パイロット #9 の O5） | 台帳の `source_system`・`volatility`・`propagation_delay` | RFC 7644、research/template-design/pilot.md の 4. |
 
+`volatility`（反映までに許す秒数）の定義は 1 つです：**このクレームの値の元になる事実（ロールの剥奪、異動、委任・同意の取り消し、テナントの停止など）が出どころで変わってから、受け手がもとの値で判断しなくなるまでに、要求が許す最大の秒数**。設計の今の遅れ（`propagation_delay`）ではありません。`never` は、元になる事実がトークンの寿命の間に変わりえない値（`exp`・`jti`・不変の `sub`）だけに書きます。`scope`・`authorization_details`・`act` のように、トークンごとに決まっても元の許可を取り消せる値は、秒数を書きます（`templates/registry/README.md` の 3.1）。
+
+**要求に数値が無いとき**は、次の順で決めます。**許す遅れ（順 2）を先に決め、寿命（順 3）はそこから決めます。逆にはしません。** 値ごとに、どの段で決めたかを `lifetime_refs`（寿命）と台帳の `assumption`（許す遅れ）に書き、数値を要求の持ち主に確かめていなければ 12. に書きます。要求に部品の記述が無く前提を置いたとき（DB の有無など）も、`assumption` と 12. に書きます。
+
+組織の寿命の上限：Full は 5.1 に書いた上限です。Lite（5.1 を書かない）と、5.1 をまだ決めていない Full は、`tools/claim_lint/lifetime_caps.yaml` の既定の上限（L23 が使う値。AT と ID トークンは 3600 秒）を使います。
+
+| 順 | 決めること | 書く欄 | 決め方 |
+| --- | --- | --- | --- |
+| 1 | 目標：事実が変わったら、何が止まっていなければならないか | 台帳の `assumption`、12. | 要求の文から、止まるべき操作を 1 文で書く（例の形：「権限を外された利用者が、支払いの API に届かなくなる」）。数値が無いことも書く |
+| 2 | 許す遅れ（`volatility`） | 台帳の `volatility` | 次の 3 つの区分のどれかにする。**A**：目標の操作が、取り消せない・お金が動く・他人のデータに届く、または要求が「重要」と呼んでいる → `0`（トークンに載せた値では 0 にできないので、その操作の受け手が都度問い合わせる。`on_revoke`・`enforced_at` に書き、さらに L5 が数える形で、載る種別の目録の `revocation` に遅れ 0 の手段を書く：db_lookup なら `note` にそのクレームの ID（`C-…`）を書く。トークン全体を止める手段（introspection など）でもよい）。**B**：A でない認可・識別の値 → 組織の AT の寿命の上限（上の段落）と同じ秒数。要求の持ち主がもっと短くと言えば、その秒数。**C**：表示だけの値 → 86400 秒などの長い値でよい（理由を書く）。B の既定の秒数は筆者の提案で、要求の持ち主に確かめる値として 12. に書く |
+| 3 | 寿命（`max_lifetime`） | 目録の `max_lifetime`・`max_clock_skew`・`lifetime_refs` | その種別に載るクレームのうち、区分 A（`0`）を除いた最も短い `volatility` から、受け入れの上限（`max_lifetime`＋`max_clock_skew`）がそれ以下になるように決める。区分 A のクレームは、順 2 の問い合わせで止めるので、寿命の決め手にしない。載るのが区分 A と `never` だけなら、組織の上限を寿命にする。組織の上限も超えない。**設計で寿命を変えられない外部の IdP の AT**は、IdP の既定か設定した値を書き、`lifetime_set_by` に IdP、`lifetime_refs` に IdP の文書を書く。それが `volatility` を超えるなら、入口がその秒数以内に効く手段を持つ（AT の `iat` から許す遅れを過ぎた AT を受けない、入口で出どころを問い合わせる）か、問い合わせ・失効の手段を足す（L5） |
+| 4 | 反映の遅れ（`propagation_delay`） | 台帳の `propagation_delay` | 設計で起きる最悪の秒数を足し算で出す：exp まで待つなら受け入れの上限。**入口が外部の AT から内部トークンを作り直す構成**では、外部の AT が通る間は内部トークンが作られ続けるので、外部の AT の受け入れの上限と内部トークンの受け入れの上限を足す（IdP が複数なら、最も長い IdP で数える）。入口が作り直すたびに出どころを問い合わせるなら、内部トークンの上限だけ。どの場合も、出どころから IdP・問い合わせ先に届くまでの経路（人事の連携・SCIM）の遅れを足す。経路が人手で上限が無いときは、運用で約束した最悪の秒数を書き、約束が無いことを `assumption` と 12. に書く。`volatility` 以下であることを確かめる（超えれば L5） |
+
 記入欄（生成の表で「超える」と出た行だけ）：
 
 | クレーム（台帳の ID） | 反映までに許す秒数 | 載る種別と受け入れの上限（秒） | 対策（書き手が書く） | 対策を書いた台帳・目録の列 |
 | --- | --- | --- | --- | --- |
 |  |  |  |  |  |
 
-根拠：slide:p08-stale-claims、slide:p08-four-lifetimes、slide:p08-reissue-triggers、templates/registry/README.md の 6.、tools/claim_lint/RENDER.md の 1.
+根拠：slide:p08-stale-claims、slide:p08-four-lifetimes、slide:p08-reissue-triggers、slide:p08-choosing-lifetime、NIST IR 8587 §5.3.1.1、RFC 7519 §4.1.4、templates/registry/README.md の 3.1・6.、tools/claim_lint/RENDER.md の 1.、tools/claim_lint/lifetime_caps.yaml、templates/catalog/subject_state_matrix.md、筆者の提案：要求に数値が無いときに、目標 → 許す遅れ → 寿命 → 反映の遅れの順で決め、許す遅れを 3 つの区分で決め、作り直しの構成では外部と内部の上限を足す（追跡 #64）
 
 <a id="definition-lifecycle"></a>
 ### 9.3 クレームの定義の寿命〔Full だけ（廃止予定の行があれば Lite でも書く）〕
@@ -488,11 +501,14 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 - IdP モジュールの既定の回答を引き継げるのは、Lite で、カタログの行に `lite_inherit: true` の印があるイベントだけです（クライアントの設定のスイッチ 1 つで止めていて、指摘が出ていないもの。template:modules/M_idp_keycloak#catalog-defaults）。引き継ぐ行にも、どの設定を、どこで、いつ確かめたかの 1 欄（`setting_checked`）を書きます。指摘が出た行、レルム・クライアントの既定に依存する行、利用イベントは手で書きます
 - 既定の回答を変えるときだけ、理由を書きます
 - カタログの外を問う欄（`outside_enumeration`）に、探した範囲を書きます（R9）
+- **該当か対象外か**は、「このイベントがこの設計で起こりうるか」で決めます。設計が仕組みを使わなくても、外からの入力・製品の既定・利用者の操作で起こりうるなら該当で、対策は `note` に書きます。扱い方を設計で選ぶもの（資格情報の変更の後に委任を続けるか）も、起きるなら該当です。対象外にできる理由の 4 つと、迷いやすい 3 つの型の例は `templates/registry/README.md` の 13.1 です
+- **`subject_states`** には、この設計の対策を入れた**後**の、実際に起きる結果を書きます（カタログの行列は対策の前の姿）。`basis` に、その結果にしている対策を台帳・目録・ホップの ID で書きます。レビュアーは、その対策が台帳にあるかを確かめます（13.2）
+- **`pairwise`** は、主体の 3 つの種類ごとに該当か対象外かを答えます（行為者の数ではない）。ある種類が該当かは、この設計のトークンの主体（`sub`、委任なら `act`）として現れるかで決めます。入口・ポータルは、自分の権限でトークンを得るときだけワークロードに当たります（13.3）
 
 <!-- render:catalog-summary:begin -->
 <!-- render:catalog-summary:end -->
 
-根拠：tools/claim_lint/RULES.md の R2・R9、research/template-design/gate1.md の 10.、templates/CONTRIBUTING.md の 2.
+根拠：tools/claim_lint/RULES.md の R2・R4・R6・R9、research/template-design/gate1.md の 10.、templates/CONTRIBUTING.md の 2.、templates/registry/README.md の 13.、筆者の提案：該当・対象外を「起こりうるか」で決め、subject_states に対策の後の結果を書く（追跡 #64）
 
 <a id="uncertain"></a>
 ## 12. 書き手が自信のない点〔Lite：手で書く〕

@@ -6,7 +6,7 @@
 - 作成方法：本資料は生成AI（Claude）を使って作成しました。人による点検は未実施
 - 作成日：2026-11-25。同日、別の LLM セッションの独立点検と再点検（PR #71 のコメント）を受けて直しました（6.・7.・8.）
 - 正のデータ：[`templates/review/triage.yaml`](../../templates/review/triage.yaml)（振り分け）、[`research/pilot/triage-coverage.yaml`](../pilot/triage-coverage.yaml)（Major 37 件の当て先）、[`triage-audit.md`](triage-audit.md)（規則が問いを決めるかの確かめ）、[`research/pilot/dryrun-56/`](../pilot/dryrun-56/)（試行の記録）
-- 数は `python tools/review_triage.py --counts`・`--load` と `tools/tests/test_review_triage.py` が数え直します
+- この文書の数は #56 の時点のもの。その後の変更（#68 で規則を足した、など）の後の数は `templates/review/README.md` にある。いまの数は `python tools/review_triage.py --counts`・`--load` と `tools/tests/test_review_triage.py` が数え直します
 
 ## 0. 先に結論
 
@@ -39,7 +39,7 @@
 
 | 区分 | 数 | 内訳 |
 | --- | --- | --- |
-| A 機械 | 81 | 既存の規則だけが答えを決める 44、規則が一部を見る 18、規則がまだ無い 19 |
+| A 機械 | 81 | 既存の規則だけが答えを決める 44、規則が一部を見る 18、規則がまだ無い 19（後からの注（2026-12-16）：PR #90（#88）で 5 問を移した後は 39・23。`python tools/review_triage.py --counts`） |
 | B 書き手の自己点検 | 36 | 25 問の回答を見比べる 11 問は 1 行にまとめた |
 | C 人の判断 | 47 | 優先 1：19（既定で出す）、優先 2：10（時間があれば）、優先 3：18（出さない。ほかの問いにまとめた 4 問と、手順の段 0・段 4 に移した 2 問を含む）。優先 1 のうち 4 問は、機械で決まるが規則が無いので人に戻した問い |
 | D 専門家 | 4 | `q-idp-capability-verified`・`q-refresh-reevaluated`・`q-delegation-depth-and-revocation`・`q-pairwise-unguessable` |
@@ -57,7 +57,7 @@
 
 ### 書き手の自己点検
 
-- **51 行**です（観点書の 73 問に当たる）。同じ確かめで答えが決まる問いを 1 行にまとめました。確かめる中身は減らしていません
+- **51 行**です（観点書の 73 問に当たる。後からの注（2026-12-16）：その後の PR で 55 行・78 問、区分 A は 42 問になった。今の数は `templates/review/README.md`）。同じ確かめで答えが決まる問いを 1 行にまとめました。確かめる中身は減らしていません
   - 25 問の回答が問いに答えているか・台帳と合うか：11 問 → 1 行（回答が空欄でないことは lint の L72 が見る）
   - 規則の案が同じ問い：37 問 → 25 行（例：L46 を待つ `cf-07`・`q-unverified-claim-extraction`・`ap-1-2` は 1 行）
 - 外したもの：`q-relies-on-at-expiry`（人の一覧へ）、規則待ちの 4 問（人の一覧へ）。足したもの：`pa-trace`・`pa-20`（A から）、`q-hook-adds-raw-pii`・`q-unwrapped-value-authz`・`q-auth-context-semantics`（規則待ち）
