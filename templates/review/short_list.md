@@ -185,17 +185,16 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `lint:R1` | `dc-11`・`dc-gate`・`pa-22`・`ap-2-9`・`q-internal-delegation-token`・`q-typ-distinguishes` |
 | `lint:R3b` | `q-hook-failure` |
 | `lint:R8` | `dc-11`・`pa-13`・`ap-2-1`・`q-size-limit` |
+| `lint:R13` | `dc-02`・`dc-04`・`dc-07`・`dc-08`・`dc-10` |
+| `lint:R14` | `dc-02`・`dc-07`・`q-single-aud-resource` |
 
-規則がまだ無い問い・規則が一部しか見ない問い（43 問）は、規則ができるまで、書き手の提出前のチェックリストに置いています。規則の案は triage.yaml の `proposed_rules` と、その一覧の issue（#68）にあります。
+規則がまだ無い問い・規則が一部しか見ない問い（40 問）は、規則ができるまで、書き手の提出前のチェックリストに置いています。規則の案は triage.yaml の `proposed_rules` と、その一覧の issue（#68）にあります。
 
 | 問い ID | いまの規則 | 規則の案 |
 | --- | --- | --- |
-| `dc-02` | `lint:L1a` | N1 |
 | `dc-03` | `lint:L1b` | `lint:L34`（未実装） |
-| `dc-04` | 無い | N1 |
 | `dc-06` | 無い | `lint:L36`（未実装） |
-| `dc-07` | `lint:L37`・`lint:L7` | N6 |
-| `dc-08` | 無い | N1 |
+| `dc-07` | `lint:L37`・`lint:L7`・`lint:R13`・`lint:R14` | N6 |
 | `pa-04` | `lint:L1b` | `lint:L34`（未実装） |
 | `pa-07` | 無い | `lint:L36`（未実装） |
 | `pa-08` | 無い | `lint:L24`（未実装）・N5 |
@@ -216,7 +215,7 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `cf-07` | `lint:L46` | N28 |
 | `cf-10` | 無い | `lint:L45`（未実装） |
 | `q-hop-lifetime` | `lint:L16` | N27 |
-| `q-single-aud-resource` | `lint:L56` | N29 |
+| `q-single-aud-resource` | `lint:L56`・`lint:R14` | N29 |
 | `ap-2-6` | 無い | `lint:L41`（未実装） |
 | `q-unverified-claim-extraction` | `lint:L46` | N28 |
 | `q-txn-scope-fixed` | `lint:L11`・`lint:L16` | N25 |
@@ -269,7 +268,7 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 
 | 区分 | 数 | 誰が確かめるか |
 | --- | --- | --- |
-| A 機械 | 82 | claim_lint（[RULES.md](../../tools/claim_lint/RULES.md)）。レビュアーは、設計書の 1. に貼られた結果で error が 0 であることだけを見る（手順の段 0）。うち 16 問は規則がまだ無く、27 問は規則が一部しか見ない。この分は、規則ができるまで書き手の自己点検にも置く（6.） |
+| A 機械 | 82 | claim_lint（[RULES.md](../../tools/claim_lint/RULES.md)）。レビュアーは、設計書の 1. に貼られた結果で error が 0 であることだけを見る（手順の段 0）。うち 14 問は規則がまだ無く、26 問は規則が一部しか見ない。この分は、規則ができるまで書き手の自己点検にも置く（6.） |
 | B 書き手の自己点検 | 36 | 書き手が、提出前のチェックリスト（PR のテンプレート `.github/PULL_REQUEST_TEMPLATE/design_doc.md`）で確かめる。レビュアーは、印の無い行を読み、25 問の回答の行と、No なら Blocker の行から 2 件を抜き取って欄を開く（手順の段 0） |
 | C 人の判断 | 46 | レビュアー。優先 1 の 18 問（既定）、優先 2 の 10 問（時間があれば）、優先 3 の 18 問（出さない）。優先 1 のうち 3 問は、機械で決まるが規則がまだ無いので、規則ができるまでレビュアーが答える |
 | D 専門家 | 4 | レビュアーは答えず、[escalation.md](escalation.md) の基準に当たる行を回す（5.） |

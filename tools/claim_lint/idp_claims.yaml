@@ -9,6 +9,9 @@
 #                   or a list, or (noted per IdP) only present in the sample payload
 #   audience_claim  the claim the IdP's access token carries in place of aud (L27 with token_types[].audience_claim)
 #   header_typ      what the source says about the header typ of the access token (not read by a rule; for the IdP notes)
+#   at_typ_selectable  false: the source says the access token's header typ is fixed (the design cannot choose at+jwt);
+#                   true: at+jwt can be chosen (source or measurement named in header_typ). Absent: not confirmed. R12 (#3)
+#                   reports a JWT access token that is not at+jwt as info only when every IdP issuing it says false
 # Only facts read in the source are here. An IdP without a block has no list: its names cannot use idp_defined.
 idps:
   entra:
@@ -22,6 +25,7 @@ idps:
     # ID tokens: "ID token claims reference" (https://learn.microsoft.com/en-us/entra/identity-platform/id-token-claims-reference),
     # header claim typ "String - always JWT" (read 2026-11-25 in the check of PR #70)
     header_typ: "typ is always JWT (Header claims table of the access token reference; the ID token reference says the same)"
+    at_typ_selectable: false
   okta:
     source:
       title: "Okta Developer, OpenID Connect & OAuth 2.0 API overview, Access token (reserved claims in the payload)"
@@ -52,6 +56,7 @@ idps:
         url: "https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html"
         verified_on: "2026-11-25"
     header_typ: "the access token header contains kid and alg only (Access token header); no typ"
+    at_typ_selectable: false
   keycloak:
     source:
       # not a documentation page: the built-in mappers of a fresh 26.8.0 realm (claim.name realm_access.roles and
@@ -63,6 +68,9 @@ idps:
     claims: [realm_access, resource_access, typ]
     # payload typ: TOKEN_TYPE_BEARER = "Bearer", TOKEN_TYPE_ID = "ID" (TokenUtil.java, read at the 26.8.0 tag)
     header_typ: "JWT for access tokens and ID tokens by default; the payload claim typ tells them apart (Bearer / ID)"
+    # the client attribute access.token.header.type.rfc9068 (fixtures keycloak/scenario-a-t1.observed.yaml); at+jwt measured in
+    # the sample token of scenario A (research/template-design/gate1.md, 2026-11-22)
+    at_typ_selectable: true
   auth0:
     source:
       title: "Auth0 Docs, Access Token Profiles (claims of the Auth0 token profile and the RFC 9068 token profile)"
@@ -73,3 +81,4 @@ idps:
     # organization claims (authorization_details, cnf, act, azp, client_id and scope of the same page are registered names)
     claims: [gty, permissions, org_id, org_name]
     header_typ: "JWT for the Auth0 token profile, at+jwt for the RFC 9068 token profile (the page's header table)"
+    at_typ_selectable: true

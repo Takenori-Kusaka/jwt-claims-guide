@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 台帳 v1 の値の規則 R11〜R14（#3・#2・#16・#17、core-3。決め方・一次資料の節・測った誤検知は `research/template-design/core-3-registry.md`。判断は LLM によるもので、人の判断ではない（#20））。**どれも warn**（マイナーの追加。error にするかは次のメジャーで決める。#73 の前例）
+  - **R11**（鍵の切り替え）：`retire_after_seconds` が種別の受け入れの上限より短い、`publish_before_use_seconds` が受け手の取り直しの間隔より短い、両方 0（IdP の製品が切り替える種別は除く）、`unknown_kid.refetch_min_interval_seconds` が 0（OpenID Connect Core 1.0 §10.1.1）
+  - **R12**（種別の必須の形）：JWT の AT の typ at+jwt と RFC 9068 §2.2 の必須（IdP が typ を選べないとき・逸脱を却下の行に記録したときは info）、Txn-Token の §9.2 の必須、JARM の iss・aud・exp と 600 秒、SET の exp（RFC 8417 §2.2）
+  - **R13**（スライド 61 の答え）：採用した組織の名前空間のクレームに `prior_art_search`・`consumer_access_path`、認可・識別子なら `provenance`・`value_normalization`・`absent_semantics`。authz の roles・groups・entitlements と acr の語彙、acr の水準。マルチテナントの `signing_key_scope`、配列をヘッダーに写す `encoding`、リフレッシュで出し直すクレームの `recompute_trigger`、SSF/CAEP の `correlate_by`
+  - **R14**：上限に近い件数、email_verified を認可・識別子に、名前空間の下の登録名、数値の ID、上限で消えうるクレームの無視、複数の IdP で組織の ID が無い、aud が複数で resource indicators が無い（RFC 8707 §2）
+  - **列を足した**（任意）：`value_vocabulary.levels`（値ごとの水準）、`revocation[].correlate_by`（txn・none）。`issuance_effects.yaml` に E-fapi-no-rotation.2（FAPI 2.0 §5.3.2.1 の 4.：AT は送信者制約つき）。`tools/claim_lint/idp_claims.yaml` に `at_typ_selectable`
+  - **既存の設計書への影響**：記入例 A・B は答えの列を書き足して R11〜R14 の warn は 0（B の EXT_AT の R12 は `accepted_warnings` に理由）。パイロット B は凍結した記録なので R11〜R14 を `rules_not_run` に足した（claims.yaml の sha256 も固定。パイロット C は R11〜R14 が何も出さないので足していない）。測定の 8 つは R13 が 3〜15 件、seeded-d に R11 が 1 件（仕込んだ誤り）増える（`calibration_check.py` の LINT_LATER に記録）
+
 - claim_lint に、#6 の core の要件のための部分を 11 足した（core-6。`research/template-design/core-6-rules.md`。LLM による判断で、人による検証ではない）。**すべて warn**（新しい部分なので warn から入り、次の major 版で error にする。#73 の前例）。既存の部分の重大度は変えていない。宣言の列だけを読み、自由記述の文は読まない
   - L16：宛先ごとの絞り込み（読まないサービスに認可のクレームを届ける）、ホップの `max_lifetime` が運ぶ種別より短い（寿命の隠れ）、利用者のトークンを受けたサービスが upstream を書かずに下流を呼ぶ。L27：内部のトークン（`internal_token`・`txn_token`）に `required_claims` が無い。L5：ログインのときだけ計算する値が RT の寿命の間古いまま。L15：公開クライアントの RT にログアウトの失効が無い。L1a：act・authorization_details の別名。L6・L31：組織の名前空間に氏名・連絡先、本人が編集できる値。L4：組織の発行者でない exchanger。L3：外部の受け手に pairwise でない識別子。L10（diff）：必須の確認を外す
   - 誤検知は、記入例 A・B、パイロット B・C、較正の対照 A〜D で 0 件（測って直した後）。誤りを埋めた設計書では 10 件で、すべて埋めた誤り（A09・A14・A15・B11・B14・D12・D15）に当たる。`tools/calibration_check.py` の `LINT_LATER`・`RENDER_DRIFT` に記録した

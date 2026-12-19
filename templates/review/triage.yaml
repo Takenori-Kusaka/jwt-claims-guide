@@ -69,7 +69,7 @@ author_groups:
 # 実装はしない（#56 の範囲の外）。一覧は issue #68 にある。
 proposed_rules_issue: "#68"
 proposed_rules:
-  N1: {rule: "R1 の必須の列に、組織独自のクレームの prior_art_search、認可・識別子の文字列のクレームの value_normalization、受け手ごとの consumer_access_path を足す", pilot: [B-R1 F07, B-R2 R2-14]}
+  N1: {rule: "（core-3 で R13 として実装。R1 の必須にはせず、組織の名前空間の採用の行に warn で求める）R1 の必須の列に、組織独自のクレームの prior_art_search、認可・識別子の文字列のクレームの value_normalization、受け手ごとの consumer_access_path を足す", pilot: [B-R1 F07, B-R2 R2-14]}
   N2: {rule: "行の upstream_issuer に出る IdP のクレームの名前に、台帳の行（identifier_properties・on_missing）を求める（L7 の逆向きの拡張。ホップの validates.checks に出る名前は L74 が見る）", decision: "作らない（#68）：upstream_issuer の文からは、どの種別の話かを決められない", pilot: [B-R1 F01, B-R2 R2-03]}
   N3: {rule: "種別の required_claims が、その種別を運ぶホップの custom_claims に含まれる（25 問の問 14 と目録の必須の食い違い）", pilot: [B-R1 F03, B-R2 R2-15]}
   N4: {rule: "個人情報の値を、トークンを運ぶだけの持ち主のほかに、使わない相手（consumers に無い）が読めない。読めるなら、渡す理由を行の rationale に書いてある", decision: "作らない（#68）：持ち主はトークンを運ぶだけで、正しい設計にも多く出る", pilot: [C-R1 F10]}
@@ -150,15 +150,15 @@ open_prompts:
 questions:
   # ---- 1. 定義：1.1 設計のチェックリスト
   - {id: dc-01, class: A, lint: [L5], why: "usage と volatility と寿命の比較は、台帳と目録の値の計算で決まる"}
-  - {id: dc-02, class: A, lint: [L1a], proposed: [N1], interim: B, why: "探した記録の列があるかは欄の有無。登録名の側は L1a が見る。独自クレームの prior_art_search の必須は案"}
+  - {id: dc-02, class: A, lint: [L1a, R13, R14], why: "組織の名前空間の行の prior_art_search は R13、名前空間の下の登録名は R14（core-3）。探した記録の列があるかは欄の有無。登録名の側は L1a が見る"}
   - {id: dc-03, class: A, lint: [L1b], proposed: [L34], interim: B, why: "名前空間の宣言と所属は L1b が見る。予約名との照合は未実装の L34"}
-  - {id: dc-04, class: A, lint: [], proposed: [N1], interim: B, why: "受け手ごとの consumer_access_path があるかは欄の有無。実際に参照できるかは実行テスト"}
+  - {id: dc-04, class: A, lint: [R13], why: "consumers の全員を覆う consumer_access_path は R13（core-3）。受け手ごとの consumer_access_path があるかは欄の有無。実際に参照できるかは実行テスト"}
   - {id: dc-05, class: C, priority: 1, unit: row, show_when: [approval], until_rule: [L24, N5], ask: "認可に使うオブジェクトの値の、内側の型と比べ方が決まっているか", hint: "authorization_details などオブジェクト型の行の type・value_normalization と、受け手のスキーマを見る。金額・ID は文字列か", why: "機械で決まるが、規則（L24・N5）がまだ無い。パイロットの Major（C-R2 F10）で、試行でも見つからなかったので、規則ができるまで人に戻す"}
   - {id: dc-06, class: A, lint: [], proposed: [L36], interim: B, why: "shape の値（space_delimited でないか）で決まる"}
-  - {id: dc-07, class: A, lint: [L37, L7], proposed: [N6], interim: B, why: "absent_semantics と on_missing の有無と整合で決まる"}
-  - {id: dc-08, class: A, lint: [], proposed: [N1], interim: B, why: "value_normalization の欄の有無。受け手が完全一致で比べるかは実行テスト"}
+  - {id: dc-07, class: A, lint: [L37, L7, R13, R14], proposed: [N6], interim: B, why: "absent_semantics と on_missing の有無と整合で決まる"}
+  - {id: dc-08, class: A, lint: [R13], why: "認可・識別子の文字列の value_normalization は R13（core-3）。value_normalization の欄の有無。compare の値（exact か case_insensitive か）は規則が見ない（独立点検の記録 core-3-registry-2026-12-19）。受け手が完全一致で比べるかは実行テスト"}
   - {id: dc-09, class: A, lint: [L3], rest: q-value-vocabulary, why: "変わりうる名前・identifier_properties・paired_id の値で決まる。L3 はクレームの名前と性質を見て、値（グループ・ロールの値が名前か）は見ない。値は q-value-vocabulary で人が見る"}
-  - {id: dc-10, class: A, lint: [L31, L4], why: "provenance と書き手の欄の値で決まる。書ける人の範囲が妥当かは ap-1-7 で人が見る"}
+  - {id: dc-10, class: A, lint: [L31, L4, R13], why: "provenance と書き手の欄の値で決まる。書ける人の範囲が妥当かは ap-1-7 で人が見る"}
   - {id: dc-11, class: A, lint: [R8, R1], why: "max_bytes・max_items・overflow_strategy の有無と値で決まる"}
   - {id: dc-12, class: A, lint: [L7, L4], why: "on_missing と required_claims、段階ごとの書き手の数で決まる"}
   - {id: dc-gate, class: A, lint: [R1], why: "必須の列が空の採用の行は R1 が error にする"}
@@ -239,7 +239,7 @@ questions:
   # ---- 3.2 下流ほど絞る
   - {id: q-hop-narrowing, class: A, lint: [L16], rest: q-no-passthrough, why: "上流との比較と narrowing_exception の有無は L16。交換を担うサービスが規則を強制する設定は q-no-passthrough で人が見る"}
   - {id: q-hop-lifetime, class: A, lint: [L16], proposed: [N27], interim: B, why: "上流との寿命の比較は L16。ホップの寿命を運ぶ種別の寿命より短く宣言すると、L16 は上流を超える寿命を見ない（2 組目の測定の D15。案 N27）"}
-  - {id: q-single-aud-resource, class: A, lint: [L56], proposed: [N29], interim: B, when: [exchange, delegation], why: "1 つのトークンを運ぶホップの aud の数は L56（#68）。resource で宛先を要求するか、種別の複数の宛先が 1 つのトークンに入るかは、台帳の列に無い（案 N29）"}
+  - {id: q-single-aud-resource, class: A, lint: [L56, R14], proposed: [N29], interim: B, when: [exchange, delegation], why: "1 つのトークンを運ぶホップの aud の数は L56（#68）。resource で宛先を要求するか、種別の複数の宛先が 1 つのトークンに入るかは、台帳の列に無い（案 N29）"}
   # ---- 3.3 渡し方
   - {id: ap-2-6, class: A, lint: [], proposed: [L41], interim: B, why: "cf-04 と同じ"}
   - {id: q-no-passthrough, class: C, priority: 1, unit: hop, show_when: [exchange, delegation], ask: "交換・作り直しを頼める相手と、割り当てる宛先・範囲が、規則として決まっているか", hint: "hops の exchanger と、交換の規則の節（P4 の delegation-policy）を見る。頼んではいけない相手や、広すぎる範囲が通らないか", why: "交換の規則が要求に合うかの判断。パイロットの Major 2 件（C-R1 F03・C-R2 F05）"}
