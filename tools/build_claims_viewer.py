@@ -14,7 +14,7 @@ Files written (docs/claims/data/):
                    *.schema.json properties), review questions that look at each column (templates/review/),
                    questions, event and token-kind names, slide titles (docs/slide_ids.csv), the list of samples
   trace.js         tier x status counts of the trace table (templates/trace/requirements.yaml, #22)
-  schemas.js       the registry JSON Schemas (templates/registry/*.schema.json) for the in-browser schema check, and
+  schemas.js       the registry JSON Schemas (templates/registry/*.schema.json, catalog_answers since #104) for the in-browser schema check, and
                    templates/review/review.schema.json (review.yaml, #50)
   review.js        the review mode (#50): the 168 questions of templates/review/perspectives.md with stage, roles (the
                    index 7.), 見る欄 / No なら / つながり / 根拠 and their refs; the stages and roles; the headings that
@@ -416,7 +416,7 @@ def skeleton_files():
 
 def schemas():
     out = OrderedDict()
-    for name in ('claims', 'token_types', 'hops'):
+    for name in ('claims', 'token_types', 'hops', 'catalog_answers'):
         with open(os.path.join(ROOT, 'templates', 'registry', name + '.schema.json'), encoding='utf-8') as f:
             out[name] = json.load(f)
     with open(os.path.join(ROOT, 'templates', 'review', 'review.schema.json'), encoding='utf-8') as f:

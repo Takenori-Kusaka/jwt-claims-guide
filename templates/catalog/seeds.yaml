@@ -468,7 +468,10 @@ seed_lists:
     verified_on: 2026-11-22
     review_by: 2027-02-20
     owner: "#2"
-    expected: {count: 7, source: "#2 の本文の「主体の状態」の列挙の数", verified_on: 2026-11-22}
+    expected: {count: 9, source: "#2 の本文の「主体の状態」の列挙の数（7）と、#104 で足した 2 つ（パイロット #9 の B12・C9）", verified_on: 2026-12-19}
+    # #104: items appended by a registry version carry asked_from, and the version lists them here (catalog_check ASKED,
+    # claim_lint R4: a missing state is a warning while the registry's minor version is that of asked_from)
+    _added: {"0.3.0": [logout, delegation-revoked]}
     items:
       - {id: "invited", value: "招待"}
       - {id: "active", value: "有効（初回ログイン・招待の受諾）"}
@@ -477,6 +480,8 @@ seed_lists:
       - {id: "tenant-switch", value: "テナント切替"}
       - {id: "role-change", value: "権限変更"}
       - {id: "credential-change", value: "資格情報変更"}
+      - {id: "logout", value: "ログアウト", asked_from: "0.3.0"}
+      - {id: "delegation-revoked", value: "委任の取り消し", asked_from: "0.3.0"}
   - id: prior-catalogue
     name: "調査ノートの先行の一覧（research/template-design/notes/coverage_lifecycle.md の I01〜I30・U01〜U21）"
     kind: research

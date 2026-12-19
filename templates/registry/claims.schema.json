@@ -979,9 +979,16 @@
      "$comment": "Trace: req:p02-auth-strength-session.R4 req:p08-stale-claims.R4 req:p03-custom-claim-injection.R4"
     },
     "propagation_delay": {
-     "type": "integer",
-     "minimum": 0,
-     "description": "Worst-case seconds until a change reaches the consumers (up to the next recompute_trigger, bounded by the token lifetime when only exp ends it)",
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "const": "unbounded"
+      }
+     ],
+     "description": "Worst-case seconds until a change reaches the consumers (up to the next recompute_trigger, bounded by the token lifetime when only exp ends it). unbounded (#104): the path from the source has no promised upper bound (a manual step, a sync without a deadline); L5 then reports it against any volatility in seconds",
      "$comment": "Trace: req:p08-stale-claims.R4 req:p11-registry-fields.R10"
     },
     "on_revoke": {

@@ -43,7 +43,7 @@ def test_catalogue_passes(base):
     assert errors(res) == [], errors(res)
     s = res['stats']
     assert s['unmapped'] == 0
-    assert s['matrix_cells'] == 49
+    assert s['matrix_cells'] == 63  # 9 states (#104 added 2) x 7 layers
     assert s['issue_events'] >= 33 and s['use_events'] >= 28 and s['token_kinds'] >= 17
 
 

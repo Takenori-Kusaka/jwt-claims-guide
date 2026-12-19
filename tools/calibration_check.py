@@ -29,7 +29,8 @@ Checks (errors), for every set:
       the rules added after the measurement (LINT_LATER)
   C3  render --check passes on the staged design. Set 1 was rendered and measured before the render fix of #82 (BD5: a
       closed vocabulary of an object claim became an enum on "type": "object"); its files stay as measured (C6). For set 1
-      only, the files of RENDER_DRIFT may differ, and only if the current render writes exactly the recorded sha256
+      only, the files of RENDER_DRIFT may differ, and only if the current render writes exactly the recorded sha256. Set 2
+      may record design.md only (its lint section; #104 added matrix rows that R4 asks with a warning)
   C4  every location of the set's seeded_errors.yaml resolves: the file exists in the materialized seeded design, a YAML row
       id exists in that file, a quoted phrase occurs in that file, a heading exists; every error has a core
   C5  each seeded design and its control show the same traits in review_triage.py --design (the controls are twins)
@@ -85,22 +86,34 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # C3 for set 1: the payload schemas that the render fix of #82 (BD5) writes differently. Set 1 keeps the files it was
 # measured with (commitments.sha256); the current render must give exactly these sha256 (CRLF read as LF), nothing else.
 # The same for a rule added after the measurement (#68): the generated section of design.md holds the lint result.
+# #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
+# both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY).
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '74b6a0520af265d43f3fd5e2b8fb0c10f37db386e2916c222c096a4c8e6bc3cc'},  # L56 (LINT_LATER)
+    'seeded-a': {'design.md': '2655a8d1d8d35777a694afe20a15a905c9a4962fe468c99d2f4bd65931915b3e'},  # L56 (LINT_LATER), R4 (#104)
     'seeded-b': {
+        'design.md': '071af5024a1052e4ee8999d6f9b519bc65511c69bdc34b99e06361467a5f8af3',  # R4 (#104)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
+    'control-a': {'design.md': '5fae8cb5f9e11d72ec11ebbac7d87c451b69d59fdd31fc758d5cc0165953bf55'},  # R4 (#104)
     'control-b': {
+        'design.md': '8026c30d0344dbdb28011b1d44d5ab7189b058ece45628d2faaa65923bc0fde8',  # R4 (#104)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
+    'seeded-c': {'design.md': '93a1475297e5e4e9d9c757045b421c8ee1f16ecb688dc8d5f1cc95da2b163c4b'},  # R4 (#104)
+    'seeded-d': {'design.md': 'f2e11ebe8d34a49b7725385b9e36b92d2cebc8024fe83dddc33c39ae409c96da'},  # R4 (#104)
+    'control-c': {'design.md': '7b321ab89c2228836095bce6859852078e608fef992098cbf2a3bfbee1ce5d2e'},  # R4 (#104)
+    'control-d': {'design.md': '86e49d0b00ec227bf44e3e6071e39b073c60d195532f98e94c355427b7b1980f'},  # R4 (#104)
 }
+DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
 # given (it is in commitments.sha256); these rows are added to it, one finding each.
+R4_104 = ['R4 subject-states/delegation-revoked', 'R4 subject-states/logout']  # #104: states added to the matrix (asked_from 0.3.0)
 LINT_LATER = {
-    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'],  # #68
+    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104,  # #68
+    **{d: list(R4_104) for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
 }
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}
@@ -303,7 +316,9 @@ def row_ids(text):
 def render_drift(design, materialized):
     """C3 for a design of set 1 whose render --check fails: render --write the staged copy, and accept only the files of
     RENDER_DRIFT, each with the recorded sha256. Returns the problems (empty when the drift is exactly the recorded one)."""
-    allowed = RENDER_DRIFT.get(design) if SET_OF[design] == 'set1' else None
+    allowed = RENDER_DRIFT.get(design)
+    if allowed and SET_OF[design] != 'set1':
+        allowed = {k: v for k, v in allowed.items() if k in DESIGN_MD_ONLY}
     if not allowed:
         return ['render --check failed']
     rc, o, e = run(['tools/claim_lint', 'render', TARGET, '--write'])

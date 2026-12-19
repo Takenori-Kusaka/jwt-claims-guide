@@ -1,4 +1,5 @@
 # template_version: 0.1.0
+# yaml-language-server: $schema=../../registry/catalog_answers.schema.json
 # 縮小 Lite の案（関門 1）：「該当」は手で書く。「対象外」は、クライアントの設定のスイッチ 1 つで止めたイベントで指摘が出ていないもの
 # （この例では I03・I04・I05・I07）だけ IdP モジュール（#4 の M_idp_keycloak）の既定の回答を引き継ぎ、「その設定を確かめた」の 1 欄を書く。
 # 指摘が出た行・レルムやクライアントの既定に依存する行・利用イベント（I06・I08・I09・U05・U07・U08・U10）は assumption と breaks_when を
@@ -85,6 +86,18 @@ subject_states:
       ID: {result: 影響なし, basis: ID トークンはログインの時だけ使い、保存しない。amr は使わない}
       IdP のセッション: {result: 影響なし, basis: 既定ではほかの端末のセッションも残る（Keycloak の文書。カタログの行列）。I26 の回答と同じ扱い}
       RP・BFF のセッション: {result: 影響なし, basis: BFF は資格情報の変更を知らない。IdP のセッションが残るので、リフレッシュも通る}
+    subject-states/logout:
+      AT: {result: 影響なし, basis: 手元の AT は exp まで受け入れる（最大 330 秒。目録の AT の revocation は exp_only）。BFF がセッションを消すので、ブラウザから AT は使えない}
+      RT: {result: 失効, basis: BFF が RP-Initiated Logout（U06）を送り、SSO セッションと一緒に RT を失効させる（目録の RT の revocation の rp_initiated_logout、遅れ 0 秒）}
+      ID: {result: 影響なし, basis: ID トークンはログインの時と id_token_hint にだけ使い、保存しない（目録の IDT の revocation は exp_only）}
+      IdP のセッション: {result: 失効, basis: RP-Initiated Logout（U06）で Keycloak の SSO セッションを終える（目録の SSO の revocation の rp_initiated_logout）}
+      RP・BFF のセッション: {result: 失効, basis: BFF はログアウトで先に自分のセッションを消す（目録の BFFSESSION の revocation の session_delete、遅れ 0 秒）}
+    subject-states/delegation-revoked:
+      AT: {result: 影響なし, basis: 委任は BFF への付与だけ（交換・エージェントなし。I06 は対象外）。手元の AT は exp まで受け入れる（最大 330 秒。目録の AT の revocation は exp_only）}
+      RT: {result: 失効, basis: 付与を取り消すと BFF の RT は使えなくなる（RFC 7009 §2.1。Keycloak のアカウントの画面での取り消しの挙動は実物では確かめていない）}
+      ID: {result: 影響なし, basis: ID トークンはログインの時だけ使い、保存しない}
+      IdP のセッション: {result: 影響なし, basis: 付与の取り消しはログインのセッションを終えない（カタログの行列と同じ）}
+      RP・BFF のセッション: {result: 失効, basis: 次のリフレッシュの失敗で BFF がセッションを終える（目録の BFFSESSION の revocation の refresh_failure）。それまで最大 330 秒の遅れを許す}
 # ---------------------------------------------------------------- 主体の種類 × 発行イベント × 段階（R6、warn だけ）
 # 主体の種類は slide:p05-three-principals の 3 つ。発行イベントは「該当」の発行（I01・I02・I25・I26）、段階はカタログの stage
 pairwise:

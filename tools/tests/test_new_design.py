@@ -116,7 +116,7 @@ def test_skeleton_has_the_coverage_sections_with_their_key_names(tmp_path):
     assert all(v == {'needed': None, 'reason': ''} for v in doc['questions'].values())
     seeds = yaml.safe_load(open(os.path.join(ROOT, 'templates', 'catalog', 'seeds.yaml'), encoding='utf-8'))
     states = sorted(k for k in catalog_check.seed_items(seeds)[0] if k.startswith(catalog_check.STATES + '/'))
-    assert len(states) == 7 and sorted(doc['subject_states']['states']) == states
+    assert len(states) == 9 and sorted(doc['subject_states']['states']) == states  # #104: logout, delegation-revoked
     for cells in doc['subject_states']['states'].values():
         assert list(cells) == list(catalog_check.LAYERS)
         assert all(c == {'result': None, 'basis': ''} for c in cells.values())

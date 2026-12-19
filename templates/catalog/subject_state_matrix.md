@@ -3,9 +3,9 @@
 
 主体（利用者）の状態が変わったときに、各トークンとセッションに何が起きるかの表です。発行イベントのカタログ（`issue_events.yaml`）だけでは、状態の変化で起きる漏れ（停止したのに RT が使える、テナントを切り替えたのに古い値が残る、など）が見えないため、行列にしました（`research/template-design/notes/coverage_lifecycle.md` の Q3 の 3.）。
 
-- 行：主体の状態（7 つ。`seeds.yaml` の `subject-states`）
+- 行：主体の状態（9 つ。`seeds.yaml` の `subject-states`。ログアウトと委任の取り消しは #104 で足した）
 - 列：トークンの種類（AT・RT・ID・内部トークン・Logout Token）とセッションの層（IdP のセッション、RP・BFF のセッション）。種類の定義は `token_kinds.yaml`
-- 件数：7 状態 × 7 層 ＝ 49 セル。すべてのセルに「発行・再計算・失効・影響なし」のどれかと根拠がある（`tools/catalog_check.py` が確かめる）
+- 件数：9 状態 × 7 層 ＝ 63 セル。すべてのセルに「発行・再計算・失効・影響なし」のどれかと根拠がある（`tools/catalog_check.py` が確かめる）
 
 ## 読み方
 
@@ -121,6 +121,36 @@
 | Logout Token | 影響なし | IdP がセッションを終えたときだけ出る（OpenID Connect Back-Channel Logout 1.0 §2.4） | ほかの端末をログアウトさせたときに送るかは確かめていない（V36） | 記載がない（V34） |
 | IdP のセッション | 影響なし | 変更をした本人のセッションは続く。ほかのセッションを終えるかは製品と設定による | 上の RT と同じ（既定ではほかのセッションも残る。文書） | 記載がない（V34） |
 | RP・BFF のセッション | 影響なし | RP は変更を知らない | — | — |
+
+<a id="logout"></a>
+## ログアウト（種：`subject-states/logout`）
+
+利用者が RP（BFF）か IdP でログアウトした状態です（RP-Initiated Logout は U06、IdP がほかの RP に知らせるのは I09・U07・U18）。主体そのものは有効のままです。#104 で足しました（台帳の版 0.3.0。パイロット #9 の B12。`asked_from` の猶予は `tools/claim_lint/RULES.md` の R4）。
+
+| 層 | 結果 | 根拠 | Keycloak 26.8 | Auth0 |
+| --- | --- | --- | --- | --- |
+| AT | 影響なし | ログアウトは発行済みの AT を失効させない。自己完結型の AT は exp まで受理される（RFC 7009 §3、slide:p08-stale-claims）。RP が失効のエンドポイントに送れば（RFC 7009 §2.1、U15）、問い合わせる受け手だけが止まる（U05） | 文書で確かめていない（#104） | 文書で確かめていない（#104） |
+| RT | 失効（条件つき：offline_access で出した RT を除く） | ログアウトしたセッションに結びつく RT は失効させるべき。offline_access つきの RT は通常は失効させない（OpenID Connect Back-Channel Logout 1.0 §2.7） | 同上 | 同上 |
+| ID | 影響なし | 失効の仕組みがない（OpenID Connect Core 1.0 §2） | — | — |
+| 内部トークン | 影響なし | 入口は外部の AT から作るので、外部の AT が exp まで通る間は作られ続ける（slide:p06-edge-exchange） | — | — |
+| Logout Token | 発行（条件つき：IdP のセッションを終えたとき） | OP はログインしていた RP に Logout Token を送る（OpenID Connect Back-Channel Logout 1.0 §2.5、I09）。RP の中だけのログアウトでは出ない | 同上 | 同上 |
+| IdP のセッション | 失効（条件つき：RP が IdP にログアウトを送ったか、IdP でログアウトしたとき） | RP-Initiated Logout で IdP のセッションを終える（OpenID Connect RP-Initiated Logout 1.0 §2、U06）。RP の中だけのログアウトでは残り、次のログインは認証なしで通る | 同上 | 同上 |
+| RP・BFF のセッション | 失効（ログアウトした RP。ほかの RP は Logout Token などを受けたときだけ） | ログアウトした RP は自分のセッションを終える。ほかの RP は Logout Token を受けて状態を消す（OpenID Connect Back-Channel Logout 1.0 §2.7、U07）か Front-Channel の要求を受けたとき（U18）だけで、受けなければ残る | — | — |
+
+<a id="delegation-revoked"></a>
+## 委任の取り消し（種：`subject-states/delegation-revoked`）
+
+利用者が、クライアント・AI エージェントへの委任（同意・付与）を取り消した状態です（失効のエンドポイント・管理の操作は U15。委任の発行は I06）。主体そのものは有効のままで、ほかのクライアントへの付与も残ります。#104 で足しました（台帳の版 0.3.0。パイロット #9 の C9）。
+
+| 層 | 結果 | 根拠 | Keycloak 26.8 | Auth0 |
+| --- | --- | --- | --- | --- |
+| AT | 影響なし | 発行済みの AT は exp まで受理される（slide:p08-stale-claims）。RT を失効させたとき、AS は同じ付与の AT も無効にするべき（RFC 7009 §2.1。AS が AT の失効に対応するとき）だが、手元で検証する受け手には届かない。交換で得た下流のトークン（RFC 8693）も exp まで残る（交換の後の失効の連鎖は RFC 8693 に定めがない） | 文書で確かめていない（#104） | 文書で確かめていない（#104） |
+| RT | 失効 | 取り消した付与の RT は使えなくなる（RFC 7009 §2.1）。同意の画面での取り消しが RT を失効させるかは製品による | 同上 | 同上 |
+| ID | 影響なし | 失効の仕組みがない（OpenID Connect Core 1.0 §2） | — | — |
+| 内部トークン | 影響なし | 入口が外部の AT から作るので、外部の AT が exp まで通る間は作られ続ける（slide:p06-edge-exchange） | — | — |
+| Logout Token | 影響なし | 委任の取り消しは IdP のセッションを終えないので出ない（OpenID Connect Back-Channel Logout 1.0 §2.4） | — | — |
+| IdP のセッション | 影響なし | 委任の取り消しは利用者のログインのセッションを終えない（標準の定めがない） | — | — |
+| RP・BFF のセッション | 影響なし | クライアント（エージェント）は取り消しを知らない。次のリフレッシュの失敗（RFC 6749 §5.2 の invalid_grant）で知る | — | — |
 
 ## 作成方法と点検状況
 

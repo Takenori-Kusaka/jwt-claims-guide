@@ -31,6 +31,7 @@ SEV = {
     'L68': WARN, 'L69': WARN, 'L70': WARN, 'L71': WARN, 'L72': ERROR,  # #4: the slide-142 gate, required in Lite too; 0 false positives on scenario A (4 claims)
     'L73': WARN,
     'L74': WARN,  # #58: new rule, starts as warn (RULES.md)
+    'L75': WARN,  # #104: new rule, starts as warn (RULES.md)
     'L46': WARN, 'L56': WARN,  # #68: new rules, start as warn (RULES.md)
 }
 LITE_WARN = {'L22'}  # issue #6: L22 is warn in Lite
@@ -394,6 +395,9 @@ def _never_in_schema(x):
     return '"never"' in json.dumps(prop)
 
 
+UNBOUNDED = 'unbounded'  # propagation_delay without a promised upper bound (#104; claims.schema.json)
+
+
 def rule_l5(x):
     strict_zero = _never_in_schema(x)
     for c in x.adopted_claims():
@@ -401,7 +405,11 @@ def rule_l5(x):
         if v == 'never' or not isinstance(v, int) or isinstance(v, bool):
             continue  # never: no freshness to keep during the token's life
         pd = c.get('propagation_delay')
-        if v > 0 and isinstance(pd, int):
+        if pd == UNBOUNDED:  # #104: no promised upper bound on the path from the source exceeds any tolerance in seconds
+            x.count('L5')
+            x.add('L5', c.get('id'), f'propagation_delay が unbounded（反映までの遅れに上限がない）なのに、volatility は {v} 秒。'
+                                     '元のデータからの経路に上限を約束するか、変化を問い合わせで読む（00_core の 9.2）')
+        elif v > 0 and isinstance(pd, int):
             x.count('L5')
             if pd > v:
                 x.add('L5', c.get('id'), f'propagation_delay（{pd} 秒）が volatility（{v} 秒）を超える。反映までの最悪の遅れが、許す時間より長い')
@@ -1547,9 +1555,36 @@ def rule_l74(x):
                                                        '識別子なら identifier_properties を書く')
 
 
+# ------------------------------------------------------------------ L75: client_auth an IdP's documentation does not list (#104)
+def rule_l75(x):
+    """The client authentication method that the design uses with an IdP (issuance_profile.client_auth, or the exception
+    for that IdP) is not among the methods the IdP's documentation lists (idp_client_auth.yaml). `none` (a public client)
+    and IdPs without a block (the organization's own issuer, other products) are not looked at."""
+    from . import coverage
+    table = _load(os.path.join(HERE, 'idp_client_auth.yaml')).get('idps') or {}
+    ca = x.profile_doc.get('client_auth')
+    if not isinstance(ca, dict):
+        return
+    by_idp = {str(e.get('idp') or '').strip().lower(): e.get('value') for e in ca.get('exceptions') or [] if isinstance(e, dict)}
+    for ent in coverage.idp_entries(x.answers)[0]:
+        block = table.get(ent['name'])
+        if not block or ent.get('kind') == 'self_built':
+            continue
+        v = by_idp.get(ent['name'], ca.get('value'))
+        if not isinstance(v, str) or v == 'none':
+            continue
+        x.count('L75')
+        if v not in (block.get('methods') or []):
+            src = '・'.join(s.get('url', '') for s in block.get('sources') or [])
+            x.add('L75', 'issuance_profile.client_auth',
+                  f"IdP {ent['name']} で使うクライアント認証 {v} が、tools/claim_lint/idp_client_auth.yaml の {ent['name']} の一覧"
+                  f"（{'・'.join(block.get('methods') or [])}。{src}）にない。その IdP だけ方式が違うなら exceptions に書く。"
+                  'IdP の文書で使えると確かめたなら、URL と日付を付けて一覧を直す PR を送る')
+
+
 RULES = [rule_l1a, rule_l1b, rule_l2, rule_l3, rule_l4, rule_l5, rule_l6, rule_l7, rule_l8, rule_l9, rule_l15, rule_l16,
          rule_l17, rule_l18, rule_l21, rule_l22, rule_l23, rule_l25, rule_l27, rule_l31, rule_l37, rule_l43, rule_l46, rule_l56, rule_effects,
-         rule_l65, rule_l66, rule_l67, rule_l68_71, rule_l72, rule_l73, rule_l74]
+         rule_l65, rule_l66, rule_l67, rule_l68_71, rule_l72, rule_l73, rule_l74, rule_l75]
 
 
 def run(docs, profile, design_dir, root, catalog_dir, today=None, caps_path=None, as_recorded=()):

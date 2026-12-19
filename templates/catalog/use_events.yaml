@@ -150,7 +150,7 @@ events:
     tokens_used: [id_token, session_idp, session_rp]
     claims_read: [sid]
     lifetime_impact: {issued: [], recomputed: [], revoked: [session_idp, session_rp, refresh_token], note: "SSO セッションと、そのセッションの RT を失効させる。発行済みの AT（JWT）は exp まで残る。IdP が I09 を起こすことがある"}
-    seeds: [oidc-logout/rp-initiated, prior-catalogue/U09]
+    seeds: [oidc-logout/rp-initiated, prior-catalogue/U09, subject-states/logout]
     guide: {status: covered, slides: [p08-logout, p08-revocation-propagation], note: "RP-Initiated Logout の id_token_hint・post_logout_redirect_uri の登録（#10 で追加。2026-11-22 に本文とノートを目で読んだ）"}
     idp:
       keycloak:
@@ -330,7 +330,7 @@ events:
     tokens_used: [refresh_token, access_token]
     claims_read: []
     lifetime_impact: {issued: [], recomputed: [], revoked: [refresh_token, session_idp], note: "RT を失効させる。自己完結型の AT は、失効させても受け手がローカルで検証する限り exp まで通る（RFC 7009 §3。slide:p08-choosing-lifetime）"}
-    seeds: [iana-token-type-hint/access_token, iana-token-type-hint/refresh_token, keycloak-settings/revocation-not-before, prior-catalogue/U08]
+    seeds: [iana-token-type-hint/access_token, iana-token-type-hint/refresh_token, keycloak-settings/revocation-not-before, prior-catalogue/U08, subject-states/delegation-revoked]
     guide: {status: covered, slides: [p08-logout, p08-choosing-lifetime], note: "RFC 7009 のエンドポイントと、管理の操作（Not before、Auth0 の /oauth/revoke）の効き方（#10 で追加。2026-11-22 に本文とノートを目で読んだ）"}
     idp:
       keycloak:

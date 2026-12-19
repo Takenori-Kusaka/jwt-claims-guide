@@ -486,7 +486,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | 節 | 規則 | 中身 |
 | --- | --- | --- |
 | `idp` | R3・R3b | Keycloak 26.8。トークン端点の grant の一覧（`keycloak-grant-types`）とカタログの差集合を R3 が確かめる |
-| `subject_states` | R4 | 7 状態 × 5 層（AT・RT・ID・IdP のセッション・BFF のセッション）の 35 セル。内部トークンと Logout Token は使わない層として理由を書いた |
+| `subject_states` | R4 | 9 状態 × 5 層（AT・RT・ID・IdP のセッション・BFF のセッション）の 45 セル（ログアウトと委任の取り消しは #104 で足した）。内部トークンと Logout Token は使わない層として理由を書いた |
 | `pairwise` | R6 | 主体の種類は利用者だけが該当（ワークロード・システムは対象外）。該当の発行 I01・I02・I25・I26 と段階 ①② の組み合わせ 7 つ |
 | `outside_enumeration` | R9 | 境界の図・ライフサイクル表（Lite で手で書く節）・Keycloak の文書と grant の一覧・先行の一覧を探した。新しい契機はなく、発行の中身が変わる場面を 1 つ found に書いた |
 

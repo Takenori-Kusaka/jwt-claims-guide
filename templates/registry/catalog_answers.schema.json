@@ -1,0 +1,204 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/Takenori-Kusaka/jwt-claims-guide/templates/registry/catalog_answers.schema.json/v0.3.0",
+ "$comment": "template_version: 0.3.0. The answers of a design to the catalogue (#2, #17; schema added by #104): the key names and the types of catalog_answers.yaml. The schema checks the shape only. Whether an answer is there, which values are allowed and how long a reason must be are the rules of claim_lint (R2, R3, R3b, R4, R6, R9, L13, L73, ACCEPT in tools/claim_lint/RULES.md), so that each finding carries its rule ID and its severity (warn for Lite where the rule says so). So a value that tools/new_design.py leaves blank (null or an empty string) passes here and is reported by the rule. The keys of each section are listed in templates/registry/README.md 13.",
+ "title": "Catalog answers v1",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "idp": {
+   "description": "The IdP of the design (R3, R3b, R2): one entry, or a list of entries when the design has several IdPs (#58). A bare name (a string) is the form of designs written before the entry had keys",
+   "anyOf": [
+    {"$ref": "#/$defs/idp"},
+    {"type": ["string", "null"]},
+    {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/idp"}, {"type": "string"}]}}
+   ]
+  },
+  "lite_criteria": {
+   "description": "The five Lite / Full questions of templates/README.md (L73)",
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "answer": {"type": ["boolean", "null"]},
+     "reason": {"type": ["string", "null"]}
+    }
+   }
+  },
+  "questions": {
+   "description": "For each question of templates/registry/questions.yaml, whether the use case needs it (L13). An entry is open (other keys are not reported): frozen calibration records carry keys that a flow mapping split out of a note",
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "needed": {"type": ["boolean", "null"]},
+     "reason": {"type": ["string", "null"]},
+     "note": {"type": ["string", "null"]},
+     "channel": {"type": ["string", "null"]}
+    }
+   }
+  },
+  "subject_states": {
+   "description": "Subject state x token / session layer (R4): the result in this design AFTER its countermeasures, the countermeasure named in basis (templates/registry/README.md 13.2)",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "unused_layers": {
+     "description": "{layer: reason} for the layers that the design does not use",
+     "type": "object",
+     "additionalProperties": {"type": ["string", "null"]}
+    },
+    "states": {
+     "description": "{state of templates/catalog/seeds.yaml subject-states: {layer: {result, basis}}}",
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "result": {"type": ["string", "null"]},
+        "basis": {"type": ["string", "null"]}
+       }
+      }
+     }
+    }
+   }
+  },
+  "pairwise": {
+   "description": "Subject kind x issuance event x stage (R6)",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "subject_kinds": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "answer": {"type": ["string", "null"]},
+       "reason": {"type": ["string", "null"]},
+       "note": {"type": ["string", "null"]}
+      }
+     }
+    },
+    "combinations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "subject": {"type": ["string", "null"]},
+       "event": {"type": ["string", "null"]},
+       "stage": {"type": ["string", "null"]},
+       "note": {"type": ["string", "null"]}
+      }
+     }
+    }
+   }
+  },
+  "outside_enumeration": {
+   "description": "What was searched outside the catalogue, and what was found (R9)",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "answer": {"type": ["string", "null"]},
+    "respondent": {"type": ["string", "null"]},
+    "date": {"type": ["string", "null"]},
+    "searched": {"type": "array", "items": {"type": "string"}},
+    "found": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "name": {"type": ["string", "null"]},
+       "handled_as": {"type": ["string", "null"]}
+      }
+     }
+    }
+   }
+  },
+  "accepted_warnings": {
+   "description": "Warnings kept on purpose, with the reason (ACCEPT, #59)",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "rule": {"type": ["string", "null"]},
+     "target": {"type": ["string", "null"]},
+     "reason": {"type": ["string", "null"]}
+    }
+   }
+  },
+  "answers": {
+   "description": "One answer per event of the catalogue (R2): 該当 or 対象外",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["event"],
+    "properties": {
+     "event": {"type": "string"},
+     "answer": {"type": ["string", "null"]},
+     "token_types": {"type": "array", "items": {"type": "string"}},
+     "note": {"type": ["string", "null"]},
+     "assumption": {"type": ["string", "null"]},
+     "breaks_when": {"type": ["string", "null"]},
+     "hook_checked": {
+      "description": "How the author confirmed the hook runs (R3b): a sentence, or {IdP name: sentence} for a design with several IdPs",
+      "anyOf": [{"type": ["string", "null"]}, {"type": "object", "additionalProperties": {"type": "string"}}]
+     },
+     "inherit": {"description": "Lite only: idp-default (R2)", "type": ["string", "null"]},
+     "setting_checked": {"description": "With inherit: which setting, where, when (R2)", "type": ["string", "null"]}
+    }
+   }
+  }
+ },
+ "$defs": {
+  "idp": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": ["string", "null"]},
+    "version": {"type": ["string", "null"]},
+    "note": {"type": ["string", "null"]},
+    "kind": {"description": "self_built for the organization's own issuer (#58)", "type": ["string", "null"]},
+    "token_types": {"description": "The token types of the inventory that this IdP issues (#58)", "type": "array", "items": {"type": "string"}},
+    "enumerable": {"type": ["boolean", "null"]},
+    "enumerable_source": {"type": ["string", "null"]},
+    "trigger_list": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "trigger": {"type": ["string", "null"]},
+       "events": {"type": "array", "items": {"type": "string"}},
+       "out_of_scope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "assumption": {"type": ["string", "null"]},
+         "breaks_when": {"type": ["string", "null"]}
+        }
+       }
+      }
+     }
+    },
+    "trigger_list_source": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "url": {"type": ["string", "null"]},
+      "document": {"type": ["string", "null"]},
+      "verified_on": {"type": ["string", "null"]},
+      "planned": {"type": ["boolean", "null"]}
+     }
+    }
+   }
+  }
+ }
+}

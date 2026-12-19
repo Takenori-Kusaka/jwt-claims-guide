@@ -1,4 +1,5 @@
 # template_version: 0.3.0
+# yaml-language-server: $schema=../../registry/catalog_answers.schema.json
 # 記入例（シナリオ B＋C：社内業務システムと AI エージェントの委任。Keycloak 26.8 のレルム corp と、Entra ID・Okta・Cognito・Auth0 の
 # 形を再現した模擬）。推奨ではない。この前提での一例。Full なので、「対象外」はすべて assumption と breaks_when を手で書いた（inherit は使わない）。
 # カタログ（templates/catalog/issue_events.yaml・use_events.yaml）の全イベントへの回答。件数と割合は design.md の 11.（render の catalog-summary）。
@@ -214,6 +215,50 @@ subject_states:
       RP・BFF のセッション:
         result: 影響なし
         basis: portal は資格情報の変更を知らない。IdP のセッションが残るので、リフレッシュも通る
+    subject-states/logout:
+      AT:
+        result: 影響なし
+        basis: 手元の KC_AT は exp まで受け入れる（最大 330 秒。目録の KC_AT の revocation は exp_only）。portal がセッションを消すので、ブラウザからは使えない
+      RT:
+        result: 失効
+        basis: RP-Initiated Logout（U06）で SSO セッションと一緒に失効する（目録の RT の revocation の rp_initiated_logout、遅れ 0 秒）
+      ID:
+        result: 影響なし
+        basis: IDT はログインの時と id_token_hint にだけ使い、保存しない（目録の IDT の revocation は exp_only）
+      内部トークン:
+        result: 影響なし
+        basis: INT_AT は 300 秒で、手元の分は exp まで残る。ledger と管理の操作は、入口が C-sid の Keycloak のセッションを引いて止める（目録の INT_AT_LEDGER の revocation の db_lookup、遅れ 0 秒）
+      Logout Token:
+        result: 発行
+        basis: Keycloak は SSO セッションを終えると、portal に LOGOUT を送る（I09。目録の LOGOUT）。portal が送ったログアウトでも、ほかの端末の portal に届く
+      IdP のセッション:
+        result: 失効
+        basis: RP-Initiated Logout（U06）で SSO セッションを終える（目録の SSO の revocation の rp_initiated_logout）
+      RP・BFF のセッション:
+        result: 失効
+        basis: ログアウトした portal は自分のセッションを消す（session_delete）。ほかの端末の portal は LOGOUT を受けて sid の一致するセッションを消す（目録の BFFSESSION の revocation の back_channel_logout、遅れ 0 秒）
+    subject-states/delegation-revoked:
+      AT:
+        result: 失効
+        basis: invoice-mcp は AGENT_AT を受けるたびに、invoices は支払いの前に TASK_AT の C-approval-id の記録を承認の DB で引き、取り消した委任を拒む（目録の AGENT_AT・TASK_AT の revocation の db_lookup、遅れ 0 秒）。次の交換でも sts が委任の記録を引いて拒む
+      RT:
+        result: 影響なし
+        basis: エージェントには RT を出さない（AGENT_AT と TASK_AT は交換で得る）。portal の RT は社員のログインの付与で、委任の取り消しとは別
+      ID:
+        result: 影響なし
+        basis: IDT はログインの時だけ使い、保存しない。委任とは結びつかない
+      内部トークン:
+        result: 影響なし
+        basis: INT_AT は入口が社員の KC_AT から作るもので、エージェントへの委任とは結びつかない（委任のトークンは AGENT_AT・TASK_AT。上の AT の行）
+      Logout Token:
+        result: 影響なし
+        basis: 委任の取り消しは SSO セッションを終えないので、LOGOUT は出ない
+      IdP のセッション:
+        result: 影響なし
+        basis: 委任の取り消しは社員のログインのセッションを終えない（カタログの行列と同じ）
+      RP・BFF のセッション:
+        result: 影響なし
+        basis: portal のセッションは社員のもので、委任とは別。エージェントの実行基盤はセッションを持たない
 pairwise:
   subject_kinds:
     利用者:

@@ -7,7 +7,8 @@ Input directory (e.g. templates/examples/scenario-a):
   claims.yaml            claim registry (templates/registry/claims.schema.json)
   token_types.yaml       token inventory, issuance profile and R8 inputs (templates/registry/token_types.schema.json)
   hops.yaml              per-hop declarations (templates/registry/hops.schema.json); optional, reported as info when absent
-  catalog_answers.yaml   an answer for every event of the catalogue (templates/catalog/*.yaml)
+  catalog_answers.yaml   an answer for every event of the catalogue (templates/catalog/*.yaml); key names and types in
+                         templates/registry/catalog_answers.schema.json (#104)
 The question IDs of claims.yaml (answers, does_not_answer) are those of templates/registry/questions.yaml.
 """
 import hashlib
@@ -250,13 +251,15 @@ def rules_as_recorded(frozen):
     return []
 
 
-def frozen_findings(frozen, not_asked, left_out=(), as_recorded=()):
+def frozen_findings(frozen, not_asked, left_out=(), as_recorded=(), states_not_asked=()):
     if frozen and not frozen.get('matches'):
         return [Finding('FROZEN', WARN, 'catalog_answers', 'tools/claim_lint/frozen_designs.yaml に載る記録だが、'
                         'catalog_answers.yaml の sha256 が記録と合わない。凍結した記録として扱わず、カタログの全イベントを問う')]
     parts = []
     if not_asked:
         parts.append(f"台帳の版 {frozen.get('version')} より後に足したイベント {'・'.join(e['id'] for e in not_asked)} を問わない")
+    if states_not_asked:  # #104: the rows of the subject-state matrix added after the record's version (R4)
+        parts.append(f"台帳の版 {frozen.get('version')} より後に足した主体の状態 {'・'.join(states_not_asked)} を問わない")
     if left_out:
         parts.append('後に足した規則の指摘を出さない（' + '・'.join(f"{f['rule']} {f['target']}" for f in left_out) + '）')
     if as_recorded:
@@ -644,6 +647,9 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     findings += schema_check(docs['token_types'], os.path.join(reg, 'token_types.schema.json'), 'token_types')
     if docs['hops']:
         findings += schema_check(docs['hops'], os.path.join(reg, 'hops.schema.json'), 'hops')
+    if os.path.isfile(paths['catalog_answers']):
+        # #104: the key names and types of the coverage sections (the rules below still own values and reasons)
+        findings += schema_check(docs['catalog_answers'], os.path.join(reg, 'catalog_answers.schema.json'), 'catalog_answers')
     claims = docs['claims'].get('claims') or []
     tts = docs['token_types'].get('token_types') or []
     catalog = []
@@ -657,7 +663,8 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     findings += rule_r2(docs['catalog_answers'], catalog, profile, {t.get('id') for t in tts})
     findings += coverage.rule_r3(docs['catalog_answers'], catalog_dir, tts)
     findings += coverage.rule_r3b(claims, docs['catalog_answers'], catalog, catalog_dir, tts)
-    findings += coverage.rule_r4(docs['catalog_answers'], tts, catalog_dir, profile)
+    states_not_asked = []
+    findings += coverage.rule_r4(docs['catalog_answers'], tts, catalog_dir, profile, frozen, not_asked=states_not_asked)
     findings += coverage.rule_r6(docs['catalog_answers'], catalog)
     findings += coverage.rule_r9(docs['catalog_answers'], today)
     r8_findings, reports = rule_r8(claims, tts, load_limits(limits_path))
@@ -667,7 +674,7 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     sem_findings, checked = semantic.run(docs, profile, design_dir, root, catalog_dir, today, caps_path, as_recorded)  # #6
     sem_findings, left_out = without_later_rules(sem_findings, frozen)
     findings += sem_findings
-    findings[at:at] = frozen_findings(frozen, not_asked, left_out, as_recorded)
+    findings[at:at] = frozen_findings(frozen, not_asked, left_out, as_recorded, states_not_asked)
     pur_findings, pur_checked = purpose.run(docs, root)  # #18: declaration consistency only
     findings += pur_findings
     checked.update(pur_checked)
