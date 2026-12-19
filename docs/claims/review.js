@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = 'f72e1b0c244a';
+  const BUILD_ID = '16fe1777d491';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -43,7 +43,7 @@
           if ((window.CLAIMS_BUILD || {})['data/review.js'] !== BUILD_ID) { CE.buildBanner(['data/review.js']); loading = null; reject(new Error('stale')); return; }
           R = (window.CLAIMS_VIEWER_DATA || {}).review || null;
           // the screen shown before the data came gets its rule names and column questions (#53)
-          if (R) { index(); resolve(R); if (CE.state().open) { H.keepScroll(); P.render(); } } else reject(new Error('no data in data/review.js'));
+          if (R) { index(); resolve(R); if (CE.state().open) { H.keepScroll(); P.render(); if (CE.problems.refresh) CE.problems.refresh(); } } else reject(new Error('no data in data/review.js'));
         };
         s.onerror = () => { loading = null; reject(new Error('data/review.js を読めません')); };
         document.head.append(s);
@@ -163,7 +163,10 @@
   // rows screen (kept while the reviewer works, so that a row does not vanish when it is marked); openRow: the row that
   // is unfolded; form: the comment being written ({anchor, column, question, general, edit})
   const st = { file: emptyFile(''), savedText: '', me: null, designRel: '', open: false, timer: null, focus: null, version: null,
-    bar: false, filter: null, kind: '', shown: null, openRow: null, form: null, allQ: false, moreQ: false, rowSeed: null, justSubmitted: false, migrated: false };
+    bar: false, filter: null, kind: '', shown: null, openRow: null, form: null, allQ: false, moreQ: false, rowSeed: null, justSubmitted: false, migrated: false,
+    // the rows opened in this session, and those marked without being opened (#109: a mark made without opening the row
+    // was taken without a word). Not in the record: the screen only says so next to the row
+    opened: new Set(), unopened: new Set() };
   function emptyFile(design) { return { format: FORMAT, design, independent: false, reviews: [] }; }
   function now() { return (RV.clock ? RV.clock() : new Date()).toISOString().slice(0, 19) + 'Z'; }
   function mine() { return st.me ? st.file.reviews.find((r) => r.reviewer.name === st.me) || null : null; }
@@ -260,7 +263,13 @@
   // by the sampling of 段 4 (the other answers are not required), or has an open comment of the reviewer (pending or
   // unresolved: in a review after a submission, the reviewer checks the fix). Another reviewer's comments do not make a
   // row required. The other rows are 「そのほかの行（任意）」.
-  const REQ_WHY = { changed: '前回から変更', sample: '抜き取り', problem: '問題あり', adopted: '採用の行・ホップ', comment: 'コメントあり' };
+  const REQ_WHY = { changed: '前回から変更', sample: '抜き取り', problem: '問題あり', adopted: '1 行ずつ見る行', comment: 'コメントあり' };
+  // the reason 「adopted」 in the words of the row (#109: 「採用の行・ホップ」 was on every such row, a route or not, and
+  // 「ホップ」 is 「経路」 on the screens)
+  function reqWords(x, kind) { return x === 'adopted' ? (kind === 'hops' ? 'すべての経路' : '採用の行') : REQ_WHY[x]; }
+  const REQ_TITLE = { changed: '前回の確認・提出の後に、行の内容が変わった', sample: '確認事項の「行ごと」の問いに答える行として抜き取った（抜き取りの種で決まる）',
+    problem: '画面の下の「問題」に、エラーか警告がある', adopted: 'レビューの手順で、採用のクレーム・採用のトークン種別と、すべての経路は 1 行ずつ確認する',
+    comment: '自分のコメント（未提出・未解決）が付いている' };
   function lastSubmission(m) { return m && m.submissions.length ? m.submissions[m.submissions.length - 1] : null; }
   // changed since the last review: the reviewer's mark, or the last submission, names another content of the row
   function changedSince(m, a) {
@@ -297,6 +306,7 @@
   const BULK = [
     { id: 'catalog-na', label: 'カタログへの回答で「対象外」の行', has: (a) => a.kind === 'catalog_answers' && isObj(a.row) && a.row.answer === '対象外' },
     { id: 'claims-default', label: 'クレームで「既定どおり」の行（登録済みの名前をそのまま使う）', has: (a) => a.kind === 'claims' && isObj(a.row) && a.row.decision === '既定どおり' },
+    { id: 'issuance-profile', label: '発行方式の項目（クライアントの種類・トークンを得る方式など。設計書に 1 つずつ。導かれる要件は「発行方式と、導かれる要件」の画面と規則の検査で見る）', has: (a) => a.kind === 'issuance_profile' },
   ];
   function progress() {
     const m = mine();
@@ -369,6 +379,7 @@
     const cb = h('input', { type: 'checkbox', id: cid, 'data-viewed': anchor, checked: s === 'current' ? true : null, disabled: m && hash ? null : true,
       onchange: (e) => {
         st.focus = cid;
+        if (e.target.checked && !detail && !st.opened.has(anchor)) st.unopened.add(anchor); else st.unopened.delete(anchor);
         if (e.target.checked && st.openRow === anchor) st.openRow = null;  // a row marked as viewed folds
         if (e.target.checked && st.form && st.form.anchor === anchor) st.form = null;
         setViewed(anchor, e.target.checked);
@@ -377,6 +388,8 @@
     return h('span', { class: 'rv-viewed', 'data-row-state': s === 'current' ? 'viewed' : s || 'open', 'data-bulk-only': bulkReq ? '1' : null },
       h('label', { class: 'chk', for: cid, title: '「確認済み」は、この内容を見たという自分の印です（承認ではありません）。行の内容が変わると外れます。' }, cb, ' 確認済み'),
       bulkReq ? [' ', h('span', { class: 'muted small', 'data-bulk-required': anchor }, 'まとめて確認済み。要確認になったので 1 行ずつ確認してください')] : null,
+      !detail && s === 'current' && st.unopened.has(anchor) ? [' ', h('span', { class: 'note warn small', role: 'status', 'data-unopened': anchor },
+        '行を開かずに「確認済み」にしました。中身を見ていなければ、行の名前を押して開いて確かめてください（印は外せます）。')] : null,
       s === 'changed' ? [' ', h('span', { 'data-changed': anchor }, badge(CHANGED))] : null,
       s === 'missing' ? [' ', badge(MISSING)] : null,
       !hash && detail ? h('span', { class: 'muted small' }, ' この行は内容を照合できないので、印を付けられません（ID が 2 行以上にある、など）。') : null);
@@ -446,7 +459,9 @@
       out.push(h('p', { class: 'buttons' },
         h('button', { type: 'button', id: 'rv-addc-' + sid(anchor), 'data-add-comment': anchor, disabled: m ? null : true, onclick: () => openForm({ anchor }) }, 'コメントを追加'),
         detail ? null : (KIND_VIEW[kindOf(anchor)] ? h('a', { href: rowHref(anchor) }, '詳細の画面') : null), H.revealLink(kindOf(anchor), idOf(anchor)),
-        detail ? null : h('button', { type: 'button', class: 'link', 'data-next-from': anchor, onclick: () => nextUnviewed(anchor) }, '次の未確認へ →')));
+        detail ? null : h('button', { type: 'button', class: 'link', 'data-confirm-next': anchor, disabled: m && rowHash(anchor) ? null : true, title: 'キーボードでは、この行の中で Y キー',
+          onclick: () => confirmNext(anchor) }, '確認済みにして次の要確認へ'),
+        detail ? null : h('button', { type: 'button', class: 'link', 'data-next-from': anchor, onclick: () => nextUnviewed(anchor) }, '次の要確認へ →')));
     }
     const rel = relatedQuestions(anchor);
     if (rel) out.push(rel);
@@ -540,7 +555,9 @@
   // the words of the screens (#67) in texts that come from the templates (the templates keep their own words)
   const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点書', '確認事項の一覧'], ['観点', '確認事項'],
     ['縮小 Lite', 'Lite'], ['lint の', '自動の検査の'], ['lint', '自動の検査'], ['適合のプロファイル', '準拠するプロファイル'], ['（正は L62）', '（正しい判定は規則 L62）']];
-  function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
+  // PDP is not in the basics of JWT and OAuth (#109): the screens say what it is (once per mention; a text already
+  // said so is left as it is)
+  function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t.replace(/(^|[^（A-Za-z])PDP(?![）A-Za-z])/g, '$1認可の判断をする部品（PDP）'); }
   // The traits of the open design that the conditions of templates/review/triage.yaml name (#56): {condition: 'on' |
   // 'off' | 'unknown'}. The same reading as read_traits() of tools/review_triage.py (tools/tests/test_claims_editor_ux.py
   // compares the two): on when the registry shows it OR the author declared it (catalog_answers); unknown (shown, with
@@ -611,9 +628,11 @@
     const prio = x.priority !== undefined && x.priority !== null;
     if (prio && Array.isArray(short.priorities) && !short.priorities.includes(x.priority)) {
       if ((short.optional_priorities || []).includes(x.priority) && (hit.length || unknown.length)) {
-        return { show: false, more: true, why: `時間があれば（優先 ${x.priority}。この設計書に当てはまるが、先に優先 ${short.priorities.join('・')} の問いに答える）` };
+        return { show: false, more: true, prio: x.priority, why: `時間があれば（この設計書に当てはまるが、先に優先 ${short.priorities.join('・')} の問いに答える）` };
       }
-      return { show: false, why: `優先 ${x.priority}（当てはまる設計が限られる、またはほかの問いに答える中で見える）` };
+      // (#109) an optional priority whose condition does not hold, and a priority that is never shown, each with its own reason
+      if ((short.optional_priorities || []).includes(x.priority)) return { show: false, prio: x.priority, why: 'この設計書に当てはまらない（' + when.map(label).join('・') + ' に当たらない）' };
+      return { show: false, prio: x.priority, why: '既定では出さない優先度（当てはまる設計が限られる、またはほかの問いに答える中で見える）' };
     }
     if (hit.length) return { show: true, why: hit.includes('always') ? 'どの設計書でも確かめる' : hit.map(label).join('・') + '（設計書から読んだ性質）' };
     if (unknown.length) return { show: true, why: unknown.map(label).join('・') + ' かどうかを、まだ読めない（分からない）ため' };
@@ -702,7 +721,8 @@
     draw();
     return h('div', { class: 'rv-sample small', id: 'rv-row-sample-box' },
       h('p', { class: 'muted', id: 'rv-row-seed-hint' }, `クレームの行を読みながら答える問いは、全部の行でなく、認可・識別子に使う行から ${b.row_sample} 行を抜き取って答えます。抜き取りは種で決まり、同じ種なら誰がやっても同じ行です。種はレビュアーが決めて（書き手が先に行を知れないように）、コメントか総評に書きます。`),
-      h('label', null, '抜き取りの種 ', seed), out);
+      h('label', null, '抜き取りの種 ', seed),
+      h('p', { class: 'muted', id: 'rv-row-seed-default' }, `最初から入っている種（${defaultRowSeed()}）は、クレームの内容と今日の日付から作ったものです。そのままでも答えられます。欄を空にしたときも、この種を使います。`), out);
   }
   function promptItem(p, m, more) {
     return h('li', { 'data-prompt': p.id, 'data-more': more ? '1' : null }, more ? h('span', { class: 'chip' }, '時間があれば') : null, more ? ' ' : null, richText(p.ask), ' ',
@@ -717,7 +737,7 @@
     const shownN = all.filter(([, t]) => t.show).length;
     const total = all.length;
     const reasons = new Map();
-    all.forEach(([, t]) => { if (!t.show) reasons.set(t.why, (reasons.get(t.why) || 0) + 1); });
+    all.forEach(([, t]) => { if (t.show) return; const k = (t.prio === undefined || t.prio === null ? '' : String(t.prio)) + '\u0000' + t.why; reasons.set(k, (reasons.get(k) || 0) + 1); });
     const ansSel = h('select', { id: 'rv-f-ans' }, h('option', { value: '' }, 'すべて'), h('option', { value: 'open' }, '未回答'), Object.keys(ANS).map((k) => h('option', { value: k }, ANS[k][2])));
     const text = h('input', { type: 'search', id: 'rv-f-q', placeholder: '問いの文・ID で探す' });
     ansSel.value = q.get('ans') || ''; text.value = q.get('q') || '';
@@ -773,7 +793,7 @@
     const moreN = moreQs.length + prompts.more.length;
     const moreBtn = moreN ? h('button', { type: 'button', id: 'rv-q-more', 'aria-pressed': st.moreQ ? 'true' : 'false',
       onclick: () => { st.moreQ = !st.moreQ; st.focus = 'rv-q-more'; const ps = {}; if (st.allQ) ps.all = '1'; if (st.moreQ) ps.more = '1'; history.replaceState(null, '', P.route('review', 'checklist', ps)); H.keepScroll(); P.render(); restoreFocus(); } },
-      st.moreQ ? '「時間があれば」を畳む' : `時間があれば：問い ${moreQs.length} 件と、答えの決まっていない問い ${prompts.more.length} 件も出す`) : null;
+      st.moreQ ? '「時間があれば」を畳む' : `時間があれば：問い ${moreQs.length} 件と、コメントで答える問い ${prompts.more.length} 件も出す`) : null;
     return [h('h1', { tabindex: '-1' }, '確認事項'),
       h('p', { class: 'lead' }, 'この設計書に当てはまり、人が判断しないと決まらない問いだけを出します。問いは、どれも「はい」なら問題なしの向きです。自動の検査で確かめられることは、画面の下の「問題」に出ます。'),
       h('section', { class: 'rv-traits', id: 'rv-traits', 'aria-labelledby': 'rv-traits-h' }, h('h2', { id: 'rv-traits-h' }, 'この設計書の性質'),
@@ -787,22 +807,23 @@
       h('p', { id: 'rv-q-count', class: 'count', 'data-shown': String(shownN), 'data-total': String(total) }, `全 ${total} 件のうち ${shownN} 件を表示`, st.allQ ? '（いまは、全件を表示しています）' : '', ' ',
         h('button', { type: 'button', id: 'rv-q-all', 'aria-pressed': st.allQ ? 'true' : 'false', onclick: () => { st.allQ = !st.allQ; st.focus = 'rv-q-all'; history.replaceState(null, '', P.route('review', 'checklist', st.allQ ? { all: '1' } : null)); H.keepScroll(); P.render(); restoreFocus(); } }, st.allQ ? '当てはまる問いだけに戻す' : `すべての確認事項を見る（${total} 件）`)),
       reasons.size ? h('details', { id: 'rv-q-why' }, h('summary', null, `出していない ${total - shownN} 件の理由`),
-        h('table', { 'data-table': 'hidden-reasons' }, h('thead', null, h('tr', null, h('th', { scope: 'col' }, '理由'), h('th', { scope: 'col', class: 'num' }, '件数'))),
-          h('tbody', null, Array.from(reasons.entries()).sort((a, b) => b[1] - a[1]).map(([why, n]) => h('tr', null, h('td', null, why), h('td', { class: 'num' }, String(n))))))) : null,
-      h('p', { class: 'muted small', id: 'rv-short-note' }, `あなたが答える問い ${shownN} 件と、答えの決まっていない問い ${prompts.shown.length} 件を出しています。`,
+        h('table', { 'data-table': 'hidden-reasons' }, h('thead', null, h('tr', null, h('th', { scope: 'col' }, '優先度'), h('th', { scope: 'col' }, '出していない理由'), h('th', { scope: 'col', class: 'num' }, '件数'))),
+          h('tbody', null, Array.from(reasons.entries()).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const [prio, why] = k.split('\u0000');
+            return h('tr', null, h('td', { class: 'nowrap', title: prio ? ((R.checklist.priorities || {})[prio]) || null : null }, prio ? '優先 ' + prio : '—'), h('td', null, why), h('td', { class: 'num' }, String(n))); })))) : null,
+      h('p', { class: 'muted small', id: 'rv-short-note' }, `「はい」「いいえ」で答える問い ${shownN} 件と、コメントで答える問い ${prompts.shown.length} 件を出しています（コメントで答える問いは、はい・いいえでは答えず、設計書を辿って気づいたことをコメントにします。正解の決まった問いではありません）。`,
         budget.minutes ? `答える時間の目安は ${budget.minutes[0]}〜${budget.minutes[1]} 分です（見積もり。人では測っていません）。` : '', moreBtn ? ' ' : '', moreBtn),
       m ? null : h('p', { class: 'note warn' }, '答えを記録するには、上の「レビューを開始」を押して、名前（自己申告）を決めます。'),
       h('form', { class: 'filters', role: 'search', onsubmit: (e) => e.preventDefault(), oninput: apply, onchange: apply }, h('label', null, '自分の答え', ansSel), h('label', { class: 'wide' }, '検索', text)),
       all.some(([x, t]) => (t.show || (st.moreQ && t.more)) && x.unit === 'row') ? rowSampleBox() : null,
       count, list,
-      prompts.shown.length || (st.moreQ && prompts.more.length) ? h('section', { id: 'rv-prompts', 'data-prompts': String(prompts.shown.length) }, h('h2', null, `答えの決まっていない問い ${prompts.shown.length + (st.moreQ ? prompts.more.length : 0)} 件`),
+      prompts.shown.length || (st.moreQ && prompts.more.length) ? h('section', { id: 'rv-prompts', 'data-prompts': String(prompts.shown.length) }, h('h2', null, `コメントで答える問い ${prompts.shown.length + (st.moreQ ? prompts.more.length : 0)} 件`),
         h('p', { class: 'muted small' }, '「はい」「いいえ」では答えません。要求と運用の場面から設計書を辿って、気づいたことをコメントにします。1 つにつき 2〜3 分が目安です。'),
         h('ul', null, prompts.shown.map((p) => promptItem(p, m, false)), st.moreQ ? prompts.more.map((p) => promptItem(p, m, true)) : null)) : null];
   }
   function questionItem(x, m, t, prefix) {
     const p = prefix || '';
     const a = answerOf(m, x.id);
-    const memo = h('textarea', { id: p + 'rv-memo-' + x.id, rows: '1', class: 'rv-memo', 'aria-label': `${x.id} の理由（1 行）`, disabled: m ? null : true }, m && m.answers[x.id] && m.answers[x.id].memo ? m.answers[x.id].memo : '');
+    const memo = h('textarea', { id: p + 'rv-memo-' + x.id, rows: '1', class: 'rv-memo', 'aria-label': `理由（「直す必要あり」「対象外」では書く）：${x.id}`, disabled: m ? null : true }, m && m.answers[x.id] && m.answers[x.id].memo ? m.answers[x.id].memo : '');
     const setAns = (v) => {
       const me = mine();
       if (!me) return;
@@ -1159,7 +1180,7 @@
       startAs(n, kind, model.value.trim(), ind.checked);
     } },
     h('h2', { id: 'rv-start-h' }, 'レビューを開始'),
-    h('p', { class: 'muted', id: 'rv-start-order' }, '順番：1. 確認事項（この設計書に当てはまる問いに答える）→ 2. 要確認の行（変わった行・抜き取りの行・問題のある行・採用のクレームと種別・ホップなど。1 つずつ見て「確認済み」を付ける）→ 3. 最後に 1 回だけ、総評と判定を付けて「レビューを提出」。そのほかの行は任意です。気づいた点は、どこからでもコメントにためます。'),
+    h('p', { class: 'muted', id: 'rv-start-order' }, '順番：1. 確認事項（この設計書に当てはまる問いに答える）→ 2. 要確認の行（変わった行・抜き取りの行・問題のある行・採用のクレームとトークン種別・すべての経路など。1 つずつ見て「確認済み」を付ける）→ 3. 最後に 1 回だけ、総評と判定を付けて「レビューを提出」。そのほかの行は任意です。気づいた点は、どこからでもコメントにためます。'),
     h('label', { class: 'rv-field' }, '名前（自己申告）', name),
     h('p', { class: 'muted small', id: 'rv-name-hint' }, 'ログインは無く、名前は記録に書くだけです。本当の承認は、GitHub の pull request のレビューで行います。'),
     h('fieldset', { class: 'rv-ans' }, h('legend', null, 'レビューするのは'), radio('human', '人'), radio('llm', 'LLM')), mbox,
@@ -1239,7 +1260,15 @@
         h('button', { type: 'button', class: sub && !dirty ? null : 'primary', id: 'rv-submit', title: sub && !dirty ? '提出の後に変えたことは、ありません。もう一度提出することもできます' : null, onclick: openSubmit }, 'レビューを提出'),
         h('button', { type: 'button', class: 'link small', id: 'rv-leave', title: '記録は残ります。「レビューを続ける」で戻れます', onclick: leave }, '中断'))]);
   }
-  // 「次の未確認へ」: the next row after `from` (in the order of the list) that is not marked, unfolded and focused
+  // 「確認済みにして次の要確認へ」 (#67, moved to #109): one action, or the key Y inside an open row
+  function confirmNext(anchor) {
+    if (!mine() || !rowHash(anchor)) return null;
+    st.opened.add(anchor);
+    if (!isConfirmed(anchor)) setViewed(anchor, true, false, true);
+    changed(false);
+    return nextUnviewed(anchor);
+  }
+  // 「次の要確認へ」: the next required row after `from` (in the order of the list) that is not confirmed, unfolded and focused
   function nextUnviewed(from) {
     const set = anchorSet();
     const req = required();
@@ -1249,7 +1278,7 @@
     const next = uniq.slice(i + 1).concat(uniq.slice(0, i + 1)).find((a) => a !== from && rowHash(a) && !isConfirmed(a, set, req));
     const say = $('#rv-progress');
     if (!next) { if (say) say.append(' ― 要確認の行は、すべて確認済みです'); return null; }
-    st.openRow = next; st.form = null;
+    st.openRow = next; st.form = null; st.opened.add(next);
     if (st.shown && !st.shown.includes(next)) st.shown.push(next);
     const go = () => { const el = document.getElementById('rv-t-' + sid(next)); if (el) { el.focus(); const art = el.closest('.rv-row'); if (art && art.scrollIntoView) art.scrollIntoView({ block: 'start' }); } };
     const target = P.route('review');
@@ -1277,7 +1306,7 @@
     const out = [h('h1', { tabindex: '-1' }, 'レビューする行')];
     if (!m) {
       const n = st.file.reviews.length;
-      out.push(h('p', { class: 'lead' }, '要確認の行（変わった行・抜き取りの行・問題のある行・採用のクレームと種別・ホップなど）を 1 つずつ見て「確認済み」にし、気づいた点をコメントにためて、最後に 1 回だけ提出します。'),
+      out.push(h('p', { class: 'lead' }, '要確認の行（変わった行・抜き取りの行・問題のある行・採用のクレームとトークン種別・すべての経路など）を 1 つずつ見て「確認済み」にし、気づいた点をコメントにためて、最後に 1 回だけ提出します。'),
         h('p', null, h('button', { type: 'button', class: 'primary', id: 'rv-begin', onclick: openStart }, 'レビューを開始')),
         n ? h('p', { class: 'muted', 'data-reviewers': String(n) }, `この設計書には、レビュアー ${n} 人の記録があります。` + (hiding() ? '独立レビューなので、始めて提出するまで中身は出しません。' : ''), ' ', h('a', { href: P.route('review', 'record') }, '提出と記録を見る')) : null,
         selfDeclared());
@@ -1309,7 +1338,7 @@
     const pr = progress();
     out.push(h('p', { class: 'lead' }, re
       ? `前回の提出（${last.at}、${VERDICT[last.verdict][2]}）の後に内容が変わった行を出しています。変わった列は、前回と今を並べます。まだ確認していない行は「未確認」で見られます。`
-      : '要確認の行を開いて内容を見て、「確認済み」を付けます（自分の印で、承認ではありません）。気づいた点は「コメントを追加」でためます。そのほかの行は任意で、「そのほかの行（任意）」から見たり、まとめて確認したりできます。'),
+      : '要確認の行を開いて内容を見て、「確認済み」を付けます（自分の印で、承認ではありません）。気づいた点は「コメントを追加」でためます。そのほかの行は任意で、「そのほかの行（任意）」から見たり、まとめて確認したりできます。開いた行の中で Y キーを押すと、確認済みにして次の要確認の行へ進みます。'),
     h('p', { class: 'note', id: 'rv-order', 'data-q-answered': String(pr.qAnswered), 'data-q-total': String(pr.qTotal) },
       `順番：1. 確認事項（${pr.qAnswered} / ${pr.qTotal} 問に回答）→ 2. 要確認の行（${pr.reqViewed} / ${pr.reqTotal} 行を確認）→ 3. レビューを提出。`, ' ',
       h('a', { href: P.route('review', 'checklist'), id: 'rv-to-checklist' }, '確認事項へ')),
@@ -1369,13 +1398,21 @@
     const diags = CE.diagnostics().filter((d) => d.anchorKind === a.kind && d.anchorId === a.id);
     const errs = diags.filter((d) => d.severity === 'error').length; const warns = diags.filter((d) => d.severity === 'warn').length;
     const tid = 'rv-t-' + sid(anchor); const bid = 'rv-b-' + sid(anchor);
-    return h('article', { class: 'rv-row' + (open ? ' open' : ''), id: 'rv-row-' + sid(anchor), 'data-anchor': anchor, 'data-row-state': s === 'current' ? 'viewed' : s, 'data-open': open ? '1' : '0' },
+    // the key Y in an open row: 「確認済みにして次の要確認へ」 (a single key, only while the focus is in that row and not in a
+    // field, as WCAG 2.1.4 allows)
+    const onKey = (e) => {
+      if (!open || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'y' && e.key !== 'Y')) return;
+      if (e.target && e.target.closest && e.target.closest('input[type="text"], input[type="search"], textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      confirmNext(anchor);
+    };
+    return h('article', { class: 'rv-row' + (open ? ' open' : ''), id: 'rv-row-' + sid(anchor), 'data-anchor': anchor, 'data-row-state': s === 'current' ? 'viewed' : s, 'data-open': open ? '1' : '0', onkeydown: onKey },
       h('div', { class: 'rv-row-head' }, rowHead(anchor, set, false),
         h('button', { type: 'button', class: 'rv-row-title', id: tid, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': bid, 'data-toggle-row': anchor,
-          onclick: () => { st.openRow = open ? null : anchor; st.form = null; st.focus = tid; H.keepScroll(); P.render(); restoreFocus(); } },
+          onclick: () => { st.openRow = open ? null : anchor; if (!open) { st.opened.add(anchor); st.unopened.delete(anchor); } st.form = null; st.focus = tid; H.keepScroll(); P.render(); restoreFocus(); } },
         h('span', { 'aria-hidden': 'true' }, open ? '▼ ' : '▶ '), rowTitle(a)),
         h('span', { class: 'codes' }, cs.length ? badge(['info', '!', ''], `コメント ${cs.length}`) : null,
-          why ? h('span', { class: 'chip small', 'data-required': why.join(' ') }, '要確認：' + why.map((x) => REQ_WHY[x]).join('・')) : null,
+          why ? h('span', { class: 'chip small', 'data-required': why.join(' '), title: why.map((x) => REQ_TITLE[x]).join('。') }, '要確認：' + why.map((x) => reqWords(x, a.kind)).join('・')) : null,
           mark && mark.bulk ? h('span', { class: 'chip small', 'data-bulk-mark': '1' }, 'まとめて確認') : null,
           errs || warns ? h('button', { type: 'button', class: 'link small', 'data-row-problems': anchor, title: 'この行の問題を、下の問題の一覧で見る', onclick: () => { if (!CE.problems.open()) CE.problems.toggle(true); } }, `問題 ${errs + warns}`) : null)),
       h('div', { class: 'rv-row-body', id: bid, hidden: open ? null : true }, open ? rowBody(anchor, false, set) : null));
@@ -1487,10 +1524,12 @@
       h('h2', null, '提出の記録'),
       subs.length ? h('div', { class: 'tablewrap' }, h('table', { 'data-table': 'submissions' }, h('thead', null, h('tr', null, ['レビュアー（自己申告）', '日時', '判定', '総評', '確認済みの行', 'コメント'].map((x) => h('th', { scope: 'col' }, x)))),
         h('tbody', null, subs.map(([rv, s, i]) => h('tr', { 'data-submission-by': rv.reviewer.name, 'data-verdict': s.verdict },
-          h('th', { scope: 'row' }, rv.reviewer.name, rv.reviewer.kind === 'llm' ? '（LLM）' : ''), h('td', null, s.at), h('td', null, badge(VERDICT[s.verdict]),
+          h('th', { scope: 'row' }, rv.reviewer.name, rv.reviewer.kind === 'llm' ? '（LLM）' : ''), h('td', { class: 'date' }, s.at), h('td', null, badge(VERDICT[s.verdict]),
             i === rv.submissions.length - 1 && s.verdict === 'approve' && staleApproval(rv) ? [' ', h('span', { 'data-stale-approval': '1' }, badge(['warn', '⟳', '古い承認（内容が変更されました）']))] : null,
             s.migrated ? h('div', { class: 'muted small' }, '古い形の記録から移した') : null),
-          h('td', null, s.summary || '—'), h('td', { class: 'num' }, String(Object.keys(s.viewed).length)), h('td', { class: 'num' }, String((s.comments || []).length))))))) : h('p', { class: 'muted', id: 'rv-no-submission' }, 'まだ提出していません。'),
+          h('td', null, s.summary || '—', s.summary === F.MIGRATED_SUMMARY ? h('div', { class: 'muted small', 'data-migrated-summary': '1' },
+            '（この総評は、古い形式（v1）の記録を移したときに自動で入った文です。v1 には全体の判定が無いので、行ごとの判定（承認・修正を求める・保留）を、各行の「確認済み」の記録に残しています。記録のファイルでは、その行の migrated_from に入っています）') : null),
+          h('td', { class: 'num' }, String(Object.keys(s.viewed).length)), h('td', { class: 'num' }, String((s.comments || []).length))))))) : h('p', { class: 'muted', id: 'rv-no-submission' }, 'まだ提出していません。'),
       h('h2', null, 'レビュアーごとの記録'),
       hiding() && hiddenCount() ? h('p', { class: 'note', id: 'rv-hidden', 'data-hidden-others': String(hiddenCount()) }, `ほかのレビュアー ${hiddenCount()} 人の記録を隠しています（${m ? '提出すると見えます' : 'レビューを始めて提出すると見えます'}）。`) : null,
       vis.length ? h('div', { class: 'tablewrap' }, h('table', { 'data-table': 'reviewers' }, h('thead', null, h('tr', null, ['レビュアー（自己申告）', '種類', '確認済み', '前回の確認から変更あり', 'コメント', '確認事項の答え', '提出'].map((x) => h('th', { scope: 'col' }, x)))),
@@ -1684,6 +1723,11 @@
       return { name: n, target, rows };
     });
   }
+  // the column 根拠 of the 25 questions: 「手書き」 (the file's word) is said as what it is (#109)
+  function paSource(src) {
+    if (String(src).trim() === '手書き') return h('span', { title: 'ファイルの表では「手書き」：クレーム一覧の欄から作った答えではなく、書き手が書いた答え' }, '書き手の記述（クレーム一覧の欄なし）');
+    return H.inline(src);
+  }
   function viewPa(query) {
     const q = new URLSearchParams(query || '');
     const n = Number(q.get('q')) || 0;
@@ -1701,12 +1745,12 @@
       out.push(h('div', { class: 'tablewrap' }, h('table', { 'data-table': 'pa' }, h('caption', null, `問 ${n}：${qtext(n)}`),
         h('thead', null, h('tr', null, ['クレーム', '回答', '根拠', ''].map((x) => h('th', { scope: 'col' }, x)))),
         h('tbody', null, files.map((f) => { const r = f.rows[n]; return h('tr', { 'data-pa-file': f.name }, h('th', { scope: 'row' }, f.target ? rowLink('claims:' + f.target) : code(f.name)),
-          h('td', null, r ? H.inline(r.a) : h('span', { class: 'err' }, '（回答が無い）')), h('td', null, r ? H.inline(r.src) : '—'),
+          h('td', null, r ? H.inline(r.a) : h('span', { class: 'err' }, '（回答が無い）')), h('td', null, r ? paSource(r.src) : '—'),
           h('td', null, r ? h('button', { type: 'button', class: 'link', onclick: () => CE.goto(f.name, r.line) }, `${f.name}:${r.line}`) : null)); })))));
     }
     out.push(h('h2', null, 'クレームごとの 25 問'), files.map((f) => H.foldable(H.foldKey('pa', f.name), h('span', null, code(f.name), f.target ? ' ― ' + f.target : ''), () => h('div', { class: 'tablewrap' }, h('table', null,
       h('thead', null, h('tr', null, ['#', '問い', '回答', '根拠'].map((x) => h('th', { scope: 'col' }, x)))),
-      h('tbody', null, Object.keys(f.rows).map((k) => h('tr', { class: Number(k) === n ? 'exceeds' : null }, h('th', { scope: 'row' }, k), h('td', null, f.rows[k].q), h('td', null, H.inline(f.rows[k].a)), h('td', null, H.inline(f.rows[k].src))))))), { closed: true })));
+      h('tbody', null, Object.keys(f.rows).map((k) => h('tr', { class: Number(k) === n ? 'exceeds' : null }, h('th', { scope: 'row' }, k), h('td', null, f.rows[k].q), h('td', null, H.inline(f.rows[k].a)), h('td', null, paSource(f.rows[k].src))))))), { closed: true })));
     return out;
   }
 
@@ -1729,11 +1773,21 @@
       h('li', null, '観点書：確認事項の元の問いの一覧（templates/review/perspectives.md）。dc-01・pa-01・q-… は、その問いの ID です。'),
       h('li', null, '段 0〜8：レビューの手順の段（templates/review/procedure.md）。0 受け付け・1 範囲を読む・2 判断の木・3 問いに答える・4 理由の抜き取り・5 開いた問い・6 専門家に回す・7 記録・8 閉じる。'),
       rr ? h('li', null, '理由の採点の観点（RR1〜RR7）：' + rr + '。') : null,
-      h('li', null, '下の枠は書き出す Markdown のファイルそのままです。', code('\\_'), ' などの「\\」は Markdown の書き方です。'))));
+      h('li', null, '「ホップ」は、画面の「経路」と同じものです（レポートのファイルの語は、記録を作るツールと同じにしています）。'))));
     // the escapes of the file stay (it must be the same as tools/review_record.py makes); the screen says how to read them
     // above the frame, not only in the fold (the fourth reading of #53 read 「G-&gt;&gt;P」 as a fault)
     out.push(h('p', { class: 'note', id: 'rv-report-escapes' }, '下の枠は、書き出すファイルの文字のままです。Markdown の書き方のため、',
       code('&gt;'), ' は「>」、', code('&lt;'), ' は「<」、', code('&amp;'), ' は「&」、', code('\\_'), ' は「_」と読みます（Markdown として表示すると、その字になります）。'));
+    // the required rows marked only with their group (#67, moved to #109). The file of the report stays as
+    // tools/review_record.py makes it (it counts them in 「1 行ずつ確認して今の行と一致」 as not confirmed); the screen names them
+    if (rv === m) {
+      const set = anchorSet(); const req = required();
+      const only = Array.from(req.keys()).filter((a) => bulkOnly(a, set, req));
+      out.push(only.length ? h('div', { class: 'note warn', id: 'rv-report-bulk-only', 'data-rows': only.join(' ') },
+        h('p', null, `要確認なのに、まとめて確認だけで済ませた行が ${only.length} 行あります（レポートでは、1 行ずつ確認した行に数えていません）：`),
+        h('p', { class: 'codes' }, only.map(rowLink)))
+        : h('p', { class: 'muted small', id: 'rv-report-bulk-only', 'data-rows': '' }, '要確認の行のうち、まとめて確認だけで済ませた行はありません。'));
+    }
     out.push(h('p', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', id: 'rv-report-download', onclick: () => CE.download(`review-report-${date(rv.started) || 'draft'}.md`, new Blob([text], { type: 'text/markdown' })) }, 'レポートを書き出す（.md）')),
       h('pre', { id: 'rv-report', class: 'rv-report', tabindex: '0', 'aria-label': '生成したレポート', 'data-file-preview': 'review-report.md' }, text));
     return out;

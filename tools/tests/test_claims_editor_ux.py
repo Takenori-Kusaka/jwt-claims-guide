@@ -42,7 +42,7 @@ except ImportError:  # pragma: no cover
 JARGON = ['CSP', 'connect-src', 'worker', 'Worker', 'Pyodide', 'rowHash', 'hash', 'ハッシュ', 'stale', 'tier', 'profile', 'claim_lint',
           'render', 'bundle', 'registry', 'anchor', 'lint', 'PR', 'JSON Schema', 'YAML のまま', 'レビューモード',
           # the words that #67 replaces on the screens (templates/glossary.md has the table): 台帳 -> クレーム一覧, ホップ -> 経路,
-          # 観点 -> 確認事項, 検査の結果 -> 問題, 出どころ -> 元データ; 縮小 Lite and 正本 are not shown
+          # 観点 -> 確認事項, 検査の結果 -> 問題, 出どころ -> データ源 (#53); 縮小 Lite and 正本 are not shown
           '台帳', 'ホップ', '観点', '検査の結果', '出どころ', '縮小 Lite', '正本']
 # （「概要」 was in this list while it named the dashboard; #67 asks for a tab 「概要」 on the claim detail screen）
 # words of the body text that templates/glossary.md 5.1 replaces (the re-check of PR #72): 指摘 is a reviewer's word (the
@@ -481,10 +481,10 @@ class EditorUX(unittest.TestCase):
             self.assertEqual(set(sl['optional']), {q['id'] for q in rt.optional(tri, have)}, key)
             self.assertEqual(sl['prompts'] + sl['morePrompts'], [p['id'] for p in rt.prompts(tri, have, on)], key)
             self.assertIn(f'全 168 件のうち {len(got)} 件を表示', pg.inner_text('#rv-q-count'))
-            self.assertIn(f'あなたが答える問い {len(got)} 件', pg.inner_text('#rv-short-note'))
+            self.assertIn(f'「はい」「いいえ」で答える問い {len(got)} 件', pg.inner_text('#rv-short-note'))
             pg.click('#rv-q-why summary')
             reasons = dict(tuple(r) for r in pg.evaluate('''() => Array.from(document.querySelectorAll('[data-table="hidden-reasons"] tbody tr'))
-              .map(tr => [tr.cells[0].textContent, Number(tr.cells[1].textContent)])'''))
+              .map(tr => [tr.cells[1].textContent, Number(tr.cells[2].textContent)])'''))
             self.assertEqual(reasons[next(k for k in reasons if k.startswith('自動の検査で確かめる'))], 82)
             # the traits table: 当たる / 当たらない / 読めない, the same states as review_triage.py
             shown = {el.get_attribute('data-trait'): el.get_attribute('data-trait-value') for el in pg.locator('#rv-traits [data-trait]').all()}
@@ -940,6 +940,272 @@ class EditorUX(unittest.TestCase):
         self.assertIn('Python で計算', pg.get_attribute('#nav a[data-view="lint"] .py', 'title'))
         self.assertIn('Python で計算', pg.inner_text('#nav-legend'))
         self.assertIn('数秒', pg.inner_text('#nav-legend'))
+
+    # ------------------------------------------------------------------ 5. the fifth reading (#109)
+    # research/claims-editor/ux-2026-11-24/ui-terms.md 9.: one test per display fault (D1-D6) and per change of behaviour
+    NARROW_CELLS = '''() => Array.from(document.querySelectorAll('main table.mini td, main table.mini th')).filter((c) => c.checkVisibility())
+      .filter((c) => c.getBoundingClientRect().width < 4 * parseFloat(getComputedStyle(c).fontSize)).map((c) => c.textContent.trim().slice(0, 30))'''
+    CUT_VALUES = '''() => Array.from(document.querySelectorAll('main .col > .cv')).filter((c) => c.checkVisibility() && c.scrollWidth > c.clientWidth + 24)
+      .map((c) => c.closest('.col').dataset.col)'''
+
+    def test_d1_109_nested_tables_keep_room_for_their_values(self):
+        # 「すべて開く」 on the claims of B with the editor and the menu open: cells of 120px, scope one letter a line, 100
+        # values only seen by scrolling sideways (102 at 900px)
+        for width in (1280, 900):
+            with self.subTest(width=width):
+                pg = self._sample('b', width)
+                self.go(pg, '#/ledger', 'クレームを 1 件ずつ開く')
+                pg.click('main .foldbar button')  # すべて開く
+                pg.wait_for_timeout(500)
+                self.assertGreater(pg.evaluate('() => document.querySelectorAll("main table.mini").length'), 50)
+                self.assertEqual(pg.evaluate(self.NARROW_CELLS), [])
+                self.assertLessEqual(len(pg.evaluate(self.CUT_VALUES)), 2, pg.evaluate(self.CUT_VALUES))
+                # the heading of a column goes above its value where the frame is narrow
+                col = pg.locator('main .col:has(table.mini)').first
+                head, val = col.locator('.ch').bounding_box(), col.locator('.cv').bounding_box()
+                self.assertGreaterEqual(val['y'], head['y'] + head['height'] - 1)
+                self.assertEqual(pg.problems, [])
+                pg.close()
+
+    def test_d2_109_nested_lists_stay_in_their_frame(self):
+        # the token detail (鍵のローテーション・鍵の取得元) and the claim detail (識別子の性質): the nested list went past the
+        # right edge, its keys cut at 「(publish_」「(reassignal」, its values (3900・330・はい true) seen only by scrolling
+        pg = self._sample('b')
+        for hsh in ('#/token/KC_AT', '#/token/AT', '#/claim/C-sub'):
+            self.go(pg, hsh)
+            pg.wait_for_timeout(300)
+            for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)') or [None]:
+                if tab:
+                    pg.click('#' + tab)
+                self.assertEqual(pg.evaluate(self.CUT_VALUES), [], (hsh, tab))
+                out = pg.evaluate('''() => Array.from(document.querySelectorAll('main dl.obj > dt')).filter((d) => d.checkVisibility()).filter((d) => {
+                  const f = d.closest('.cv').getBoundingClientRect(); const r = d.getBoundingClientRect(); return r.right > f.right + 1; }).map((d) => d.textContent)''')
+                self.assertEqual(out, [], (hsh, tab))
+        self.assertEqual(pg.problems, [])
+
+    def test_d3_109_the_design_rules_run_once_per_text_and_the_page_stays_usable_while_they_load(self):
+        # after claim_lint had finished, the status line kept 「設計の規則の検査：検査中…」: each result scheduled the next run,
+        # so claim_lint ran without end. And the first load (Pyodide) froze the page for tens of seconds in a real browser
+        # (#109): the load says how long it may take, and the main thread is not blocked (the check runs in a Web Worker)
+        pg = self._sample('a')
+        pg.evaluate('''() => { window.__gaps = []; let last = performance.now();
+          (function tick() { const n = performance.now(); if (n - last > 300) window.__gaps.push(Math.round(n - last)); last = n; window.__tick = setTimeout(tick, 50); })(); }''')
+        pg.click('#btn-load-lint')
+        loading = pg.inner_text('#lint-state')
+        self.assertIn('数十秒', loading)
+        self.assertIn('画面は使える', loading)
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=180)
+        gaps = pg.evaluate('() => { clearTimeout(window.__tick); return window.__gaps; }')
+        self.assertLess(max(gaps or [0]), 2500, gaps)  # no long freeze of the page while Pyodide loads and runs
+        pg.evaluate('''() => { window.__runs = 0; window.__states = [];
+          new MutationObserver(() => { const s = document.querySelector('#lint-state'); if (s) { window.__states.push(s.dataset.state); if (s.dataset.state === 'running') window.__runs++; } })
+            .observe(document.querySelector('#status'), { childList: true, subtree: true }); }''')
+        pg.wait_for_timeout(4000)
+        self.assertEqual(pg.evaluate('() => window.__runs'), 0, pg.evaluate('() => window.__states'))
+        self.assertIn('最新', pg.inner_text('#lint-state'))
+        # an edit runs it once more, and then it rests again
+        self.assertTrue(pg.evaluate('() => ClaimsEditor.replaceText("claims.yaml", "scenario: A", "scenario: A ")'))
+        self.poll(pg, '() => window.__runs >= 1', timeout=30)
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=60)
+        runs = pg.evaluate('() => window.__runs')
+        pg.wait_for_timeout(3000)
+        self.assertEqual(pg.evaluate('() => window.__runs'), runs)
+        self.assertIn('最新', pg.inner_text('#lint-state'))
+        self.assertEqual(pg.problems, [])
+
+    def test_d4_109_the_report_explains_its_escapes_once(self):
+        # two near-same notes above the frame of the report (「…Markdown のファイルそのままです」 and 「…文字のままです」)
+        pg = self._sample('a')
+        pg.click('#btn-start-review')
+        pg.fill('#rv-name', '読む人')
+        pg.click('#rv-start-go')
+        self.poll(pg, '() => ClaimsReview.me() === "読む人"')
+        self.go(pg, '#/review/report', 'レビューレポート')
+        pg.click('#rv-report-words summary')
+        text = pg.evaluate('() => document.querySelector("main").innerText')
+        self.assertEqual(len(re.findall(r'下の枠は', text)), 1)
+        self.assertIn('「ホップ」は、画面の「経路」と同じ', text)  # the word of the report file, said once
+        self.assertEqual(pg.problems, [])
+
+    def test_d5_109_a_value_word_is_not_bracketed_twice(self):
+        # 「unverified（未確認（実際には確かめていない））」 on the four layers of lifetime
+        pg = self._sample('a')
+        self.go(pg, '#/lint')  # loads and runs the design rules (the table is drawn by them)
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=180)
+        self.go(pg, '#/lifecycle')
+        self.poll(pg, '() => document.querySelector("main").textContent.includes("unverified")')
+        text = pg.evaluate('() => document.querySelector("main").textContent')
+        self.assertNotIn('（未確認（', text)
+        self.assertIn('未確認：実際には確かめていない', text)
+        # and the note of the table says what checks it (「検査の正は L5（#6）」)
+        self.assertNotIn('検査の正', text)
+        self.assertIn('検査するのは規則 L5', text)
+        # 5. 「（追跡 #16）」 in a reference of the issuance profile: the issue of this guide where the proposal is followed
+        self.go(pg, '#/profile')
+        pg.wait_for_timeout(300)
+        self.assertNotIn('追跡 #', pg.evaluate('() => document.querySelector("main").textContent'))
+        self.assertIn('GitHub の issue 16 で追跡', pg.evaluate('() => document.querySelector("main").textContent'))
+        self.assertEqual(pg.problems, [])
+
+    LINES_OF = '''(e) => { const r = document.createRange(); const out = []; let prev = null; let cur = ''; const t = e.textContent;
+      const at = (i) => { let n = 0; for (const c of e.childNodes) { if (c.nodeType === 3) { if (i < n + c.length) return [c, i - n]; n += c.length; } } return null; };
+      for (let i = 0; i < t.length; i++) { const p = at(i); if (!p) continue; r.setStart(p[0], p[1]); r.setEnd(p[0], p[1] + 1);
+        const y = Math.round(r.getBoundingClientRect().top); if (prev !== null && y > prev + 2) { out.push(cur); cur = ''; } prev = y; cur += t[i]; }
+      out.push(cur); return out; }'''
+
+    def test_d6_109_dates_and_names_do_not_break_inside(self):
+        # 900px: 「2026-11-23」 in two lines on 提出と記録; 「system.operations.t／enant」 on the claim detail
+        pg = self._sample('b', 900)
+        self.go(pg, '#/review/record', '提出と記録')
+        cells = pg.locator('[data-table="submissions"] td.date')
+        self.assertGreater(cells.count(), 0)
+        for el in cells.all():
+            self.assertEqual(len(pg.evaluate(self.LINES_OF, el.element_handle())), 1, el.inner_text())
+        pg.close()
+        pg = self._sample('a', 900)
+        self.go(pg, '#/claim/C-tenant-id')
+        pg.wait_for_timeout(300)
+        seen = 0
+        for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)'):
+            pg.click('#' + tab)
+            for el in pg.locator('main .ident').all():
+                if not el.is_visible():
+                    continue
+                seen += 1
+                lines = pg.evaluate(self.LINES_OF, el.element_handle())
+                for ln in lines[:-1]:  # a line break only after a dot (or another separator), never inside a word
+                    self.assertRegex(ln, r'[._:/-]$', lines)
+        self.assertGreater(seen, 0)
+        self.assertEqual(pg.problems, [])
+
+    def test_the_words_of_the_fifth_reading(self):
+        # the 12 terms of #109 (research/claims-editor/ux-2026-11-24/ui-terms.md 9.)
+        pg = self._sample('b')
+        # 1. the marks of the columns: a legend once, 「書かない（ツールが作る）」 for 生成, and 「Lite のとき：」 in a Full design
+        self.go(pg, '#/profile')
+        pg.wait_for_timeout(300)
+        self.assertEqual(pg.get_attribute('#lite-legend', 'data-profile'), 'full')
+        self.assertIn('書かない（ツールが作る）', pg.inner_text('#lite-legend'))
+        marks = pg.eval_on_selector_all('main .col .lite', 'els => els.map((e) => e.textContent)')
+        self.assertTrue(marks)
+        self.assertTrue(all(m.startswith('Lite のとき：') for m in marks), marks[:3])
+        self.assertFalse([m for m in marks if '生成' in m])
+        self.assertIn('トークンを得る方式（grant）', pg.evaluate('() => document.querySelector("main").textContent'))  # not 「grant」 alone
+        # 10. PDP is said in words where it is used; 9. the IDs of the questions of a column say their kind
+        self.go(pg, '#/claim/C-roles')
+        pg.wait_for_timeout(300)
+        for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)'):
+            pg.click('#' + tab)
+        pg.evaluate('() => document.querySelectorAll("main details").forEach((d) => { d.open = true; })')
+        pg.wait_for_timeout(200)
+        self.assertNotRegex(pg.evaluate('() => document.querySelector("main").textContent'), r'(?<!（)PDP(?!）)')
+        kinds = pg.eval_on_selector_all('main details[data-review] li', 'els => els.map((e) => e.textContent)')
+        self.assertTrue(kinds)
+        self.assertTrue(all(re.search(r'（(設計のチェックリスト|追加前の 25 問|アンチパターン|データ層の規則|流れの規則|観点の問い|開いた問い|確認事項)）', k) for k in kinds), kinds[:3])
+        # 2 and 3: the open prompts, and the priority apart from the reason
+        self.go(pg, '#/review/checklist', '確認事項')
+        note = pg.inner_text('#rv-short-note')
+        self.assertNotIn('答えの決まっていない', note)
+        self.assertIn('コメントで答える問い', note)
+        pg.click('#rv-q-why summary')
+        heads = pg.eval_on_selector_all('[data-table="hidden-reasons"] thead th', 'els => els.map((e) => e.textContent)')
+        self.assertEqual(heads, ['優先度', '出していない理由', '件数'])
+        rows = pg.eval_on_selector_all('[data-table="hidden-reasons"] tbody tr', 'els => els.map((tr) => [tr.cells[0].textContent, tr.cells[1].textContent])')
+        self.assertFalse([r for r in rows if re.match(r'優先 \d|時間があれば（優先', r[1])], rows)  # the priority is not written into the reason
+        self.assertEqual(len({r[1] for r in rows if r[1].startswith('既定では出さない')}), 1)
+        # 4. 手書き in the 25 questions
+        self.go(pg, '#/review/pa?q=8', '追加前の 25 問の回答')
+        pa = pg.inner_text('[data-table="pa"]')
+        self.assertNotRegex(pa, r'(^|\s)手書き(\s|$)')
+        self.assertIn('書き手の記述', pa)
+        # 12. the summary written by the migration of a v1 record is explained next to it
+        self.go(pg, '#/review/record', '提出と記録')
+        self.assertTrue(pg.locator('[data-migrated-summary]').count())
+        self.assertIn('古い形式（v1）', pg.inner_text('[data-migrated-summary]'))
+        # 7 and 8: after the design rules have run
+        self.go(pg, '#/lint')
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=180)
+        pg.wait_for_timeout(300)
+        opt = pg.inner_text('#lint-profile option[value="lite"]')
+        self.assertNotIn('主体の状態 × 層の全セル', opt)
+        self.assertIn('利用者の状態', opt)
+        self.assertIn('2 因子の組み合わせの検討', pg.inner_text('main tr[data-row="pairwise"]'))
+        pg.click('#problems-toggle')
+        self.assertIn('2 因子の組み合わせの検討（pairwise）', pg.locator('#problems-panel tr[data-rule="R6"] .pb-place').first.inner_text())
+        msgs = pg.evaluate('() => ClaimsEditor.diagnostics().map((d) => d.message).join("\\n")')
+        self.assertNotIn('ホップ', msgs)
+        self.assertNotRegex(msgs, r'(?<!（)PDP(?!）)')
+        # the generated table of the routes says 経路 (「このホップのトークンに載る台帳の行が無い」)
+        self.go(pg, '#/hops')
+        pg.wait_for_timeout(300)
+        self.assertNotIn('ホップ', pg.evaluate('() => Array.from(document.querySelectorAll("main table")).map((t) => t.textContent).join(" ")'))
+        # the pending questions of the mechanisms table do not contradict the mechanisms named next to them
+        self.go(pg, '#/tables')
+        pg.wait_for_timeout(300)
+        text = pg.evaluate('() => document.querySelector("main").textContent')
+        self.assertNotIn('この問いは整備中', text)
+        self.assertIn('仕組みは候補', text)
+        self.assertEqual(pg.problems, [])
+
+    def test_the_skeleton_says_its_blank_fields_in_one_line(self):
+        # 11. the skeleton showed 79 errors like 「型が違う（null。スキーマは string）（scenario；type）」 on its dashboard
+        pg = self.open()
+        pg.click('#btn-skeleton')
+        self.poll(pg, '() => ClaimsEditor.state().open')
+        self.go(pg, '#/dashboard', 'ダッシュボード')
+        diags = pg.evaluate('() => ClaimsEditor.diagnostics()')
+        blank = [d for d in diags if d['rule'] == 'TODO']
+        self.assertGreater(len(blank), 20)
+        self.assertTrue(all(d['source'] == 'schema' and d['message'].startswith('未記入（') for d in blank))
+        self.assertFalse([d for d in diags if d['source'] == 'schema' and re.match(r'型が違う（null|書式（pattern）に合わない', d['message'])])
+        line = pg.locator('#dash-todo [data-todo-kind="blank"]')
+        self.assertEqual(line.count(), 1)
+        self.assertIn(f'{len(blank)} 件', line.inner_text())
+        self.assertFalse([t for t in pg.eval_on_selector_all('#dash-todo [data-todo-kind="error"]', 'els => els.map((e) => e.textContent)') if '未記入' in t])
+        # the line goes to the problems with only the blank fields; the panel folds them
+        pg.click('#dash-todo [data-todo-kind="blank"] a')
+        self.h1(pg, '問題')
+        self.assertTrue(pg.locator('#lint-only-rule').count())
+        pg.click('#problems-toggle')
+        self.assertIn(f'未記入 {len(blank)} 件', pg.inner_text('#problems-todo summary'))
+        self.assertEqual(pg.problems, [])
+
+    def test_the_tooltips_of_the_rules_come_with_the_review_data_and_its_failure_is_said(self):
+        # PR #102 (2, 3): a line of the problems list drawn before data/review.js had come got its tooltip only at the next
+        # drawing; and no test covered data/review.js late or not readable
+        pg = self.open()
+        held = []
+        pg.route('**/data/review.js*', lambda r: held.append(r))
+        pg.click('#btn-sample-a')
+        self.poll(pg, '() => ClaimsEditor.state().open')
+        pg.evaluate('''() => ClaimsEditor.problems.inject([{ source: 'claim_lint', severity: 'warn', rule: 'L5', message: '試しの問題', target: 'claims:C-tenant-id' }])''')
+        pg.click('#problems-toggle')
+        self.assertFalse(pg.get_attribute('#problems-panel tr[data-rule="L5"] code', 'title'))
+        end = time.time() + 10
+        while not held and time.time() < end:
+            pg.wait_for_timeout(100)
+        self.assertTrue(held)
+        held[0].continue_()
+        self.poll(pg, '() => window.ClaimsReview && ClaimsReview.ready()')
+        self.poll(pg, '() => (document.querySelector(\'#problems-panel tr[data-rule="L5"] code\') || {}).title')
+        self.assertRegex(pg.get_attribute('#problems-panel tr[data-rule="L5"] code', 'title'), r'^L5：.{8,}')
+        # the questions of a column (from the same file) are on a detail screen
+        self.go(pg, '#/claim/C-tenant-id')
+        self.poll(pg, '() => document.querySelectorAll("main details[data-review]").length > 0')
+        self.assertEqual(pg.problems, [])
+        pg.close()
+        # not readable: the review says so, the screens of the design still work
+        pg = self.open()
+        pg.route('**/data/review.js*', lambda r: r.abort())
+        pg.click('#btn-sample-a')
+        self.poll(pg, '() => ClaimsEditor.state().open')
+        pg.wait_for_selector('#confirm')
+        self.assertIn('レビューを使えません', pg.inner_text('#confirm'))
+        pg.click('#confirm button')
+        self.go(pg, '#/claim/C-tenant-id')
+        self.poll(pg, '() => document.querySelector("main h1")')
+        self.assertEqual(pg.locator('main details[data-review]').count(), 0)
+        self.assertEqual([p for p in pg.problems if 'review.js' not in p and 'ERR_FAILED' not in p and 'Failed to load' not in p], [])
 
     # ------------------------------------------------------------------ 6. a narrow window
     def test_the_editor_and_the_menu_fold_on_a_narrow_window(self):

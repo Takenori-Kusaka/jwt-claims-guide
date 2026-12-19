@@ -162,7 +162,7 @@ def columns():
         for p in props:
             if p not in by_key:
                 problems.append(f'{README}: {key}.{p} (a property of {rel}) has no row in the column table')
-        cols = [dict(by_key[p], label=ui_terms(by_key[p]['label']), lite=ui_terms(by_key[p]['lite']),
+        cols = [dict(by_key[p], label=screen_label(by_key[p]['label']), lite=ui_terms(by_key[p]['lite']),
                      meaning=screen_text(by_key[p]['meaning'])) for p in props if p in by_key]
         for k, c in by_key.items():
             if k in props:
@@ -171,12 +171,12 @@ def columns():
             if not parents:
                 problems.append(f'{README}: {key}.{k} is in the column table but not a property of {rel}')
             for parent in parents:  # a field in several columns (stage, consumer) has its heading in each (#53)
-                parent.setdefault('parts', []).append(dict(c, label=ui_terms(c['label']), meaning=screen_text(c['meaning'])))
+                parent.setdefault('parts', []).append(dict(c, label=screen_label(c['label']), meaning=screen_text(c['meaning'])))
         # a field inside a column with the name of a column (note) takes the heading of that column (#53)
         for x in cols:
             for k in nested.get(x['key'], []):
                 if k in props and k in by_key and not any(p['key'] == k for p in x.get('parts', [])):
-                    x.setdefault('parts', []).append(dict(by_key[k], label=ui_terms(by_key[k]['label']),
+                    x.setdefault('parts', []).append(dict(by_key[k], label=screen_label(by_key[k]['label']),
                                                           meaning=screen_text(by_key[k]['meaning'])))
         out[key] = cols
     return out, problems
@@ -233,6 +233,16 @@ UI_TERMS = [('値の出どころ', '値の由来（誰が確かめた値か）')
             ('適合のプロファイル', '準拠するプロファイル'), ('（正は L62）', '（正しい判定は規則 L62）')]
 
 
+# column headings that the screens say in words (#109: 「grant」 was the only English heading of the issuance profile;
+# docs/claims/preview.js LABEL_WORDS says the same in the generated table)
+SCREEN_LABELS = {'grant': 'トークンを得る方式（grant）'}
+
+
+def screen_label(text):
+    text = ui_terms(text)
+    return SCREEN_LABELS.get(text, text)
+
+
 def ui_terms(text):
     for a, b in UI_TERMS:
         text = text.replace(a, b)
@@ -262,6 +272,8 @@ def screen_text(text):
         text = text.replace(f'\uE000{i}\uE000', k)
     for pat, rep_ in DEV_REFS:
         text = pat.sub(rep_, text)
+    # a term outside the basics of JWT and OAuth said in words (#109; docs/claims/preview.js ui() does the same)
+    text = re.sub(r'(^|[^（A-Za-z])PDP(?![）A-Za-z])', r'\1認可の判断をする部品（PDP）', text)
     return text
 
 

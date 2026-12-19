@@ -10,7 +10,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). editor.js checks it; this module also checks editor.js when the
   // page has read every script, in case editor.js is the one of another build (it would not check anything)
-  const BUILD_ID = 'f72e1b0c244a';
+  const BUILD_ID = '16fe1777d491';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['preview.js'] = BUILD_ID;
   addEventListener('DOMContentLoaded', () => {
     const ce = window.ClaimsEditor;
@@ -112,8 +112,15 @@
   function code(t) { return h('code', null, String(t)); }
   // the words of the screens (#67) in the headings that come from the generated tables (tools/claim_lint render keeps the
   // words of the templates; templates/glossary.md 5.1 has the table)
-  const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン'], ['適合のプロファイル', '準拠するプロファイル'], ['（正は L62）', '（正しい判定は規則 L62）']];
-  function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
+  const UI_TERMS = [['検査の正は L5（#6）で、この表は検査ではない。', 'この表は検査ではない。検査するのは規則 L5 で、結果は「問題」の画面に出る。'], ['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン'], ['適合のプロファイル', '準拠するプロファイル'], ['（正は L62）', '（正しい判定は規則 L62）']];
+  // the places of findings that are not a row (#109: 「pairwise」 reads as the pairwise sub of OIDC to a reader of OAuth)
+  const PLACE_WORDS = { pairwise: '2 因子の組み合わせの検討', subject_states: '利用者の状態と寿命の層の組み合わせ' };
+  function placeWords(t) { return own(PLACE_WORDS, t) ? `${PLACE_WORDS[t]}（${t}）` : t; }
+  // item names of the generated tables that the screen says in words (#109: 「grant」 was the only English item name)
+  const LABEL_WORDS = { grant: 'トークンを得る方式（grant）' };
+  // PDP is not in the basics of JWT and OAuth (#109): the screens say what it is (once per mention; a text already
+  // said so is left as it is)
+  function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t.replace(/(^|[^（A-Za-z])PDP(?![）A-Za-z])/g, '$1認可の判断をする部品（PDP）'); }
   function badge(kind, symbol, text, title) {
     return h('span', { class: 'badge ' + kind, title: title || null }, h('span', { 'aria-hidden': 'true' }, symbol), text);
   }
@@ -304,8 +311,9 @@
     if (!r || typeof r !== 'object') return text(r);
     if (r.kind === 'guide-slide') return slideLink(r.id);
     if (r.kind === 'author-proposal') {
-      const t = r.tracking && /^#\d+$/.test(r.tracking) ? h('a', { href: REPO + '/issues/' + r.tracking.slice(1) }, r.tracking) : r.tracking;
-      return h('span', null, '筆者の提案：', r.id, t ? ['（追跡 ', t, '）'] : null);
+      // 「（追跡 #16）」 did not say what #16 is (#109): the issue of this guide's repository where the proposal is followed
+      if (r.tracking && /^#\d+$/.test(r.tracking)) return h('span', null, '筆者の提案：', r.id, '（', issueLink(r.tracking.slice(1)), ' で追跡）');
+      return h('span', null, '筆者の提案：', r.id, r.tracking ? ['（追跡：', String(r.tracking), '）'] : null);
     }
     const label = r.url ? ext(r.url, r.id) : r.id;
     return h('span', null, label, h('span', { class: 'muted' }, `（${lookup(REF_KIND, r.kind) || r.kind}${r.verified_on ? '、確かめた日 ' + r.verified_on : ''}）`));
@@ -357,8 +365,11 @@
     if (tokenById(s)) return tokenLink(s);
     if (/^jwt-claims-casestudy@/.test(s)) return caseRef(s);
     if (/^v\d+\.\d+\.\d+-\d+\.\d+\.\d+$/.test(s)) return asvs(s);
+    if (/^[A-Za-z0-9_.:/-]{16,}$/.test(s)) return breakable(s);
     return text(s);
   }
+  // a long name with dots (system.operations.tenant) breaks after a dot, not in a word (D6 of the fifth reading of #53)
+  function breakable(s) { return h('span', { class: 'ident' }, s.split(/(?<=[._:/-])/).map((x, i) => (i ? [h('wbr'), x] : x))); }
   function value(v, col, depth) {
     depth = depth || 0;
     if (v === null || v === undefined) return none();
@@ -445,7 +456,25 @@
   }
   // Full and Lite, and the marks of the columns (templates/registry/README.md 2.; #53)
   const LITE_NOTE = 'Full と Lite は設計書の 2 つの書き方です。Full は全部の列を書きます。Lite は小さな設計向けで、「Full のみ」の列を省け、検査の規則のいくつかが警告に下がります。';
-  const LITE_LEGEND = '列の「Lite：」の印：手で書く＝Lite でも書き手が書く列／生成＝手で書かない列（IdP のモジュール・カタログ・既定の組み合わせから作る。既定から外れたときだけ書く）／Full のみ＝Lite では書かない列';
+  const LITE_LEGEND = '列の「Lite：」の印：手で書く＝Lite でも書き手が書く列／書かない（ツールが作る）＝書き手は書かない列（IdP のモジュール・カタログ・既定の組み合わせから作る。既定から外れたときだけ書く）／Full のみ＝Lite では書かない列';
+  // the mark of a column as the screen says it (#109): 「生成」 did not say who makes the value or that the author does not
+  // write it. templates/registry/README.md keeps 「生成」 (the column 「Lite」 of its tables)
+  function liteWords(v) {
+    const t = String(v || '');
+    if (!t.startsWith('生成')) return t;
+    const rest = t.slice(2);
+    return rest.startsWith('（') ? '書かない（ツールが作る。' + rest.slice(1) : '書かない（ツールが作る）' + rest;
+  }
+  function isFull() { return (state.hooks.profile ? state.hooks.profile() : 'full') !== 'lite'; }
+  // the legend of the marks, once at the top of a screen with columns (#109). In a Full design every column is written;
+  // the marks say what a Lite design would write, so they read 「Lite のとき：」 there
+  function liteLegend() {
+    const full = isFull();
+    return h('p', { class: 'note small', id: 'lite-legend', 'data-profile': full ? 'full' : 'lite' },
+      full ? 'この設計書は Full なので、全部の列を書きます。列の「Lite のとき：」の印は、Lite（小さな設計向けの書き方）なら書くかどうかの目安で、この設計書には関係しません。'
+        : 'この設計書は Lite（小さな設計向けの書き方）です。列の「Lite：」の印は、Lite で書くかどうかです。',
+      ' 印の意味：手で書く＝書き手が書く／書かない（ツールが作る）＝IdP のモジュール・カタログ・既定の組み合わせから作るので、既定から外れたときだけ書く／Full のみ＝Lite では書かない。');
+  }
   // the lists the review questions come from (the prefix of their ID; templates/review/perspectives.md)
   const QUESTION_KIND = { dc: '設計のチェックリスト', pa: '追加前の 25 問', ap: 'アンチパターン', cd: 'データ層の規則', cf: '流れの規則', q: '観点の問い', op: '開いた問い' };
   // 「使用中（active）」: the words and the value of the design (#53)
@@ -462,7 +491,7 @@
     const qs = columnQuestions(coll + '.' + c.key);
     return h('div', { class: 'col' + (has ? '' : ' empty'), 'data-col': c.key },
       h('div', { class: 'ch' }, h('span', { class: 'lbl' }, c.label), h('code', { class: 'key' }, c.key),
-        c.lite ? h('span', { class: 'lite', title: LITE_LEGEND }, 'Lite：' + c.lite) : null,
+        c.lite ? h('span', { class: 'lite', title: LITE_LEGEND, 'data-lite': c.lite }, (isFull() ? 'Lite のとき：' : 'Lite：') + liteWords(c.lite)) : null,
         c.meaning ? h('details', null, h('summary', null, '列の意味'), ruleTips(h('p', null, inline(c.meaning)))) : null,
         qs.length ? h('details', { 'data-review': c.key }, h('summary', null, `確認事項 ${qs.length} 件`),
           h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url, title: questionKind(q.id) }, q.id), ' ', h('span', { class: 'muted small' }, `（${questionKind(q.id)}）`), ' ', questionText(q.text))))) : null),
@@ -475,18 +504,18 @@
     switch (fmt) {
       case 'code': return linkish(String(v), key);
       case 'codes': return Array.isArray(v) ? (v.length ? h('span', { class: 'codes' }, v.map((x) => linkish(String(x), key))) : '—') : linkish(String(v), key);
-      case 'list': return Array.isArray(v) ? (v.length ? h('ul', null, v.map((x) => h('li', null, inline(x)))) : '—') : inline(v);
+      case 'list': return Array.isArray(v) ? (v.length ? h('ul', null, v.map((x) => h('li', null, inline(ui(x))))) : '—') : inline(ui(v));
       case 'refs': return refs(v);
       case 'seconds': return typeof v === 'number' ? v + ' 秒' : String(v);
       default:
         if (key === 'hop' && row && row.id && hopById(row.id)) return h('a', { href: route('hop', row.id) }, String(v));
-        if (key === 'label') return ui(String(v));
-        if (key === 'question') return inline(String(v).replace('（pending）', '（この問いは整備中。仕組みはまだ決まっていない）'));  // the item names of the issuance profile table (the screen's words)
-        return typeof v === 'object' ? value(v) : inline(String(v));
+        if (key === 'label') return lookup(LABEL_WORDS, String(v)) || ui(String(v));
+        if (key === 'question') return inline(String(v).replace('（pending）', '（案の段階の問い。隣の列の仕組みは候補で、まだ決まっていない）'));  // the item names of the issuance profile table (the screen's words)
+        return typeof v === 'object' ? value(v) : inline(ui(String(v)));
     }
   }
   // the words of some values of the design (#53): 「hop:nginx」 is a service on a route, 「unverified」 is not checked
-  const VALUE_WORD = { yes: 'あり', no: 'なし', unverified: '未確認（実際には確かめていない）' };
+  const VALUE_WORD = { yes: 'あり', no: 'なし', unverified: '未確認：実際には確かめていない' };
   function valueWord(s, key) {
     if (key === 'visible_to' && /^hop:/.test(s)) return '経路上の ' + s.slice(4);
     if (key === 'reuse_detection' && own(VALUE_WORD, s)) return VALUE_WORD[s];
@@ -546,7 +575,7 @@
   const FILE_WHAT = { 'claims.yaml': 'クレーム一覧', 'token_types.yaml': 'トークン目録と発行方式の選択', 'hops.yaml': '経路の一覧', 'catalog_answers.yaml': 'カタログへの回答' };
   const DETAIL = { claim: 'claims', token: 'tokens', hop: 'hops' };
   function hasFile(name) { const f = B().files; return !name || !f || f.includes(name); }
-  const PY_TITLE = 'Python で計算する画面（claim_lint をブラウザの中で動かす。初めて開くと読み込みに数秒）';
+  const PY_TITLE = 'Python で計算する画面（claim_lint をブラウザの中で動かす。初めて開くと読み込みに数秒〜数十秒。その間も画面は使える）';
   function nav(cur) {
     const ul = $('#nav'); ul.textContent = '';
     const mode = state.hooks.mode ? state.hooks.mode() : 'edit';
@@ -559,7 +588,7 @@
         ul.append(h('li', null, h('a', { href: route(v), 'aria-current': cur === v ? 'page' : null, 'data-view': v, class: missing ? 'nofile' : null,
           'data-nofile': missing ? VIEW_FILE[v] : null, title: missing ? `${FILE_WHAT[VIEW_FILE[v]]}のファイル（${VIEW_FILE[v]}）をまだ開いていません` : null }, label,
         missing ? h('span', { class: 'vh' }, '（ファイルをまだ開いていない）') : null,
-        PYTHON_VIEWS[v] ? h('span', { class: 'py', title: PY_TITLE }, h('span', { 'aria-hidden': 'true' }, 'Py'), h('span', { class: 'vh' }, '（Python で計算。初めては数秒）')) : null,
+        PYTHON_VIEWS[v] ? h('span', { class: 'py', title: PY_TITLE }, h('span', { 'aria-hidden': 'true' }, 'Py'), h('span', { class: 'vh' }, '（Python で計算。初めては数秒〜数十秒）')) : null,
         v === 'lint' && all.length ? h('span', { class: 'cnt' }, ' ', String(all.length)) : null)));
       });
     };
@@ -573,7 +602,7 @@
     if (mode === 'review') { extras(); design(); } else { design(); extras(); }
     ul.append(h('li', { class: 'sep' }, 'ガイド全体'));
     ul.append(h('li', null, h('a', { href: '#/trace', 'aria-current': cur === 'trace' ? 'page' : null }, 'スライドと成果物の対応')));
-    ul.append(h('li', { class: 'legend', id: 'nav-legend' }, h('span', { class: 'py', 'aria-hidden': 'true' }, 'Py'), '：Python で計算する画面（初めて開くと読み込みに数秒）。',
+    ul.append(h('li', { class: 'legend', id: 'nav-legend' }, h('span', { class: 'py', 'aria-hidden': 'true' }, 'Py'), '：Python で計算する画面（初めて開くと読み込みに数秒〜数十秒。その間も画面は使える）。',
       h('br'), h('span', { 'aria-hidden': 'true' }, '○'), '：ファイルをまだ開いていない画面'));
   }
   function viewNoFile(v) {
@@ -615,12 +644,17 @@
         h('button', { type: 'button', id: 'btn-dash-add', onclick: () => state.hooks.addFile && state.hooks.addFile() }, 'ファイルを足す')) : null];
     // what needs doing: errors, the rows to look at again, the questions not answered
     const todos = [];
-    diag.filter((f) => f.severity === 'error').slice(0, 8).forEach((f) => {
+    // the fields not written yet (rule TODO) are one line: the skeleton has dozens of them, and listing each as an error
+    // did not say that the fields were only empty (#109)
+    const blank = diag.filter((f) => f.rule === 'TODO');
+    const errs = diag.filter((f) => f.severity === 'error' && f.rule !== 'TODO');
+    if (blank.length) todos.push(h('li', { 'data-todo-kind': 'blank' }, h('strong', null, '未記入の欄'), h('a', { href: route('lint', null, { rule: 'TODO' }) }, `${blank.length} 件（必須の欄が、まだ空です。書き始めの設計書では多くあります）`)));
+    errs.slice(0, 8).forEach((f) => {
       const where = f.anchorKind === 'claims' ? claimLink(f.anchorId) : f.anchorKind === 'token_types' ? tokenLink(f.anchorId) : f.anchorKind === 'hops' ? hopLink(f.anchorId)
         : f.line ? h('button', { type: 'button', class: 'link', 'data-goto': f.file + ':' + f.line, onclick: () => state.hooks.goto && state.hooks.goto(f.file, f.line) }, `${f.file} の ${f.line} 行`) : null;
       todos.push(h('li', { 'data-todo-kind': 'error' }, sevBadge('error'), where, h('span', null, inline(String(f.message).slice(0, 140)))));
     });
-    if (dc.error > 8) todos.push(h('li', { 'data-todo-kind': 'error' }, h('a', { href: route('lint', null, { sev: 'error' }) }, `エラーをすべて見る（${dc.error} 件）`)));
+    if (errs.length > 8) todos.push(h('li', { 'data-todo-kind': 'error' }, h('a', { href: route('lint', null, { sev: 'error' }) }, `エラーをすべて見る（${dc.error} 件）`)));
     const sums = Object.keys(state.views).map((name) => { try { return state.views[name].summary ? state.views[name].summary() : null; } catch (e) { return null; } }).filter(Boolean);
     sums.forEach((x) => (x.todos || []).forEach((t) => todos.push(h('li', { 'data-todo-kind': t.kind }, h('strong', null, t.label), h('a', { href: t.href, 'data-todo-link': t.kind }, t.text)))));
     if (cat && cat.counts && (cat.counts.missing || []).length) {
@@ -745,7 +779,8 @@
       h('div', { class: 'ch' }, h('span', { class: 'lbl' }, c.label), h('code', { class: 'key' }, c.key),
         has && c.meaning ? h('details', null, h('summary', null, '列の意味'), h('p', null, inline(c.meaning))) : null,
         qs.length ? h('details', { 'data-review': c.key }, h('summary', null, `確認事項 ${qs.length} 件`),
-          h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url }, q.id), ' ', questionText(q.text))))) : null),
+          // the kind of the question after its ID, as on the token and route screens (#109: 「dc-03」「pa-04」 alone)
+          h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url, title: questionKind(q.id) }, q.id), ' ', h('span', { class: 'muted small' }, `（${questionKind(q.id)}）`), ' ', questionText(q.text))))) : null),
       h('div', { class: 'cv' }, has ? columnValue('claims', c.key, obj[c.key], c) : [h('span', null, '（未記入）'), c.meaning ? h('p', { class: 'small' }, inline(c.meaning)) : null]));
   }
   function claimHead(c) {
@@ -927,7 +962,7 @@
         h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, ['要件', '内容', '判定（簡易な読み取り。正しい判定は問題の画面の規則 L62）', '満たしている行'].map((x) => ruleTips(h('th', { scope: 'col' }, x))))),
           h('tbody', null, (e.requires || []).map((r) => {
             const st = lookup(STATUS, r.status) || ['neutral', '•', r.status];
-            return h('tr', { 'data-require': r.id }, h('th', { scope: 'row' }, code(r.id)), h('td', null, inline(r.text)),
+            return h('tr', { 'data-require': r.id }, h('th', { scope: 'row' }, code(r.id)), h('td', null, inline(ui(r.text))),
               h('td', { title: r.check ? `機械が見た場所：${r.check.path}（${CHECK_OP[r.check.op] || r.check.op}）` : null }, badge(st[0], st[1], st[2])),
               h('td', null, (r.rows || []).length ? h('span', { class: 'codes' }, r.rows.map((x) => claimById(x) ? claimLink(x) : tokenLink(x))) : '—'));
           })))),
@@ -1016,7 +1051,7 @@
       h('span', { 'data-lint-state': st }, 'claim_lint：', { off: '未読み込み', loading: '読み込み中', running: '検査中', fresh: '最新の内容で検査済み', stale: '編集後に未検査', error: '失敗', unavailable: '使えない（file://）' }[st] || st)));
     if (state.hooks.setProfile) {
       const sel = h('select', { id: 'lint-profile', onchange: (e) => state.hooks.setProfile(e.target.value) },
-        h('option', { value: 'full' }, 'Full（既定）'), h('option', { value: 'lite' }, 'Lite（規則 R2〈カタログの全イベントへの回答〉・R4〈主体の状態 × 層の全セル〉を警告に下げ、必須の列が減る）'));
+        h('option', { value: 'full' }, 'Full（既定）'), h('option', { value: 'lite' }, 'Lite（規則 R2〈カタログの全イベントに、該当か対象外かを答える〉と R4〈利用者の状態（停止・削除など）と寿命の層の組み合わせを全部埋める〉を警告に下げ、必須の列が減る）'));
       sel.value = prof || 'full';
       out.push(h('p', null, h('label', { for: 'lint-profile' }, '検査の規則（Full／Lite）：'), sel, ' ',
         h('span', { class: 'muted' }, 'CLI の ', code('python tools/claim_lint <dir> --profile <profile> --also-scan <dir>/design.md'), ' と同じ検査です。')),
@@ -1027,12 +1062,13 @@
     const fsel = h('select', { id: 'diag-source' }, h('option', { value: '' }, 'すべて'), sources.map((x) => h('option', { value: x }, SOURCE[x])));
     const ssel = h('select', { id: 'diag-severity' }, h('option', { value: '' }, 'すべて'), Object.keys(SEVERITY).map((x) => h('option', { value: x }, SEV_WORD[x])));
     const tbody = h('tbody');
+    const onlyRule = q0.get('rule') || '';
     const apply = () => {
       tbody.textContent = '';
-      all.filter((f) => (!fsel.value || f.source === fsel.value) && (!ssel.value || f.severity === ssel.value)).forEach((f) => {
+      all.filter((f) => (!fsel.value || f.source === fsel.value) && (!ssel.value || f.severity === ssel.value) && (!onlyRule || f.rule === onlyRule)).forEach((f) => {
         const tg = f.target || '';
         const where = f.anchorKind === 'claims' ? claimLink(f.anchorId) : f.anchorKind === 'token_types' ? tokenLink(f.anchorId) : f.anchorKind === 'hops' ? hopLink(f.anchorId)
-          : f.anchorKind === 'catalog_answers' ? h('a', { href: route('catalog') }, f.anchorId) : code(tg || '—');
+          : f.anchorKind === 'catalog_answers' ? h('a', { href: route('catalog') }, f.anchorId) : own(PLACE_WORDS, tg) ? h('span', null, PLACE_WORDS[tg], ' ', code(tg)) : code(tg || '—');
         tbody.append(h('tr', { 'data-row': f.anchorId || tg, 'data-source': f.source },
           h('th', { scope: 'row' }, ruleCode(f.rule)), h('td', null, sevBadge(f.severity)), h('td', null, SOURCE[f.source] || f.source), h('td', null, where),
           h('td', null, f.line ? h('button', { type: 'button', class: 'link', 'data-goto': f.file + ':' + f.line, onclick: () => state.hooks.goto && state.hooks.goto(f.file, f.line) }, `${f.file}:${f.line}`) : (f.file || '—')),
@@ -1040,6 +1076,8 @@
       });
     };
     fsel.value = q0.get('src') || ''; ssel.value = q0.get('sev') || '';
+    if (onlyRule) out.push(h('p', { class: 'note', id: 'lint-only-rule' }, onlyRule === 'TODO' ? '未記入の欄（必須の欄が、まだ空のもの）だけを出しています。' : `規則 ${onlyRule} だけを出しています。`, ' ',
+      h('a', { href: route('lint') }, 'すべての問題を見る')));
     fsel.addEventListener('change', apply); ssel.addEventListener('change', apply);
     apply();
     out.push(h('form', { class: 'filters', onsubmit: (e) => e.preventDefault() }, h('label', null, '検査の種類', fsel), h('label', null, '重大度', ssel)),
@@ -1166,6 +1204,7 @@
     main.textContent = '';
     if (python) add(main, staleNote());
     add(main, fn());
+    if ((navView === 'ledger' || main.querySelector('.col > .ch .lite')) && main.querySelector('h1') && !main.querySelector('#lite-legend')) main.querySelector('h1').after(liteLegend());
     scrollHints(main);
     const h1 = main.querySelector('h1');
     document.title = (h1 ? h1.textContent + ' ― ' : '') + '設計書のエディター';
@@ -1208,6 +1247,7 @@
     anchorOf,
     route,
     parseHash,
+    placeWords,
   };
   addEventListener('hashchange', () => { if (state.bundle) render(); });
 })();
