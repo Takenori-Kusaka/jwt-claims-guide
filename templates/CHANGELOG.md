@@ -6,6 +6,13 @@
 
 ### 追加
 
+- claim_lint の誤検知の候補と、残す warn の理由の書き場所（#59。パイロット #9 の結果。判断・理由・テストと前後の件数は `research/template-design/rules-59.md`。LLM による判断で、人による検証ではない）。**error の規則の抑止と、error からの引き下げは 0 件**
+  - **残す warn の理由**（作成者の決定、2026-12-16）：`catalog_answers.yaml` に `accepted_warnings`（`[{rule, target, reason}]`）を足した。claim_lint は warn を消さず、内容の末尾に「（残す理由：…）」を付ける（表・JSON の `accepted_reason`・render の 1. の表・エディタ）。今の warn に当たらない行、error・info に当てた行、重複、理由の無い行は ACCEPT の warn（`tools/claim_lint/RULES.md` の ACCEPT）。`tools/new_design.py` の骨組みに空の並びを入れた。`CONTRIBUTING.md` の 2.、`00_core.md` の 1.、`registry/README.md` の 13. に書いた
+  - **L15 を直した**（誤検知）：不透明な RT（`kind: refresh_token` で `format` が jwt でない）を送信者制約で束縛しても、cnf の行を求めない（パイロット C の AGENT_RT）。凍結した記録 C は、`tools/claim_lint/frozen_designs.yaml` の新しい `rules_as_recorded` で記録した時の形のまま当てる（記録の design.md が lint の結果を含むため）。C の固定に `claims.yaml` の sha256 を足した
+  - **L6 と P4 の 8.**（作成者の決定）：L6 に従う。監査ログには `iss`＋`sub` を鍵つきのハッシュで仮名化して残し、引くときも同じ鍵で計算する。書き方は `tools/claim_lint/RULES.md` の「#59 で決めた書き方」の 2. の 1 か所にし、`profiles/P4_ai_agent_delegation.md` の 8. と `modules/M_privacy_minimization.md` の 7. はそこを指す（候補の文言と注だけで、記入欄・項目 ID は変えていない。版の行は変えていない）
+  - **意図どおり**と決めた 3 件の書き方を `RULES.md` の「#59 で決めた書き方」に足した：Auth0 の名前空間つきのクレームが載る IdP の AT は phantom でない（L62 の E-phantom.1）、同じ登録名の行は同じ意味で書き、違いは `identifier_properties` に（L1b・L3、Okta の `sub`）、IdP のテナントの固定は `tenant_binding` でなく `issuers` の `iss` に（L9、Entra の `tid`）。L9 は、`lite_criteria.multitenant` が No なのに `tenant_binding` がある設計で、メッセージにこの書き方を添える（重大度は変えない）。L27（Cognito の aud）は #58 で直っていた
+  - **既存の設計書への影響**：記入例 A・B、パイロット B・C の件数は変わらない（パイロット C は記録した時の形。直した L15 を当てると warn 1 → 0）
+
 - レビューの手順と記録の道具の食い違いを直した（#62。パイロット #9 の結果。`research/template-design/pilot.md` の 2.・7.）。作成者の決定（2026-12-19）の 3 点を入れた。版の行は変えていない（review/ は未リリースの 0.4.0 のまま。「未リリースの間は、次に付ける版を書く」）
   - **抜き取りの件数と対象**：`review/procedure.md` の段 4 と `tools/review_record.py sample`・エディターを、1 つの種で「却下の行 3 件・採用の行 2 件（理由を採点）・カタログへの回答 3 件（1 行ずつ確認）」にそろえた。件数は道具の定数で、テストが手順の文・エディターと比べる。段 4 の時間の目安は変えていない（LLM の見積もり）
   - **採用の行の理由の採点**：`review.yaml`（`review.schema.json`）の `sampling` に `adopted`・`adopted_count`・`catalog`・`catalog_count` を足した（任意。前の記録は却下の行だけのまま通る）。採点は `sampling.scores` に却下の行と同じ形で記録し、レポートの 1.「抜き取りの結果」と 6.（列「rationale（採用）」）に出る。`check` は、種が引く行と記録の行が違えば error、母集団が変わったら warn（前と同じ）。`sample --reseed` は 3 つを引き直す

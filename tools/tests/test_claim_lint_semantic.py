@@ -898,7 +898,9 @@ def test_an_error_of_a_later_rule_is_never_left_out_of_a_frozen_record():
 def test_the_later_rules_of_the_frozen_records_are_these():
     doc = core.load_yaml(core.FROZEN_FILE)
     for e in doc['designs']:
-        assert e['rules_not_run'] == ['L46', 'L56'] and set(e['rules_not_run_sha256']) == {'hops.yaml', 'token_types.yaml'}
+        # #59: claims.yaml is pinned too where L15 runs as recorded (it reads the cnf rows)
+        want = {'hops.yaml', 'token_types.yaml'} | ({'claims.yaml'} if e.get('rules_as_recorded') else set())
+        assert e['rules_not_run'] == ['L46', 'L56'] and set(e['rules_not_run_sha256']) == want
         assert core.frozen_entry(os.path.join(ROOT, *e['path'].split('/')))['rules_match'] is True
 
 
