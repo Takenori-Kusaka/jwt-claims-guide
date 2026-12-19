@@ -11,15 +11,23 @@ a warning rule is a minor change; #73: they may become errors in the next major 
   R14  values that contradict a rule of the guide (typical_items near max_items, email_verified used as identity
        proof, an IANA name under the organization's namespace, a numeric identifier, a claim that can vanish at a
        limit read as "none", the subject of several IdPs used as the key, an access token for several resources)
+  R15  who acts for whom (core-3 pass 2): the questions a Txn-Token design answers, act on a delegated exchange
+       (hops on_behalf), the depth of the delegation chain, iss and sub together for several issuers
+  R16  token types and hops (core-3 pass 2): the reason of a fail-closed JWKS refetch, tctx/rctx, short-lived scoped
+       non-human tokens, the internal token, an RT client that handles rotation, authorization_details per audience,
+       registered namespaced names, the custom-claim limit of an IdP (idp_limits.yaml)
+  R17  claims (core-3 pass 2): one key in cnf, verified_claims, membership not from the mail domain, access-context
+       names, owner and source_system, the shape of several values
 
 The rules read declarations only (RULES.md). Each check is one function, so that the rules of the other passes
 (semantic.py) stay apart. tools/claim_lint/RULES.md has the evidence and the false positives measured
-(research/template-design/core-3-registry.md).
+(research/template-design/core-3-registry.md, research/template-design/core-3-pass2.md).
 """
 import os
+import re
 
 from . import coverage
-from .semantic import ADOPTED, WARN, INFO, Ctx, _F, _empty, _multitenant
+from .semantic import ADOPTED, IDP_ISSUED, WARN, INFO, Ctx, _F, _empty, _load, _multitenant, full_names, upstreams
 
 SEV = {'R11': WARN, 'R12': WARN, 'R13': WARN, 'R14': WARN}
 
@@ -417,10 +425,419 @@ def coverage_profile_values(x, field):
     return set(v) if isinstance(v, list) else ({v} if v else set())
 
 
+# ================================================================== core-3 pass 2 (#3, 2026-12-19): R15-R17
+# research/template-design/core-3-pass2.md. All warn. Pilots B and C are frozen records: R15-R17 are in their rules_not_run.
+SEV.update({'R15': WARN, 'R16': WARN, 'R17': WARN})
+TXN_CONTEXT = ('tctx', 'rctx')  # draft-ietf-oauth-transaction-tokens-11 §9.2: RECOMMENDED
+CC_EVENT = 'I05'  # templates/catalog/issue_events.yaml: client credentials (a token of a non-human subject)
+CNF_METHODS = ('jwk', 'jwe', 'jku', 'kid', 'jkt', 'x5t#S256')  # RFC 7800 §3.1, RFC 9449 §6.1, RFC 8705 §3.1
+# OpenID Connect Core 1.0 §5.1: attributes of a person that identity proofing verifies (OpenID Connect for Identity
+# Assurance 1.0 §5.1 carries them in verified_claims)
+IDENTITY_ATTRS = ('name', 'given_name', 'family_name', 'middle_name', 'birthdate', 'address', 'gender', 'nationality',
+                  'place_of_birth', 'birth_family_name', 'birth_given_name')
+# a value taken from the access context (slide:p06-access-context): the moment it was taken must be in the name
+ACCESS_CTX = re.compile(r'(^|_)(ip|ipaddr|ip_address|addr|location|geo|country|network|device|device_id)$', re.I)
+AUTH_TIME_WORD = re.compile(r'auth|login|signin', re.I)
+MAIL_DOMAIN = re.compile(r'メール(アドレス)?の\s*ドメイン|e-?mail\s*domain|mail\s*domain|ドメイン部', re.I)
+NOT_FROM = re.compile(r'ない|not\s|never', re.I)  # a sentence that refuses the domain (では作らない・からは決めない)
+MULTI_NAMES = ('roles', 'groups', 'entitlements', 'amr')  # RFC 9068 §2.2.3.1 / RFC 7643 §4.1.2, OpenID Connect Core 1.0 §2
+
+
+def _q(x, qid):
+    qs = x.answers.get('questions')
+    return qs.get(qid) if isinstance(qs, dict) and isinstance(qs.get(qid), dict) else {}
+
+
+def _carries(x, tid, name):
+    return any(c.get('name') == name and not c.get('namespace') for c in x.claims_in(tid))
+
+
+def _svc_name(name):
+    return re.split(r'[（(]', str(name or ''), maxsplit=1)[0].strip().lower()
+
+
+# ------------------------------------------------------------------ R15: who acts, for whom, and through what
+def r15_txn_questions(x):
+    """slide:p05-one-request-carries (R1, R7): with Txn-Tokens, the requesting workload (req_wl, draft-ietf-oauth-
+    transaction-tokens-11 §9.2) and the direct peer (mTLS) are separate questions. A design that adopts a Txn-Token answers
+    q-req-wl and q-peer as needed, and names the channel of q-peer (the peer is not a claim)."""
+    if not any(t.get('kind') == 'txn_token' for t in x.adopted_tts()):
+        return
+    x.count('R15')
+    if _q(x, 'q-req-wl').get('needed') is not True:
+        x.add('R15', 'q-req-wl', 'Txn-Token を採用しているのに、問い q-req-wl（どのワークロードが Txn-Token を求めたか）を要る'
+                                 '（needed: true）にしていない。req_wl で答える（slide:p05-one-request-carries）')
+    peer = _q(x, 'q-peer')
+    if peer.get('needed') is not True or _empty(peer.get('channel')):
+        x.add('R15', 'q-peer', 'Txn-Token を採用しているのに、問い q-peer（直接の通信相手）を要るとし、channel（mTLS の相手の ID など）を'
+                               '書いていない。req_wl は今の送り手とは限らない。直接の相手は接続で確かめる（slide:p05-one-request-carries）')
+
+
+def r15_delegation(x):
+    """slide:p02-delegation-client (R5), slide:p05-one-request-carries (R1): an operation that an agent or another service
+    performs for the user carries act (RFC 8693 §4.1), not the user's sub alone. A token exchange hop says whether the token
+    is for a party acting for the subject (hops on_behalf); the token type it mints then carries act."""
+    acting = False
+    for h in x.hops:
+        t = x.tt.get(h.get('token_type')) or {}
+        if h.get('kind') != 'exchange' or t.get('decision') not in ADOPTED or t.get('kind') == 'txn_token':
+            continue
+        x.count('R15')
+        tid, ob = t.get('id'), h.get('on_behalf')
+        has_act = _carries(x, tid, 'act')
+        acting = acting or has_act or ob is True
+        if has_act:
+            continue
+        if ob is True:
+            x.add('R15', f"hop {h.get('id')}", f'on_behalf: true（エージェント・別のサービスが利用者のために動く交換）なのに、{tid} に act の行が無い。'
+                                               'sub だけでは本人の操作と区別できない。act で実行者を示す（RFC 8693 §4.1、slide:p02-delegation-client）')
+        elif ob is None:
+            x.add('R15', f"hop {h.get('id')}", f'交換のホップに on_behalf が無く、{tid} に act も無い。利用者のために別の者が動く交換か'
+                                               '（true なら act を載せる）、利用者自身のクライアントの交換か（false）を書く（slide:p02-delegation-client）')
+    if acting:
+        x.count('R15')
+        if _q(x, 'q-actor').get('needed') is not True:
+            x.add('R15', 'q-actor', '利用者のために別の者が動く交換（act を載せる種別、または on_behalf: true）があるのに、問い q-actor'
+                                    '（誰が代理して実行しているか）を要るとしていない（slide:p05-one-request-carries）')
+
+
+def r15_delegation_chain(x):
+    """slide:p05-confused-deputy (R1): the delegation chain is recorded as nested act (RFC 8693 §4.1: the current actor is
+    the outermost act; prior actors are nested). A token type that carries act declares how deep the chain may go
+    (max_delegation_depth); one minted by exchanging a token that already carries act keeps the previous actor nested
+    (a depth of 2 or more)."""
+    for t in x.adopted_tts():
+        if not _carries(x, t.get('id'), 'act'):
+            continue
+        x.count('R15')
+        d = t.get('max_delegation_depth')
+        if not isinstance(d, int):
+            x.add('R15', f"token_type {t['id']}", 'act を載せるのに max_delegation_depth が無い。委任の連鎖を何段まで入れ子の act で'
+                                                  '残すかを書く（slide:p05-confused-deputy）')
+            continue
+        for h in x.hops:
+            if h.get('kind') != 'exchange' or h.get('token_type') != t.get('id'):
+                continue
+            ups = [x.hop.get(u) for u in upstreams(h)]
+            if any(u and _carries(x, u.get('token_type'), 'act') for u in ups) and d < 2:
+                x.add('R15', f"hop {h.get('id')}", f"act を載せた上流のトークンを交換して {t['id']} を作るのに、max_delegation_depth が {d}。"
+                                                   '前の代理者を入れ子の act に残せない（委任の連鎖を記録する。slide:p05-confused-deputy）')
+
+
+def r15_user_key(x):
+    """slide:p10-four-questions (R1): the user is iss and sub together (Entra: tid and oid). Where the subject comes from
+    two or more issuers, the design says in questions.q-user.key which claims make the key."""
+    for c in x.claims:
+        if c.get('decision') not in ADOPTED or c.get('namespace') or c.get('name') != 'sub' or c.get('usage') != 'identifier':
+            continue
+        iss = {str(t.get('issuer')) for t in x.carried(c) if t.get('issuer')}
+        if len(iss) < 2:
+            continue
+        x.count('R15')
+        key = {str(k) for k in _q(x, 'q-user').get('key') or []}
+        if not ({'iss', 'tid'} & key and {'sub', 'oid'} & key):
+            x.add('R15', 'q-user', f"sub（{c.get('id')}）が {len(iss)} つの発行者のトークンに載るのに、questions の q-user に key（iss と sub の組。"
+                                   'Entra は tid と oid）が無い。利用者は発行者と組で照合する（slide:p10-four-questions）')
+
+
+# ------------------------------------------------------------------ R16: token types and hops
+def r16_fetch_failure(x):
+    """slide:p01-key-rotation-jwks (R3): when the refetch fails, keep the last keys (Microsoft's algorithm on the slide; an
+    IdP outage does not reject every token). A design that rejects instead says why (unknown_kid.on_fetch_failure_reason):
+    fail-closed can be a decision, and the four control designs of #12 made it (research/template-design/core-3-pass2.md).
+    One finding per design names the rows."""
+    rows = []
+    for t in _jwt(x):
+        uk = t.get('unknown_kid')
+        if t.get('kind') in CLIENT_MADE or not isinstance(uk, dict) or uk.get('on_fetch_failure') != 'reject':
+            continue
+        x.count('R16')
+        if _empty(uk.get('on_fetch_failure_reason')):
+            rows.append(t['id'])
+    if rows:
+        x.add('R16', 'unknown_kid', f"{'・'.join(rows)} の unknown_kid.on_fetch_failure が reject なのに on_fetch_failure_reason が無い。ガイドは"
+                                    '取り直しに失敗したら最後に取れた鍵で続ける（slide:p01-key-rotation-jwks）。拒否を選ぶ理由を行ごとに書く')
+
+
+def r16_txn_context(x):
+    """slide:p06-transaction-tokens (R4): tctx and rctx are RECOMMENDED (draft-ietf-oauth-transaction-tokens-11 §9.2): a
+    Txn-Token declares at least one of them. Requiring them (required_claims) is not reported: the four control designs of
+    #12 require tctx from their own TTS (research/template-design/core-3-pass2.md)."""
+    for t in _jwt(x):
+        if t.get('kind') != 'txn_token':
+            continue
+        x.count('R16')
+        req = set(t.get('required_claims') or [])
+        if not any(_carries(x, t['id'], n) or n in req for n in TXN_CONTEXT):
+            x.add('R16', f"token_type {t['id']}", 'Txn-Token に tctx も rctx も宣言していない（台帳の行の carried_in）。RECOMMENDED の'
+                                                  'クレームを宣言する（draft-ietf-oauth-transaction-tokens-11 §9.2）')
+
+
+def r16_non_human(x):
+    """slide:p05-system-privileges (R6): NIST IR 8587 §5.3.1.6 — workload identities MUST use tightly scoped, short-lived
+    tokens. A token type issued with client credentials (I05) lives no longer than the users' access tokens of the design,
+    and every hop that carries it names its scope."""
+    a = coverage._answers(x.answers).get(CC_EVENT) or {}
+    if a.get('answer') != '該当':
+        return
+    cc = set(a.get('token_types') or [])
+    user = [t.get('max_lifetime') for t in x.adopted_tts() if t.get('kind') == 'access_token' and t.get('id') not in cc
+            and isinstance(t.get('max_lifetime'), int)]
+    for t in x.adopted_tts():
+        if t.get('id') not in cc:
+            continue
+        x.count('R16')
+        tid = f"token_type {t['id']}"
+        ml = t.get('max_lifetime')
+        if user and isinstance(ml, int) and ml > max(user):
+            x.add('R16', tid, f'client credentials（{CC_EVENT}）で出す種別の max_lifetime {ml} 秒が、利用者の AT の最長 {max(user)} 秒より長い。'
+                              '非人間の ID には短命のトークンを使う（NIST IR 8587 §5.3.1.6）')
+        bare = [h.get('id') for h in x.hops if h.get('token_type') == t.get('id') and _empty(h.get('scope'))]
+        if bare:
+            x.add('R16', tid, f"client credentials（{CC_EVENT}）で出す種別を運ぶホップ {'・'.join(bare)} に scope が無い。狭いスコープを"
+                              'ホップごとに書く（NIST IR 8587 §5.3.1.6）')
+
+
+def r16_internal_token(x):
+    """slide:p06-edge-exchange (R2): the internal token made at the edge carries a normalized subject ID and an internal
+    aud; the authentication level is carried inward by at least one internal token when the design uses acr (a receiver
+    that does not read it does not get it: slide:p06-narrow-downstream)."""
+    ints = [t for t in x.adopted_tts() if t.get('kind') == 'internal_token']
+    for t in ints:
+        x.count('R16')
+        rows = x.claims_in(t['id'])
+        names = {c.get('name') for c in rows if not c.get('namespace')} | set(t.get('required_claims') or [])
+        miss = []
+        if 'sub' not in names and not any(c.get('usage') == 'identifier' for c in rows):
+            miss.append('正規化した主体 ID（sub か識別子の行）')
+        if _empty(t.get('aud')):
+            miss.append('内部の aud')
+        if miss:
+            x.add('R16', f"token_type {t['id']}", f"内部トークンに {'・'.join(miss)} が無い。入口で外の形式を終わらせ、内部の形に"
+                                                  '必要なものを入れる（slide:p06-edge-exchange）')
+    uses_acr = any(c.get('name') == 'acr' and not c.get('namespace') for c in x.adopted_claims())
+    if ints and uses_acr:
+        x.count('R16')
+        if not any(_carries(x, t['id'], 'acr') or 'acr' in (t.get('required_claims') or []) for t in ints):
+            x.add('R16', f"token_type {ints[0]['id']}", f"acr を使う設計なのに、内部トークン（{'・'.join(t['id'] for t in ints)}）のどれも acr を"
+                                                        '運ばない。認証の強さを内部の形で渡す（slide:p06-edge-exchange）')
+
+
+def r16_rt_rotation(x):
+    """slide:p08-rotation (R8): FAPI 2.0 Security Profile §5.3.3.1 — the client shall support refresh tokens and their
+    rotation. An RT without rotation says that the client handles a rotated RT anyway (rt_rotation.client_handles_rotation)."""
+    for t in x.adopted_tts():
+        rr = t.get('rt_rotation')
+        if not isinstance(rr, dict) or rr.get('rotation') is not False:
+            continue
+        x.count('R16')
+        if rr.get('client_handles_rotation') is not True:
+            x.add('R16', f"token_type {t['id']}", 'RT をローテーションしない（rt_rotation.rotation: false）が、client_handles_rotation: true が無い。'
+                                                  'クライアントは新しい RT が返っても置き換えられるように作る（FAPI 2.0 §5.3.3.1、slide:p08-rotation）')
+
+
+def _receiver_match(r, to):
+    r, to = str(r).strip().lower(), str(to or '').lower()
+    return bool(r) and (r == _svc_name(to) or r in to)
+
+
+def r16_authorization_details(x):
+    """slide:p05-coarse-fine-layers (R2), slide:p10-four-questions (R3), slide:p10-human-approval-evidence (R2): RFC 9396
+    §9.1 — the AS is RECOMMENDED to add the authorization details filtered to the specific audience. The vocabulary of
+    authorization_details says which receivers use each type (value_vocabulary.used_by); a hop carries only the types its
+    receiver uses."""
+    rows = [c for c in x.adopted_claims() if c.get('name') == 'authorization_details' and not c.get('namespace')]
+    hops = [h for h in x.hops if h.get('authorization_details')]
+    if not hops:
+        return
+    used = {}
+    for c in rows:
+        used.update({str(k): v for k, v in ((c.get('value_vocabulary') or {}).get('used_by') or {}).items()})
+    x.count('R16')
+    if not used:
+        x.add('R16', (rows[0].get('id') if rows else 'authorization_details'),
+              'ホップが authorization_details を運ぶのに、value_vocabulary.used_by（type ごとに読む受け手）が無い。宛先ごとに絞るために'
+              '書く（RFC 9396 §9.1）')
+        return
+    for h in hops:
+        x.count('R16')
+        extra = [a for a in h['authorization_details'] if not any(_receiver_match(r, h.get('to')) for r in used.get(str(a)) or [])]
+        if extra:
+            x.add('R16', f"hop {h.get('id')}", f"受け手 {h.get('to')} が読まない authorization_details の type {'・'.join(extra)} を運ぶ"
+                                               '（value_vocabulary.used_by）。宛先ごとに絞って入れる（RFC 9396 §9.1）')
+
+
+def r16_registered_names(x):
+    """slide:p11-reserved-names (R3): a name under the organization's namespace is assigned by registering it. A namespaced
+    name in required_claims is a registry row."""
+    nss = {str(c.get('namespace')) for c in x.claims if c.get('namespace')}
+    if not nss:
+        return
+    known = set()
+    for c in x.claims:
+        known |= {str(n) for n in full_names(c)}
+    for t in x.adopted_tts():
+        for n in t.get('required_claims') or []:
+            n = str(n)
+            if not any(n.startswith(ns.rstrip('/').rstrip('.')) for ns in nss):
+                continue
+            x.count('R16')
+            if n not in known:
+                x.add('R16', f"token_type {t['id']}", f'required_claims の {n} が台帳に無い（名前空間の下の名前は台帳への登録で割り当てる。'
+                                                      'slide:p11-reserved-names）')
+
+
+def r16_idp_limits(x):
+    """slide:p03-custom-claim-injection (R3): the limit an IdP puts on the claims it adds (tools/claim_lint/idp_limits.yaml,
+    read in the IdP's documentation) is part of the size budget: the custom claims carried in the token types of that IdP
+    (key and max_bytes, max_items for an array) stay within it."""
+    limits = _load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'idp_limits.yaml')).get('idps') or {}
+    customs = coverage.custom_claims(x.claims, x.catalog_dir)
+    for ent in x.idps:
+        lim = (limits.get(ent['name']) or {}).get('custom_claims_bytes')
+        if ent.get('kind') == coverage.SELF_BUILT or not isinstance(lim, dict):
+            continue
+        tts = [t.get('id') for t in x.adopted_tts() if t.get('id') in (ent['token_types'] or set())] \
+            if ent['token_types'] is not None else [t.get('id') for t in x.adopted_tts() if t.get('kind') in IDP_ISSUED]
+        for tid in tts:
+            rows = [c for c in customs if tid in (c.get('carried_in') or [])]
+            if not rows:
+                continue
+            x.count('R16')
+            total, unknown = 0, []
+            for c in rows:
+                mb = c.get('max_bytes')
+                if not isinstance(mb, int):
+                    unknown.append(c.get('id'))
+                    continue
+                n = c.get('max_items') if c.get('shape') == 'array' and isinstance(c.get('max_items'), int) else 1
+                total += len(str(c.get('namespace') or '') + str(c.get('name') or '')) + mb * n
+            if total > lim['value']:
+                x.add('R16', f"token_type {tid}", f"IdP {ent['name']} が足す独自クレームの合計（名前と max_bytes から {total} バイト）が、"
+                                                  f"その IdP の上限 {lim['value']} バイトを超える（{lim.get('source', {}).get('url', '')}）。"
+                                                  '載せるか問い合わせるかを見直す（slide:p03-custom-claim-injection）')
+
+
+# ------------------------------------------------------------------ R17: claims
+def r17_cnf(x):
+    """slide:p02-keys-events-identity-assurance (R6): RFC 7800 §3.1 — the cnf value MUST represent only a single
+    proof-of-possession key. A token type carries at most one confirmation method under cnf, and cnf is not an array."""
+    per = {}
+    for c in x.adopted_claims():
+        p = [str(v) for v in c.get('path') or []]
+        top = c.get('name') == 'cnf' and not c.get('namespace')
+        under = len(p) >= 2 and p[0] == 'cnf' and p[-1] in CNF_METHODS
+        if top:
+            x.count('R17')
+            if c.get('shape') == 'array':
+                x.add('R17', c.get('id'), 'cnf が配列。cnf は 1 つの鍵だけを表す（RFC 7800 §3.1）')
+        if under:
+            for tid in c.get('carried_in') or []:
+                per.setdefault(tid, []).append(c)
+    for tid, rows in per.items():
+        x.count('R17')
+        if len({str((c.get('path') or [])[-1]) for c in rows}) >= 2:
+            x.add('R17', f"token_type {tid}", f"cnf に確認の方法が 2 つ以上ある（{'・'.join(c.get('id') for c in rows)}）。cnf は 1 つの鍵だけを"
+                                              '表す（RFC 7800 §3.1）。別の鍵が要るなら別のクレーム名にする')
+
+
+def r17_verified_claims(x):
+    """slide:p02-keys-events-identity-assurance (R4): OpenID Connect for Identity Assurance 1.0 §5.1 — verified claims go in
+    the verified_claims container so that an RP does not process unverified claims as verified. A claim whose value was
+    identity-proofed (identity_verified: true) sits under verified_claims; a person's attribute (OpenID Connect Core 1.0
+    §5.1) used for authorization or as an identifier says whether it was."""
+    for c in x.adopted_claims():
+        p = [str(v) for v in c.get('path') or []]
+        inside = 'verified_claims' in p
+        if c.get('identity_verified') is True:
+            x.count('R17')
+            if not inside:
+                x.add('R17', c.get('id'), f"本人確認で確かめた値（identity_verified: true）の {c.get('name')} を、verified_claims の外に置いている。"
+                                          '確認済みの属性は verified_claims で運び、未確認の同じ名前と区別させる（OpenID Connect for Identity '
+                                          'Assurance 1.0 §5.1）')
+        elif (c.get('name') in IDENTITY_ATTRS and not c.get('namespace') and not inside
+              and c.get('usage') in AUTHZ_OR_ID):
+            x.count('R17')
+            if c.get('identity_verified') is None:
+                x.add('R17', c.get('id'), f"人の属性 {c.get('name')} を usage {c.get('usage')} に使うのに、identity_verified（本人確認で確かめた"
+                                          '値か）が無い。確かめた値なら verified_claims で運ぶ（slide:p02-keys-events-identity-assurance）')
+
+
+def r17_affiliation_source(x):
+    """slide:p03-keycloak-aud-lightweight (R3): organization membership comes from an authoritative source, not from the
+    domain of the e-mail address. Reads verification_method and source_system of claims used for authorization or as
+    identifiers: a sentence that derives the value from the mail domain, without a word that refuses it."""
+    for c in x.adopted_claims():
+        if c.get('usage') not in AUTHZ_OR_ID:
+            continue
+        texts = [str(c.get(k) or '') for k in ('verification_method', 'source_system')]
+        if not any(texts):
+            continue
+        x.count('R17')
+        for s in [s for t in texts for s in re.split(r'[。\n]', t)]:
+            if MAIL_DOMAIN.search(s) and not NOT_FROM.search(s):
+                x.add('R17', c.get('id'), f'値をメールアドレスのドメインから付けている：「{s.strip()[:60]}」。所属は確かな情報源（人事・契約の'
+                                          'システム）から付ける（slide:p03-keycloak-aud-lightweight）')
+                break
+
+
+def r17_access_context(x):
+    """slide:p06-access-context (R2): a value of the access context (IP, network, device, location) in a token is the value
+    at authentication: its name says so (auth_ip, not ip) and not_meaning says what it does not mean. A name an IdP
+    product defines (Entra's ipaddr) cannot be renamed: it still says what it does not mean."""
+    for c in x.adopted_claims():
+        n = str(c.get('name') or '')
+        if not ACCESS_CTX.search(n):
+            continue
+        x.count('R17')
+        miss = []
+        if not c.get('idp_defined') and not AUTH_TIME_WORD.search(n):
+            miss.append('名前に認証時の値と分かる語（auth_ip など）')
+        if _empty(c.get('not_meaning')):
+            miss.append('not_meaning（今どこから来たかではない）')
+        if miss:
+            x.add('R17', c.get('id'), f"アクセス元の値 {n} に {'・'.join(miss)} が無い。トークンの値は認証した時点のもの（slide:p06-access-context）")
+
+
+def r17_owner_source(x):
+    """slide:p11-ownership (R2): the owner of a claim is the department of its authoritative source (SP 800-162 §3.2.2.6 on
+    the slide). The organization's claims name both (owner, source_system)."""
+    for c in x.claims:
+        if not _org(c):
+            continue
+        x.count('R17')
+        miss = [k for k in ('owner', 'source_system') if _empty(c.get(k))]
+        if miss:
+            x.add('R17', c.get('id'), f"組織の名前空間のクレームに {'・'.join(miss)} が無い。意味・値・鮮度に責任を持つ、権威ある情報源の部門を"
+                                      '書く（slide:p11-ownership）')
+
+
+def r17_shape(x):
+    """slide:p04-design-checklist (R6) 「形」: several values are a JSON array, not one concatenated string. A space-
+    delimited string is scope only (RFC 8693 §4.2, RFC 9068 §2.2.3); a list claim (roles, groups, entitlements, amr) is not a
+    single string. A name an IdP product defines (Entra's scp) is the product's."""
+    for c in x.adopted_claims():
+        if c.get('idp_defined'):
+            continue
+        n = c.get('name')
+        if c.get('shape') == 'space_delimited' and n != 'scope':
+            x.count('R17')
+            x.add('R17', c.get('id'), f'{n} を空白区切りの 1 つの文字列にしている。空白区切りは scope だけ。複数の値は JSON の配列にする'
+                                      '（スライド 61 の「形」）')
+        elif n in MULTI_NAMES:
+            x.count('R17')
+            if c.get('shape') == 'single' and c.get('type') == 'string':
+                x.add('R17', c.get('id'), f'{n} を 1 つの文字列（shape single）にしている。複数の値は連結せず JSON の配列にする（スライド 61 の「形」）')
+
+
 RULES = [r11_unknown_kid, r11_key_rotation, r12_access_token, r12_txn_token, r12_jarm, r12_set_exp,
          r13_checklist, r13_vocabulary, r13_signing_key_scope, r13_header_encoding, r13_recompute_trigger,
          r13_ssf_correlation, r14_near_limit, r14_email_verified, r14_registered_name, r14_identifier_type,
-         r14_may_vanish, r14_multi_idp_subject, r14_resource_indicator]
+         r14_may_vanish, r14_multi_idp_subject, r14_resource_indicator,
+         r15_txn_questions, r15_delegation, r15_delegation_chain, r15_user_key,
+         r16_fetch_failure, r16_txn_context, r16_non_human, r16_internal_token, r16_rt_rotation, r16_authorization_details,
+         r16_registered_names, r16_idp_limits,
+         r17_cnf, r17_verified_claims, r17_affiliation_source, r17_access_context, r17_owner_source, r17_shape]
 
 
 class _Ctx(Ctx):
