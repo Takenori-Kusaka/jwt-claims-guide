@@ -4,7 +4,7 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：261 件
+提案の件数：262 件
 
 ## #3（32 件）
 
@@ -209,13 +209,13 @@
 | `review:perspectives#ap-2-8` | 観点書：アンチパターン 2-8（トークン全文をログに出さず、種別・発行者・ハッシュだけを残す） | `p12-antipatterns-2.R8` |
 | `review:perspectives#ap-2-9` | 観点書：アンチパターン 2-9（署名がなく、取り消せず、ログも残らない内部の代理トークンを作らない） | `p12-antipatterns-2.R9` |
 
-## #6（36 件）
+## #6（37 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
 | `lint:L24` | 値の種類ごとの型の規則に反する（ID・金額は文字列で 2^53 を超えうる number にしない、時刻は NumericDate、真偽は boolean、複数値は配列）（仮称 type-by-kind） | `p00-why-hard.R4`, `p04-type.R2`, `p04-type.R3`, `p04-type.R4`, `p04-type.R5`, `p04-type.R6`, `p04-absent-null-false-empty.R5`, `p04-design-checklist.R5`, `p11-contract-test-gaps.R2`, `p11-pre-add-questions-1.R8` |
 | `lint:L25` | token_types の key_source が、許可リストなしの jku・x5u の追跡や、ヘッダーの jwk・x5c の信頼を含めば error（仮称 header-key-params） | `p01-dangerous-header-params.R4`, `p01-dangerous-header-params.R5` |
-| `lint:L27` | required_claims に exp・aud・iss が無い、または max_clock_skew が無いか上限（例 300 秒）を超える（仮称 required-exp-and-skew） | `p01-attack-patterns.R5`, `p12-antipatterns-1.R8` |
+| `lint:L27` | required_claims に exp・aud・iss が無い、または max_clock_skew が無いか上限（例 300 秒）を超える（仮称 required-exp-and-skew） | `p01-attack-patterns.R5`, `p03-cognito-token-use.R3`, `p12-antipatterns-1.R8` |
 | `lint:L28` | usage が identifier のキーに sub を単独で使い、iss と組にしていなければ error（仮称 identifier-pairs-iss） | `p00-incident-signature-valid.R3`, `p02-registered-claims.R2`, `p02-user-identifier.R1` |
 | `lint:L29` | tenant_binding がテナントのクレームだけで、aud・iss・鍵の分離のどれとも重ねていなければ warn（仮称 tenant-binding-layered） | `p02-tenant-org.R2` |
 | `lint:L30` | act の中に識別以外のクレーム（権限・exp・aud・独自クレーム）を入れる宣言があれば error（仮称 act-identity-only） | `p02-delegation-client.R2`, `p02-delegation-client.R4` |
@@ -249,6 +249,7 @@
 | `lint:L59` | 委任のあるトークン種別に max_delegation_depth がない、または経路の深さが上限を超える（仮称 delegation-depth） | `p10-delegation-chain-depth.R1`, `p10-agent-checklist.R8`, `p12-priorities-deferrals.R6` |
 | `lint:L61` | 発行の設定（マッパー・フック）に台帳に無いクレーム名がある（仮称 issuer-config-unregistered） | `p11-reserved-names.R4`, `p12-review-viewpoints.R3` |
 | `lint:L72` | claim_request の 25 問に未回答がある共有クレーム（仮称 claim-request-complete） | `p11-pre-add-questions-1.R1`, `p11-pre-add-questions-1.R2`, `p11-pre-add-questions-1.R3`, `p11-pre-add-questions-1.R4`, `p11-pre-add-questions-1.R5`, `p11-pre-add-questions-1.R6`, `p11-pre-add-questions-1.R7`, `p11-pre-add-questions-1.R8`, `p11-pre-add-questions-1.R9`, `p11-pre-add-questions-1.R10`, `p11-pre-add-questions-1.R11`, `p11-pre-add-questions-1.R12`, `p11-pre-add-questions-1.R13`, `p11-pre-add-questions-2.R1`, `p11-pre-add-questions-2.R2`, `p11-pre-add-questions-2.R3`, `p11-pre-add-questions-2.R4`, `p11-pre-add-questions-2.R5`, `p11-pre-add-questions-2.R6`, `p11-pre-add-questions-2.R7`, `p11-pre-add-questions-2.R8`, `p11-pre-add-questions-2.R9`, `p11-pre-add-questions-2.R10`, `p11-pre-add-questions-2.R11`, `p11-pre-add-questions-2.R12`, `p11-pre-add-questions-2.R13`, `p11-pre-add-questions-2.R14` |
+| `lint:L62` | issuance_profile の選択から issuance_effects.yaml で導かれる要件を台帳が満たしていない（公開クライアントの認可コード＋PKCE など） | `p06-grant-types.R1` |
 
 ## #8（32 件）
 
