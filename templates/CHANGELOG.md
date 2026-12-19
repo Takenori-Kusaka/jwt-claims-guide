@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 台帳 v1 の値の規則の 2 回目 R15〜R17（#3・#22、core-3 の 2 回目。決め方・一次資料の節・測った誤検知は `research/template-design/core-3-pass2.md`。判断は LLM によるもので、人の判断ではない（#20））。#3 の core の未着手 25 件のうち 24 件を実装済みにし、1 件（p11-ownership.R3。発行の設定の権限は設計書の宣言に表れない）は理由を書いて未着手に残した。**どれも warn**（マイナーの追加）
+  - **R15**（誰が誰のために動くか）：Txn-Token の設計の q-req-wl・q-peer（channel つき）、交換で作る種別の act と `on_behalf`・q-actor、act を載せる種別の `max_delegation_depth`（委任の連鎖を入れ子の act に残す）、複数の発行者の sub の `questions.q-user.key`（RFC 8693 §4.1、draft-ietf-oauth-transaction-tokens-11 §9.2）
+  - **R16**（種別とホップ）：`on_fetch_failure: reject` の理由、Txn-Token の tctx・rctx の宣言、client credentials の種別の寿命と scope（NIST IR 8587 §5.3.1.6）、内部トークンの主体 ID・aud・acr、RT をローテーションしない種別のクライアントの対応（FAPI 2.0 §5.3.3.1）、authorization_details の宛先ごとの絞り込み（RFC 9396 §9.1）、名前空間の名前の登録、IdP の独自クレームの上限（新規 `tools/claim_lint/idp_limits.yaml`：Entra 3KB・Auth0 100KB、出典と確認日つき）
+  - **R17**（クレーム）：cnf は 1 つの鍵（RFC 7800 §3.1）、本人確認済みの値は verified_claims（OpenID Connect for Identity Assurance 1.0 §5.1）、所属をメールのドメインから付けない、アクセス元の値の名前と not_meaning、組織のクレームの owner・source_system、scope 以外の空白区切りと一覧のクレームの 1 つの文字列
+  - **列を足した**（すべて任意。0.3.0 のまま）：`hops.on_behalf`、`claims.identity_verified`、`claims.value_vocabulary.used_by`、`token_types.unknown_kid.on_fetch_failure_reason`、`token_types.rt_rotation.client_handles_rotation`、`catalog_answers.questions.<問い>.key`。台帳の README の列の表と 5.（スライド 61）を直した
+  - 1 回目の note が「規則が無い」とした 3 件（p04-design-checklist.R3 の L34、p05-one-request-carries.R6・p10-four-questions.R2 の入れ子の act の文）は、core-misc で規則ができていたので、計画の項目を付け替えて `req:` を置いた
+  - **既存の設計書への影響**：記入例 B に `q-user.key` と authorization_details の `used_by` を書き足し、R15〜R17 の warn は記入例 A・B とも 0。パイロット B・C は凍結した記録なので R15〜R17 を `rules_not_run` に足した（ファイルは変えていない）。測定の 8 つは 2〜4 件ずつ増える（対照は新しい列の答えが無いだけ。仕込みありの A05・B14 は正しい指摘）。`calibration_check.py` の `CORE3_PASS2` と `RENDER_DRIFT` に記録した。正しい設計での誤検知は、測って直した後 0 件
+
 - 対応表の core の未着手（#18・#5・#4・#8・#13 の 27 件）の締めくくり（#22・#68。決め方と測った値は `research/template-design/core-misc.md`。LLM による判断で、人の点検ではない。#20）。20 件を実装済みにし、7 件は理由を書いて未着手に残した
   - **claim_lint の締めくくりの規則**（`tools/claim_lint/closeout.py`。すべて warn。新しい規則は warn から）：L12 の文の部分（照合の文が入れ子の act を判断に使う。triage の案 N24）、L13 の両方の ID の部分、L24（識別子・金額を number で運ぶ）、L34（IdP の予約名・予約の名前空間との衝突）、L41（受け取ったトークンを交換せずに渡す）、L45（トークン全体をログに残す）、L60（制限のクレームを全受け手が照合しない）。L61 は drift の D1 が実装していると RULES.md に書いた。記入例 A・B、パイロット B・C、較正の 8 つで測り、正しい設計での誤検知は 0（L41 は最初の版で対照 B に誤検知があり直した）
   - **`registry/claims.schema.json`（0.3.0 のまま）**：任意の列 `restrictive`（制限のクレームか。boolean）。既存の設計書はそのまま通る

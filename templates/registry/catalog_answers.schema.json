@@ -35,7 +35,8 @@
      "needed": {"type": ["boolean", "null"]},
      "reason": {"type": ["string", "null"]},
      "note": {"type": ["string", "null"]},
-     "channel": {"type": ["string", "null"]}
+     "channel": {"type": ["string", "null"]},
+     "key": {"description": "For q-user: the claims that together identify the user (iss and sub; Entra tid and oid). R15 asks for it when sub comes from two or more issuers (slide:p10-four-questions)", "$comment": "Trace: req:p10-four-questions.R1", "type": "array", "items": {"type": "string"}}
     }
    }
   },
