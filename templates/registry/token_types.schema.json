@@ -202,7 +202,7 @@
        }
       }
      ],
-     "$comment": "public / confidential / FAPI target. Effects (PKCE for public clients, no RT rotation for FAPI confidential clients with sender-constrained RTs) are in issuance_effects.yaml"
+     "$comment": "public / confidential / FAPI target. Effects (PKCE for public clients, no RT rotation for FAPI confidential clients with sender-constrained RTs) are in issuance_effects.yaml. Trace: req:p06-grant-types.R1"
     },
     "client_auth": {
      "allOf": [
@@ -696,14 +696,14 @@
      ]
     },
     "subject_type": {
-     "$comment": "Trace: req:p09-pairwise-identifiers.R3 req:p09-checklist.R3",
+     "$comment": "Trace: req:p09-pairwise-identifiers.R3 req:p09-checklist.R3 req:p09-pairwise-identifiers.R1",
      "enum": [
       "public",
       "pairwise"
      ]
     },
     "typ": {
-     "$comment": "Trace: req:p03-confusing-differences.R5 req:p01-validation-order.R7 req:p01-dangerous-header-params.R6",
+     "$comment": "Trace: req:p03-confusing-differences.R5 req:p01-validation-order.R7 req:p01-dangerous-header-params.R6 req:p01-jwt-structure.R1 req:p01-client-made-jwts.R3 req:p01-attack-patterns.R4 req:p03-cognito-token-use.R1",
      "type": "string",
      "minLength": 1,
      "pattern": "\\S"
@@ -750,7 +750,7 @@
      "description": "How a consumer tells this token type from a token type of another kind that has the same header typ (or no header typ; write typ: (absent)), when the IdP does not let the design choose typ (#58; RFC 8725 §3.12: different required claim values, different aud). Each entry names a payload claim and the value it must have ({claim, value}), a claim that must be absent ({claim, absent: true}), or aud ({claim: aud}: the aud column of the two rows must not overlap). L17 reads it; the claim needs a registry row carried in this token type"
     },
     "alg_allowlist": {
-     "$comment": "Trace: req:p01-library-defaults.R3 req:p01-dangerous-header-params.R2 req:p01-attack-patterns.R1 req:p12-antipatterns-1.R1",
+     "$comment": "Trace: req:p01-library-defaults.R3 req:p01-dangerous-header-params.R2 req:p01-attack-patterns.R1 req:p12-antipatterns-1.R1 req:p01-jwt-structure.R1 req:p01-validation-order.R2 req:p01-dangerous-header-params.R1",
      "type": "array",
      "items": {
       "type": "string",
@@ -763,7 +763,7 @@
      "description": "Allowed alg values; one per key"
     },
     "issuers": {
-     "$comment": "Trace: req:p05-multitenancy.R2 req:p01-validation-order.R3 req:p01-validation-order.R4 req:p02-registered-claims.R1 req:p02-tenant-org.R3 req:p12-antipatterns-1.R5",
+     "$comment": "Trace: req:p05-multitenancy.R2 req:p01-validation-order.R3 req:p01-validation-order.R4 req:p02-registered-claims.R1 req:p02-tenant-org.R3 req:p12-antipatterns-1.R5 req:p00-incident-signature-valid.R1 req:p01-key-rotation-jwks.R1 req:p04-single-issuer.R3",
      "type": "array",
      "items": {
       "type": "object",
@@ -807,10 +807,11 @@
      "required": [
       "from",
       "header_key_params"
-     ]
+     ],
+     "$comment": "Trace: req:p01-key-rotation-jwks.R1"
     },
     "required_claims": {
-     "$comment": "Trace: req:p03-keycloak-aud-lightweight.R2 req:p01-validation-order.R8 req:p01-library-defaults.R2 req:p03-confusing-differences.R4 req:p12-antipatterns-1.R3",
+     "$comment": "Trace: req:p03-keycloak-aud-lightweight.R2 req:p01-validation-order.R8 req:p01-library-defaults.R2 req:p03-confusing-differences.R4 req:p12-antipatterns-1.R3 req:p03-cognito-token-use.R3",
      "type": "array",
      "items": {
       "type": "string",
@@ -991,7 +992,7 @@
      "maxItems": 10,
      "minItems": 1,
      "description": "Means that end the token (or session) before max_lifetime, with the worst-case delay until consumers stop accepting it. exp_only: a locally validated JWT stays until exp",
-     "$comment": "Trace: req:p08-logout.R2 req:p01-self-contained-vs-reference.R1 req:p10-delegation-chain-depth.R3 req:p12-review-viewpoints.R18"
+     "$comment": "Trace: req:p08-logout.R2 req:p01-self-contained-vs-reference.R1 req:p10-delegation-chain-depth.R3 req:p12-review-viewpoints.R18 req:p03-cognito-token-use.R6 req:p08-revocation-propagation.R1"
     },
     "introspection_cache_ttl": {
      "type": "integer",
@@ -1095,7 +1096,8 @@
     },
     "jwks_cache_ttl": {
      "type": "integer",
-     "minimum": 0
+     "minimum": 0,
+     "$comment": "Trace: req:p01-key-rotation-jwks.R2"
     },
     "signing_key_scope": {
      "enum": [
