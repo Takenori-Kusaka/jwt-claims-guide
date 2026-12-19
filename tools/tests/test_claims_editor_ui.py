@@ -303,8 +303,32 @@ class ClaimsEditor(unittest.TestCase):
     def test_every_screen_renders_and_every_column_is_shown(self):
         pg = self.open()
         self.sample(pg, 'b')
+        # the column headings of the catalogue answers before claim_lint makes its table: words, not keys (#53)
+        self.go(pg, '#/catalog', 'カタログへの回答')
+        heads = pg.locator('table[data-table="catalog"] thead th').all_inner_texts()
+        self.assertEqual(heads[:6], ['イベント', '答え', 'トークン種別', '起きない前提', '前提が崩れる条件', '補足'])
         self.go(pg, '#/lint', '問題')
+        self.assertIn('Full／Lite', pg.inner_text('label[for="lint-profile"]'))
+        self.assertIn('小さな設計向け', pg.inner_text('#lite-note'))
         self.lint_fresh(pg)
+        # every rule ID on the screens says what the rule checks (#53)
+        self.go(pg, '#/lint', '問題')
+        rules = pg.eval_on_selector_all('table[data-table="diagnostics"] tbody th code', 'els => els.map(e => [e.textContent, e.title])')
+        self.assertTrue(rules)
+        self.assertEqual([r for r, t in rules if not t.startswith(r + '：')], [])
+        self.go(pg, '#/overview', 'シナリオ B')
+        self.assertTrue(all(pg.eval_on_selector_all('#dash-lint li code', 'els => els.map(e => !!e.title)')))
+        # the event names of the catalogue, the units of the lifetimes, the parts and owners of the trace table
+        self.go(pg, '#/catalog', 'カタログへの回答')
+        self.assertIn('認可コード', pg.inner_text('main'))
+        self.go(pg, '#/tokens', 'トークン目録')
+        self.assertTrue(any('（秒）' in x or '秒' in x for x in pg.locator('main table').first.locator('thead th, tbody td').all_inner_texts()))
+        self.go(pg, '#/profile', '発行方式')
+        self.assertNotIn('claims[name=', pg.inner_text('main'))
+        self.assertNotIn('適合のプロファイル', pg.inner_text('main'))
+        self.go(pg, '#/trace', '対応表')
+        self.assertIn('Part 4 設計原則', pg.inner_text('table[data-table="trace-parts"]'))
+        self.assertIn('レビュー教材', pg.inner_text('table[data-table="trace-owners"]'))
         screens = [('#/overview', 'シナリオ B'), ('#/claims', 'クレーム一覧'), ('#/ledger', 'クレームを 1 件ずつ開く'), ('#/claim/C-tenant-id', 'C-tenant-id'),
                    ('#/tokens', 'トークン目録'), ('#/token/KC_AT', 'KC_AT'), ('#/profile', '発行方式'), ('#/hops', '経路の一覧'),
                    ('#/lifecycle', '寿命の 4 つの層'), ('#/catalog', 'カタログへの回答'), ('#/lint', '問題'), ('#/tables', '判断の行・データ源・問いと仕組み'),
@@ -326,9 +350,16 @@ class ClaimsEditor(unittest.TestCase):
             self.assertEqual([k for k in empty if k in c], [], c['id'])
         self.go(pg, '#/claim/C-employee-id', '(C-employee-id)')
         self.assertIn('照合する場所', pg.inner_text('[data-col="enforced_at"] .lbl'))
+        # the fields inside a column have headings (#53)
+        heads = pg.locator('[data-col="enforced_at"] table.mini thead th').all_inner_texts()
+        self.assertTrue(any(x.startswith('サービス') for x in heads) and any(x.startswith('確かめること') for x in heads), heads)
+        self.assertIn('書き手の段', pg.inner_text('[data-col="authoritative_writer"]'))
         self.assertIn('L18', pg.inner_text('[data-lint-for="C-employee-id"]'))  # lint overlay on the row
         self.go(pg, '#/claims', 'クレーム一覧')
         self.assertIn('警告', pg.inner_text('tr[data-row="C-employee-id"]'))
+        heads = pg.locator('table[data-table="claims"] thead th').all_inner_texts()
+        self.assertTrue({'何のデータか', '個人情報の区分', '書き手の段'} <= set(heads), heads)
+        self.assertIn('① 認証時', pg.inner_text('#f-stage-legend'))
         # status is not shown by colour only
         for h in ('#/profile', '#/claims', '#/lint'):
             self.go(pg, h)

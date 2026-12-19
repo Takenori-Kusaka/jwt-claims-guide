@@ -145,6 +145,10 @@
 
 ### 変更
 
+- エディターの画面の言葉（#53。文言だけ。列・規則・版は変えていない）：`registry/README.md` の 3.1 で `stage` の見出しを「書き手の段」にし（① 〜 ⑥ の意味を意味の欄に書いた。対応表の段階（core・full）と分けるため）、`authoritative_writer` の見出しを「段ごとの書き手」にした。エディターが行の詳細の小さな表で読む入れ子の欄（`writer`・`action`・`consumer`・`via`・`service`・`check`・`against`・`with`）の行を、列の表に足した。`glossary.md` の 5. に「書き手の段」を足し、5.1 の「出どころ」の置き換えを、画面と同じ「データ源」にした（`provenance` の「値の出どころ」は「値の由来（誰が確かめた値か）」）
+- エディターの画面の言葉の 2 回目の読み直し（#53。文言だけ）：`glossary.md` の 5.1 に「適合のプロファイル → 準拠するプロファイル」を足した。列の意味の issue・PR の番号は `registry/README.md` に残し、画面では出さない（`tools/build_claims_viewer.py` が外す）。`review/triage.yaml` の優先 1 の説明の「パイロット（#9）」も、画面では「試しのレビュー」と出す
+- エディターの画面の言葉の 3 回目の読み直し（#53。文言だけ。列・規則・版は変えていない）：`registry/README.md` の 3.1 で `propagation_delay` の見出しを「反映の遅れ（秒）」（生成の表と同じ名前）に、`confidentiality_measure` を「秘匿の手段」にした。`review/triage.yaml` の性質の「読む欄」で「採用の行」を「却下でない行（採用・既定どおり）」にした（読み取りは前から既定どおりの行も数えていた）。それに合わせて `review/short_list.md`・`review/README.md`・PR のテンプレートを作り直した
+- エディターの画面の言葉の 4 回目の読み直し（#53。文言だけ。列・規則・版は変えていない）：`review/triage.yaml` の性質の名前を「送信者制約を選んだ種別がある」「送信者制約を見送った種別がある」にした（両方が「当たる」と出て矛盾に見えたため。読み取りは変えていない）。それに合わせて `review/perspectives.md` の「出す条件」の行と `review/short_list.md` を作り直した。画面の規則のツールチップには、まだ無い規則（`trace/planned_items.yaml` の `lint:L<n>`）と規則の案 N<n>（`review/triage.yaml` の `proposed_rules`）の説明も出す
 - claim_lint の L72（#73）：`status` を書かない共有クレーム（縮小 Lite では `status` は「生成」の列）も、active とみなして追加前の 25 問を検査する。それまでは検査から外れていた。新しく出る指摘は warn にした（それまで通っていた Lite の設計書を落とさないためのマイナーの変更）。次のメジャー版で error にする。`status` を書いた行は今までどおり error。記入例 A・B とパイロットの 2 つの設計書は、共有クレームがすべて `status` を書いているので、件数は変わらない。`registry/README.md` の `status` の行に、書かないときの扱いを書いた（文言だけ。版の行は変えていない）
 - 閉じる前の点検（#13。`research/reviews/*-2026-12-16.md`）で見つかった文言の食い違いを直した（文言だけ。版の行は変えていない）：
   - `profiles/P5_internal_propagation.md`：信頼の境界を越えず、委任も交換も無いエージェントは P5 で書く、と書いた（P4・README と合わせた。#61）

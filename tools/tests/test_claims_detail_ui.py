@@ -34,7 +34,7 @@ try:
 except ImportError:  # pragma: no cover
     sync_playwright = None
 
-TAB_LABELS = ['概要', '値と型', '発行と元データ', '有効期間と更新', '保護', '使う側', '経緯', 'そのほか']
+TAB_LABELS = ['概要', '値と型', '発行とデータ源', '有効期間と更新', '保護', '使う側', '経緯', 'そのほか']
 HEAD_LABELS = ['名前', '意味', '型', '発行元', '入るトークン', '状態']
 
 
@@ -335,9 +335,11 @@ class ClaimDetail(unittest.TestCase):
                 return Array.from(document.querySelectorAll('#main .chead, #main .chead .chi, #claim-tabs, #main [role=tabpanel]:not([hidden]) .cols'))
                     .filter(e => e.getBoundingClientRect().right > m.right + 1).map(e => e.className || e.id); }""")
             self.assertEqual(over, [])
-            # the row of tabs is one line (it scrolls sideways when it does not fit)
-            tops = pg.eval_on_selector_all('#claim-tabs [role=tab]', 'els => els.map(e => Math.round(e.getBoundingClientRect().top))')
-            self.assertEqual(len(set(tops)), 1, tops)
+            # every tab is visible: the row of tabs wraps when it does not fit (#53: it scrolled sideways and hid tabs)
+            outside = pg.evaluate("""() => { const m = document.querySelector('#main').getBoundingClientRect();
+                return Array.from(document.querySelectorAll('#claim-tabs [role=tab]')).filter(e => e.getBoundingClientRect().right > m.right + 1).map(e => e.id); }""")
+            self.assertEqual(outside, [])
+            self.assertLessEqual(pg.evaluate('() => document.scrollingElement.scrollWidth - window.innerWidth'), 0)
             if SHOTS:
                 pg.screenshot(path=os.path.join(ROOT, SHOTS, f'{width}_claim_detail.png'), full_page=False)
             self.assertEqual(pg.problems, [])

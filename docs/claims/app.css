@@ -1,6 +1,6 @@
 /* Design editor (#49; the screens of the viewer of #36). No external fonts or images. */
 /* the build id (tools/build_claims_viewer.py): editor.js compares it with its own, so that a stylesheet of another build is told (#53) */
-:root { --build-id: "28e234066bd2"; }
+:root { --build-id: "ad9e06bb78b1"; }
 :root {
   --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f24; --muted: #5b616e; --line: #d9dbe0; --soft: #eef0f3;
   --accent: #1f5fbf; --accent-ink: #ffffff; --focus: #b35c00;
@@ -59,7 +59,8 @@ h3 { font-size: 1.02rem; margin: 1.4rem 0 .4rem; }
 .note { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: .6rem .9rem; margin: .8rem 0; }
 .note.warn { border-left-color: var(--warn); }
 .muted { color: var(--muted); }
-.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: .5rem 0 1rem; }
+.tablewrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: .5rem 0 1rem; }
+.scroll-hint { margin: .5rem 0 -.3rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 caption { text-align: left; padding: .5rem .7rem; font-weight: 600; caption-side: top; }
 th, td { border-top: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
@@ -74,6 +75,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .badge.info { background: var(--info-bg); color: var(--info); border-color: currentColor; }
 .badge.neutral { border-color: var(--line); }
 .codes { display: inline-flex; flex-wrap: wrap; gap: .2rem .3rem; }
+.codes, .codes .badge { max-width: 100%; }
+.codes .badge { white-space: normal; }  /* a long badge (確認済み with its date and name) wraps instead of widening the screen (#53) */
 .filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .6rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .8rem; margin: .6rem 0; }
 .filters label { display: flex; flex-direction: column; font-size: .82rem; color: var(--muted); gap: .2rem; }
 .filters .wide { grid-column: 1 / -1; }
@@ -242,6 +245,8 @@ body.nav-off .pane.right .side { display: none; }
 .side li a.nofile::after { content: " ○"; font-size: .7em; }
 .side li.legend { margin: 1rem .7rem .2rem; font-size: .75rem; color: var(--muted); line-height: 1.5; }
 .side .py { font-size: .7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 .25em; margin-left: .3em; }
+/* on the current item (blue) the mark takes the colour of its text: grey on blue could not be read (the fourth reading of #53) */
+.side li a[aria-current="page"] .py { color: inherit; border-color: currentColor; }
 .nofile-box { max-width: 40rem; }
 .howto { margin-top: 1.2rem; }
 .howto h2 { font-size: 1.05rem; }
@@ -286,7 +291,7 @@ details.note > summary { cursor: pointer; color: var(--accent); }
 .chead dt { font-size: .78rem; color: var(--muted); }
 .chead dd { margin: .1rem 0 0; overflow-wrap: anywhere; max-height: 9rem; overflow-y: auto; }
 .chead dd ul { margin: 0; padding-left: 1.1rem; }
-.ctabs { position: relative; display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: .8rem 0 0; padding: 3px 3px 0; scrollbar-width: thin; }
+.ctabs { position: relative; display: flex; flex-wrap: wrap; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: .8rem 0 0; padding: 3px 3px 0; scrollbar-width: thin; }
 .ctabs [role="tab"] { flex: 0 0 auto; border-radius: 6px 6px 0 0; border-bottom: 0; padding: .3rem .7rem; white-space: nowrap; }
 .ctabs [role="tab"][aria-selected="true"] { background: var(--panel); border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); font-weight: 700; }
 .ctabs [role="tab"] .cnt { font-size: .75rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }

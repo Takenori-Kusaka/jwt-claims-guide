@@ -12,7 +12,7 @@
   // hash of each file into its URL (?v=). Files of two builds read together (an index.html still in the browser's
   // cache, a newer file from the server) are found here: a banner asks for a reload, and the editor does not start on
   // the mixed files (no exception, nothing half working).
-  const BUILD_ID = '28e234066bd2';
+  const BUILD_ID = 'ad9e06bb78b1';
   const BUILDS = (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {});
   BUILDS['editor.js'] = BUILD_ID;
   const BUILD_INFO = window.CLAIMS_BUILD_INFO || { id: null, files: {} };
@@ -258,7 +258,8 @@
     $('#ws-menu').open = false;
     document.body.classList.add('ws-open');
     $('#ws-name').textContent = ws.label;
-    $('#ws-name').title = `${ws.designRel}（${entries.length} ファイル）`;
+    // the whole name, also where the bar cuts it (900px; the fourth reading of #53)
+    $('#ws-name').title = `${ws.label}\n${ws.designRel}（${entries.length} ファイル）`;
     ensureView();
     ws.files.forEach((f) => { f.state = makeState(f); });
     view.setState(ws.active ? ws.files.get(ws.active).state : L.EditorState.create({ doc: '' }));
@@ -545,16 +546,17 @@
           h('span', null, '設計書のファイルと、前のレビューの記録（あれば）を選ぶ。開くと「レビューを開始」に進む')), rvFiles,
           h('button', { type: 'button', class: 'link small', id: 'btn-review-folder', onclick: () => rvFolder.click() }, 'フォルダで選ぶ'), rvFolder),
         card('btn-paste', '貼り付け', 'YAML を貼り付けて開く', () => { paste.hidden = false; pasteArea.focus(); }),
-        card('btn-skeleton', '空の雛形から始める', 'tools/new_design.py と同じ骨組み（記入例の理由は写さない）', () => startFrom(openSkeleton())),
-        card('btn-sample-a', 'サンプルを開く：シナリオ A', 'マルチテナント SaaS（Lite）。templates/examples/scenario-a', () => startFrom(openSample('a'))),
-        card('btn-sample-b', 'サンプルを開く：シナリオ B', '社内の業務システムと AI エージェント（Full）、レビューの記録つき。templates/examples/scenario-b', () => startFrom(openSample('b')))),
+        card('btn-skeleton', '空の雛形から始める', 'テンプレートと同じ空の骨組み（見出しと記入欄だけ。記入例の値と理由は入れない）', () => startFrom(openSkeleton())),
+        card('btn-sample-a', 'サンプルを開く：シナリオ A', 'マルチテナント SaaS（Lite：小さな設計向けの、省ける列がある書き方）。templates/examples/scenario-a', () => startFrom(openSample('a'))),
+        card('btn-sample-b', 'サンプルを開く：シナリオ B', '社内の業務システムと AI エージェント（Full：全部の列を書く書き方）、レビューの記録つき。templates/examples/scenario-b', () => startFrom(openSample('b')))),
       paste,
-      h('div', { class: 'note', id: 'start-note' }, h('p', null, h('strong', null, '開いたファイルはどこにも送りません。'), '読み込みも検査（JSON Schema と claim_lint）もブラウザの中で行います。'),
+      h('div', { class: 'note', id: 'start-note' }, h('p', null, h('strong', null, '開いたファイルはどこにも送りません。'), '読み込みも、2 つの検査（書式の検査（JSON Schema）と、設計の規則の検査（claim_lint））も、ブラウザの中で行います。'),
         h('details', { id: 'start-more' }, h('summary', null, '詳しく'),
           h('ul', null,
             h('li', null, '1 つのファイルを開くとその画面、いくつか開くとダッシュボード（件数・問題・次にやること）が出ます。左のエディターで直すと、右の画面と、下の「問題」がすぐ変わります。'),
             h('li', null, 'レビューは、上の「レビューを開始」で始めます。行を見て「確認済み」にし、コメントをためて、最後に 1 回だけ「レビューを提出」します（前の記録のファイルがあれば一緒に開く）。'),
-            h('li', null, 'claim_lint は Pyodide で動く Python です。初めて使うときに、このサイトから約 13 MB を読み込みます。CSP で、このサイト以外への接続を禁じています。自動保存は、上のバーで有効にしたときだけ、このブラウザの localStorage に保存します。'),
+            h('li', null, 'Full と Lite は設計書の 2 つの書き方です。Full は全部の列を書きます。Lite は小さな設計向けで、省ける列があり、検査の規則のいくつかが警告に下がります（サンプルの名前の後ろに書いてあります）。'),
+            h('li', null, 'claim_lint は Pyodide で動く Python です。初めて使うときに、このサイトから約 15 MB を読み込みます。CSP で、このサイト以外への接続を禁じています。自動保存は、上のバーで有効にしたときだけ、このブラウザの localStorage に保存します。'),
             h('li', null, 'キーボード：', h('kbd', null, 'Tab'), ' で移動、', h('kbd', null, 'Enter'), ' で押す。エディターの中の ', h('kbd', null, 'Tab'), ' はエディターから次へ移る（Tab ではインデントしない。インデントは空白で入れるか、行を選んで ', h('kbd', null, 'Ctrl'), '+', h('kbd', null, ']'), '・', h('kbd', null, 'Ctrl'), '+', h('kbd', null, '['), '）。', h('kbd', null, 'Ctrl'), '+', h('kbd', null, 'Shift'), '+', h('kbd', null, 'M'), ' でエディターの中の問題の一覧、', h('kbd', null, 'F8'), ' で次の問題。'))))));
     if (focus) st.querySelector('h1').focus();
   }
@@ -883,6 +885,23 @@
     if (ws.files.has(base)) return { file: base, path: [], anchor: null };
     return { file: null, path: [], anchor: null };
   }
+  // the messages of claim_lint as the screens show them (#53). The CLI and the rendered design keep their words (the
+  // frozen records are rendered from them); only the list of the editor says them in the words of the screens.
+  const SCREEN_MESSAGE = [
+    [/^(\S+(?:・\S+){2,}) の両方に載る/, '$1 のすべてに載る'],
+    [/^最悪 (\d+) バイト（ヘッダーの行で (\d+)）／上限/, '最悪 $1 バイト（トークンだけの長さ）。上限と比べる長さは $2 バイト（トークンを運ぶヘッダーの 1 行の長さ。Authorization で運ぶならヘッダーの名前と「Bearer 」も数える。上限が全ヘッダーの合計なら、ほかのヘッダーの分も足す）／上限'],
+    [/#4 の定義では Full/g, 'テンプレートの「Lite と Full の判定」では Full'],
+    [/IdP モジュール #4 で/g, 'IdP のモジュール（テンプレート）で'],
+    [/#4 の改訂：/g, 'Lite の決まり：'],
+    [/の一覧（([^）]*)）とカタログの差集合は 0 件/g, 'の一覧（$1）のうち、カタログのイベントにひもづかない項目は 0 件'],
+    [/の一覧とカタログの差集合：/g, 'の一覧のうち、カタログのイベントにひもづかない項目：'],
+    [/（差集合に残る）/g, ''],
+    [/（hook_invoked: no）/g, '（カタログの「フックが呼ばれるか」が no）'],
+    [/hook_invoked (unknown|conditional)：/g, (m, v) => `フックが呼ばれるかは ${v === 'unknown' ? '未確認' : '条件しだい'}（hook_invoked: ${v}）：`],
+    [/hook_invoked を照合できない/g, 'フックが呼ばれるか（hook_invoked）を照合できない'],
+    [/hook_checked に書く/g, '回答の「確かめた記録」（hook_checked）に書く'],
+  ];
+  function screenMessage(m) { let t = String(m); SCREEN_MESSAGE.forEach(([re, to]) => { t = t.replace(re, to); }); return t; }
   function lintDiagnostics(result) {
     const out = [];
     ((result && result.findings) || []).forEach((x) => {
@@ -891,7 +910,7 @@
       let line = f ? locate(f, r.path) : null;
       const lm = /^(?:.*\/)?([^/:]+\.md):(\d+)/.exec(String(x.message));  // a slide reference in design.md: file:line
       if (lm && ws.files.has(lm[1])) { line = Number(lm[2]); r.file = lm[1]; }
-      out.push({ source: 'claim_lint', severity: x.severity, rule: x.rule, message: x.message, target: x.target, file: r.file, line,
+      out.push({ source: 'claim_lint', severity: x.severity, rule: x.rule, message: screenMessage(x.message), target: x.target, file: r.file, line,
         anchorKind: r.anchor && r.anchor[0], anchorId: r.anchor && r.anchor[1],
         column: (r.anchor && columnOfPath(r.anchor[0], r.path)) || columnInMessage(r.anchor, x.message) });
     });
@@ -1031,12 +1050,12 @@
     if (tg) {
       tg.textContent = '';
       const n = c.error + c.warn + c.info;
-      add(tg, [h('span', { 'aria-hidden': 'true' }, problems.open ? '▼ ' : '▲ '), h('span', { id: 'problems-count', 'data-counts': `${c.error}/${c.warn}/${c.info}` },
+      add(tg, [h('span', { 'aria-hidden': 'true', class: 'disclosure' }, problems.open ? '∨ ' : '∧ '), h('span', { id: 'problems-count', 'data-counts': `${c.error}/${c.warn}/${c.info}` },
         n ? `問題：エラー ${c.error}・警告 ${c.warn}・情報 ${c.info}` : lint.state === 'fresh' ? '問題はありません' : '書式の問題はありません（設計の規則は、まだ検査していない）'), h('span', { class: 'vh' }, problems.open ? '（一覧を閉じる）' : '（一覧を開く）')]);
       tg.dataset.errors = String(c.error);
     }
     add(el, [h('span', { id: 'lint-state', 'data-state': lint.state }, ls),
-      lint.state === 'off' || lint.state === 'error' ? [' ', h('button', { type: 'button', class: 'link', id: 'btn-load-lint', onclick: loadLint, title: 'claim_lint を Python でブラウザの中で動かす（初めては約 13 MB を読み込み、数秒かかる）' }, '動かす')] : null,
+      lint.state === 'off' || lint.state === 'error' ? [' ', h('button', { type: 'button', class: 'link', id: 'btn-load-lint', onclick: loadLint, title: 'claim_lint を Python でブラウザの中で動かす（初めては約 15 MB を読み込み、数秒かかる）' }, '動かす')] : null,
       status.note ? [' ｜ ', h('span', { class: 'msg' }, status.note)] : null]);
   }
 
@@ -1074,6 +1093,8 @@
     else if (d.anchorKind === 'issuance_profile') location.hash = P.route('profile');
   }
   // the fields left empty (rule TODO, #60) come last, as one folded group: there can be many of them in a design being written
+  // what a rule checks (data/review.js, loaded when a design is opened; #53)
+  function ruleTitle(rule) { const r = ((window.CLAIMS_VIEWER_DATA || {}).review || {}).rules || {}; return own(r, rule) ? `${rule}：${r[rule]}` : null; }
   function shownProblems() { const l = problemList().filter((d) => problems.sev[d.severity]); return l.filter((d) => d.rule !== 'TODO').concat(l.filter((d) => d.rule === 'TODO')); }
   function stepProblem(dir) {
     const list = shownProblems();
@@ -1122,7 +1143,7 @@
       h('td', null, h('button', { type: 'button', class: 'link pb-msg', onclick: () => { problems.cur = i; renderProblems(); gotoProblem(d); } }, String(d.message))),
       h('td', { class: 'pb-place' }, problemPlace(d)),
       h('td', { class: 'pb-file' }, d.file ? (d.line ? `${d.file}:${d.line}` : d.file) : '—'),
-      h('td', null, code(d.rule))));
+      h('td', null, h('code', { title: ruleTitle(d.rule) }, String(d.rule)))));
     });
     const head = () => h('thead', null, h('tr', null, ['重大度', '文面', '場所', 'ファイルと行', '規則'].map((x) => h('th', { scope: 'col' }, x))));
     const nTodo = todoBody.children.length;

@@ -119,10 +119,12 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | --- | --- | --- | --- | --- | --- |
 | `issuers` | 付与してよい発行者 | このクレームを付けてよい `iss`。受け手はこれ以外からの値を信じない | なし | slide:p11-registry-fields、slide:p04-single-issuer | 生成 |
 | `upstream_issuer` | 上流の発行者 | 中継・ブローカー・宣言的な写像で上流の値を写すときの、上流の `iss` と正規化の規則 | なし | slide:p02-saml-attributes、slide:p03-absorb-idp-differences、slide:p11-translation-layer | Full のみ |
-| `authoritative_writer` | 段階ごとの書き手 | 段階ごとに 1 つの書き手と、その設定を変えられる者（`configurable_by`） | `writer`（一部） | slide:p00-claims-are-contracts、slide:p06-stage-map、gate1.md の 5.（A01） | 手で書く |
-| `stage` | 段階 | ① 認証時〜⑥ 承認・同意（`authoritative_writer`・`modifiers` の中） | なし | slide:p06-stage-map | 手で書く |
+| `authoritative_writer` | 段ごとの書き手 | 書き手の段（`stage`）ごとに 1 つの書き手と、その設定を変えられる者（`configurable_by`） | `writer`（一部） | slide:p00-claims-are-contracts、slide:p06-stage-map、gate1.md の 5.（A01） | 手で書く |
+| `stage` | 書き手の段 | クレームを書く段：① 認証時（IdP）・② 発行時のフック・③ 入口・④ サービス間・⑤ 追加認証・⑥ 承認・同意（`authoritative_writer`・`modifiers` の中。対応表の段階（core・full）とは別） | なし | slide:p06-stage-map | 手で書く |
+| `writer` | 書き手 | その段で値を書く部品・サービス（IdP・発行時のフック・入口など。`authoritative_writer`・`modifiers` の中） | `writer`（一部） | slide:p06-stage-map | 手で書く |
 | `configurable_by` | 設定を変えられる者 | platform・tenant_admin・end_user・client・caller（`authoritative_writer`・`modifiers` の中。トークン目録の `lifetime_set_by` も同じ値） | `writer`（一部） | gate1.md の 5.（A01、L31 の拡張） | 手で書く |
 | `modifiers` | 追加・抑止・上書きをする者 | 書き手の後に値を足す・消す・上書きする者（フック・入口） | `writer`（一部） | #3 の本文、v0-columns.md の 2. | Full のみ |
+| `action` | すること | 追加・抑止・上書きのどれか（`modifiers` の中） | `writer`（一部） | #3 の本文、v0-columns.md の 2. | Full のみ |
 | `provenance` | 値の出どころ | 発行者が確かめた値・管理者が設定した値・本人が編集できる値・呼び出し側の申告 | `writer`（一部） | slide:p04-split-by-writer、slide:p11-registry-fields（「書ける者」） | Full のみ |
 | `issue_events` | 発行イベント | カタログ（`templates/catalog/issue_events.yaml`）のイベントの ID | なし | #2、slide:p06-stage-map | 生成 |
 
@@ -141,7 +143,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | --- | --- | --- | --- | --- | --- |
 | `volatility` | 反映までに許す秒数 | **何の変化を、何秒まで許すか**：このクレームの値の元になる事実（ロールの付与と剥奪、部署の異動、委任・同意の取り消し、テナントの停止など）が出どころ（`source_system`）で変わってから、受け手がもとの値で判断しなくなるまでに、要求が許す最大の秒数（0 以上の整数）。トークンを作り直したかどうかではなく、元になる事実の変化で数える。要求の側の許容で、設計の今の遅れ（`propagation_delay`）とは別の値（要求に数値が無いときの決め方は `templates/00_core.md` の 9.2）。`0` は「変わったら即時に反映が要る」。元になる事実がトークンの寿命の間に変わりえないもの（`exp`・`jti` のようなトークンごとの値、`sub` のような不変の識別子）だけを `never` と書き、`0` と書かない（#19 の PR #39 で分けた）。トークンごとに決まる値でも、元になる許可を取り消せるもの（`scope`・`authorization_details`・`act`）は `never` にせず秒数を書く（#64）。載るトークンの受け入れの上限（`max_lifetime`＋`max_clock_skew`）と比べる（L5） | `mutability`（一部） | slide:p04-token-is-snapshot、slide:p08-four-lifetimes、slide:p08-stale-claims | 手で書く |
 | `recompute_trigger` | 再計算の契機 | login・refresh・exchange・reissue・never | `freshness`（一部） | slide:p08-stale-claims、slide:p08-reissue-triggers、slide:p02-auth-strength-session | 生成 |
-| `propagation_delay` | 伝搬の遅れ | 変化が受け手に届くまでの最悪の秒数。経路に約束した上限が無い（人手・期限の無い同期）ときは `unbounded`（上限なし。#104。`volatility` が秒数なら L5 が error） | なし | slide:p08-stale-claims、slide:p11-registry-fields（「反映までの遅れ」） | 生成 |
+| `propagation_delay` | 反映の遅れ（秒） | 変化が受け手に届くまでの最悪の秒数。経路に約束した上限が無い（人手・期限の無い同期）ときは `unbounded`（上限なし。#104。`volatility` が秒数なら L5 が error） | なし | slide:p08-stale-claims、slide:p11-registry-fields（「反映までの遅れ」） | 生成 |
 | `on_revoke` | 剥奪の反映手段 | 剥奪したときにどの手段で反映するか | なし | slide:p01-self-contained-vs-reference、slide:p08-revocation-propagation | 手で書く |
 
 #### 伝搬と照合
@@ -151,9 +153,15 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `carried_in` | 載るトークン種別 | トークン目録の ID。ホップは `hops.yaml` | `token`（一部） | #3 の本文、v0-columns.md の 1. #1 | 手で書く（却下の行は書かない） |
 | `consumers` | 許可された受け手 | 読んでよいサービス（契約。誰も読まないなら `[]`） | なし | slide:p11-registry-fields、slide:p11-why-govern | 手で書く |
 | `consumer_access_path` | 受け手の読み方 | 受け手がどの部品で読むか（ライブラリ・入口のヘッダー・メッシュ・CEL など） | なし | slide:p04-design-checklist（「ツール」） | Full のみ |
+| `consumer` | 受け手 | 値を読むサービスの名前（`consumer_access_path`・`consumers_migration` の中） | なし | slide:p04-design-checklist（「ツール」） | Full のみ |
+| `via` | 読む部品 | token_library（トークンのライブラリ）・gateway_header（入口が付けたヘッダー）・mesh_policy（メッシュのポリシー）・cel・jsonpath・sdk・other（`consumer_access_path` の中） | なし | slide:p04-design-checklist（「ツール」） | Full のみ |
 | `consumers_migration` | 受け手の移行状況 | 新しい形への移行の、受け手ごとの状態 | なし | slide:p11-change-procedure | Full のみ |
 | `on_missing` | 欠落時の挙動 | 拒否・既定値・無視（意味は `absent_semantics`） | なし | slide:p04-reject-missing-required、slide:p04-absent-null-false-empty | 手で書く |
 | `enforced_at` | 照合する場所 | どのサービスが何と何を照合するか。任意の `against`（何と照合するか：iss・aud・api_config（受け手の側で固定した値）・data_layer（保存データ）・other_claim（`with` に台帳の ID）・format（型と長さだけ））は #6 で足した。L9・L31 は、テナントの管理者などが書ける値を、その人が書けないもの（iss・API の設定・データ層）と照合しているかをこれで見る | `checks`（一部。ケースの ID は `evidence`） | #3 の本文、#18 の L11、#6 の L9・L31（author-proposal、tracking #6） | 手で書く |
+| `service` | サービス | 照合するサービスの名前（`enforced_at` の中） | `checks`（一部） | #3 の本文 | 手で書く |
+| `check` | 確かめること | そのサービスが何と何を照合するか（文。`enforced_at` の中） | `checks`（一部） | #3 の本文 | 手で書く |
+| `against` | 照合の相手 | iss・aud・api_config・data_layer・other_claim・format（`enforced_at` の中。意味は `enforced_at` の行） | なし | #6 の L9・L31（author-proposal、tracking #6） | 手で書く |
+| `with` | 照合するクレーム | `against` が other_claim のときの、台帳の行の ID（`enforced_at` の中） | なし | #6 の L9・L31（author-proposal、tracking #6） | 手で書く |
 
 #### サイズ
 
@@ -169,7 +177,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | 列 | 見出し | 意味 | ケーススタディの列（区分） | 根拠 | 縮小 Lite |
 | --- | --- | --- | --- | --- | --- |
 | `confidential_from` | 読まれてはいけない相手 | browser・client・gateway・`hop:<サービス>`・logs・analytics・external_rp など。`[]` なら改ざん防止だけで足りる | なし | slide:p09-jws-is-readable、RFC 7519 §11.2 | 手で書く |
-| `confidentiality_measure` | 落ち着いた手段 | 載せない・派生値・参照・JWE のどれかと理由（`confidential_from` が空でなければスキーマで必須、空なら書けない） | なし | slide:p09-jwe-sd-jwt、slide:p09-minimize-derived | 手で書く |
+| `confidentiality_measure` | 秘匿の手段 | 載せない・派生値・参照・JWE のどれかと理由（`confidential_from` が空でなければスキーマで必須、空なら書けない） | なし | slide:p09-jwe-sd-jwt、slide:p09-minimize-derived | 手で書く |
 | `integrity_until` | 署名の保護が外れる場所 | ヘッダー・DB のセッションの文脈・キュー・ログ・キャッシュに写した場所と、写した先の信頼境界 | なし | slide:p07-trust-boundary、slide:p06-header-forwarding、v0-columns.md の 1. #4 | 手で書く |
 
 #### 個人情報と「何のデータか」
