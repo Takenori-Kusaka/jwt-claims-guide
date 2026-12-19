@@ -8,16 +8,16 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 289
-  実装済み: 412
+  未着手: 228
+  実装済み: 473
   後回し: 48
   扱わない: 1
-  core_未着手: 169
-  core_実装済み: 320
+  core_未着手: 117
+  core_実装済み: 372
   core_後回し: 0
   core_扱わない: 0
-  full_未着手: 120
-  full_実装済み: 92
+  full_未着手: 111
+  full_実装済み: 101
   full_後回し: 48
   full_扱わない: 1
 
@@ -278,8 +278,9 @@ requirements:
     text: "クレームは組織共通の検証部品で読ませる"
     owner_issue: "#4"
     planned_items: [template:modules/M_token_validation#shared-validator, review:perspectives#q-shared-validator]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：11. の記入欄に「読ませ方」の行を足した（trace-4）。部品だけで読ませるかは書き手の宣言で、機械では見ない（q-shared-validator は書き手の自己点検）"
   - id: p00-why-hard.R3
     slide: slide:p00-why-hard
     text: "配列か空白区切りの文字列かの形を宣言し、受け手で読み方をずらさない"
@@ -431,8 +432,9 @@ requirements:
     text: "署名などの受け入れの確認を終える前に、独自クレームを読まない"
     owner_issue: "#4"
     planned_items: [template:modules/M_token_validation#validation-order, review:perspectives#q-validate-before-read]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：1. の 9 行目と記入欄（順序を守る仕組み）。受け入れ前に読まないかは機械では見ない（q-validate-before-read は書き手の自己点検）"
   # ---- 12 slide:p01-dangerous-header-params
   - id: p01-dangerous-header-params.R1
     slide: slide:p01-dangerous-header-params
@@ -612,8 +614,9 @@ requirements:
     text: "使う検証ライブラリと、aud・iss を確かめる明示の設定を書く（既定に任せない）"
     owner_issue: "#4"
     planned_items: [template:modules/M_token_validation#library-config, test:negative_tests#aud-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：10. の記入欄（ライブラリと版、明示した設定）。試験 aud-wrong は参照の受け手が aud を明示して照合することを確かめる"
   - id: p01-library-defaults.R2
     slide: slide:p01-library-defaults
     text: "exp・aud・iss が無いトークンを拒否するよう必須にする"
@@ -633,8 +636,9 @@ requirements:
     text: "検証の設定を各サービスに任せず、アルゴリズム・発行者・宛先・必須クレームを固定した共通の検証部品を配る"
     owner_issue: "#4"
     planned_items: [template:modules/M_token_validation#shared-validator, review:perspectives#q-shared-validator]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：11. の記入欄（配るか・部品の名前と版、固定する項目）。部品の中身は機械では見ない"
   - id: p01-library-defaults.R5
     slide: slide:p01-library-defaults
     text: "署名鍵そのものの確認や時刻のずれの既定値（例 5 分）を確かめて設定する"
@@ -691,8 +695,9 @@ requirements:
     text: "テナントや権限を表すクレームは、受け入れの確認を全部通った後にだけ読む"
     owner_issue: "#4"
     planned_items: [template:modules/M_token_validation#validation-order, review:perspectives#q-validate-before-read]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：1. の 9 行目と記入欄。受け入れ前に読まないかは機械では見ない（q-validate-before-read は書き手の自己点検）"
   - id: p01-attack-patterns.R8
     slide: slide:p01-attack-patterns
     text: "別の発行者が書いた同名のクレームを信じない"
@@ -720,8 +725,9 @@ requirements:
     text: "aud は文字列と配列の両方の形を受け付け、自分が含まれなければ拒否する"
     owner_issue: "#4"
     planned_items: [template:modules/M_token_validation#audience, test:negative_tests#aud-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：5. の記入欄に「文字列と配列の受け方と、自分が含まれないときの扱い」の列を足した（trace-4）。試験 aud-wrong が文字列・配列の両方を受け、含まれなければ拒否することを確かめる（参照の受け手）"
   - id: p02-registered-claims.R4
     slide: slide:p02-registered-claims
     text: "iat を認証した時刻として使わない（auth_time を使う）"
@@ -1003,6 +1009,7 @@ requirements:
     planned_items: [template:profiles/P4_ai_agent_delegation#delegation-policy, lint:L30]
     status: 未着手
     tier: full
+    note: "trace-4：P4 の 4. に問いと記入欄（委任の理由・承認者）はある。lint:L30（act の中の独自の項目の検出）が無い"
   - id: p02-delegation-client.R5
     slide: slide:p02-delegation-client
     text: "sub だけを見ず、エージェントや別サービス経由の操作を act で本人の操作と区別する"
@@ -1268,8 +1275,9 @@ requirements:
     text: "API を aud に入れるために Audience マッパーを設定し、既定の account を API の宛先として扱わない"
     owner_issue: "#4"
     planned_items: [template:modules/M_idp_keycloak#audience-mapper, test:negative_tests#aud-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_idp_keycloak の 7.（Audience マッパー、account だけのトークンの拒否）。試験 aud-wrong は aud が account だけのトークンを拒否する"
   - id: p03-keycloak-aud-lightweight.R2
     slide: slide:p03-keycloak-aud-lightweight
     text: "軽量アクセストークンで落ちるクレームを、受け手がイントロスペクションで得るかどうかを決める"
@@ -1313,8 +1321,9 @@ requirements:
     text: "リフレッシュで属性・ロールが反映され、RT が替わるかを IdP の挙動として記録する"
     owner_issue: "#4"
     planned_items: [template:modules/M_idp_keycloak#triggers, catalog:issue_events#lifetime_impact]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_idp_keycloak の 1.（リフレッシュでの反映と RT の入れ替わり、26.8.0 の実測）と catalog の I02 の lifetime_impact・idp ごとの lifetime_note（_trace に req: を足した）。Keycloak と Auth0 だけ。ほかの IdP は #21"
   # ---- 39 slide:p03-auth0-namespace
   - id: p03-auth0-namespace.R1
     slide: slide:p03-auth0-namespace
@@ -1513,6 +1522,7 @@ requirements:
     planned_items: [template:modules/M_idp_keycloak#limits, review:perspectives#role-operations]
     status: 未着手
     tier: core
+    note: "trace-4：M_idp_keycloak の 11. は、マッパーが無いときの欠落と軽量 AT を書くが、予約名との衝突は書かず、SPI のマッパーの失敗は「確かめていない」のまま。Keycloak で確かめる環境が要る。ほかの IdP のモジュールは #21"
   - id: p03-custom-claim-injection.R3
     slide: slide:p03-custom-claim-injection
     text: "IdP の独自クレームの上限（合計バイト・件数）を、クレームのサイズの予算に入れる"
@@ -1544,6 +1554,7 @@ requirements:
     planned_items: [template:profiles/P5_internal_propagation#edge-conversion, lint:L32]
     status: 未着手
     tier: full
+    note: "trace-4：P5 の 1. の「利用者のキー」の問いと IdP ごとの記入欄はある。lint:L32（受け手が IdP ごとの sub をキーにする検出）が無い"
   - id: p03-confusing-differences.R2
     slide: slide:p03-confusing-differences
     text: "scope は正規化した 1 つの形で内側に渡す"
@@ -1861,6 +1872,7 @@ requirements:
     planned_items: [template:modules/M_idp_keycloak#limits]
     status: 未着手
     tier: core
+    note: "trace-4：M_idp_keycloak の 11. は Keycloak の大小の扱いを「確かめていない」と書くだけ。Keycloak で確かめる環境が要る"
   # ---- 56 slide:p04-immutable-identifiers
   - id: p04-immutable-identifiers.R1
     slide: slide:p04-immutable-identifiers
@@ -1917,8 +1929,9 @@ requirements:
     text: "Txn-Token の rctx は要求時点の環境の値として扱い、TTS が決めた認可の詳細（tctx）と区別する"
     owner_issue: "#4"
     planned_items: [template:profiles/P5_internal_propagation#txn-token, review:contrasts/act-txn-workload#misuse]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：P5 の 2. の「tctx と rctx」の問いと記入欄（中身と authoritative_writer）。対比表 m-8。受け手が rctx で認可しないかは機械では見ない"
   # ---- 58 slide:p04-size-budget
   - id: p04-size-budget.R1
     slide: slide:p04-size-budget
@@ -2185,6 +2198,7 @@ requirements:
     planned_items: [template:00_core#principals, catalog:subject_state_matrix]
     status: 未着手
     tier: core
+    note: "trace-4：00_core の 2.1 の問いと記入欄はある。計画の項目の catalog:subject_state_matrix は利用者の状態の行列で、ワークロード・システムの主体を扱わない（印を足すとこじつけになる）。行列に主体の種類を足すか（#2）、計画の項目を見直すかの判断が要る"
   - id: p05-three-principals.R2
     slide: slide:p05-three-principals
     text: "sub が利用者にもクライアントにもなり、名前空間が重なりうるなら、受け手が区別できる手段を用意する（RFC 9700 §4.15.1）"
@@ -2400,8 +2414,9 @@ requirements:
     text: "夜間バッチはワークロード自身の権限（client credentials）でトークンを取り、利用者の権限を借りない"
     owner_issue: "#4"
     planned_items: [template:00_core#system-privileges, catalog:issue_events]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：00_core の 2.2 の夜間バッチの行と記入欄。catalog の I05（client credentials、sub はクライアント）に req: のコメントを足した"
   - id: p05-system-privileges.R2
     slide: slide:p05-system-privileges
     text: "ワークロードのトークンを、受け手が利用者のトークンと区別できるようにする"
@@ -2414,8 +2429,9 @@ requirements:
     text: "運用者の操作は交換で得た委任のトークン（sub に利用者、act に運用者）で行い、利用者として振る舞わない"
     owner_issue: "#4"
     planned_items: [template:00_core#system-privileges, review:perspectives#q-operator-act]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：00_core の 2.2 の運用者の行と記入欄。q-operator-act は人の判断（区分 C）"
   - id: p05-system-privileges.R4
     slide: slide:p05-system-privileges
     text: "運用者の操作は、監査で sub と act の両方を記録する"
@@ -2510,8 +2526,9 @@ requirements:
     text: "テナントをまたぐ運用者は委任のトークン（sub は顧客、act は運用者）で操作し、承認と期限を確かめ、両方を記録する"
     owner_issue: "#4"
     planned_items: [template:00_core#system-privileges, review:escalation#cross-tenant-exchange]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：00_core の 2.2 のテナントをまたぐ運用者の行と記入欄、escalation#cross-tenant-exchange"
   - id: p05-cross-tenant.R4
     slide: slide:p05-cross-tenant
     text: "取引先（B2B）へはトークン交換で相手の発行者に渡し、相手の発行者が自分の語彙に変換し直す"
@@ -2546,8 +2563,9 @@ requirements:
     text: "利用者が指定した ID で取り出すすべての処理で、オブジェクトの所有者・テナントをトークンの sub・テナントとデータの側で照合する"
     owner_issue: "#4"
     planned_items: [template:modules/M_authz_pdp#object-level, template:modules/M_multitenancy#data-layer-filter, review:perspectives#q-object-level-authz]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_authz_pdp の 3. の 3 段目と記入欄、M_multitenancy の 3. の記入欄（ID 指定の取り出しでの持ち主の照合）。試験は bola-other-owner（この要件の計画の項目ではない）"
   - id: p05-bola.R3
     slide: slide:p05-bola
     text: "照合に失敗したとき、存在を隠すなら 404、示してよいなら 403 を返す方針を決める"
@@ -2843,6 +2861,7 @@ requirements:
     planned_items: [template:00_core#step-up, test:negative_tests#insufficient-acr]
     status: 未着手
     tier: full
+    note: "trace-4：00_core の B. の問いと記入欄はある。test:negative_tests#insufficient-acr が無い（acr で操作を分ける参照の受け手が無い）"
   - id: p06-step-up-approval.R2
     slide: slide:p06-step-up-approval
     text: "acr・auth_time を発行時点の事実として扱い、追加認証の起動をクレームでなく受け手の判断にする"
@@ -2950,8 +2969,9 @@ requirements:
     text: "オブジェクト単位の認可（持ち主との照合）を、データを取るときに行う"
     owner_issue: "#4"
     planned_items: [template:modules/M_authz_pdp#object-level, review:perspectives#q-object-level-authz, test:negative_tests#bola-other-owner]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_authz_pdp の 3. の「照合する時点」。試験 bola-other-owner が Postgres で持ち主を照合する"
   - id: p06-validation-split.R6
     slide: slide:p06-validation-split
     text: "内部の呼び出しでも元の利用者の権限で判断し、仲介サービスの権限で判断しない"
@@ -2964,8 +2984,9 @@ requirements:
     text: "呼び出し元のサービスと利用者を、それぞれ認可する"
     owner_issue: "#4"
     planned_items: [template:profiles/P5_internal_propagation#service-to-service, review:perspectives#q-authorize-service-and-user]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：P5 の 3. の「両方の認可」と記入欄（通信相手の確かめ方・利用者の確かめ方）。両方の ID を認可に使うかの lint は無い（p05-one-request-carries.R4 は未着手）"
   - id: p06-validation-split.R8
     slide: slide:p06-validation-split
     text: "入口を通らない経路を範囲の図に書き、その経路でも検証があることを確かめる"
@@ -3193,8 +3214,9 @@ requirements:
     text: "運用者のテナント横断作業は交換による委任トークン（act.sub＝運用者）とし、緊急時の承認と期限を確かめ、監査に顧客と運用者の両方を残す"
     owner_issue: "#4"
     planned_items: [template:modules/M_multitenancy#operator-access, review:escalation#cross-tenant-exchange]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_multitenancy の 5. の 4 つの問いと記入欄（トークン、承認と期限、監査）"
   - id: p06-flow-multitenant-saas.R6
     slide: slide:p06-flow-multitenant-saas
     text: "社内の照合には不変の ID を、外部にはアプリごとの値を使う"
@@ -3407,6 +3429,7 @@ requirements:
     planned_items: [template:modules/M_data_layer#pool-context, test:negative_tests#db-context-override]
     status: 未着手
     tier: core
+    note: "trace-4：M_data_layer の 2. の SQL Server の行はある。計画の項目の test:negative_tests#db-context-override は Postgres だけで、SQL Server の @read_only と接続主体の確認を試していない（その試験に req: の印はあるが、中身は SQL Server を見ない）"
   - id: p07-trust-boundary.R4
     slide: slide:p07-trust-boundary
     text: "DB の権限を選ぶクレームを最高権限として扱い、書ける発行元を限定し、名前空間を付けて製品の設定で対応付ける"
@@ -3435,8 +3458,9 @@ requirements:
     text: "コミット後の値（PostgREST は空文字）を「文脈なし」として扱い、全件を許さない"
     owner_issue: "#4"
     planned_items: [template:modules/M_data_layer#pool-context, test:negative_tests#pool-context-leak]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_data_layer の 2. の PostgREST の行と記入欄（文脈が無い・空のときの挙動）。試験 pool-context-leak は Postgres で文脈なし・空文字が 0 行になることを確かめる（PostgREST そのものは試していない）"
   - id: p07-connection-pool.R4
     slide: slide:p07-connection-pool
     text: "文脈の値は文字列の連結でなくパラメータで渡す"
@@ -3581,8 +3605,9 @@ requirements:
     text: "DB の文脈は、検証済みトークンを受けた注入者だけが設定する（項目 1）"
     owner_issue: "#4"
     planned_items: [template:modules/M_data_layer#db-context-setter, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_data_layer の 1. の記入欄（DB の文脈を設定する主体）と cd-01（書き手の自己点検）"
   - id: p07-data-layer-checklist.R2
     slide: slide:p07-data-layer-checklist
     text: "PostgreSQL は SET LOCAL か set_config(…, true) で設定する（項目 2）"
@@ -3595,8 +3620,9 @@ requirements:
     text: "SQL Server は @read_only = 1 と接続主体の確認をする（項目 3）"
     owner_issue: "#4"
     planned_items: [template:modules/M_data_layer#pool-context, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_data_layer の 2. の SQL Server の行と cd-03（書き手の自己点検）。SQL Server の試験は無い"
   - id: p07-data-layer-checklist.R4
     slide: slide:p07-data-layer-checklist
     text: "認可には、本人が書き換えられない属性だけを使う（項目 4）"
@@ -3616,15 +3642,17 @@ requirements:
     text: "RLS をすり抜ける主体を、通常の経路から外す（項目 6）"
     owner_issue: "#4"
     planned_items: [template:modules/M_data_layer#masking-rls-bypass, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_data_layer の 4. の記入欄（すり抜ける主体の一覧、外す方法）と cd-06"
   - id: p07-data-layer-checklist.R7
     slide: slide:p07-data-layer-checklist
     text: "DB ユーザーの対応付けは、名前でなく不変の ID で行う（項目 7）"
     owner_issue: "#4"
     planned_items: [template:modules/M_data_layer#db-identity, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_data_layer の 3. の「対応付けのキー」と記入欄、cd-07"
   - id: p07-data-layer-checklist.R8
     slide: slide:p07-data-layer-checklist
     text: "トークンと接続の寿命を分け、プール接続の寿命を決める（項目 8）"
@@ -3637,8 +3665,9 @@ requirements:
     text: "利用者単位の監査が要るなら、ID を DB まで伝える（項目 9）"
     owner_issue: "#4"
     planned_items: [template:modules/M_data_layer#db-identity, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_data_layer の 3. の「利用者単位の監査」と記入欄、cd-09"
   - id: p07-data-layer-checklist.R10
     slide: slide:p07-data-layer-checklist
     text: "クレームが欠けたら全件を許さず拒否し、DDM・RLS だけに頼らない（項目 10）"
@@ -3810,8 +3839,9 @@ requirements:
     text: "テナント・組織を切り替えたら新しいトークンを取り直し、BFF のテナントの文脈も置き換える。受け手は毎回テナントを照合する"
     owner_issue: "#4"
     planned_items: [template:modules/M_multitenancy#tenant-determination, test:negative_tests#tenant-mismatch]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：M_multitenancy の 1. の「テナントの切り替え」と記入欄。試験 tenant-mismatch は受け手がテナントを照合することを確かめる。BFF の文脈の置き換えは試験していない"
   - id: p08-reissue-triggers.R2
     slide: slide:p08-reissue-triggers
     text: "外部 IdP の属性の取り込み方式（初回だけか、毎回か）を決め、値の鮮度として書く"
@@ -4110,8 +4140,9 @@ requirements:
     text: "剥奪をすぐ効かせたい操作では、短命に加えてイントロスペクション・PDP で都度判定する"
     owner_issue: "#4"
     planned_items: [template:modules/M_authz_pdp#carry-or-query, review:decision_tree#lifetime-by-situation]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_authz_pdp の 2. の問い 6 とクレームごとの記入欄、判断の木 lifetime-by-situation"
   - id: p08-decision-table.R5
     slide: slide:p08-decision-table
     text: "サービス間のワークロードのトークンはできるだけ短くし、RT を持たないか短くし、ID・鍵の廃止で止める"
@@ -4211,8 +4242,9 @@ requirements:
     text: "受け手が値と判定のどちらを要するかを問い、判定で足りるなら元の値を明かさない派生値を載せる"
     owner_issue: "#4"
     planned_items: [template:modules/M_privacy_minimization#derived-values, review:perspectives#q-derived-value]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：M_privacy_minimization の 4. の記入欄（値か派生値か）と q-derived-value（人の判断）"
   - id: p09-minimize-derived.R2
     slide: slide:p09-minimize-derived
     text: "派生値の判定は発行者が責任を持ち、書き手を発行者に限る"
@@ -4227,6 +4259,7 @@ requirements:
     planned_items: [template:modules/M_privacy_minimization#sensitive-via-api, lint:L51]
     status: 未着手
     tier: full
+    note: "trace-4：M_privacy_minimization の 5. の問いと記入欄はある。lint:L51（機微な属性をトークンに載せる検出）が無い"
   - id: p09-minimize-derived.R4
     slide: slide:p09-minimize-derived
     text: "機能に必要な最小限のクレームだけを受け手ごとに出す"
@@ -4279,6 +4312,7 @@ requirements:
     planned_items: [template:modules/M_token_validation#nested-jwt, test:negative_tests#nested-inner-unsigned]
     status: 未着手
     tier: full
+    note: "trace-4：M_token_validation の 12. の問いと記入欄はある。test:negative_tests#nested-inner-unsigned が無い（ネストした JWT を受ける受け手が記入例に無い）"
   - id: p09-jwe-sd-jwt.R3
     slide: slide:p09-jwe-sd-jwt
     text: "SD-JWT では iss・aud・exp・cnf を選択的開示にしない"
@@ -4328,8 +4362,9 @@ requirements:
     text: "監査ログ自体を機微な情報として保護の方針を決める"
     owner_issue: "#4"
     planned_items: [template:modules/M_privacy_minimization#audit-log-protection, review:perspectives#role-privacy]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：M_privacy_minimization の 8. の記入欄（読める者・保存期間・ハッシュの鍵の持ち主）"
   # ---- 126 slide:p09-url-browser
   - id: p09-url-browser.R1
     slide: slide:p09-url-browser
@@ -4343,8 +4378,9 @@ requirements:
     text: "認可要求は PAR、認可応答は form_post で URL から外す"
     owner_issue: "#4"
     planned_items: [template:profiles/P1_human_web#url-exposure, review:perspectives#role-client, template:00_core#issuance-profile]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：P1 の 2. の認可要求（PAR）・認可応答（form_post）の行と記入欄、00_core の 4. の request_protection。機械では見ない"
   - id: p09-url-browser.R3
     slide: slide:p09-url-browser
     text: "障害調査で共有する HAR ファイル・ログからトークンが漏れないよう、共有前の除去を運用で決める"
@@ -4429,8 +4465,9 @@ requirements:
     text: "エージェントを独立した主体として登録し、共有アカウントや利用者のトークンを使わない"
     owner_issue: "#4"
     planned_items: [template:profiles/P4_ai_agent_delegation#agent-identity, review:perspectives#q-agent-own-identity]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：P4 の 2. の記入欄（登録、認証の手段）と q-agent-own-identity（書き手の自己点検）。lint:L55 は無い（この要件の計画の項目ではない）"
   - id: p10-agent-identity.R2
     slide: slide:p10-agent-identity
     text: "自律・委任・なりすましの型を区別し、委任では sub＝利用者、act・client_id＝エージェントで表す"
@@ -4438,6 +4475,7 @@ requirements:
     planned_items: [template:profiles/P4_ai_agent_delegation#delegation-mode, registry:questions#q-actor, lint:L55]
     status: 未着手
     tier: full
+    note: "trace-4：P4 の 3. の問いと記入欄はある。registry:questions#q-actor に req: が無く、lint:L55（ホップの呼び出し元がエージェントかの欄と検出）が無い"
   - id: p10-agent-identity.R3
     slide: slide:p10-agent-identity
     text: "なりすまし（利用者のトークンをそのまま使う）をしない"
@@ -4534,8 +4572,9 @@ requirements:
     text: "スコープの昇格を相関 ID つきで記録する"
     owner_issue: "#4"
     planned_items: [template:profiles/P4_ai_agent_delegation#audit-correlation, review:perspectives#q-scope-elevation-logged]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：P4 の 8. の記入欄に「スコープの引き上げ（相関 ID）」の行を足した（trace-4）。記録されるかは機械では見ない"
   - id: p10-per-tool-scopes.R4
     slide: slide:p10-per-tool-scopes
     text: "トークンはタスク単位で作り直し、ホップごとに交換して aud を 1 つにする"
@@ -4558,8 +4597,9 @@ requirements:
     text: "承認の有無をエージェントに判断させず、AS が本人に確かめた結果（CIBA など）だけを信じる"
     owner_issue: "#4"
     planned_items: [template:profiles/P4_ai_agent_delegation#human-approval, review:perspectives#q-approval-from-as]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：P4 の 5. の「承認を確かめる者」と記入欄、q-approval-from-as（人の判断）"
   - id: p10-human-approval-evidence.R2
     slide: slide:p10-human-approval-evidence
     text: "承認内容を authorization_details に入れ、宛先ごとに絞って載せる"
@@ -4602,8 +4642,9 @@ requirements:
     text: "MCP サーバーは自分宛てに発行されたトークンだけを受け入れる"
     owner_issue: "#4"
     planned_items: [template:profiles/P4_ai_agent_delegation#mcp-checklist, test:negative_tests#aud-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：P4 の 1. の 2 番と記入欄。試験 aud-wrong は参照の受け手が自分宛てでないトークンを拒否する（MCP サーバーそのものの試験ではない）"
   - id: p10-mcp-authorization.R3
     slide: slide:p10-mcp-authorization
     text: "受け取ったトークンを上流 API に渡さず、上流には別のトークンを使う（パススルー禁止）"
@@ -4727,8 +4768,9 @@ requirements:
     text: "製品の独自クレーム（xms_* など）を組織の契約にせず、入口で act・client_id など標準のクレームにそろえる"
     owner_issue: "#4"
     planned_items: [template:profiles/P5_internal_propagation#edge-conversion, review:perspectives#q-idp-diff-absorbed]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：P5 の 1. の「製品の独自クレーム」の問いに、記入欄の行を足した（trace-4）。q-idp-diff-absorbed（人の判断）。lint:L32 は無い（この要件の計画の項目ではない）"
   - id: p10-vendor-features.R2
     slide: slide:p10-vendor-features
     text: "プレビュー・早期アクセスの製品機能（Keycloak 26.8 の委任など）に依存する行には、版と見直しの条件を書く"
@@ -4823,8 +4865,9 @@ requirements:
     text: "トークンの中身（クレームの名前・型・形）の変更を破壊的変更として扱い、受け手が先・発行者が後の順で変える"
     owner_issue: "#4"
     planned_items: [template:00_core#definition-lifecycle, review:perspectives#q-change-order]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：00_core の 9.3 の手順と記入欄、q-change-order（書き手の自己点検）。L10・L18 は計画の項目ではない"
   - id: p11-why-govern.R2
     slide: slide:p11-why-govern
     text: "上限の超過や予約名との衝突で黙って欠落・置換されるクレームを把握し、欠落を「所属 0 件」と読まない"
@@ -5022,8 +5065,9 @@ requirements:
     text: "受け手を先に新旧両方を受け入れるよう直し、その後で発行者を変える"
     owner_issue: "#4"
     planned_items: [template:00_core#definition-lifecycle, review:perspectives#q-change-order]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：00_core の 9.3 の 1.（受け手が先）と記入欄（受け手ごとの移行の状況）"
   - id: p11-change-procedure.R2
     slide: slide:p11-change-procedure
     text: "選択制→期日で既定→旧形式の廃止の段階で進め、台帳の状態を更新する"
@@ -5096,8 +5140,9 @@ requirements:
     text: "受け手に IdP ごとの読み方をさせず、利用者キー・ロールの位置・aud の差を入口か共通部品で吸収する"
     owner_issue: "#4"
     planned_items: [template:profiles/P5_internal_propagation#edge-conversion, review:perspectives#q-idp-diff-absorbed]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：P5 の 1. の IdP ごとの記入欄（利用者のキー、ロール・宛先の写し方）と q-idp-diff-absorbed"
   - id: p11-translation-layer.R2
     slide: slide:p11-translation-layer
     text: "入口で外部のトークンを組織の内部トークンに交換する"
@@ -5195,22 +5240,25 @@ requirements:
     text: "追加前の問い 1：受け手はこのクレームで何を決めるか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q01, registry:claims#usage, registry:claims#answers, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 1、台帳の usage・answers（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-01。人の判断（区分 C））"
   - id: p11-pre-add-questions-1.R2
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 2：寿命中に値が変わっても困らないか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q02, registry:claims#volatility, lint:L5, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 2、台帳の volatility と L5（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-02。L5 が見る（区分 A））"
   - id: p11-pre-add-questions-1.R3
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 3：既存の標準クレームで表せないか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q03, registry:claims#registered_ref, lint:L1a, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 3、台帳の registered_ref と L1a（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-03。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））。L1a は IANA の登録名の型・形と役割の名前を見るが、別の名前で標準と同じ意味のクレームを作ることは見ない"
   - id: p11-pre-add-questions-1.R4
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 4：自組織の名前空間か。予約名と衝突しないか"
@@ -5218,28 +5266,31 @@ requirements:
     planned_items: [template:claim_request#q04, lint:L1b, lint:L34, review:perspectives#pre-add-questions, lint:L72]
     status: 未着手
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：lint:L1b、lint:L34"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：lint:L1b、lint:L34。trace-4：claim_request の問 4 と L72（回答の欄）はある。lint:L34（予約名との衝突）が無い"
   - id: p11-pre-add-questions-1.R5
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 5：「.」「/」入りの名前を全ての受け手のツールで参照できるか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q05, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 5（対応する列・規則は無い。自由記述）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-05。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R6
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 6：トップレベルか、組織のオブジェクトの下か"
     owner_issue: "#4"
     planned_items: [template:claim_request#q06, registry:claims#namespace, registry:claims#shape, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 6、台帳の namespace・shape（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-06。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R7
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 7：型は 1 つか。区切り文字列を避けたか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q07, registry:claims#type, registry:claims#shape, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 7、台帳の type・shape（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-07。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R8
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 8：ID・金額は文字列で運ぶか"
@@ -5247,88 +5298,96 @@ requirements:
     planned_items: [template:claim_request#q08, lint:L24, review:perspectives#pre-add-questions, lint:L72]
     status: 未着手
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：lint:L24"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：lint:L24。trace-4：claim_request の問 8 と L72（回答の欄）はある。lint:L24（ID・金額の数値）が無い"
   - id: p11-pre-add-questions-1.R9
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 9：無い・null・false・空配列の意味は"
     owner_issue: "#4"
     planned_items: [template:claim_request#q09, registry:claims#absent_semantics, registry:claims#on_missing, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 9、台帳の absent_semantics・on_missing（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-09。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R10
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 10：大文字小文字・空白・比較方法は"
     owner_issue: "#4"
     planned_items: [template:claim_request#q10, registry:claims#value_normalization, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#value_normalization"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#value_normalization。trace-4：claim_request の問 10、台帳の value_normalization（Full の列。req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-10。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-1.R11
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 11：誰が値を書けるか。自己申告と分けたか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q11, registry:claims#provenance, registry:claims#authoritative_writer, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 11、台帳の provenance・authoritative_writer（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-11。L31 が見る（区分 A））"
   - id: p11-pre-add-questions-1.R12
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 12：名前と不変の ID を出し、ID で照合させるか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q12, lint:L3, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 12、L3（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-12。L3 が見る（区分 A））"
   - id: p11-pre-add-questions-1.R13
     slide: slide:p11-pre-add-questions-1
     text: "答えられない問いが残るなら共有クレームにせず、サービス内のローカルな属性にとどめる"
     owner_issue: "#4"
     planned_items: [template:claim_request#gate, registry:claims#status, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の 1.（判定の規則）、台帳の status（req: を足した）。L72 は組織の名前空間の採用の行で status が proposed 以上（書かなければ active）なら、25 問の空欄を error にする（status の無い行は warn）。trace-4 で 1. の「proposed のまま残す」の文を L72 に合わせて直した。観点書の pa-gate は「status: proposed のまま」を許す文のまま（#5）"
   # ---- 150 slide:p11-pre-add-questions-2
   - id: p11-pre-add-questions-2.R1
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 13：上限は。超えたら失敗か、欠落か"
     owner_issue: "#4"
     planned_items: [template:claim_request#q13, registry:claims#max_items, registry:claims#overflow_strategy, lint:R8, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 13、台帳の max_items・overflow_strategy と R8（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-13。R8 が見る（区分 A））"
   - id: p11-pre-add-questions-2.R2
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 14：全リクエストに載せる価値があるか。宛先ごとに絞れるか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q14, registry:claims#carried_in, registry:hops#custom_claims, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 14、台帳の carried_in とホップの custom_claims（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-14。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R3
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 15：付与するのは単一の発行者だけか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q15, registry:claims#issuers, lint:L4, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 15、台帳の issuers と L4（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-15。L4 が見る（区分 A））"
   - id: p11-pre-add-questions-2.R4
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 16：検証を共通ライブラリで提供するか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q16, template:modules/M_token_validation#shared-validator, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_token_validation#shared-validator"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_token_validation#shared-validator。trace-4：claim_request の問 16 と M_token_validation の 11.（共通の検証部品。trace-4 で記入欄に「読ませ方」を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-16。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R5
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 17：ヘッダーに移すとき、同名ヘッダーの偽装（大文字小文字・アンダースコアの変種・重複）を除去するか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q17, lint:L8, test:negative_tests#spoofed-identity-header, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 17、L8（req: を足した）と試験 spoofed-identity-header、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-17。L8 が見る（区分 A））"
   - id: p11-pre-add-questions-2.R6
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 18：未検証の値を流すモードは無いか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q18, review:perspectives#q-no-unverified-passthrough-mode, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：review:perspectives#q-no-unverified-passthrough-mode"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：review:perspectives#q-no-unverified-passthrough-mode。trace-4：claim_request の問 18（対応する列・規則は無い。自由記述）と M_token_validation の 10. の「未検証の値を流すモード」、q-no-unverified-passthrough-mode、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-18。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R7
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 19：知らない受け手が無視しても安全か"
@@ -5336,43 +5395,47 @@ requirements:
     planned_items: [template:claim_request#q19, registry:claims#restrictive, lint:L60, review:perspectives#pre-add-questions, lint:L72]
     status: 未着手
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#restrictive、lint:L60"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#restrictive、lint:L60。trace-4：claim_request の問 19 と L72（回答の欄）はある。registry:claims#restrictive（#3 の新しい列）と lint:L60 が無い"
   - id: p11-pre-add-questions-2.R8
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 20：ログに残すか。値かハッシュか。個人情報か"
     owner_issue: "#4"
     planned_items: [template:claim_request#q20, registry:claims#log_policy, registry:claims#pii_category, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 20、台帳の log_policy・pii_category（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-20。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R9
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 21：委任なら act・承認 ID との関係は"
     owner_issue: "#4"
     planned_items: [template:claim_request#q21, registry:questions#q-actor, template:profiles/P4_ai_agent_delegation#audit-correlation, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:profiles/P4_ai_agent_delegation#audit-correlation"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:profiles/P4_ai_agent_delegation#audit-correlation。trace-4：claim_request の問 21、問いの一覧の q-actor（req: を足した）と P4 の 8.、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-21。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R10
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 22：台帳に登録し、受け手を把握したか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q22, registry:claims#consumers, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 22、台帳の consumers（req: を足した）、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-22。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R11
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 23：形式を変えるときの移行計画はあるか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q23, template:00_core#definition-lifecycle, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 23、00_core の 9.3、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-23。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R12
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 24：改名・廃止の互換期間と並行発行は"
     owner_issue: "#4"
     planned_items: [template:claim_request#q24, registry:claims#sunset_on, template:00_core#definition-lifecycle, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の問 24、台帳の sunset_on（req: を足した）と 00_core の 9.3、L72 は回答の欄が空・未定でないことだけを見る（中身は観点書の pa-24。書き手の自己点検（区分 B か、規則が一部だけの区分 A。triage.yaml））"
   - id: p11-pre-add-questions-2.R13
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 25：発行前の確認手段と、受け手の条件のテストは"
@@ -5380,14 +5443,15 @@ requirements:
     planned_items: [template:claim_request#q25, template:modules/M_idp_keycloak#token-preview, test:consumer_contract, review:perspectives#pre-add-questions, lint:L72]
     status: 未着手
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_idp_keycloak#token-preview、test:consumer_contract"
+    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_idp_keycloak#token-preview、test:consumer_contract。trace-4：claim_request の問 25 と L72（回答の欄）はある。test:consumer_contract がアンカーを持たない（実装済みにはアンカーが要る）。M_idp_keycloak#token-preview に req: も無い。どの契約テストを指すかを決めて計画の項目を直す判断が要る"
   - id: p11-pre-add-questions-2.R14
     slide: slide:p11-pre-add-questions-2
     text: "25 問の回答を、判断の行（ADR）と台帳の 1 件に残す"
     owner_issue: "#4"
     planned_items: [template:claim_request#form, template:00_core#decisions, registry:claims#rationale, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：claim_request の 2. の「- 対象：」の行（L72 が台帳の ID で結ぶ）、00_core の 10.（判断の行は台帳の行から生成）、台帳の rationale（req: を足した）。台帳・判断の行から claim_request へ戻る結びつきと、rationale と回答の一致は機械では見ない（pa-trace は書き手の自己点検。区分 B）"
   # ---- 151 slide:p11-audit-metrics
   - id: p11-audit-metrics.R1
     slide: slide:p11-audit-metrics
@@ -5408,8 +5472,9 @@ requirements:
     text: "共通の検証ライブラリの採用率と版を、依存関係の走査で測る"
     owner_issue: "#4"
     planned_items: [template:00_core#operational-metrics, review:perspectives#role-operations]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：00_core の A. の指標の行と記入欄（周期・持ち主・しきい値）。測ること自体は運用で、機械では見ない"
   - id: p11-audit-metrics.R4
     slide: slide:p11-audit-metrics
     text: "上限に近いサイズのトークンの割合を、発行時のサイズの記録で測る"
@@ -5429,8 +5494,9 @@ requirements:
     text: "aud・型の検証失敗の件数を、受け手の拒否ログの集約で測る"
     owner_issue: "#4"
     planned_items: [template:00_core#operational-metrics, review:perspectives#role-operations]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "trace-4：00_core の A. の指標の行と記入欄。測ること自体は運用で、機械では見ない"
   - id: p11-audit-metrics.R7
     slide: slide:p11-audit-metrics
     text: "トークンの使用パターンを監視し、指標・周期・確認する持ち主を設計書に書く（IR 8587 §5.3.1.4）"
@@ -5707,14 +5773,16 @@ requirements:
     planned_items: [template:claim_request#form, review:perspectives#stage-definition]
     status: 未着手
     tier: core
+    note: "trace-4：claim_request の 2. は 25 問の様式。観点書の段の表で 25 問（pa-*）を使うのは定義・発行・伝搬・運用の 4 段で、検証（pa-16 に当たる）と認可（pa-11 に当たる）の段の表には無い（#5）"
   # ---- 156 slide:p12-priorities-deferrals
   - id: p12-priorities-deferrals.R1
     slide: slide:p12-priorities-deferrals
     text: "共通の基準（受け入れの検証・必須の欠落の拒否・型の固定・不変の ID・組織の名前空間・ログにトークン全文と個人情報を残さない）を、どの組織でも外さない"
     owner_issue: "#4"
     planned_items: [template:00_core#baseline, review:perspectives#q-baseline-kept]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "trace-4：00_core の 3.2 の記入欄（基準ごとに満たすか、満たさないときの理由と回した先）と q-baseline-kept"
   - id: p12-priorities-deferrals.R2
     slide: slide:p12-priorities-deferrals
     text: "共通の基準は、IdP の差を入口で正規化してから当て、正規の要求を落とさない"
