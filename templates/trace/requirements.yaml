@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 57
-  実装済み: 533
+  未着手: 49
+  実装済み: 541
   後回し: 159
   扱わない: 1
-  core_未着手: 57
-  core_実装済み: 432
+  core_未着手: 49
+  core_実装済み: 440
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 0
@@ -1474,9 +1474,9 @@ requirements:
     text: "フックが呼ばれない発行（V2 以下での M2M など）で、独自クレームが載る前提にしない"
     owner_issue: "#17"
     planned_items: [lint:R3b, catalog:issue_events#hook_invoked]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "core-3（2026-12-19）：Cognito はカタログの IdP でなく、V3_0 でないと client credentials でフックが呼ばれない（Cognito の文書の TokenGeneration_ClientCredentials）ことを照らす列（設計書の Cognito のトリガーの版）が無い。core-3 では足さなかった"
+    note: "core-misc-pass2（2026-12-19）：設計書の idp に trigger_event_version（Cognito の発行前フックのイベントの版）を足し、R3b（warn）が、TokenGeneration_ClientCredentials を「該当」のイベントに当て、そのトークンが独自クレームを運ぶのに版が V3_0 でない（書いていない）設計を出す。一次資料：Amazon Cognito Developer Guide「Pre token generation Lambda trigger」（M2M では V3_0 だけがフックを呼ぶ。2026-12-19 に確認）。カタログの _trace.hook_invoked に印。限界：12 の設計書に Cognito で M2M を出す設計が無く機会 0（試験の反例と、複数の IdP の試験素材での確かめだけ）。GetClientToken など、trigger_list に書かない発行の経路は見ない。research/template-design/core-misc-pass2.md"
   - id: p03-cognito-pre-token-hook.R3
     slide: slide:p03-cognito-pre-token-hook
     text: "フックで変えられないクレーム（sub・username・client_id・aud・acr・amr・cognito:*）を書き換える設計にしない"
@@ -1534,9 +1534,9 @@ requirements:
     text: "フックの失敗・打ち切り・予約名との衝突で、クレームの無いトークンが出るかを IdP ごとに書く"
     owner_issue: "#4"
     planned_items: [template:modules/M_idp_keycloak#limits, review:perspectives#role-operations]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "trace-4：M_idp_keycloak の 11. は、マッパーが無いときの欠落と軽量 AT を書くが、予約名との衝突は書かず、SPI のマッパーの失敗は「確かめていない」のまま。Keycloak で確かめる環境が要る。ほかの IdP のモジュールは #21 core-misc（2026-12-19）でも未着手：Keycloak の SPI のマッパーの失敗と予約名の衝突を確かめる環境の試験が要る（#4・#8）。research/template-design/core-misc.md"
+    note: "core-misc-pass2（2026-12-19）：M_idp_keycloak の 11. に、マッパーの失敗（文書に無い。26.8.0 のソースでは例外を捕まえない）、予約名との衝突（sub・azp・acr・auth_time・aud は上書き、jti・typ・iat・exp・iss・scope・nonce・session_state は警告のログだけで無視され、クレームが出ない）を、Keycloak 26.8.0 のタグのソースから書き、ほかの IdP（Cognito・Okta・Entra・Auth0）のフックの失敗を一次資料の URL つきで表にした。試験は tools/tests/test_core_misc_pass2.py（文書の行と一覧の一致）。限界：Keycloak の挙動は**ソースの読みで、実測していない**。記録済みの実測（ケーススタディの measurements.json、research/runtime の live の記録）にこの 3 つは無く、オフラインの試験にできなかった。実測するなら Keycloak 26.8.0 で、Token Claim Name に sub・iss を書いたマッパーと、例外を出す SPI のマッパーを置いて発行する live の試験が要る。research/template-design/core-misc-pass2.md"
   - id: p03-custom-claim-injection.R3
     slide: slide:p03-custom-claim-injection
     text: "IdP の独自クレームの上限（合計バイト・件数）を、クレームのサイズの予算に入れる"
@@ -1903,9 +1903,9 @@ requirements:
     text: "基盤ごとの大小の扱いの違い（設定時と読み取り時で違う、キーを上書きする等）で値が黙って欠けるかを IdP モジュールに書く"
     owner_issue: "#4"
     planned_items: [template:modules/M_idp_keycloak#limits]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "trace-4：M_idp_keycloak の 11. は Keycloak の大小の扱いを「確かめていない」と書くだけ。Keycloak で確かめる環境が要る core-misc（2026-12-19）でも未着手：Keycloak の大小の扱いを実物で確かめていない。research/template-design/core-misc.md"
+    note: "core-misc-pass2（2026-12-19）：M_idp_keycloak の 11. に、User Attribute マッパーが属性名を大文字小文字を区別して完全一致で引き、大小だけ違うと値が見つからずクレームの無いトークンが出る（誤りにならない）ことを、Keycloak 26.8.0 のタグのソース（JPA の UserAdapter.getAttributeStream、OIDCAttributeMapperHelper.mapClaim）から書いた。限界：**ソースの読みで、実測していない**（記録済みの実測に大小の観測は無い）。キャッシュ層・データベースの照合順序に左右されるかは読んでいない。実測するなら、属性名の大小を変えたマッパーで発行する live の試験が要る。research/template-design/core-misc-pass2.md"
   # ---- 56 slide:p04-immutable-identifiers
   - id: p04-immutable-identifiers.R1
     slide: slide:p04-immutable-identifiers
@@ -2232,15 +2232,16 @@ requirements:
     planned_items: [lint:R1, registry:README#slide-61-map, review:perspectives#design-checklist]
     status: 未着手
     tier: core
+    note: " core-misc-pass2（2026-12-19）でも未着手：13 項目のうち「名前」（R3、L34 はあるが R3 は #3 の担当で未着手）と「形」（R6、L36 が無い）が残り、1 つでも答えられない項目があれば載せない、を規則で言い切れない。R3・R6 が実装済みになれば、R1 の行（lint:R1）と slide-61-map の節に印を置いて実装済みにできる。research/template-design/core-misc-pass2.md"
   # ---- 65 slide:p05-three-principals
   - id: p05-three-principals.R1
     slide: slide:p05-three-principals
     text: "主体を利用者・ワークロード・システム（基盤）の種類に分け、それぞれの表し方を設計書に書く"
     owner_issue: "#4"
-    planned_items: [template:00_core#principals, catalog:subject_state_matrix]
-    status: 未着手
+    planned_items: [template:00_core#principals, lint:R6b]
+    status: 実装済み
     tier: core
-    note: "trace-4：00_core の 2.1 の問いと記入欄はある。計画の項目の catalog:subject_state_matrix は利用者の状態の行列で、ワークロード・システムの主体を扱わない（印を足すとこじつけになる）。行列に主体の種類を足すか（#2）、計画の項目を見直すかの判断が要る core-misc（2026-12-19）でも未着手：計画の項目を lint:R6（主体の種類ごとの回答）に替える案はあるが、#2 の行列との分担の判断なので替えなかった。research/template-design/core-misc.md"
+    note: "core-misc-pass2（2026-12-19）：catalog_answers の pairwise.subject_kinds に represented_by（主体の種類ごとに、トークンで表す台帳の行の ID）を足し、R6b（warn）が「該当」の種類に無い・採用の行に無い ID を出す。計画の項目の catalog:subject_state_matrix は利用者の状態の行列で、ワークロード・システムを扱わないので lint:R6b に替えた（行列は #2 の形のまま）。記入例 A・B に書いた。較正の 8 件では各 2〜3 件出る（列が新しいだけで誤検知ではない。#118 の R13 と同じ扱いで LINT_LATER）。パイロット B・C は凍結の記録なので rules_not_run。限界：書いた行が本当にその主体を区別できるか（sub の名前空間の重なり。RFC 9700 §4.15.1）は見ない（後回しの R2・L39）。research/template-design/core-misc-pass2.md"
   - id: p05-three-principals.R2
     slide: slide:p05-three-principals
     text: "sub が利用者にもクライアントにもなり、名前空間が重なりうるなら、受け手が区別できる手段を用意する（RFC 9700 §4.15.1）"
@@ -2741,9 +2742,9 @@ requirements:
     text: "フックが呼ばれない発行・失敗する発行を、カタログのイベントごとに明示する"
     owner_issue: "#2"
     planned_items: [catalog:issue_events#hook_invoked, lint:R3b]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "core-3（2026-12-19）：「失敗する発行」の欄は、Auth0・Keycloak・Cognito の文書にフックの失敗時の挙動が書かれておらず、一次資料から埋められない（core-3、2026-12-19 に確かめた）"
+    note: "core-misc-pass2（2026-12-19）：カタログの各発行イベントの idp.<IdP> に hook_on_failure（fails／issued_without_claims／unknown と note・出どころ）を足し、catalog_check の COLUMNS がフックの呼ばれる発行（yes・conditional）に必須にした。呼ばれない発行は R3b（hook_invoked: no）。一次資料を探し直した結果、Keycloak（マッパーの例外。26.8.0 のソースでは捕まえていない）と Auth0（20 秒の打ち切り・捕まえない例外）は発行の挙動を書いておらず unknown。カタログの外の Cognito（失敗で発行しない）・Okta（打ち切りで元のトークン）・Entra（失敗で発行しない）は M_idp_keycloak の 11. の表に URL つきで書いた。限界：R3b は失敗の部分で指摘を足さない（欠けたときの扱いは R1 の on_missing と R13 の absent_semantics が求める。拒否を求める案は正しい設計で出たので捨てた）。research/template-design/core-misc-pass2.md"
   - id: p06-issuance-hook.R3
     slide: slide:p06-issuance-hook
     text: "フックでは安定した属性だけを足し、大きな権限表は載せず PDP に問い合わせる"
@@ -3512,7 +3513,7 @@ requirements:
     planned_items: [template:modules/M_data_layer#pool-context, test:negative_tests#db-context-override]
     status: 未着手
     tier: core
-    note: "trace-4：M_data_layer の 2. の SQL Server の行はある。計画の項目の test:negative_tests#db-context-override は Postgres だけで、SQL Server の @read_only と接続主体の確認を試していない（その試験に req: の印はあるが、中身は SQL Server を見ない） core-misc（2026-12-19）でも未着手：SQL Server の環境が要る（CI では動かさない）。research/template-design/core-misc.md"
+    note: "trace-4：M_data_layer の 2. の SQL Server の行はある。計画の項目の test:negative_tests#db-context-override は Postgres だけで、SQL Server の @read_only と接続主体の確認を試していない（その試験に req: の印はあるが、中身は SQL Server を見ない） core-misc（2026-12-19）でも未着手：SQL Server の環境が要る（CI では動かさない）。research/template-design/core-misc.md core-misc-pass2（2026-12-19）でも未着手：SQL Server の SESSION_CONTEXT の @read_only = 1 と述語での接続主体の確認は、SQL Server のエンジンでしか確かめられない。オフラインで忠実に試す方法は無い（Postgres の試験や SQL の構文の検査では、読み取り専用の上書きの拒否を再現できない）。要るもの：SQL Server（mcr.microsoft.com/mssql/server、メモリ 2 GB 以上）を compose に足した live の試験（db-context-override の SQL Server 版）。CI で動かすかは作成者の判断。research/template-design/core-misc-pass2.md"
   - id: p07-trust-boundary.R4
     slide: slide:p07-trust-boundary
     text: "DB の権限を選ぶクレームを最高権限として扱い、書ける発行元を限定し、名前空間を付けて製品の設定で対応付ける"
@@ -4910,9 +4911,9 @@ requirements:
     text: "草案に依存する行には版と確認日を書き、状態が変わったら見直す"
     owner_issue: "#18"
     planned_items: [lint:L14, registry:claims#spec_version, registry:claims#revisit_trigger]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "core-misc（2026-12-19）：草案に依存する行に verified_on（確認日）を求める部分を測り、捨てた。正しい設計書（記入例 B の C-txn・C-req-wl・C-tctx・TXN、凍結の対照 B・D の多くの行）で出るため（誤検知）。refs の確認日を必須にするなら台帳の様式の変更（#3）で、L14 は版（spec_version）と revisit_trigger だけを見る。research/template-design/core-misc.md"
+    note: "core-misc-pass2（2026-12-19）：L14 に版の部分（warn）を足した。IETF の草案に依存する行・種別に版付きの草案の名前（draft-…-NN）が無い、または書いた版が tools/claim_lint/draft_claims.yaml の latest（datatracker で確かめた最新の版と確認日 latest_checked_on）より古いと出す。確認日は行ではなく一覧が持つ（行ごとに確認日を求める案は core-misc で正しい設計に出たので捨てた）。12 の設計書で機会 75・指摘 0。限界：一覧に無い草案（今は 3 つ）は比べない。一覧そのものの更新は人が datatracker を見て行う（期限の検査は無い）。製品の preview の機能は版を見ない。research/template-design/core-misc-pass2.md"
   # ---- 138 slide:p10-agent-checklist
   - id: p10-agent-checklist.R1
     slide: slide:p10-agent-checklist
@@ -5754,9 +5755,9 @@ requirements:
     text: "アンチパターン：エージェントが利用者のトークンを借りず、act で委任を表す"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-2-7, review:perspectives#q-agent-own-identity, lint:L55]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "core-misc（2026-12-19）：L55 は作らなかった。ホップの呼び出し元がエージェントかを表す列が台帳に無く、from の名前や文を読まないと判定できない（列を足しても使う設計書が無く機会 0）。観点書の ap-2-7・q-agent-own-identity は人が見る。research/template-design/core-misc.md"
+    note: "core-misc-pass2（2026-12-19）：ホップに任意の列 caller_kind（user・workload・agent・system）を足し、L55（warn）が、呼び出し元がエージェントのホップで提示する種別に act の採用の行が無いと出す（#104・#118 の先例どおり、列を足して warn）。記入例 B の H14 に caller_kind: agent を書いた（機会 1・指摘 0）。観点書の ap-2-7・q-agent-own-identity は人が見る。限界：caller_kind を書いたホップだけを見る（from の名前は読まない）。較正の設計はこの列を持たず機会 0。act の中身は見ない。research/template-design/core-misc-pass2.md"
   - id: p12-antipatterns-2.R8
     slide: slide:p12-antipatterns-2
     text: "アンチパターン：トークン全文をログに出さず、種別・発行者・ハッシュだけを残す"
@@ -5908,9 +5909,9 @@ requirements:
     text: "各段の確認に、追加前の 25 問を使う"
     owner_issue: "#4"
     planned_items: [template:claim_request#form, review:perspectives#stage-definition]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "trace-4：claim_request の 2. は 25 問の様式。観点書の段の表で 25 問（pa-*）を使うのは定義・発行・伝搬・運用の 4 段で、検証（pa-16 に当たる）と認可（pa-11 に当たる）の段の表には無い（#5） core-misc（2026-12-19）でも未着手：観点書の検証・認可の段の表に pa-16・pa-11 を足すのは観点書（#5）の変更で、較正の教材（perspectives.md）にも当たるので、この PR では変えなかった。research/template-design/core-misc.md"
+    note: "core-misc-pass2（2026-12-19）：観点書の検証の段の表に pa-16（問 16）、認可の段の表に pa-11（問 11）を足し、6 つの段のすべての表が 25 問の問いを使うようにした。試験 test_every_stage_table_uses_the_25_questions。較正の set 2 は released で、観点書の固定は外れている（set 1 は観点書を固定していない）。限界：各段で 25 問のすべてを使うわけではなく、段に当たる問いを置いただけ。research/template-design/core-misc-pass2.md"
   # ---- 156 slide:p12-priorities-deferrals
   - id: p12-priorities-deferrals.R1
     slide: slide:p12-priorities-deferrals

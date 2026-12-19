@@ -630,7 +630,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **q-agent-own-identity**　エージェントを独立した主体（自分の `client_id`・ワークロードの ID）として登録し、自分の資格情報で動くか（共有アカウントや利用者のトークンを借りていれば No）
 - 見る欄：`template:profiles/P4_ai_agent_delegation#agent-identity`、`template:00_core#principals`
 - No なら：Major（誰が実行したか分からない）
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L55`（未実装）
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L55`（warn。ホップの `caller_kind: agent` を書いたときだけ）
 - 根拠：slide:p10-agent-identity、slide:p10-agent-checklist
 <!-- req:p10-agent-identity.R1 req:p10-agent-identity.R3 req:p10-agent-checklist.R1 req:p12-antipatterns-2.R7 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
@@ -910,7 +910,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-7**　（アンチパターン：エージェントが利用者のトークンを借りる）エージェントは利用者のトークンを借りず、`act` で委任を表したトークンを交換で得ているか
 - 見る欄：`registry:questions#q-actor`、`template:profiles/P4_ai_agent_delegation#delegation-mode`
 - No なら：Major（誰が実行したか分からない）
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L55`（未実装）／事例 ガイドに事例の行なし
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L55`（warn。ホップの `caller_kind: agent` を書いたときだけ）／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p10-agent-identity
 <!-- req:p12-antipatterns-2.R7 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：委任がある（代理で動く主体がいる））
@@ -955,7 +955,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 
 | スライド 148 の観点 | この段の問い |
 | --- | --- |
-| 共通の検証部品を使うか | `q-shared-validator` |
+| 共通の検証部品を使うか | `q-shared-validator`・`pa-16`（25 問の問 16） |
 | alg・iss・aud・exp・typ | `ap-1-1`・`ap-1-3`・`ap-1-5`・`ap-1-8`・`q-typ-distinguishes` |
 | 必須クレームの欠落は拒否 | `q-required-rejected`・`dc-12` |
 
@@ -1111,7 +1111,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 | --- | --- |
 | オブジェクト単位は DB で確認 | `q-object-level-authz` |
 | テナントを保存データと照合 | `q-tenant-data-match`・`ap-1-4` |
-| 書き手で値を区別 | `q-writer-distinguished`・`ap-1-7`・`dc-10` |
+| 書き手で値を区別 | `q-writer-distinguished`・`ap-1-7`・`dc-10`・`pa-11`（25 問の問 11） |
 
 根拠：slide:p12-review-viewpoints、slide:p05-bola、slide:p04-split-by-writer
 <!-- req:p12-review-viewpoints.R13 req:p12-review-viewpoints.R14 req:p12-review-viewpoints.R15 -->

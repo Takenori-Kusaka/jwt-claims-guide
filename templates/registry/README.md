@@ -295,6 +295,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `from` | 送り手 | | slide:p06-narrow-downstream | 生成 |
 | `to` | 受け手 | | slide:p06-narrow-downstream | 生成 |
 | `kind` | ホップの種類 | entry・service・exchange・reissue・db_connection・broker_connection・browser | slide:p06-edge-exchange、slide:p07-lifetime-mismatch | 生成 |
+| `caller_kind` | 呼び出し元の主体の種類（任意） | user・workload・agent・system。agent なら、提示する種別に `act` の採用の行が要る（L55、warn。core-misc-pass2） | slide:p12-antipatterns-2、slide:p10-agent-identity | 手で書く |
 | `upstream` | 上流のホップ | 絞り込みを比べる相手。ホップの ID を 1 つ、または配列で複数（IdP ごとの AT を受けて 1 つの内部トークンに作り直すホップ。#58）。L16 は上流の 1 つずつと比べる | slide:p06-narrow-downstream、slide:p06-edge-exchange | 生成 |
 | `token_type` | 運ぶトークン | トークン目録の ID（トークンを渡さないホップは null） | #3 の本文（ホップ） | 生成 |
 | `aud` | aud | そのホップのトークンの宛先（resource indicator で絞る） | slide:p06-narrow-downstream、RFC 8707 §2 | 生成（交換・作り直しのホップは手で書く） |
