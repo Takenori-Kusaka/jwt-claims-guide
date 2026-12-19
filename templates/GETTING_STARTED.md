@@ -15,7 +15,7 @@
 - エディターは、Python を入れなくても使えます。ブラウザの中だけで動き、開いたファイルを外部に送信しません。書き終えたら、ファイルか zip で書き出します
 - CLI で作った設計書は、エディターの「フォルダを開く」で開けます。書きながら、表と検査の結果を見られます
 - 前提（CLI で書くとき）：Python 3.12 と、`tools/requirements-ci.txt` の依存（`python -m pip install --require-hashes --no-deps -r tools/requirements-ci.txt`）
-- **CLI の道具は、リポジトリの全体を取得して（`git clone`）、その中の `tools/` を動かします**（#100）。`templates/` と `tools/` だけを写したディレクトリでは動きません。`tools/claim_lint` はスライドの ID の一覧（`deck/slide_ids.json`）を読み、無いと止まります。どのディレクトリが要るかは道具の版で変わるので、一部を選んで写すことはしません。設計書のディレクトリ（`designs/my-service` など）は、リポジトリの外に置いてもかまいません（道具にそのパスを渡す）
+- **CLI の道具は、リポジトリの全体を取得して（`git clone`）、その中の `tools/` を動かします**（#100）。`templates/` と `tools/` だけを写したディレクトリでは、`tools/new_design.py` は動きますが、`tools/claim_lint` はスライドの ID の一覧（`deck/slide_ids.json`）を読めずに止まります。どのディレクトリが要るかは道具の版で変わるので、一部を選んで写すことはしません。設計書のディレクトリ（`designs/my-service` など）は、リポジトリの外に置いてもかまいません（道具にそのパスを渡す）
 - 作成方法：本資料は生成AI（Claude）を使って作成し、筆者が確認して公開しています。人による点検は未実施
 
 <a id="step-1-copy"></a>
