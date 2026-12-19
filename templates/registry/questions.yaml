@@ -125,7 +125,7 @@ questions:
       - {kind: guide-slide, id: p10-four-questions}
 
   - id: q-holder
-    trace: "req:p02-keys-events-identity-assurance.R1"
+    trace: "req:p02-keys-events-identity-assurance.R1 req:p10-four-questions.R5"
     text: 誰が持つべきか
     slides: [p10-four-questions]
     mechanisms:

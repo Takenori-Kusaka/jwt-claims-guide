@@ -40,7 +40,7 @@
 ## 2. 発行者（iss）〔Full：記入／Lite：参照〕
 
 項目 ID：`template:modules/M_token_validation#issuer`
-<!-- req:p05-multitenancy.R2 req:p07-db-token-auth.R3 req:p12-review-viewpoints.R11 req:p01-validation-order.R4 -->
+<!-- req:p05-multitenancy.R2 req:p07-db-token-auth.R3 req:p12-review-viewpoints.R11 req:p01-validation-order.R4 req:p00-incident-signature-valid.R1 req:p04-single-issuer.R3 -->
 
 決めること：受け入れる発行者の許可リストと、発行者ごとの鍵の取得元。鍵がその発行者のものであることを確かめます（別の発行者の鍵で署名したトークンを、その発行者のものとして受けない）。
 
@@ -63,6 +63,7 @@
 ## 3. アルゴリズム（alg）〔Full：記入／Lite：参照〕
 
 項目 ID：`template:modules/M_token_validation#alg`
+<!-- req:p01-validation-order.R2 req:p01-dangerous-header-params.R1 -->
 
 決めること：受け入れる署名のアルゴリズムの許可リスト。トークンのヘッダーの `alg` に従って検証の方式を変えないこと。
 
@@ -84,7 +85,7 @@
 ## 4. ヘッダーの危険なパラメータ〔Full：記入／Lite：参照〕
 
 項目 ID：`template:modules/M_token_validation#header-params`
-<!-- req:p01-dangerous-header-params.R3 -->
+<!-- req:p01-dangerous-header-params.R3 req:p01-jwt-structure.R1 -->
 
 決めること：ヘッダーの `kid`・`jku`・`x5u`・`jwk`・`x5c` の扱い。鍵は設定した取得元からだけ取り、ヘッダーが指す鍵や場所をたどりません。
 
@@ -155,7 +156,7 @@
 ## 7. 種類（typ）〔Full：記入／Lite：参照〕
 
 項目 ID：`template:modules/M_token_validation#typ`
-<!-- req:p03-confusing-differences.R5 -->
+<!-- req:p03-confusing-differences.R5 req:p03-cognito-token-use.R1 -->
 
 決めること：トークンの種類（AT・ID トークン・Txn-Token・Logout Token・DPoP proof など）を、IdP ごとにどの値で確かめるか。同じ発行者の別の種類のトークンを、取り違えて受け入れないこと。
 
@@ -204,6 +205,7 @@
 ## 9. JWKS のキャッシュと知らない kid〔Full：記入／Lite：参照〕
 
 項目 ID：`template:modules/M_token_validation#jwks-cache`
+<!-- req:p01-key-rotation-jwks.R2 -->
 
 決めること：JWKS をどれだけキャッシュするか、知らない `kid` を見たときに取り直す間隔の下限、取り直しに失敗したときの動き。
 
