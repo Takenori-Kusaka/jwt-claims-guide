@@ -3,12 +3,12 @@
 
 発行・利用イベントのカタログ（`issue_events.yaml`・`use_events.yaml`）、トークンの種類（`token_kinds.yaml`）、主体の状態の行列（`subject_state_matrix.md`）の行は、人の記憶ではなく、ここに挙げた外部の一覧（種になる一覧）から作りました（#2）。
 
-**対象外 138 件／全 357 件（39%）**
+**対象外 138 件／全 359 件（38%）**
 
 **ガイドの範囲外の行 1 件**（I34：OID4VCI の発行。ガイドの対象の外とし、前提と崩れる条件をカタログの行の `guide` に書いた。種の一覧の「対象外」とは別に数える）
 
-- 種になる一覧の全 357 項目のうち、219 項目がカタログのどれかの行にひもづき、138 項目が「対象外」です。差集合（どの行にもひもづかず、対象外でもない項目）は 0 件です。
-- カタログの全行（発行イベント 34 件、利用イベント 30 件、トークンの種類 17 件、行列の 7 状態）が、種の項目に 1 つ以上ひもづいています。
+- 種になる一覧の全 359 項目のうち、221 項目がカタログのどれかの行にひもづき、138 項目が「対象外」です。差集合（どの行にもひもづかず、対象外でもない項目）は 0 件です。
+- カタログの全行（発行イベント 34 件、利用イベント 30 件、トークンの種類 17 件、行列の 9 状態）が、種の項目に 1 つ以上ひもづいています。
 - 対象外の 137 件のうち 109 件は IANA の JWT Claims の登録簿の項目です。電話（STIR・SIP）、機器の証明（EAT）、CDN、5G（3GPP）、OpenID Federation など、組織の API のトークンに載らない分野のクレームです。登録簿を除いた対象外は 29 件／192 件です。
 - 対象外の項目には、それぞれ「起きない前提」（`assumption`）と「崩れる条件」（`breaks_when`）があります（`seeds.yaml`）。138 件の理由の文は 40 通りです（#17 で足した `keycloak-grant-types/PermissionGrantType` は、`keycloak-settings/authorization` と同じ理由）。同じ分野の項目（たとえば EAT のクレーム 22 件、STIR・SIP のクレーム 21 件）は、分野全体に当てはまる 1 つの理由を共有しています。分野ごとにまとめてよいのは、その理由が分野のすべての項目に当てはまるときだけです。
 - 検査は、理由が 10 字以上であること、同じ文字の繰り返しでないこと、項目の名前そのものでないこと、assumption と breaks_when が違う文であることだけを確かめます。理由が妥当かは機械では判定できず、抜き取りの点検（#13）に頼ります。
@@ -41,7 +41,7 @@
 | `slide-stage-map` | ガイドの段階の地図の 6 段階（slide:p06-stage-map） | `docs/slides.json` | 2026-11-22 | 2027-02-20 | #2 | 6 | 0 |
 | `slide103-kinds` | ガイドのトークンの種類（slide:p08-token-types-lifetimes の 6 種類） | `docs/slides.json` | 2026-11-22 | 2027-02-20 | #2 | 6 | 0 |
 | `guide-token-kinds` | ガイドで扱うトークンの種類（#2 の本文の一覧：Logout Token・内部トークン・ID-JAG・DPoP の proof・クライアントの assertion・JAR・JARM） | https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/2 | 2026-11-22 | 2027-02-20 | #2 | 7 | 0 |
-| `subject-states` | 主体の状態（#2 の本文の 7 つ。行列の行） | https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/2 | 2026-11-22 | 2027-02-20 | #2 | 7 | 0 |
+| `subject-states` | 主体の状態（#2 の本文の 7 つと、#104 で足したログアウト・委任の取り消し。行列の行） | https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/2 | 2026-11-22 | 2027-02-20 | #2 | 9 | 0 |
 | `prior-catalogue` | 調査ノートの先行の一覧（I01〜I30・U01〜U21） | `research/template-design/notes/coverage_lifecycle.md` | 2026-11-22 | 2027-02-20 | #2 | 51 | 3 |
 | `pilot-outside` | パイロット（#9）の「カタログ外の質問」から出た場面（Q1：移行の期間の旧い経路、Q2：試験用の口・時計・鍵が本番に残る。#63 で足した） | `research/template-design/pilot.md` | 2026-11-27 | 2027-02-25 | #63 | 2 | 0 |
 

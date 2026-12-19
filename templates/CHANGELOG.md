@@ -6,6 +6,14 @@
 
 ### 追加
 
+- #64 の確かめで残った欠け（#104。`research/template-design/issue-64-walkthrough.md`）。決め方と当てた結果は `research/template-design/issue-104.md`（LLM による判断で、人による検証ではない）。**どれも任意の追加か、猶予つきの行の追加（マイナー）で、既存の設計書は検査を通る**。版の行は 0.3.0 のまま（台帳・カタログは、この未リリースの節で #58・#63 が 0.3.0 にした版。「未リリースの間は、次に付ける版を書く」）
+  - **`registry/catalog_answers.schema.json`**（新規）：`catalog_answers.yaml` のキーの名前と型。claim_lint の SCHEMA とエディター（`schemas.js`）が検査し、`new_design.py` の骨組みと記入例 A・B に modeline を置いた。回答の有無・値・理由の長さは今までどおり規則（R2・R4・R6・R9・L13・L73・ACCEPT）が出し、スキーマでは重ねない（同じ欠けを 2 度出さず、Lite の warn を error に変えない）。`registry/README.md` の 1.・13.、`RULES.md` の「網羅の規則の入力」
+  - **行列にログアウトと委任の取り消し**（`catalog/subject_state_matrix.md`。9 状態・63 セル）：`seeds.yaml` の `subject-states` に `logout`・`delegation-revoked` を `asked_from: "0.3.0"` で足し、一覧の `_added` に載せた（`catalog_check.py` の ASKED が見る）。R4 は、台帳の版が 0.3.0 の間は未回答を warn、次のマイナーの版から error（R2 のイベントと同じ猶予）。凍結した記録は記録の版より後の状態を問わない（FROZEN の info）。種のひもづけに U06・I09（ログアウト）・U15（委任の取り消し）を足した（種の全 359 項目、対象外 138）。記入例 A・B に、対策の後の結果と対策の ID で答えた。測定の 8 つの設計書は、測った後の規則として `calibration_check.py` の `LINT_LATER`・`RENDER_DRIFT` に載せた（組 2 は design.md だけ）
+  - **種別ごとの発行方式の列は足さない**：今の列（`exceptions`・`kind: reissue`／`exchange` のホップ・`grants`・目録の `sender_constraint`）で書けて規則が見るため。`registry/README.md` の 7.1 に理由を書いた
+  - **`propagation_delay: unbounded`**（上限なし）：経路に約束した上限が無い遅れ。L5 は `volatility` が秒数なら error。`00_core.md` の 9.2 の順 4（0.7.0 のまま）、`registry/README.md` の 3.1。`max_lifetime` には足さない
+  - **IdP ごとの `client_auth` の一覧** `tools/claim_lint/idp_client_auth.yaml`（Keycloak・Entra ID・Okta・Cognito・Auth0。各社の文書の URL と確かめた日 2026-12-19、見直す日つき）と、規則 **L75**（warn）：IdP で使う方式（その IdP の `exceptions` を含む）が一覧に無い。`none`・組織の発行者・一覧の無い IdP は見ない
+  - **既存の設計書への影響**：記入例 A・B、パイロット B・C の件数は変わらない。測定の 8 つは warn が 2 ずつ増える（記録した）
+
 - claim_lint の誤検知の候補と、残す warn の理由の書き場所（#59。パイロット #9 の結果。判断・理由・テストと前後の件数は `research/template-design/rules-59.md`。LLM による判断で、人による検証ではない）。**error の規則の抑止と、error からの引き下げは 0 件**
   - **残す warn の理由**（作成者の決定、2026-12-16）：`catalog_answers.yaml` に `accepted_warnings`（`[{rule, target, reason}]`）を足した。claim_lint は warn を消さず、内容の末尾に「（残す理由：…）」を付ける（表・JSON の `accepted_reason`・render の 1. の表・エディタ）。今の warn に当たらない行、error・info に当てた行、重複、理由の無い行は ACCEPT の warn（`tools/claim_lint/RULES.md` の ACCEPT）。`tools/new_design.py` の骨組みに空の並びを入れた。`CONTRIBUTING.md` の 2.、`00_core.md` の 1.、`registry/README.md` の 13. に書いた
   - **L15 を直した**（誤検知）：不透明な RT（`kind: refresh_token` で `format` が jwt でない）を送信者制約で束縛しても、cnf の行を求めない（パイロット C の AGENT_RT）。凍結した記録 C は、`tools/claim_lint/frozen_designs.yaml` の新しい `rules_as_recorded` で記録した時の形のまま当てる（記録の design.md が lint の結果を含むため）。C の固定に `claims.yaml` の sha256 を足した

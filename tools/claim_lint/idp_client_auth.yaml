@@ -1,0 +1,88 @@
+# The client authentication methods that a confidential client can use at the token endpoint of each IdP product, as the
+# product's own documentation states them (#104; rule L75 of claim_lint). One block per IdP; the key is the `name` of an
+# `idp` entry of catalog_answers.yaml. Method names are those of issuance_profile.client_auth (templates/registry/
+# token_types.schema.json: the names of the OAuth Token Endpoint Authentication Methods registry).
+#   methods     the methods that the sources describe for a confidential client. `none` (a public client) is not listed and
+#               L75 does not look at it
+#               Methods outside that enum are not listed even where a source describes them (Okta: spiffe_jwt; Keycloak:
+#               a client assertion issued by an identity provider, such as a SPIFFE JWT SVID). A design cannot name them
+#   conditions  {method: what the source requires (plan, add-on, early access)}. Not checked by L75: for the author, who states in rationale or 12. that the design meets it
+#   not_found   methods that the sources read do not describe. Not a statement that the product refuses them: the method
+#               is missing from the pages below. A design that needs one reads the documentation again and sends a PR
+#               with the URL and the date
+#   sources     the pages read, with the date (verified_on) and the date to read them again (review_by, about 3 months)
+# Only facts read in the sources are here (read by an LLM session for #104 on 2026-12-19; not checked by a person). An IdP
+# without a block has no list: L75 says nothing about it (the self-built issuer of the organization, and any other product).
+idps:
+  keycloak:
+    version: "26.8"
+    methods: [client_secret_basic, client_secret_post, private_key_jwt, client_secret_jwt, tls_client_auth]
+    not_found: [self_signed_tls_client_auth]
+    note: >-
+      The guide names the authenticators, not the registry names: Client Id and Secret (Authorization: Basic or the POST
+      body), Signed JWT (private_key_jwt), Signed JWT with Client Secret (client_secret_jwt), X509 Certificate (the
+      certificate of the TLS handshake, checked against the configured subject DN: tls_client_auth)
+    sources:
+      - title: "Keycloak Server Administration Guide, Confidential client credentials"
+        url: "https://www.keycloak.org/docs/latest/server_admin/index.html"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+  entra:
+    version: "v2.0"
+    methods: [client_secret_basic, client_secret_post, private_key_jwt]
+    not_found: [client_secret_jwt, tls_client_auth, self_signed_tls_client_auth]
+    note: >-
+      private_key_jwt is the certificate credential (a client assertion signed with the private key of a certificate
+      registered for the application). The Basic auth header is "also supported" next to the client_secret in the body
+    sources:
+      - title: "Microsoft identity platform, OAuth 2.0 client credentials flow"
+        url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+      - title: "Microsoft identity platform certificate credentials"
+        url: "https://learn.microsoft.com/en-us/entra/identity-platform/certificate-credentials"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+  okta:
+    methods: [client_secret_basic, client_secret_post, client_secret_jwt, private_key_jwt, self_signed_tls_client_auth]
+    not_found: [tls_client_auth]
+    conditions:
+      self_signed_tls_client_auth: "mTLS is an Early Access feature that is turned on per org, at the mTLS alias of the token endpoint; not with DPoP"
+    sources:
+      - title: "Okta Developer, Client authentication methods"
+        url: "https://developer.okta.com/docs/api/openapi/okta-oauth/guides/client-auth/"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+  cognito:
+    methods: [client_secret_basic, client_secret_post]
+    not_found: [private_key_jwt, client_secret_jwt, tls_client_auth, self_signed_tls_client_auth]
+    note: "The token endpoint supports client_secret_basic and client_secret_post authentication (the page's own words)"
+    sources:
+      - title: "Amazon Cognito Developer Guide, The token endpoint"
+        url: "https://docs.aws.amazon.com/cognito/latest/developerguide/token-endpoint.html"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+  auth0:
+    methods: [client_secret_basic, client_secret_post, private_key_jwt, tls_client_auth, self_signed_tls_client_auth]
+    not_found: [client_secret_jwt]
+    conditions:
+      private_key_jwt: "Enterprise plan"
+      tls_client_auth: "Enterprise plan with the Highly Regulated Identity add-on"
+      self_signed_tls_client_auth: "Enterprise plan with the Highly Regulated Identity add-on; at most two registered certificates"
+    sources:
+      - title: "Auth0 Docs, Credential Settings"
+        url: "https://auth0.com/docs/get-started/applications/credentials"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+      - title: "Auth0 Docs, Application Credentials"
+        url: "https://auth0.com/docs/secure/application-credentials"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+      - title: "Auth0 Docs, Authenticate with mTLS"
+        url: "https://auth0.com/docs/get-started/authentication-and-authorization-flow/authenticate-with-mtls"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"
+      - title: "Auth0 Docs, Configure mTLS Authentication for a Client"
+        url: "https://auth0.com/docs/get-started/applications/configure-mtls/configure-mtls-for-a-client"
+        verified_on: "2026-12-19"
+        review_by: "2027-03-19"

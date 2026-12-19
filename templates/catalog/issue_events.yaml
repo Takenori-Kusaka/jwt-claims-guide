@@ -408,7 +408,7 @@ events:
       recomputed: []
       revoked: [session_idp, refresh_token]
       note: IdP のセッションの終了を RP に伝える。offline_access のない RT は失効させるべき（SHOULD。§2.7）。発行済みの AT（JWT）は失効しない（exp まで残る）
-    seeds: [oidc-logout/back-channel, keycloak-settings/backchannel-logout, prior-catalogue/I21]
+    seeds: [oidc-logout/back-channel, keycloak-settings/backchannel-logout, prior-catalogue/I21, subject-states/logout]
     guide: {status: covered, slides: [p08-logout], note: "Logout Token のクレーム（events・sub か sid・nonce の禁止）、typ、exp の目安、RT の失効（§2.7）（#10 で追加。2026-11-22 に本文とノートを目で読んだ）"}
     idp:
       keycloak:

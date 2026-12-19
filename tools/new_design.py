@@ -8,7 +8,8 @@ claims.yaml (no rows), token_types.yaml (one row per kind of templates/catalog/t
 rationale that the writer must fill or change to 採用), hops.yaml (no rows; not written with --profile lite, because a
 design without hops has no hops.yaml), catalog_answers.yaml (one row per event of the catalogue with an empty answer,
 and the coverage sections `questions`, `subject_states` and `pairwise` with their key names, and an empty
-`accepted_warnings`, the list of the warnings kept on purpose with their reasons, #59).
+`accepted_warnings`, the list of the warnings kept on purpose with their reasons, #59), each with the yaml-language-server
+modeline of its schema (templates/registry/catalog_answers.schema.json since #104).
 Nothing is copied from a worked example, so no sample rationale reaches the new design (#4 方針): claim_lint fails until
 the writer answers every row, and its errors are the to-do list. A blank value is reported as TODO (a field not written
 yet), never as SCHEMA: the skeleton has no SCHEMA finding (tools/tests/test_new_design.py).
@@ -116,7 +117,7 @@ def build(dirpath, profile='full', use=(), with_hops=False):
     questions = [q['id'] for q in load('templates/registry/questions.yaml')['questions']]
     states = sorted(k for k in catalog_check.seed_items(load('templates/catalog/seeds.yaml'))[0]
                     if k.startswith(catalog_check.STATES + '/'))
-    files['catalog_answers.yaml'] = header(dirpath, None, [
+    files['catalog_answers.yaml'] = header(dirpath, 'catalog_answers.schema.json', [  # #104: key names and types
         'カタログの全イベントへの回答（tools/claim_lint/RULES.md の R2）。answer は 該当 か 対象外'
         '（この設計で起こりうるかで決める。templates/registry/README.md の 13.1）',
         '対象外なら assumption（起きない前提）と breaks_when（前提が崩れる条件）を書く。名前だけを見て対象外にしない',

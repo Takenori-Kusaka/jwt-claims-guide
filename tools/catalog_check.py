@@ -28,7 +28,8 @@ Checks (each failure is an error; `hook_invoked: unknown` and guide gaps are rep
             a result in RESULTS and a non-empty basis
   SOURCES   sources.md names every seed list and states the 対象外 count / total / ratio computed here
   ASKED     `asked_from` (the registry version that added a row) is not later than the current registry version, and only on
-            rows appended by that version and listed in the file's `_added` version history (#63, check_asked_from)
+            rows appended by that version and listed in the file's `_added` version history (#63, check_asked_from); the
+            same for the items of the seed list subject-states, the rows of the matrix (#104, check_asked_states)
 
 The closure function (closure()) is importable so that claim_lint's R3 (#17) can reuse it.
 Exit status: 1 when there is at least one error, 0 otherwise.
@@ -426,6 +427,50 @@ def check_asked_from(docs, current):
                 out.append(err('ASKED', where, f"asked_from {v} が台帳の今の版 {'.'.join(map(str, current))} より後"))
             if listed.get(r.get('id')) != str(v):
                 out.append(err('ASKED', where, f'asked_from {v} の行が、ファイルの _added の版 {v} に載っていない'))
+    out += check_asked_states(docs, current)
+    return out
+
+
+def check_asked_states(docs, current):
+    """#104: the same rule for the subject states (the rows of the matrix). An item of the seed list subject-states may
+    carry asked_from only when the list's `_added` names it under that version and it was appended (after every item that
+    `_added` does not list). claim_lint's R4 then gives the designs the grace of one minor version. No other seed list
+    may carry asked_from or _added."""
+    out = []
+    for sl in (docs.get('seeds') or {}).get('seed_lists', []) or []:
+        items = [it for it in sl.get('items') or [] if isinstance(it, dict)]
+        if sl.get('id') != STATES:
+            if sl.get('_added') or any(it.get('asked_from') for it in items):
+                out.append(err('ASKED', f"seeds.yaml:{sl.get('id')}", 'asked_from・_added を書けるのは subject-states の一覧だけ'))
+            continue
+        added = sl.get('_added') or {}
+        if not isinstance(added, dict):
+            out.append(err('ASKED', f'seeds.yaml:{STATES}', '_added は {版: [項目の ID]} の形'))
+            continue
+        listed = {str(i): str(v) for v, ids in added.items() for i in ids or []}
+        ids = [str(it.get('id')) for it in items]
+        for i, v in listed.items():
+            if i not in ids:
+                out.append(err('ASKED', f'seeds.yaml:{STATES}:_added', f'版 {v} の {i} が一覧の項目にない'))
+            elif str(items[ids.index(i)].get('asked_from')) != v:
+                out.append(err('ASKED', f'seeds.yaml:{STATES}/{i}', f'_added の版 {v} に載る項目に asked_from: "{v}" がない'))
+        first = min((ids.index(i) for i in listed if i in ids), default=len(ids))
+        if any(i not in listed for i in ids[first:]):
+            out.append(err('ASKED', f'seeds.yaml:{STATES}:_added', '_added に載せられるのは、その版で末尾に足した項目だけ'))
+        for it in items:
+            v = it.get('asked_from')
+            if v is None:
+                continue
+            where = f"seeds.yaml:{STATES}/{it.get('id')}"
+            try:
+                ver = tuple(int(x) for x in str(v).split('.'))
+            except ValueError:
+                out.append(err('ASKED', where, f'asked_from は X.Y.Z（あるのは {v!r}）'))
+                continue
+            if len(ver) != 3 or ver > tuple(current):
+                out.append(err('ASKED', where, f"asked_from {v} が台帳の今の版 {'.'.join(map(str, current))} より後"))
+            if listed.get(str(it.get('id'))) != str(v):
+                out.append(err('ASKED', where, f'asked_from {v} の項目が、一覧の _added の版 {v} に載っていない'))
     return out
 
 

@@ -13,9 +13,12 @@ catalog_answers.yaml, sections read here (all top-level keys; `answers` is read 
   subject_states          {unused_layers: {layer: reason}, states: {state: {layer: {result, basis}}}}  R4
                           result: what happens in this design AFTER its countermeasures (the catalogue matrix is the
                           state before them); basis names the countermeasure by registry / inventory / hop ID, and a
-                          reviewer checks that it exists (templates/registry/README.md 13.2, #64). Not checked here
+                          reviewer checks that it exists (templates/registry/README.md 13.2, #64). Not checked here.
+                          A state added by a minor version (asked_from in seeds.yaml, #104) is a warning while missing
+                          during that minor version, and a frozen record is not asked it
   pairwise                {subject_kinds: {kind: {answer, reason?}}, combinations: [...]}           R6
   outside_enumeration     {answer, respondent, date, searched: [...], found?: [...]}                R9, R3
+The key names and types of every section are templates/registry/catalog_answers.schema.json (#104; core.schema_check).
 """
 import datetime
 import os
@@ -508,13 +511,38 @@ def _r3b_one(ent, customs, events, answers, token_types):
 
 
 # ------------------------------------------------------------------ R4
-def rule_r4(answers_doc, token_types, catalog_dir, profile):
+def asked_states(seeds):
+    """{state: asked_from or None}. asked_from counts only on an item that the subject-states list's `_added` names under
+    that version (catalog_check ASKED, #104); on any other item it is dropped, so that it cannot soften R4."""
+    cc = _cc()
+    out = {}
+    for sl in (seeds or {}).get('seed_lists', []) or []:
+        if sl.get('id') != cc.STATES:
+            continue
+        listed = {str(i): str(v) for v, ids in (sl.get('_added') or {}).items() for i in ids or []}
+        for it in sl.get('items') or []:
+            since = it.get('asked_from')
+            out[f"{cc.STATES}/{it['id']}"] = str(since) if since is not None and listed.get(str(it['id'])) == str(since) else None
+    return out
+
+
+def rule_r4(answers_doc, token_types, catalog_dir, profile, frozen=None, current=None, not_asked=None):
+    """`not_asked` (a list, when given) receives the states that a frozen record is not asked (added after its version)."""
     sev = WARN if profile == 'lite' else ERROR
     cc = _cc()
-    from .core import load_yaml
+    from .core import load_yaml, missing_severity, _version
     seeds = load_yaml(os.path.join(catalog_dir, 'seeds.yaml')) or {}
     items, _ = cc.seed_items(seeds)
+    since = asked_states(seeds)
     states = sorted(k for k in items if k.startswith(cc.STATES + '/'))
+    sm_doc = (answers_doc or {}).get('subject_states')
+    answered = set((sm_doc.get('states') or {}) if isinstance(sm_doc, dict) else {})
+    if frozen and frozen.get('matches'):
+        # #104: like the events (core.asked_events), a frozen record is not asked the states added after its version
+        skip = [s for s in states if since.get(s) and _version(since[s]) > _version(frozen.get('version')) and s not in answered]
+        states = [s for s in states if s not in skip]
+        if not_asked is not None:
+            not_asked.extend(skip)
     sm = (answers_doc or {}).get('subject_states')
     if not isinstance(sm, dict):
         return [F('R4', sev, 'subject_states', f'主体の状態 × トークン・セッションの行列（subject_states）がない（{len(states)} 状態 × '
@@ -546,7 +574,12 @@ def rule_r4(answers_doc, token_types, catalog_dir, profile):
     for s in states:
         cells = given.get(s)
         if not isinstance(cells, dict):
-            out.append(F('R4', sev, s, '主体の状態の回答がない'))
+            s_missing = missing_severity({'asked_from': since.get(s)}, sev, current)
+            if since.get(s) and s_missing == WARN:
+                out.append(F('R4', WARN, s, f'主体の状態の回答がない（台帳の版 {since[s]} で足した状態。猶予はこのマイナーの版の間だけで、'
+                                            '次のマイナーの版から error）'))
+            else:
+                out.append(F('R4', s_missing, s, '主体の状態の回答がない'))
             continue
         for layer in cc.LAYERS:
             if layer in unused:
