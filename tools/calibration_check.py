@@ -87,33 +87,50 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # measured with (commitments.sha256); the current render must give exactly these sha256 (CRLF read as LF), nothing else.
 # The same for a rule added after the measurement (#68): the generated section of design.md holds the lint result.
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
-# both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY).
+# both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '1ea092e7baf4d916631c54f32b91001c5a45a7a298d9c764887c4330e1274a50'},  # L56 (LINT_LATER), R4 (#104), L12 and L41 (core-misc)
+    'seeded-a': {'design.md': 'd7c05c7f7905e4cbde24fb19515f6c81b97e2400568c655e546edf8549e384ce'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc)
     'seeded-b': {
-        'design.md': 'd0e355faef0a092ccb79e2e157999f637e2952e93e1f769567155baf1430be86',  # R4 (#104), L41 (core-misc)
+        'design.md': 'b10be1a8af88ac458958df554885bc4123642f57dbc7b1b80cdd1cf00c9e74fd',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
-    'control-a': {'design.md': '5fae8cb5f9e11d72ec11ebbac7d87c451b69d59fdd31fc758d5cc0165953bf55'},  # R4 (#104)
+    'control-a': {'design.md': '5322e35e687ed9291b6f4ee4ced57739f77d8cb8f2c66927956825de8e629ca3'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
     'control-b': {
-        'design.md': '8026c30d0344dbdb28011b1d44d5ab7189b058ece45628d2faaa65923bc0fde8',  # R4 (#104)
+        'design.md': 'eef361836d27f99aa2e8184615ad061ac770602c3171d604d0ae677a181d564a',  # R4 (#104), R11-R14 (#3, LINT_LATER)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
-    'seeded-c': {'design.md': '93a1475297e5e4e9d9c757045b421c8ee1f16ecb688dc8d5f1cc95da2b163c4b'},  # R4 (#104)
-    'seeded-d': {'design.md': 'f2e11ebe8d34a49b7725385b9e36b92d2cebc8024fe83dddc33c39ae409c96da'},  # R4 (#104)
-    'control-c': {'design.md': '7b321ab89c2228836095bce6859852078e608fef992098cbf2a3bfbee1ce5d2e'},  # R4 (#104)
-    'control-d': {'design.md': '86e49d0b00ec227bf44e3e6071e39b073c60d195532f98e94c355427b7b1980f'},  # R4 (#104)
+    'seeded-c': {'design.md': 'aebcbbfddb98b4957bf408dfa6543f8f97cf539de3c59967f6c583e235b421bf'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'seeded-d': {'design.md': '5d08c6c3e7fa0730e634b9aa19843a3ef9b09c0263d05f07567dd5c926e906c8'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
+    'control-c': {'design.md': '4f52375e51c7fae84de437701c6d95f65e813b6c4e30894df55b74ea45822f61'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'control-d': {'design.md': 'e1d2220c750935e1504e9f845b179eb3315aa1fb4e0c8a8ca19615285f63a119'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
 }
 DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
 # given (it is in commitments.sha256); these rows are added to it, one finding each.
 R4_104 = ['R4 subject-states/delegation-revoked', 'R4 subject-states/logout']  # #104: states added to the matrix (asked_from 0.3.0)
+R11_14 = {  # #3 (core-3): warnings of R11-R14, one entry per finding (research/template-design/core-3-registry.md)
+    'seeded-a': ["R13 C-acr", "R13 C-approval-id", "R13 C-approval-id", "R13 C-approval-id", "R13 C-approval-id", "R13 C-case-id", "R13 C-case-id", "R13 C-case-id", "R13 C-case-id", "R13 C-customer-contact", "R13 C-customer-ref", "R13 C-customer-ref", "R13 C-customer-ref", "R13 C-customer-ref", "R13 C-groups"],
+    'seeded-b': ["R13 C-entra", "R13 C-entra", "R13 C-entra", "R13 C-org-roles", "R13 C-org-roles", "R13 C-org-roles", "R13 C-org-roles", "R13 C-tenant-id", "R13 C-tenant-id", "R13 C-tenant-id", "R13 C-tenant-id", "R13 C-tenant-name", "R13 C-tenant-name"],
+    'control-a': ["R13 C-acr", "R13 C-approval-id", "R13 C-approval-id", "R13 C-approval-id", "R13 C-approval-id", "R13 C-case-id", "R13 C-case-id", "R13 C-case-id", "R13 C-case-id", "R13 C-customer-ref", "R13 C-customer-ref", "R13 C-customer-ref", "R13 C-customer-ref"],
+    'control-b': ["R13 C-entra", "R13 C-entra", "R13 C-entra", "R13 C-org-roles", "R13 C-org-roles", "R13 C-org-roles", "R13 C-org-roles", "R13 C-tenant-id", "R13 C-tenant-id", "R13 C-tenant-id", "R13 C-tenant-id"],
+    'seeded-c': ["R13 C-acr", "R13 C-approval-ref", "R13 C-approval-ref", "R13 C-approval-ref", "R13 C-repair-id", "R13 C-repair-id", "R13 C-repair-id"],
+    'seeded-d': ["R11 token_type PAY_MSG_CTX", "R13 C-acr", "R13 C-agency-code", "R13 C-agency-code"],
+    'control-c': ["R13 C-acr", "R13 C-approval-ref", "R13 C-approval-ref", "R13 C-approval-ref", "R13 C-repair-id", "R13 C-repair-id", "R13 C-repair-id"],
+    'control-d': ["R13 C-acr", "R13 C-agency-code", "R13 C-agency-code"],
+}
+# core-6 (#6, research/template-design/core-6-rules.md): the warn parts added for the core requirements report only seeded
+# errors (none on the four controls): seeded-a A14 and A09 (STAFF_AT carries the groups of A14 to the agent, and on the fallback path of A09 to the tools: L16 H4・H12・H13) and A15 (contact data in the
+# namespace: L6), seeded-b B11 (L16 H10) and B14 (PARTNER_AT of 24 h on hops declared 600 s: L16 H3・H5・H21), seeded-d D15
+# (L16 H30) and D12 (L16 H19)
+CORE6 = {'seeded-a': ['L16 hop H4', 'L16 hop H12', 'L16 hop H13', 'L6 C-customer-contact'],
+         'seeded-b': ['L16 hop H10', 'L16 hop H3', 'L16 hop H5', 'L16 hop H21'],
+         'seeded-d': ['L16 hop H30', 'L16 hop H19']}
 LINT_LATER = {
-    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104,  # #68
-    **{d: list(R4_104) for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
+    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104 + CORE6['seeded-a'] + R11_14['seeded-a'],  # #68
+    **{d: list(R4_104) + CORE6.get(d, []) + R11_14[d] for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
 }
 # core-misc (2026-12-19, research/template-design/core-misc.md): the nested act read in a check (L12, A01) and the token
 # passed on without exchange (L41, A09 and B02). The controls get none (measured: no finding on a correct design).
@@ -263,7 +280,9 @@ def with_later(design, want):
     later = LINT_LATER.get(design)
     if not later or not want:
         return want
-    return dict(want, warn=want['warn'] + len(later), warn_rows=sorted(want['warn_rows'] + later))
+    # one entry per finding (warn counts them); a row (rule, target) can hold several findings (R13 of #3), and warn_rows lists
+    # each row once
+    return dict(want, warn=want['warn'] + len(later), warn_rows=sorted(set(want['warn_rows'] + later)))
 
 
 def traits(dirpath):

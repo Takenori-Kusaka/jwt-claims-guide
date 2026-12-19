@@ -20,7 +20,7 @@ import sys
 
 import yaml
 
-from . import closeout, coverage, purpose, r8, semantic
+from . import closeout, coverage, purpose, r8, registry_rules, semantic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -672,6 +672,9 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     findings += coverage.rule_r10(catalog_dir, limits_path, tts, today)
     as_recorded = rules_as_recorded(frozen)
     sem_findings, checked = semantic.run(docs, profile, design_dir, root, catalog_dir, today, caps_path, as_recorded)  # #6
+    reg_findings, reg_checked = registry_rules.run(docs, profile, design_dir, root, catalog_dir, today, caps_path)  # #3: R11-R14
+    sem_findings += reg_findings
+    checked.update(reg_checked)
     # rules added to close core requirements of the trace (closeout.py, all warn): like the semantic rules, a frozen record
     # does not get the warnings of rules added after it was written (rules_not_run)
     co_findings, co_checked = closeout.run(docs, profile, design_dir, root, catalog_dir, today)

@@ -217,6 +217,12 @@ items:
   - {ref: lint:R6, issue: "#17", origin: issue, title: pairwise の組み合わせの検討}
   - {ref: lint:R9, issue: "#17", origin: issue, title: 列挙の外の契機の問いへの回答}
   - {ref: lint:R10, issue: "#17", origin: issue, title: review_by の期限切れ}
+  - {ref: lint:R11, issue: "#3", origin: proposed, title: "鍵の切り替えの値（外すまでの時間が受け入れの上限より短い、公開の時間が受け手の取り直しの間隔より短い、知らない kid の取り直しの間隔 0）。core-3（2026-12-19）"}
+  - {ref: lint:R12, issue: "#3", origin: proposed, title: "種別ごとの必須の形（JWT の AT の typ at+jwt と RFC 9068 §2.2 の必須、Txn-Token §9.2 の必須、JARM の iss・aud・exp と 10 分、SET の exp）。core-3（2026-12-19）"}
+  - {ref: lint:R13, issue: "#3", origin: proposed, title: "スライド 61 の答えと決める列を、採用した組織のクレーム・種別で求める（prior_art_search・consumer_access_path・provenance・value_normalization・absent_semantics・語彙と水準・signing_key_scope・encoding・recompute_trigger・correlate_by）。core-3（2026-12-19）"}
+  - {ref: lint:R14, issue: "#3", origin: proposed, title: "宣言の組み合わせから見える設計の誤り（上限に近い件数、email_verified を本人確認に、名前空間の下の登録名、数値の ID、上限で消えうるクレームの無視、複数の IdP の sub、aud が複数で resource なし）。core-3（2026-12-19）"}
+  - {ref: "registry:token_types#request_protection", issue: "#3", origin: proposed, title: "要求の保護（PAR・JAR・resource indicators など）。aud が 2 つ以上なら resource で宛先を限る（R14）。core-3（2026-12-19）"}
+  - {ref: "registry:hops#encoding", issue: "#3", origin: proposed, title: "ヘッダーに写すクレームの符号化（配列・オブジェクトは R13 が求める）。core-3（2026-12-19）"}
 
   # ---------------------------------------------------------------- #2 カタログ
   - {ref: catalog:issue_events, issue: "#2", origin: issue, title: 発行イベント（I01〜）}
@@ -546,6 +552,7 @@ items:
   # ---- #21
   - {ref: deferred:data-platform-modules, issue: "#21", origin: proposed, title: "クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF）"}
   - {ref: deferred:live-environments, issue: "#21", origin: proposed, title: "動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手"}
+  - {ref: deferred:full-tier, issue: "#21", origin: proposed, title: "full の段の未着手の要件（2026-12-19 の作成者の判断で後回し。owner issue #2〜#18 を core の要件で閉じるため）。#21 で需要が出たら着手。着手するときの行き先は、各要件に残した元の計画の項目"}
 
   # ---------------------------------------------------------------- 関門 1（#16、2026-11-22）で足した提案
   - {ref: "review:perspectives#pre-add-questions", issue: "#5", origin: proposed, title: "観点書：追加・変更する共有クレームに追加前の 25 問の回答がそろい、回答が妥当か（スライド 142・143）"}

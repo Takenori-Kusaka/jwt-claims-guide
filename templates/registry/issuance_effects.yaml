@@ -117,10 +117,11 @@ effects:
     when: [{field: client_type, equals: fapi}]
     requires:
       - {id: E-fapi-no-rotation.1, target: token_types, text: FAPI 対象の機密クライアントでは、RT をローテーションしない（例外的な事情を除く）。クライアントはローテーションに対応できるように作る, check: {path: "token_types[kind=refresh_token].rt_rotation.rotation", op: equals, value: false}}
+      - {id: E-fapi-no-rotation.2, target: issuance_profile, text: ローテーションしない前提は、AT が送信者制約つき（DPoP か mTLS）であること（FAPI 2.0 §5.3.2.1 の 4.・Note 1。#3）, check: {path: issuance_profile.sender_constraint, op: equals, value: [dpop, mtls]}}
     refs:
       - {kind: spec, id: "FAPI 2.0 Security Profile（Final）§5.3.2.1", url: "https://openid.net/specs/fapi-security-profile-2_0-final.html", verified_on: "2026-11-22"}
       - {kind: guide-slide, id: p08-rotation}
-    lint: [L15]
+    lint: [L15, L62]
 
   - id: E-public-no-sender-constraint
     when: [{field: client_type, equals: public}, {field: sender_constraint, equals: none}]

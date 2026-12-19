@@ -1023,7 +1023,7 @@ claims:
     consumers: [gateway, ledger, portal]
     on_missing: 既定値
     absent_semantics: {absent: "pwd とみなす（mfa を求める操作は追加認証を求める）"}
-    value_vocabulary: {values: [pwd, mfa], owner: 社内 ID 基盤チーム, extensible: false}
+    value_vocabulary: {values: [pwd, mfa], levels: {pwd: 水準 1（パスワードだけ。支払いの操作には足りない）, mfa: 水準 2（多要素。ledger の支払いの操作に要る）}, owner: 社内 ID 基盤チーム, extensible: false}
     enforced_at:
       - {service: gateway, check: 対応表で組織の語彙に写す}
       - {service: ledger, check: "mfa でなければ 401 と WWW-Authenticate の insufficient_user_authentication（RFC 9470）"}
@@ -1449,6 +1449,8 @@ claims:
     on_revoke: 値は変わらない
     carried_in: [KC_AT, INT_AT, INT_AT_LEDGER, INT_AT_DOCS, INT_AT_PAYROLL, AGENT_AT, TASK_AT]
     consumers: [gateway, orders, ledger, docs, payroll, invoice-mcp, invoices]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "RFC 9068 §2.2"], nearest: [tid], not_used_because: "登録されたテナントのクレームは無い（Entra の tid は製品の独自の名前で、入口だけが読む）。ケーススタディの共通の基準（ORG-01）に合わせて明示の値を載せる"}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
     absent_semantics: {absent: "拒否（既定のテナントで処理しない。ケーススタディ G12）", "null": 拒否, empty_string: 拒否}
     value_normalization: {case: lower, compare: exact, normalized_by: 入口の STS（固定値を書く）}
@@ -1507,6 +1509,8 @@ claims:
     on_revoke: 退職で対応表から外すと新しい発行が止まる。発行済みのトークンは寿命まで残る
     carried_in: [KC_AT, INT_AT, INT_AT_LEDGER, INT_AT_DOCS, INT_AT_PAYROLL, AGENT_AT, TASK_AT]
     consumers: [gateway, orders, ledger, docs, payroll, invoice-mcp, invoices]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "OpenID Connect Core 1.0 §5.1"], nearest: [sub], not_used_because: "sub は発行者ごとの ID で、IdP をまたいで同じ社員を指せない。STS のトークンでは sub にも同じ値を書くが、IdP をまたぐ照合の契約として名前空間の値を別に持つ"}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
     absent_semantics: {absent: 拒否, "null": 拒否, empty_string: 拒否}
     value_normalization: {case: lower, compare: exact, normalized_by: 入口の STS（対応表の値を小文字の UUID で書く）}
@@ -1575,8 +1579,11 @@ claims:
       さらに、EXT_AT から作る INT_AT には admins・editor を写さず（viewer・staff だけ）、グループ会社の社員の管理・編集の操作は受けない（PR #44 のレビュー B03）
     carried_in: [KC_AT, INT_AT]
     consumers: [gateway, orders]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "RFC 9068 §2.2.3.1", "tools/claim_lint/idp_reserved.yaml（Auth0 の予約名）"], nearest: [roles, groups], not_used_because: "最上位の roles（RFC 9068 §2.2.3.1）は IdP ごとに意味と語彙が違い、Auth0 では予約名で黙って外れる（B20）。組織の語彙に正規化した値として名前空間に置く"}
+    value_normalization: {case: lower, trim: true, compare: exact, normalized_by: 入口（gateway が対応表で IdP の値を組織の 4 つの語彙に写す）}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
-    absent_semantics: {absent: "拒否（超過で消えたのを「ロールなし」と読まない。ケーススタディ B8）", empty_array: ロールなし（何も許さない）}
+    absent_semantics: {"null": 拒否（型の誤り。配列であることの照合で落とす）, absent: "拒否（超過で消えたのを「ロールなし」と読まない。ケーススタディ B8）", empty_array: ロールなし（何も許さない）}
     value_vocabulary: {values: [admins, editor, viewer, staff], owner: 社内 ID 基盤チーム, extensible: false}
     enforced_at:
       - {service: gateway, check: "対応表で 4 つの語彙に写す。EXT_AT から作るときは groups を写さず、各社のディレクトリで今の所属を引き（60 秒まで再利用）、viewer・staff だけを写す（admins・editor は Keycloak の社員だけ）。超過はディレクトリを引いて解決する。クライアントが送った X-User-Role などのヘッダーを、大文字小文字・アンダースコア・重複を含めて捨てる（B4・B5・B6）"}
@@ -1622,8 +1629,11 @@ claims:
     on_revoke: "異動しても INT_AT の受け入れの上限（330 秒）の間は残る。docs はこれを許す。ledger は操作のたびに引き直すので古い値を使わない（INT_AT の revocation の db_lookup）"
     carried_in: [KC_AT, INT_AT_DOCS]
     consumers: [gateway, docs]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "SCIM の Enterprise User（RFC 7643 §4.3）の department"], nearest: [department], not_used_because: "SCIM の department は JWT の登録名ではない。組織の部門コードとして名前空間に置く"}
+    value_normalization: {case: lower, trim: true, compare: exact, normalized_by: 入口（gateway が IdP の値を人事部の小文字の部門コードに写す）}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
-    absent_semantics: {absent: "拒否（既定の部門 sales で処理しない。ケーススタディ B15）"}
+    absent_semantics: {"null": 拒否（無いときと同じ）, absent: "拒否（既定の部門 sales で処理しない。ケーススタディ B15）"}
     value_vocabulary: {values: [sales, finance, hr, it, legal], owner: 人事部, extensible: true}
     enforced_at:
       - {service: gateway, check: 文字列であること。無ければ拒否（Okta のフックの打ち切りで消えた場合。B15）}
@@ -1672,11 +1682,13 @@ claims:
     on_revoke: 値は変わらない
     carried_in: [KC_AT, INT_AT_PAYROLL]
     consumers: [gateway, payroll]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "SCIM の Enterprise User（RFC 7643 §4.3）の employeeNumber"], nearest: [employeeNumber], not_used_because: "employeeNumber は JWT の登録名ではない。user_id で足りるようになれば要らないので、廃止予定（sunset_on 2027-03-31）にした"}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     consumers_migration:
       - {consumer: payroll, from: employee_id（このクレーム）, to: user_id（C-user-id）, state: 移行中, due: "2027-03-31"}
       - {consumer: gateway, from: KC_AT の employee_id を INT_AT に写す, to: 写さない（payroll の移行の後）, state: 未着手, due: "2027-03-31"}
     on_missing: 拒否
-    absent_semantics: {absent: "payroll 宛てでは拒否。ほかの宛ての INT_AT には載らない"}
+    absent_semantics: {"null": payroll 宛てでは拒否（無いときと同じ）, absent: "payroll 宛てでは拒否。ほかの宛ての INT_AT には載らない"}
     value_normalization: {case: as_is, trim: true, compare: exact, normalized_by: Keycloak のマッパー（数字の文字列のまま。数値にしない）}
     allowed_values: {pattern: "^[0-9]{1,20}$"}
     enforced_at:
@@ -1729,6 +1741,8 @@ claims:
     on_revoke: 値は変わらない
     carried_in: [KC_AT, INT_AT]
     consumers: [orders]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）"], nearest: [iss], not_used_because: "組織のトークンの iss はいつも STS で、元の IdP を表せない。元の IdP の種類を名前空間に置く"}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
     absent_semantics: {absent: "拒否（入口が必ず書く。無いトークンは入口を通っていない）"}
     value_vocabulary: {values: [keycloak, entra, okta, cognito, auth0], owner: 社内 ID 基盤チーム, extensible: false}
@@ -1773,6 +1787,8 @@ claims:
     on_revoke: 該当なし
     carried_in: [KC_AT, INT_AT, INT_AT_LEDGER, INT_AT_DOCS, INT_AT_PAYROLL, AGENT_AT, TASK_AT]
     consumers: [gateway, orders, ledger, docs, payroll, invoice-mcp, invoices]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）"], not_used_because: "名前空間の構造の版を表す登録名は無い（構造は組織が決める）"}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
     allowed_values: {enum: ["1"]}
     enforced_at:
@@ -1821,8 +1837,10 @@ claims:
     on_revoke: タスクを取り消したら交換を断る。発行済みのトークンは寿命（300 秒）まで残る（C9。交換のたびに取り消しを確かめる）
     carried_in: [AGENT_AT, TASK_AT]
     consumers: [invoice-mcp, invoices]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "draft-ietf-oauth-transaction-tokens-11 §9.2"], nearest: [txn], not_used_because: "txn は呼び出し全体の取引の ID で、利用者がエージェントに与えた仕事とは単位が違う"}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
-    absent_semantics: {absent: 拒否}
+    absent_semantics: {"null": 拒否, absent: 拒否}
     value_normalization: {case: lower, compare: exact, normalized_by: 入口の STS}
     allowed_values: {format: uuid}
     enforced_at:
@@ -1868,8 +1886,11 @@ claims:
     on_revoke: "承認の取り消しは即時に反映が要る（volatility 0）。TASK_AT の受け入れの上限（300 秒＋ずれ 30 秒）はこれより長いので、トークンの値に頼らず、invoices が支払いの前に承認の DB で記録の状態を引いて拒否する（遅れ 0 秒。TASK_AT の revocation の db_lookup）。鮮度の表（design.md の 9.2）の「問い合わせに切り替える」の行"
     carried_in: [AGENT_AT, TASK_AT]
     consumers: [invoice-mcp, invoices]
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "RFC 9396 §2"], nearest: [authorization_details], not_used_because: "authorization_details は承認の内容で、承認の記録を指す ID ではない"}
+    value_normalization: {case: as_is, trim: false, compare: exact, normalized_by: 組織の STS（承認の DB の記録の ID をそのまま書く）}
+    consumer_access_path: [{consumer: "*", via: token_library, note: すべての受け手が、検証済みのトークンのペイロードから読む（ヘッダーに写すホップは無い）}]
     on_missing: 拒否
-    absent_semantics: {absent: 支払いを拒否}
+    absent_semantics: {"null": 支払いを拒否（無いときと同じ）, absent: 支払いを拒否}
     allowed_values: {pattern: "^ap-[0-9]{1,12}$"}
     enforced_at:
       - {service: invoice-mcp, check: AGENT_AT の承認の ID の記録が有効で、ツールに渡された支払いの内容が AGENT_AT の authorization_details と一致すること。交換の要求に同じ承認を引き継ぐ}

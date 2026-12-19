@@ -172,6 +172,18 @@ def _many_items(d):
     c(d, 'C-roles')['max_items'] = 500
 
 
+def _no_prior_art(d):   # core-3 (#3): R13
+    del c(d, 'C-tenant-id')['prior_art_search']
+
+
+def _no_access_path(d):
+    del c(d, 'C-tenant-id')['consumer_access_path']
+
+
+def _no_normalization(d):
+    del c(d, 'C-tenant-id')['value_normalization']
+
+
 # mutation: (base design, function, what was changed)
 MUTATIONS = {
     'volatile': ('B', _volatile, 'C-department の volatility を 10 秒にし、対策（on_revoke・recompute_trigger）を消す'),
@@ -199,6 +211,9 @@ MUTATIONS = {
     'rt-no-idle': ('B', _rt_no_idle, 'RT の idle_timeout を消す'),
     'public-plain-rt': ('B', _public_plain_rt, 'クライアントを public にし、RT のローテーションと再利用の検知を外す'),
     'many-items': ('B', _many_items, 'C-roles の max_items を 500 にする'),
+    'no-prior-art': ('B', _no_prior_art, 'C-tenant-id の prior_art_search を消す'),
+    'no-access-path': ('B', _no_access_path, 'C-tenant-id の consumer_access_path を消す'),
+    'no-normalization': ('B', _no_normalization, 'C-tenant-id の value_normalization を消す'),
     # core-misc (2026-12-19, research/template-design/core-misc.md): L45 and L24 decide ap-2-8 and ap-2-3 alone
     'log-whole-token': ('B', _log_whole_token, 'KC_AT の log_policy を「記録する」にする'),
     'id-as-number': ('B', _id_as_number, 'C-user-id の type を integer にする'),
@@ -218,6 +233,7 @@ AUDIT = {
     'cf-05': 'wider-scope', 'q-hop-narrowing': 'wider-scope', 'q-claim-earliest-hop': 'not-upstream',
     'ap-1-1': 'alg-none', 'ap-1-3': 'aud-optional', 'ap-1-4': 'no-tenant-binding', 'ap-1-5': 'no-key-source', 'ap-1-8': 'skew',
     'q-nested-jwt-both-layers': 'jwe-no-inner', 'q-session-rt-bounds': 'rt-no-idle', 'q-rt-policy-by-client': 'public-plain-rt',
+    'dc-02': 'no-prior-art', 'dc-04': 'no-access-path', 'dc-08': 'no-normalization',
     'ap-2-8': 'log-whole-token', 'ap-2-3': 'id-as-number',  # cf-10 stays with the author (L45 sees its second half only, N32)
 }
 

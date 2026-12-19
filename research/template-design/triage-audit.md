@@ -5,7 +5,7 @@
 `templates/review/triage.yaml` で「既存の規則が答えを決める（レビュアーも書き手も答えない）」とした問いを、1 問ずつ確かめた記録です。
 記入例の写しを、その問いの答えが No になるように 1 か所書き換え、claim_lint が、引いた規則の error か warn を新しく出すかを見ます（PR #71 の独立点検が使った確かめ方。そこで 5 問が外れた）。出さなければ、その規則は問いを決めていないので、この区分から外します。
 
-- 結果：41 問のうち 41 問で、規則が指摘を出した
+- 結果：44 問のうち 44 問で、規則が指摘を出した
 - 分かること：その書き換えを、規則が拾うこと
 - 分からないこと：答えが No になる書き方の全部を規則が拾うか（1 問につき書き換えは 1 つで、振り分けを書いた側が選んだ）。受け手が宣言どおりに動くか（規則は宣言どうしを比べるだけ。`tools/claim_lint/RULES.md`）
 - **確かめているのは「No にしたら指摘が出る」の向きだけ**。「Yes なら指摘が出ない」は確かめていない。行があるだけで出る warn（見る場所を知らせるだけの規則）は、この確かめを通ってしまう。再点検（PR #71）が、別の書き換えで 3 問をこの区分から外した（下の表）
@@ -15,8 +15,11 @@
 | 問い | 引いた規則 | 書き換え（答えを No にする） | 元の記入例 | 新しく出た指摘 | 判定 |
 | --- | --- | --- | --- | --- | --- |
 | `dc-01` | L5 | C-department の volatility を 10 秒にし、対策（on_revoke・recompute_trigger）を消す | `templates/examples/scenario-b` | L5 +3 | 決める |
+| `dc-02` | L1a・R13・R14 | C-tenant-id の prior_art_search を消す | `templates/examples/scenario-b` | R13 +1 | 決める |
+| `dc-04` | R13 | C-tenant-id の consumer_access_path を消す | `templates/examples/scenario-b` | R13 +1 | 決める |
+| `dc-08` | R13 | C-tenant-id の value_normalization を消す | `templates/examples/scenario-b` | R13 +1 | 決める |
 | `dc-09` | L3 | C-user-id の identifier_properties.stable を false にする | `templates/examples/scenario-b` | L3 +1 | 決める |
-| `dc-10` | L31・L4 | C-roles の provenance を「本人が編集できる値」にする | `templates/examples/scenario-b` | L31 +1 | 決める |
+| `dc-10` | L31・L4・R13 | C-roles の provenance を「本人が編集できる値」にする | `templates/examples/scenario-b` | L31 +1 | 決める |
 | `dc-11` | R8・R1 | C-roles の max_items・overflow_strategy を消す | `templates/examples/scenario-b` | R8 +2・R1 +2・SCHEMA +1 | 決める |
 | `dc-12` | L7・L4 | 必須の C-roles の on_missing を「無視」にする | `templates/examples/scenario-b` | L7 +2 | 決める |
 | `dc-gate` | R1 | C-roles の description を消す | `templates/examples/scenario-b` | R1 +1 | 決める |

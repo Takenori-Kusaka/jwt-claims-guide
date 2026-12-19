@@ -786,3 +786,8 @@ answers:
   - EXT_AT
   - INT_AT
   note: 入口が受ける発行者は、token_types の issuers に書いた本番の Keycloak のレルムと外部の IdP だけで、ケーススタディの模擬の IdP と試験の鍵を載せない。拒否のテストの鍵は tools/runtime_tests がその場で作る。時刻を進める口・認証を飛ばす口は持たない
+# 残す warn と理由（tools/claim_lint/RULES.md の ACCEPT。warn は消えず、内容の末尾に理由が付く）
+accepted_warnings:
+  - rule: R12
+    target: token_type EXT_AT
+    reason: 外部の IdP の AT は IdP が typ と必須のクレームを決める（Entra は typ が JWT に固定、Cognito はヘッダーに typ が無く aud の代わりに client_id、Okta は typ を文書で確かめられない）。入口が IdP ごとに検証して INT_AT に作り直し、内側のサービスは EXT_AT を受けない。受け手の契約は INT_AT の typ と required_claims に置く

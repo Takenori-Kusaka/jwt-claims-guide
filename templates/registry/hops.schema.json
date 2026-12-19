@@ -121,7 +121,7 @@
      "maxItems": 50,
      "uniqueItems": true,
      "description": "Registry rows of organization claims carried on this hop (or the values copied, for a DB hop)",
-     "$comment": "Trace: req:p06-narrow-downstream.R2 req:p06-step-up-approval.R3 req:p09-minimize-derived.R4 req:p09-checklist.R4 req:p11-pre-add-questions-2.R2"
+     "$comment": "Trace: req:p06-narrow-downstream.R2 req:p06-step-up-approval.R3 req:p09-minimize-derived.R4 req:p09-checklist.R4 req:p11-pre-add-questions-2.R2 req:p02-scope.R5 req:p04-carry-or-query.R4"
     },
     "added_claims": {
      "type": "array",
@@ -282,7 +282,8 @@
        "encoding": {
         "type": "string",
         "minLength": 1,
-        "pattern": "\\S"
+        "pattern": "\\S",
+        "$comment": "Trace: req:p06-header-forwarding.R6"
        }
       },
       "required": [
