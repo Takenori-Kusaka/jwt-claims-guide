@@ -137,6 +137,12 @@
 
 ### 変更
 
+- #61 の辿り直し（`research/template-design/issue-61-walkthrough-case0.md`）で決め手の無かった迷いを直した（#100。選んだ理由は `research/template-design/issue-100-choices.md`。LLM による判断で、人による検証ではない）。**スキーマ・列挙値・lint の規則は変えていない**（既存の設計書の検査の結果は変わらない）。版の行は変えていない（どのファイルも未リリースの版のまま）
+  - **`max_delegation_depth` の定義**：`profiles/P4_ai_agent_delegation.md` の 7. と `registry/README.md` の 3.2 の行に同じ文を書いた。書く行は `claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わるトークンは別の行）、数え方は入れ子の `act` の数（最も外側を 1、`sub` の利用者は数えない、`act` が無ければ 0）、拒む場所は交換を担う部品と受け手の両方（P4 の 7. の候補「交換を担う部品／受け手／両方」を「両方」に固定）。根拠は RFC 8693 §4.1（入れ子の `act`。深さの上限と数え方は定めない）と、筆者の提案（追跡 #100）。数え方は、記入例 B の参照の受け手（`tools/runtime_tests/scenario_b.py`）の数え方と同じ。2 つの文書の文が同じことと受け手の数え方を、`tools/tests/test_new_design.py` が確かめる
+  - **道具を動かすのに要る範囲**：`GETTING_STARTED.md` の前提に、CLI の道具はリポジトリの全体を取得して動かす、と書いた（`templates/` と `tools/` だけでは `claim_lint` が `deck/slide_ids.json` を読めずに止まる）
+  - **判定できないときの扱い**：`README.md` のプロファイルとモジュールの表に列「当てはまるか判定できないとき」を足し、判定できないものは足す（`--use` に入れ、後で当てはまらないと確かめたら記入欄に「無い：理由」）と書いた。5 問の問い 5 に Yes の例 ③「規制に当たるかを確かめられない情報を運ぶ（例：振込先の口座番号）」と読み方の決まりを足した（問い 4 と同じ向き）。`GETTING_STARTED.md` の手順 3 にも同じ扱いを書いた
+  - `tools/template_sources.yaml` の `tracking_issues` に #100 を足した
+
 - claim_lint の L72（#73）：`status` を書かない共有クレーム（縮小 Lite では `status` は「生成」の列）も、active とみなして追加前の 25 問を検査する。それまでは検査から外れていた。新しく出る指摘は warn にした（それまで通っていた Lite の設計書を落とさないためのマイナーの変更）。次のメジャー版で error にする。`status` を書いた行は今までどおり error。記入例 A・B とパイロットの 2 つの設計書は、共有クレームがすべて `status` を書いているので、件数は変わらない。`registry/README.md` の `status` の行に、書かないときの扱いを書いた（文言だけ。版の行は変えていない）
 - 閉じる前の点検（#13。`research/reviews/*-2026-12-16.md`）で見つかった文言の食い違いを直した（文言だけ。版の行は変えていない）：
   - `profiles/P5_internal_propagation.md`：信頼の境界を越えず、委任も交換も無いエージェントは P5 で書く、と書いた（P4・README と合わせた。#61）
