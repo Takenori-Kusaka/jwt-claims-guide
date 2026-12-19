@@ -331,6 +331,42 @@ def test_p4_has_no_lite_path_in_the_templates():
     assert row.rstrip().endswith('| Full のみ |')
 
 
+
+# ------------------------------------------------------------------ #100: one definition of max_delegation_depth
+DEPTH_DEFINITION = ('書く行は、`claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わる'
+                    'トークンは、別の種別の行に分ける）。数え方は、トークンに入れ子で載る `act` の数（最も外側の `act` を 1 と数え、'
+                    '`sub` の利用者は数えない。`act` の無いトークンは 0）。拒む場所は、交換を担う部品（`act` を書く発行者）と受け手の両方。')
+
+
+def test_max_delegation_depth_has_one_definition_in_p4_and_the_registry():
+    """The row to write, the counting unit and where to reject are the same text in both places (#100)."""
+    p4 = open(os.path.join(ROOT, 'templates', 'profiles', 'P4_ai_agent_delegation.md'), encoding='utf-8').read()
+    reg = open(os.path.join(ROOT, 'templates', 'registry', 'README.md'), encoding='utf-8').read()
+    section = p4.split('<a id="delegation-depth"></a>', 1)[1].split('<a id="audit-correlation"></a>', 1)[0]
+    assert DEPTH_DEFINITION in section
+    row = next(l for l in reg.split('\n') if l.startswith('| `max_delegation_depth` |'))
+    assert DEPTH_DEFINITION in row
+    assert '交換を担う部品／受け手／両方' not in section  # the choice is no longer left to the writer
+
+
+def test_depth_counting_matches_the_reference_receiver():
+    """The reference receiver of scenario B counts act objects, the outermost being 1 (the definition of #100)."""
+    src = open(os.path.join(TOOLS, 'runtime_tests', 'scenario_b.py'), encoding='utf-8').read()
+    assert 'depth, cur = 0, act\n        while isinstance(cur, dict):\n            depth += 1' in src
+
+
+def test_getting_started_says_the_whole_repository_is_needed():
+    start = open(os.path.join(ROOT, 'templates', 'GETTING_STARTED.md'), encoding='utf-8').read()
+    assert 'CLI の道具は、リポジトリの全体を取得して' in start and '`deck/slide_ids.json`' in start
+
+
+def test_readme_says_what_to_do_when_a_profile_or_module_cannot_be_judged():
+    readme = open(os.path.join(ROOT, 'templates', 'README.md'), encoding='utf-8').read()
+    assert '| 境界・フロー | プロファイル | 当てはまるか判定できないとき |' in readme
+    assert '| モジュール | 使う条件 | 当てはまるか判定できないとき |' in readme
+    assert '**当てはまるか判定できないときは、足します**' in readme
+    assert '規制に当たるかを確かめられない情報を運ぶ' in readme
+
 @pytest.mark.parametrize('use', ['P4', 'P1,P4_ai_agent_delegation,M_token_validation'])
 def test_lite_with_p4_is_refused_and_writes_nothing(tmp_path, capsys, use):
     d = tmp_path / 'design'

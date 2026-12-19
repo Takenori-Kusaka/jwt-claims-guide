@@ -252,7 +252,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `revocation` | 失効の手段 | 手段（exp まで・イントロスペクション・状態リスト・SSF/CAEP・Back-Channel Logout など）と、受け手が止めるまでの最悪の秒数 | slide:p08-revocation-propagation、slide:p08-logout | 手で書く |
 | `introspection_cache_ttl` | イントロスペクションのキャッシュ | 応答のキャッシュの秒数（応答の exp を超えない） | RFC 7662 §4、slide:p08-revocation-propagation | Full のみ |
 | `long_running` | 長時間の処理での扱い | 非同期・期限の後の下流の呼び出し | slide:p08-async-processing、slide:p08-downstream-after-expiry | Full のみ |
-| `max_delegation_depth` | 委任の連鎖の深さ | act の入れ子の上限（組織の規則） | slide:p10-delegation-chain-depth | Full のみ |
+| `max_delegation_depth` | 委任の連鎖の深さ | act の入れ子の上限（組織の規則）。書く行は、`claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わるトークンは、別の種別の行に分ける）。数え方は、トークンに入れ子で載る `act` の数（最も外側の `act` を 1 と数え、`sub` の利用者は数えない。`act` の無いトークンは 0）。拒む場所は、交換を担う部品（`act` を書く発行者）と受け手の両方。理由は `template:profiles/P4_ai_agent_delegation#delegation-depth` | slide:p10-delegation-chain-depth、RFC 8693 §4.1、筆者の提案（追跡 #100） | Full のみ |
 | `tenant_binding` | テナントの束縛 | iss・aud・tid・org_id・クレームのどれでテナントを決めるか（L9） | slide:p05-multitenancy、v0-columns.md の 1. #9 | 手で書く |
 | `key_rotation` | 鍵のローテーション | 周期、署名に使う前に公開する時間、古い鍵を外すまでの時間 | slide:p01-key-rotation-jwks | 手で書く |
 | `unknown_kid` | 未知の kid | 取り直しの最短間隔・負のキャッシュ・取り直しに失敗したとき | slide:p01-key-rotation-jwks、gate1.md の 5.（A09） | 手で書く |
