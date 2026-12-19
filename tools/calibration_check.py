@@ -89,9 +89,9 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY).
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '2655a8d1d8d35777a694afe20a15a905c9a4962fe468c99d2f4bd65931915b3e'},  # L56 (LINT_LATER), R4 (#104)
+    'seeded-a': {'design.md': '33370192bd5a8835257eca35987c66e888501cfa958852133d76defa528ca17d'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6)
     'seeded-b': {
-        'design.md': '071af5024a1052e4ee8999d6f9b519bc65511c69bdc34b99e06361467a5f8af3',  # R4 (#104)
+        'design.md': '1b928cd0b18f6f45fe48ff31c53386a679e70484e9cb94672aeff055d5c4918d',  # R4 (#104), core-6 (#6)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
@@ -103,7 +103,7 @@ RENDER_DRIFT = {
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
     'seeded-c': {'design.md': '93a1475297e5e4e9d9c757045b421c8ee1f16ecb688dc8d5f1cc95da2b163c4b'},  # R4 (#104)
-    'seeded-d': {'design.md': 'f2e11ebe8d34a49b7725385b9e36b92d2cebc8024fe83dddc33c39ae409c96da'},  # R4 (#104)
+    'seeded-d': {'design.md': '9b2c0fbf36b224ca3be16b04cab4d8ff5324ac09bf786fd8f9c7ccab3e5b72ac'},  # R4 (#104), core-6 (#6)
     'control-c': {'design.md': '7b321ab89c2228836095bce6859852078e608fef992098cbf2a3bfbee1ce5d2e'},  # R4 (#104)
     'control-d': {'design.md': '86e49d0b00ec227bf44e3e6071e39b073c60d195532f98e94c355427b7b1980f'},  # R4 (#104)
 }
@@ -111,9 +111,16 @@ DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT 
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
 # given (it is in commitments.sha256); these rows are added to it, one finding each.
 R4_104 = ['R4 subject-states/delegation-revoked', 'R4 subject-states/logout']  # #104: states added to the matrix (asked_from 0.3.0)
+# core-6 (#6, research/template-design/core-6-rules.md): the warn parts added for the core requirements report only seeded
+# errors (none on the four controls): seeded-a A14 and A09 (STAFF_AT carries the groups of A14 to the agent, and on the fallback path of A09 to the tools: L16 H4・H12・H13) and A15 (contact data in the
+# namespace: L6), seeded-b B11 (L16 H10) and B14 (PARTNER_AT of 24 h on hops declared 600 s: L16 H3・H5・H21), seeded-d D15
+# (L16 H30) and D12 (L16 H19)
+CORE6 = {'seeded-a': ['L16 hop H4', 'L16 hop H12', 'L16 hop H13', 'L6 C-customer-contact'],
+         'seeded-b': ['L16 hop H10', 'L16 hop H3', 'L16 hop H5', 'L16 hop H21'],
+         'seeded-d': ['L16 hop H30', 'L16 hop H19']}
 LINT_LATER = {
-    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104,  # #68
-    **{d: list(R4_104) for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
+    'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104 + CORE6['seeded-a'],  # #68
+    **{d: list(R4_104) + CORE6.get(d, []) for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
 }
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}

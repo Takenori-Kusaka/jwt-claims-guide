@@ -215,7 +215,7 @@
 | --- | --- | --- |
 | `lint:L24` | 値の種類ごとの型の規則に反する（ID・金額は文字列で 2^53 を超えうる number にしない、時刻は NumericDate、真偽は boolean、複数値は配列）（仮称 type-by-kind） | `p00-why-hard.R4`, `p04-type.R2`, `p04-type.R3`, `p04-type.R4`, `p04-type.R5`, `p04-type.R6`, `p04-absent-null-false-empty.R5`, `p04-design-checklist.R5`, `p11-contract-test-gaps.R2`, `p11-pre-add-questions-1.R8` |
 | `lint:L25` | token_types の key_source が、許可リストなしの jku・x5u の追跡や、ヘッダーの jwk・x5c の信頼を含めば error（仮称 header-key-params） | `p01-dangerous-header-params.R4`, `p01-dangerous-header-params.R5` |
-| `lint:L27` | required_claims に exp・aud・iss が無い、または max_clock_skew が無いか上限（例 300 秒）を超える（仮称 required-exp-and-skew） | `p01-attack-patterns.R5`, `p03-cognito-token-use.R3`, `p12-antipatterns-1.R8` |
+| `lint:L27` | required_claims に exp・aud・iss が無い、または max_clock_skew が無いか上限（例 300 秒）を超える（仮称 required-exp-and-skew） | `p00-incident-signature-valid.R2`, `p01-attack-patterns.R5`, `p03-cognito-token-use.R3`, `p12-antipatterns-1.R8` |
 | `lint:L28` | usage が identifier のキーに sub を単独で使い、iss と組にしていなければ error（仮称 identifier-pairs-iss） | `p00-incident-signature-valid.R3`, `p02-registered-claims.R2`, `p02-user-identifier.R1` |
 | `lint:L29` | tenant_binding がテナントのクレームだけで、aud・iss・鍵の分離のどれとも重ねていなければ warn（仮称 tenant-binding-layered） | `p02-tenant-org.R2` |
 | `lint:L30` | act の中に識別以外のクレーム（権限・exp・aud・独自クレーム）を入れる宣言があれば error（仮称 act-identity-only） | `p02-delegation-client.R2`, `p02-delegation-client.R4` |

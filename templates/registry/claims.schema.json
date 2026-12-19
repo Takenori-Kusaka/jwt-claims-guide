@@ -280,7 +280,7 @@
     },
     "registered_ref": {
      "$ref": "#/$defs/ref",
-     "$comment": "Trace: req:p02-roles-groups-entitlements.R1 req:p10-four-questions.R7 req:p02-registered-claims.R7 req:p04-design-checklist.R2 req:p11-pre-add-questions-1.R3"
+     "$comment": "Trace: req:p02-roles-groups-entitlements.R1 req:p10-four-questions.R7 req:p02-registered-claims.R7 req:p04-design-checklist.R2 req:p11-pre-add-questions-1.R3 req:p04-claim-names.R1"
     },
     "idp_defined": {
      "type": "object",
@@ -572,7 +572,7 @@
       "not_used_because"
      ],
      "description": "Where the author looked before creating the claim (IANA, specs, IdP documents) and why the nearest existing claim is not used",
-     "$comment": "Trace: req:p02-check-before-creating.R3 req:p02-check-before-creating.R1 req:p04-design-checklist.R2"
+     "$comment": "Trace: req:p02-check-before-creating.R3 req:p02-check-before-creating.R1 req:p04-design-checklist.R2 req:p04-claim-names.R1"
     },
     "path": {
      "type": "array",
@@ -729,7 +729,7 @@
       "protocol"
      ],
      "description": "identifier: matches a subject or object; authz: decides access; display: shown only; protocol: protocol mechanics (exp, jti, nonce ...). A name is display only; matching uses the paired immutable ID",
-     "$comment": "Trace: req:p04-immutable-identifiers.R2 req:p03-cognito-token-use.R4 req:p04-split-by-writer.R2 req:p04-carry-or-query.R1 req:p05-cross-tenant.R1 req:p04-design-checklist.R1 req:p11-pre-add-questions-1.R1"
+     "$comment": "Trace: req:p04-immutable-identifiers.R2 req:p03-cognito-token-use.R4 req:p04-split-by-writer.R2 req:p04-carry-or-query.R1 req:p05-cross-tenant.R1 req:p04-design-checklist.R1 req:p11-pre-add-questions-1.R1 req:p06-flow-multitenant-saas.R6"
     },
     "issuers": {
      "type": "array",
@@ -742,7 +742,7 @@
      "minItems": 1,
      "uniqueItems": true,
      "description": "iss values allowed to put this claim. Consumers trust the claim only from these",
-     "$comment": "Trace: req:p11-registry-fields.R4 req:p01-attack-patterns.R8 req:p02-roles-groups-entitlements.R5 req:p11-pre-add-questions-2.R3"
+     "$comment": "Trace: req:p11-registry-fields.R4 req:p01-attack-patterns.R8 req:p02-roles-groups-entitlements.R5 req:p11-pre-add-questions-2.R3 req:p04-single-issuer.R2"
     },
     "upstream_issuer": {
      "type": "object",
