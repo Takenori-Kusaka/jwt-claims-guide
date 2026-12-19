@@ -150,13 +150,13 @@ open_prompts:
 questions:
   # ---- 1. 定義：1.1 設計のチェックリスト
   - {id: dc-01, class: A, lint: [L5], why: "usage と volatility と寿命の比較は、台帳と目録の値の計算で決まる"}
-  - {id: dc-02, class: A, lint: [L1a, R13, R14], why: "組織の名前空間の行の prior_art_search は R13、名前空間の下の登録名は R14（core-3）。探した記録の列があるかは欄の有無。登録名の側は L1a が見る。独自クレームの prior_art_search の必須は案"}
+  - {id: dc-02, class: A, lint: [L1a, R13, R14], why: "組織の名前空間の行の prior_art_search は R13、名前空間の下の登録名は R14（core-3）。探した記録の列があるかは欄の有無。登録名の側は L1a が見る"}
   - {id: dc-03, class: A, lint: [L1b], proposed: [L34], interim: B, why: "名前空間の宣言と所属は L1b が見る。予約名との照合は未実装の L34"}
   - {id: dc-04, class: A, lint: [R13], why: "consumers の全員を覆う consumer_access_path は R13（core-3）。受け手ごとの consumer_access_path があるかは欄の有無。実際に参照できるかは実行テスト"}
   - {id: dc-05, class: C, priority: 1, unit: row, show_when: [approval], until_rule: [L24, N5], ask: "認可に使うオブジェクトの値の、内側の型と比べ方が決まっているか", hint: "authorization_details などオブジェクト型の行の type・value_normalization と、受け手のスキーマを見る。金額・ID は文字列か", why: "機械で決まるが、規則（L24・N5）がまだ無い。パイロットの Major（C-R2 F10）で、試行でも見つからなかったので、規則ができるまで人に戻す"}
   - {id: dc-06, class: A, lint: [], proposed: [L36], interim: B, why: "shape の値（space_delimited でないか）で決まる"}
   - {id: dc-07, class: A, lint: [L37, L7, R13, R14], proposed: [N6], interim: B, why: "absent_semantics と on_missing の有無と整合で決まる"}
-  - {id: dc-08, class: A, lint: [R13], why: "認可・識別子の文字列の value_normalization は R13（core-3）。value_normalization の欄の有無。受け手が完全一致で比べるかは実行テスト"}
+  - {id: dc-08, class: A, lint: [R13], why: "認可・識別子の文字列の value_normalization は R13（core-3）。value_normalization の欄の有無。compare の値（exact か case_insensitive か）は規則が見ない（独立点検の記録 core-3-registry-2026-12-19）。受け手が完全一致で比べるかは実行テスト"}
   - {id: dc-09, class: A, lint: [L3], rest: q-value-vocabulary, why: "変わりうる名前・identifier_properties・paired_id の値で決まる。L3 はクレームの名前と性質を見て、値（グループ・ロールの値が名前か）は見ない。値は q-value-vocabulary で人が見る"}
   - {id: dc-10, class: A, lint: [L31, L4, R13], why: "provenance と書き手の欄の値で決まる。書ける人の範囲が妥当かは ap-1-7 で人が見る"}
   - {id: dc-11, class: A, lint: [R8, R1], why: "max_bytes・max_items・overflow_strategy の有無と値で決まる"}

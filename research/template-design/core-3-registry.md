@@ -112,7 +112,7 @@
 | R12 Txn-Token の必須 | 0 | 0 | 0 | 0／0 | 0 | 採用 |
 | R12 Txn-Token の tctx・rctx を必須にしない | — | — | — | 対照で出た | あり | **落とした** |
 | R12 JARM・SET | 0 | 0 | 0 | 0／0 | 0 | 採用（採用の行が無く、**測る機会が 0**。試験の例だけ） |
-| R13 スライド 61 の答え | A 16・B 27 | 0 | B 9 | 2〜15 件／設計 | 0 | 採用。すべて「新」。対照の設計でも出るのは、どの設計もこの列を書く義務が無かったから |
+| R13 スライド 61 の答え | A 16・B 27 | 0 | B 9 | 3〜15 件／設計 | 0 | 採用。すべて「新」。対照の設計でも出るのは、どの設計もこの列を書く義務が無かったから |
 | R13 語彙 | 0 | 0 | B 1（C-groups） | seeded-a 1（C-groups）／0 | 0 | 採用。seeded-a の 1 件は仕込んだ誤り（グループの表示名で判断）の行 |
 | R13 acr の水準 | B 1 | 0 | 0 | 各セットの C-acr（「新」） | 0 | 採用 |
 | R13 signing_key_scope・encoding・recompute_trigger・correlate_by | 0 | 0 | 0 | 0／0 | 0 | 採用（encoding・correlate_by は**測る機会が 0**） |
@@ -126,7 +126,7 @@ R13 が較正の対照の設計で出ることについて：基準は「正し�
 
 ## 6. 凍結した記録と較正
 
-- パイロット B・C は凍結した記録です（`tools/claim_lint/frozen_designs.yaml`）。R11〜R14 を `rules_not_run` に足し、パイロット B は規則が読む `claims.yaml` の sha256 も固定しました。上の表のパイロットの件数は、凍結を外して測った値です。
+- パイロット B・C は凍結した記録です（`tools/claim_lint/frozen_designs.yaml`）。パイロット B の `rules_not_run` に R11〜R14 を足し、規則が読む `claims.yaml` の sha256 も固定しました。パイロット C は R11〜R14 が何も出さないので足していません（独立点検で訂正。`research/reviews/core-3-registry-2026-12-19.md`）。上の表のパイロットの件数は、凍結を外して測った値です。
 - パイロット B を複数の IdP に移した試験の素材（`tools/tests/fixtures/claim_lint/pilot-b-migrated`。凍結していない）では、R12 が KC_AT・OKTA_AT、R13 が C-auth0-roles・C-department・C-employee-id・C-groups、R14 が C-auth0-roles・C-cognito-groups・C-groups・KC_AT・ENTRA_AT に出る（`test_claim_lint_multi_idp.py` に記録）。IdP を宣言したので、ENTRA_AT の typ は info に下がる。どれもパイロットが書かなかった宣言か、ガイドに反する値で、誤検知は 0
 - 較正の 8 つは `calibration_check.py check` が OK（LINT_LATER に 72＋1 件、RENDER_DRIFT の design.md の sha256 を更新）。LINT_LATER は 1 件ずつ並べ、`warn_rows` は行を 1 度だけ数えるようにした（R13 は 1 行に複数の指摘を出すため）。
 
