@@ -300,7 +300,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 
 | セッション・RT・接続 | idle | 最大 | ローテーション | 再利用の検知 | 失効の手段（遅れ） |
 | --- | --- | --- | --- | --- | --- |
-| `RT` | 1800 秒 | 36000 秒 | あり | `unverified` | RP-Initiated Logout（0 秒）<br>セッションの削除（0 秒） |
+| `RT` | 1800 秒 | 36000 秒 | あり | `yes` | RP-Initiated Logout（0 秒）<br>セッションの削除（0 秒） |
 | `BFFSESSION` | 1800 秒 | 36000 秒 | — | — | セッションの削除（0 秒）<br>リフレッシュの失敗（330 秒） |
 | `SSO` | 1800 秒 | 36000 秒 | — | — | RP-Initiated Logout（0 秒）<br>セッションの削除（0 秒） |
 | `H3（db_connection）` | — | — | — | — | — |

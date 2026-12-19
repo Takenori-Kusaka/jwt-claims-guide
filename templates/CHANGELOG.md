@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 対応表の core の未着手（#18・#5・#4・#8・#13 の 27 件）の締めくくり（#22・#68。決め方と測った値は `research/template-design/core-misc.md`。LLM による判断で、人の点検ではない。#20）。20 件を実装済みにし、7 件は理由を書いて未着手に残した
+  - **claim_lint の締めくくりの規則**（`tools/claim_lint/closeout.py`。すべて warn。新しい規則は warn から）：L12 の文の部分（照合の文が入れ子の act を判断に使う。triage の案 N24）、L13 の両方の ID の部分、L24（識別子・金額を number で運ぶ）、L34（IdP の予約名・予約の名前空間との衝突）、L41（受け取ったトークンを交換せずに渡す）、L45（トークン全体をログに残す）、L60（制限のクレームを全受け手が照合しない）。L61 は drift の D1 が実装していると RULES.md に書いた。記入例 A・B、パイロット B・C、較正の 8 つで測り、正しい設計での誤検知は 0（L41 は最初の版で対照 B に誤検知があり直した）
+  - **`registry/claims.schema.json`（0.3.0 のまま）**：任意の列 `restrictive`（制限のクレームか。boolean）。既存の設計書はそのまま通る
+  - **`tools/claim_lint/idp_reserved.yaml`**：L34 だけが読む `l34_only` に Auth0 の予約名と予約の名前空間（Auth0 Docs「Create Custom Claims」、2026-12-19 に確認）。L2 が読む `idps` は変えていない
+  - **実行テスト**（#8）：`test:negative_tests#legit-idp-variants-accepted`（シナリオ B の入口で、IdP ごとの正規の形を受理し、欠落・別の宛先・別のクライアントを拒否する。オフライン）。`req-wl-changed` を orders（H9）にも広げた
+  - **`review/triage.yaml`**：作った規則を `proposed` から `lint` に移した。cf-10・ap-2-8（L45）・ap-2-3（L24）は書き手の自己点検から外れた。一部だけを見る問いには、残りを案 N30（L34 の一覧を広げる）・N31（L41 で aud を比べる）にして自己点検に残した。`perspectives.md`・`short_list.md`・PR の様式は `review_triage.py --write` で作り直した
+  - **`CONTRIBUTING.md` の 1.「書き方の決まり」**（0.1.0 のまま）：根拠の無い目安を規範の根拠にしない、いくつかの仕様を組み合わせた手順は `author-proposal` として表示する
+
 - #64 の確かめで残った欠け（#104。`research/template-design/issue-64-walkthrough.md`）。決め方と当てた結果は `research/template-design/issue-104.md`（LLM による判断で、人による検証ではない）。**どれも任意の追加か、猶予つきの行の追加（マイナー）で、既存の設計書は検査を通る**。版の行は 0.3.0 のまま（台帳・カタログは、この未リリースの節で #58・#63 が 0.3.0 にした版。「未リリースの間は、次に付ける版を書く」）
   - **`registry/catalog_answers.schema.json`**（新規）：`catalog_answers.yaml` のキーの名前と型。claim_lint の SCHEMA とエディター（`schemas.js`）が検査し、`new_design.py` の骨組みと記入例 A・B に modeline を置いた。回答の有無・値・理由の長さは今までどおり規則（R2・R4・R6・R9・L13・L73・ACCEPT）が出し、スキーマでは重ねない（同じ欠けを 2 度出さず、Lite の warn を error に変えない）。`registry/README.md` の 1.・13.、`RULES.md` の「網羅の規則の入力」
   - **行列にログアウトと委任の取り消し**（`catalog/subject_state_matrix.md`。9 状態・63 セル）：`seeds.yaml` の `subject-states` に `logout`・`delegation-revoked` を `asked_from: "0.3.0"` で足し、一覧の `_added` に載せた（`catalog_check.py` の ASKED が見る）。R4 は、台帳の版が 0.3.0 の間は未回答を warn、次のマイナーの版から error（R2 のイベントと同じ猶予）。凍結した記録は記録の版より後の状態を問わない（FROZEN の info）。種のひもづけに U06・I09（ログアウト）・U15（委任の取り消し）を足した（種の全 359 項目、対象外 138）。記入例 A・B に、対策の後の結果と対策の ID で答えた。測定の 8 つの設計書は、測った後の規則として `calibration_check.py` の `LINT_LATER`・`RENDER_DRIFT` に載せた（組 2 は design.md だけ）
@@ -144,6 +152,12 @@
   - 版の行：どのファイルも上げていない。`M_token_validation.md`（0.4.0）・`P4_ai_agent_delegation.md`（0.7.0）・`P5_internal_propagation.md`（0.4.0）は同じ未リリースの節で #63 が上げた版のまま、`claim_request.md`（0.3.0）は同じ未リリースの節の MVP の版のまま（「未リリースの間は、次に付ける版を書く」）
 
 ### 変更
+
+- core の未着手の締めくくり（`research/template-design/core-misc.md`）で記入例と文言を直した
+  - `examples/scenario-b/hops.yaml` の H15（と `variants/sender-none.yaml`）：checks の「その内側が agent:expense」（入れ子の act を判断に使う）を「内側の act（agent:expense）は監査の記録だけで、認可に使わない」に。H9 の checks に、mTLS の相手（gateway）と req_wl の照合を足した。レビューの記録の H15 の印は「前回の確認から変更あり」になり、報告を作り直した
+  - `examples/scenario-a/token_types.yaml` の RT：`reuse_detection` を unverified から yes に（Keycloak 26.8.0 の実測。`research/runtime/keycloak-observations-2026-11-23.md` の 2.）
+  - `profiles/P5_internal_propagation.md`（0.4.0 のまま）：「下流の呼び出し」の行に、交換で作り直す組み立ては筆者の提案と書いた
+  - `claim_request.md`（0.3.0 のまま）：問 8・19・25 の「対応」を、作った規則・列・契約テストに合わせた
 
 - #61 の辿り直し（`research/template-design/issue-61-walkthrough-case0.md`）で決め手の無かった迷いを直した（#100。選んだ理由は `research/template-design/issue-100-choices.md`。LLM による判断で、人による検証ではない）。**スキーマ・列挙値・lint の規則は変えていない**（既存の設計書の検査の結果は変わらない）。版の行は変えていない（どのファイルも未リリースの版のまま）
   - **`max_delegation_depth` の定義**：`profiles/P4_ai_agent_delegation.md` の 7. と `registry/README.md` の 3.2 の行に同じ文を書いた。書く行は `claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わるトークンは別の行）、数え方は入れ子の `act` の数（最も外側を 1、`sub` の利用者は数えない、`act` が無ければ 0）、拒む場所は交換を担う部品と受け手の両方（P4 の 7. の候補「交換を担う部品／受け手／両方」を「両方」に固定）。根拠は RFC 8693 §4.1（入れ子の `act`。深さの上限と数え方は定めない）と、筆者の提案（追跡 #100）。数え方は、記入例 B の参照の受け手（`tools/runtime_tests/scenario_b.py`）の数え方と同じ。2 つの文書の文が同じことと受け手の数え方を、`tools/tests/test_new_design.py` が確かめる

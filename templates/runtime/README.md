@@ -5,7 +5,7 @@
 
 | ファイル | 中身 |
 | --- | --- |
-| [negative_tests.md](negative_tests.md) | 拒否のテスト 32 件（検証の基本、テナントと BOLA、寿命と失効、交換、伝搬と委任、データ層）と、まだ作っていない 4 件 |
+| [negative_tests.md](negative_tests.md) | 拒否のテスト 33 件（検証の基本、テナントと BOLA、寿命と失効、交換、伝搬と委任、データ層）と、まだ作っていない 3 件 |
 | [consumer_contract.md](consumer_contract.md) | 受け手の契約テスト 5 件（読むクレームの宣言、未知のクレーム、黙った欠落、型と形、形式の変化）と、まだ作っていない 1 件 |
 | [golden_tokens.md](golden_tokens.md) | テストの出発点にする正規のトークン（シナリオ A の AT、シナリオ B の TXN・AGENT_AT・TASK_AT）と、鍵と発行者の決まり |
 | [lifetime_revocation.md](lifetime_revocation.md) | 寿命と失効のテストの時間の縮め方（330 秒を 22 秒に）と、測った値の読み方 |

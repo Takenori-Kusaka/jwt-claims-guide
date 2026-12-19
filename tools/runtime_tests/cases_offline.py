@@ -353,6 +353,66 @@ def req_wl_changed(ctx, r):
     p = changed(txn_payload(), ['req_wl'], 'spiffe://corp.example.com/orders')
     r.reject('TTS が req_wl=orders で発行した（入口以外が Txn-Token を求めた）', lambda: led.accept({'Txn-Token': mint_txn(ctx.k, p)}, {'operation': 'ledger.read'}, B.D.ledger_peer, NOW), 'req-wl-not-allowed')
     r.reject('mTLS の相手が orders でない', lambda: led.accept({'Txn-Token': good}, {'operation': 'ledger.read'}, 'spiffe://corp.example.com/docs', NOW), 'peer-mismatch')
+    # orders (H9), the first receiver of the chain, compares both too: each service checks its peer and req_wl
+    orders = B.Orders(ctx.k.jwks_b())
+    gw = orders.peer
+    r.accept('orders（H9）：入口（gateway）が送った正規の Txn-Token', lambda: orders.accept({'Txn-Token': good}, gw, NOW))
+    r.reject('orders（H9）：req_wl だけを書き換えた（署名はそのまま）', lambda: orders.accept({'Txn-Token': tampered}, gw, NOW), 'bad-signature')
+    r.reject('orders（H9）：TTS が req_wl=orders で発行した', lambda: orders.accept({'Txn-Token': mint_txn(ctx.k, p)}, gw, NOW), 'req-wl-not-allowed')
+    r.reject('orders（H9）：mTLS の相手が gateway でない（docs）', lambda: orders.accept({'Txn-Token': good}, 'spiffe://corp.example.com/docs', NOW), 'peer-mismatch')
+
+
+@case('negative_tests#legit-idp-variants-accepted', expected='IdP ごとの正規の形（Entra の groups の超過、Cognito の aud の代わりの client_id、Auth0 の配列の aud、Okta の uid）は入口で受理し、必須の欠落・別の宛先・別のクライアントは拒否する', title='IdP ごとの正規の形')
+def legit_idp_variants(ctx, r):
+    tts, _ = B.load_design()
+    iss = {B.EDGE_IDPS[i['iss'].split('://', 1)[1].split('/', 1)[0]]['name']: i['iss'] for i in tts['EXT_AT']['issuers']}
+    keys = {n: Key(f'{n}-rs256') for n in iss}
+    edge = B.Edge({iss[n]: {'keys': [keys[n].jwk()]} for n in iss},
+                  user_map={('entra', 'tid-1', 'oid-1'): 'emp-0101', ('okta', 'uid-1'): 'emp-0102',
+                            ('cognito', 'cog-sub-1'): 'emp-0103', ('auth0', 'auth0|1'): 'emp-0104'},
+                  directory={'oid-1': ['g-approver']})
+    aud = tts['EXT_AT']['aud'][0]
+    base = {'iat': NOW, 'exp': NOW + 3600}
+    good = {
+        'entra': dict(base, iss=iss['entra'], sub='pairwise-1', aud=aud, tid='tid-1', oid='oid-1', groups=['g-approver']),
+        'okta': dict(base, iss=iss['okta'], sub='alice@corp.example.com', aud=aud, uid='uid-1', scp=['openid'], groups=['g-approver']),
+        'cognito': dict(base, iss=iss['cognito'], sub='cog-sub-1', client_id='group-app-client', token_use='access',
+                        **{'cognito:groups': ['g-approver']}),
+        'auth0': dict(base, iss=iss['auth0'], sub='auth0|1', aud=[aud, iss['auth0'] + 'userinfo'], **{NS + 'roles': ['g-approver']}),
+    }
+
+    def mint(n, p, typ='JWT'):
+        h = {'alg': 'RS256', 'kid': keys[n].kid}
+        if typ:
+            h['typ'] = typ
+        return encode(h, p, key=keys[n])
+
+    def go(n, p, typ='JWT'):
+        return lambda: edge.accept(mint(n, p, typ), NOW)
+
+    r.accept('Entra：aud が文字列、tid＋oid、groups あり', go('entra', good['entra']))
+    over = {k: v for k, v in good['entra'].items() if k != 'groups'}
+    over['_claim_names'], over['_claim_sources'] = {'groups': 'src1'}, {'src1': {'endpoint': 'https://graph.microsoft.com/v1.0/users/oid-1/getMemberObjects'}}
+    out = r.accept('Entra：groups の超過（groups が無く _claim_names で知らせる）はディレクトリを引いて受理', go('entra', over))
+    r.add('超過のときのロール', "ディレクトリの ['g-approver']", (out or {}).get('roles'), (out or {}).get('roles') == ['g-approver'])
+    r.accept('Okta：uid、scp が配列', go('okta', good['okta']))
+    r.accept('Cognito：aud が無く client_id で確かめる（ヘッダーに typ が無い）', go('cognito', good['cognito'], typ=None))
+    r.accept('Auth0：aud が配列（API と userinfo）、名前空間の roles', go('auth0', good['auth0'], typ='at+jwt'))
+    r.reject('Entra：oid を欠く（必須の欠落）', go('entra', changed(good['entra'], ['oid'], DELETE)), 'missing-claim')
+    r.reject('Okta：aud が別の API（別の宛先）', go('okta', changed(good['okta'], ['aud'], 'api://other-api')), 'aud-mismatch')
+    r.reject('Cognito：client_id を欠く', go('cognito', changed(good['cognito'], ['client_id'], DELETE), typ=None), 'missing-claim')
+    r.reject('Cognito：別のアプリのクライアントの AT', go('cognito', changed(good['cognito'], ['client_id'], 'other-client'), typ=None), 'client-mismatch')
+    r.reject('Cognito：ID トークン（token_use: id）を AT として出す', go('cognito', changed(good['cognito'], ['token_use'], 'id'), typ=None), 'token-use-mismatch')
+    r.reject('Entra：超過でディレクトリを引けない（ロールなしで通さない）', lambda: B.Edge(edge_jwks(iss, keys), edge.user_map, None).accept(mint('entra', over), NOW), 'groups-overage-unresolved')
+    r.reject('対応表に無い利用者（ログイン名で引かない）', go('okta', changed(good['okta'], ['uid'], 'uid-unknown')), 'unknown-user')
+    p = dict(good['cognito'], **{'custom:role': 'admin'})
+    p.pop('cognito:groups')
+    out = r.accept('Cognito：本人が書ける custom:role だけのトークン', go('cognito', p, typ=None))
+    r.add('custom:role を読まない', 'ロールなし', (out or {}).get('roles'), (out or {}).get('roles') == [])
+
+
+def edge_jwks(iss, keys):
+    return {iss[n]: {'keys': [keys[n].jwk()]} for n in iss}
 
 
 @case('negative_tests#tctx-mismatch', expected='本文の操作が tctx と食い違う要求を拒否', lint=['L11'], title='本文と tctx の食い違い')

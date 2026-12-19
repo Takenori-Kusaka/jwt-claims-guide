@@ -87,7 +87,7 @@ def test_every_question_has_one_class_and_a_reason():
     assert all(q['class'] in 'ABCD' and q['why'].strip() for q in tri['questions'])
     c = rt.counts(tri)
     assert (c['A'], c['B'], c['C'], c['D']) == (82, 36, 46, 4)
-    assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (39, 27, 16)
+    assert (c['A_with_rule'], c['A_partial_rule'], c['A_without_rule']) == (42, 30, 10)  # core-misc (2026-12-19): L24, L34, L41, L45 made
     assert (c['C_priority_1'], c['C_priority_2'], c['C_priority_3'], c['C_until_rule']) == (18, 10, 18, 3)
     assert c['open_prompts'] == 6
 
@@ -118,7 +118,7 @@ def test_t1_a_question_without_a_class_and_an_unknown_question(root):
 
 
 def test_t3_lint_rules_must_exist_and_proposals_must_be_known(root):
-    edit(root, TRIAGE, '- {id: ap-1-6, class: A, lint: [L3],', '- {id: ap-1-6, class: A, lint: [L24],')   # planned, not implemented
+    edit(root, TRIAGE, '- {id: ap-1-6, class: A, lint: [L3],', '- {id: ap-1-6, class: A, lint: [L55],')   # planned, not implemented (L24 was made in core-misc)
     assert rules(root) == ['T3']
 
 
@@ -192,8 +192,8 @@ def test_author_self_check_is_grouped_and_marks_what_the_reviewer_samples():
     lines = [x for x in text.split('\n') if x.startswith('- [ ] ')]
     want = {q['id'] for q in tri['questions'] if q['class'] == 'B' or q.get('interim') == 'B'}
     got = [i for x in lines for i in re.findall(r'`([a-z0-9-]+)`', x.rsplit(' — ', 1)[1])]
-    assert set(got) == want and len(got) == len(set(got)) == 79
-    assert len(lines) == 56
+    assert set(got) == want and len(got) == len(set(got)) == 76  # core-misc: cf-10, ap-2-8, ap-2-3 left the author's list
+    assert len(lines) == 54  # core-misc: two lines fewer (cf-10・ap-2-8, ap-2-3)
     # the 25-question answers are one line; questions waiting for the same rule are one line
     assert sum('`pa-03`' in x and '`pa-25`' in x and '`pa-trace`' in x for x in lines) == 1
     # that line holds the most checks behind one tick: the reviewer always samples it at step 0
@@ -209,7 +209,7 @@ def test_author_self_check_is_grouped_and_marks_what_the_reviewer_samples():
 # ---------------------------------------------------------------- the rules really decide the questions given to them
 def test_every_question_decided_by_a_rule_alone_is_reported_when_its_answer_becomes_no():
     rows = audit.run()
-    assert len(rows) == 39
+    assert len(rows) == 42  # core-misc (2026-12-19): cf-10, ap-2-8 (L45) and ap-2-3 (L24)
     assert [r['question'] for r in rows if not r['ok']] == []
     record = open(os.path.join(ROOT, audit.RECORD), encoding='utf-8').read()
     assert record == audit.record(rows)

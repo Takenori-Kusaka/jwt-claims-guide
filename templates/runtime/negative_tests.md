@@ -41,6 +41,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 | [`nbf-future`](#nbf-future) | nbf が未来・時刻のずれ | A | CI | 1 |
 | [`missing-required`](#missing-required) | 必須クレームの欠落 | A | CI | 4 |
 | [`missing-required-claim`](#missing-required-claim) | 必須の独自クレームの欠落 | A | CI・実物 | 6 |
+| [`legit-idp-variants-accepted`](#legit-idp-variants-accepted) | IdP ごとの正規の形 | B | CI | 1 |
 | [`duplicate-claim`](#duplicate-claim) | 同名のクレームの重複 | A | CI | 1 |
 | [`case-variant`](#case-variant) | 大文字小文字の違い | A | CI | 1 |
 | [`tenant-mismatch`](#tenant-mismatch) | 別テナント・テナントの食い違い | A | CI・実物 | 8 |
@@ -238,6 +239,22 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 期待する結果：`missing-claim` で拒否する（fail closed）。ヘッダーで補わない。roles の欠落は on_missing が「既定値」なので「ロールなし」で受ける
 - 注：実物の軽量アクセストークンには名前空間・aud・sub が無い（ケーススタディ A11 と同じ）
 
+<a id="legit-idp-variants-accepted"></a>
+
+### legit-idp-variants-accepted　IdP ごとの正規の形
+
+<!-- req:p04-reject-missing-required.R4 -->
+
+- テスト ID：`test:negative_tests#legit-idp-variants-accepted`
+- 要件：`p04-reject-missing-required.R4`（#8・core）
+- claim-lint：—（IdP ごとの必須クレームと写し方は入口の設定で、台帳の 1 行には書けない。token_types.yaml の EXT_AT の note）
+- スライド：`slide:p04-reject-missing-required`
+- 題材と環境：シナリオ B の入口（H3、外部の IdP の EXT_AT）。オフライン（CI）
+- 参照の受け手：`tools/runtime_tests/scenario_b.py` の `Edge`。発行者・宛先は台帳（EXT_AT の issuers・aud）から引く。IdP ごとの必須クレーム・利用者のキー・ロールの出どころは、台帳の C-user-id・C-roles の `upstream_issuer` と EXT_AT の note から作った参照の設定（`EDGE_IDPS`）。Cognito のアプリのクライアント ID は参照の値で、台帳には無い
+- 作るトークン・要求：正規の形として、Entra（aud が文字列、tid＋oid、groups）、Entra の groups の超過（groups が無く `_claim_names` で知らせる）、Okta（uid、scp が配列）、Cognito（aud が無く client_id と token_use、ヘッダーに typ が無い）、Auth0（aud が配列、名前空間の roles、typ が at+jwt）。拒否する形として、oid の欠落、別の API 宛ての aud、client_id の欠落・別のクライアント、token_use が id、超過でディレクトリを引けない、対応表に無い利用者。あわせて、本人が書ける Cognito の custom:role だけのトークン
+- 期待する結果：正規の 5 つは受理する（超過はディレクトリのロールで受ける）。欠落は `missing-claim`、別の宛先は `aud-mismatch`、別のクライアントは `client-mismatch`、ID トークンは `token-use-mismatch`、超過を解けなければ `groups-overage-unresolved`（ロールなしで通さない）、対応表に無ければ `unknown-user`。custom:role は読まず、ロールなしで受ける
+- 注：誤拒否（正規の形を落とす）と誤受理（欠落・別の宛先を通す）を、同じ入口で両方確かめる。拒否の側は、シナリオ A の受け手でも [missing-required-claim](#missing-required-claim)・[aud-wrong](#aud-wrong) が確かめている。実物の IdP のトークンではなく、各社の文書の形を写した模擬（記入例 B の EXT_AT と同じ）で、各社の実際の発行は確かめていない
+
 <a id="duplicate-claim"></a>
 
 ### duplicate-claim　同名のクレームの重複
@@ -344,7 +361,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 題材と環境：シナリオ A。実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：リフレッシュで RT1 を RT2 に替えた後、使い終えた RT1 を再提示し、続けて RT2 でリフレッシュする
 - 期待する結果：RT1 は `invalid_grant` で拒否される。RT2 も失効する（Keycloak 26.8.0、Revoke Refresh Token ON、refreshTokenMaxReuse 0）
-- 注：シナリオ A の token_types.yaml は RT の reuse_detection を unverified としている。観測は Keycloak 26.8.0・revokeRefreshToken true・refreshTokenMaxReuse 0 に依存し、消えるのはクライアントのセッション（SSO のセッションは残る）。台帳の値が unverified のままなので、要件 `p08-rotation.R3` は未着手のまま。観測の詳細は [lifetime_revocation.md](lifetime_revocation.md#rt-reuse) と `research/runtime/keycloak-observations-2026-11-23.md`
+- 注：シナリオ A の token_types.yaml の RT の reuse_detection は、この観測を根拠に 2026-12-19 に unverified から yes に直した（`research/template-design/core-misc.md`）。観測は Keycloak 26.8.0・revokeRefreshToken true・refreshTokenMaxReuse 0 に依存し、消えるのはクライアントのセッション（SSO のセッションは残る）。試験は live だけで、CI では動かさない。観測の詳細は [lifetime_revocation.md](lifetime_revocation.md#rt-reuse) と `research/runtime/keycloak-observations-2026-11-23.md`
 
 ## 6. 交換で絞られているか
 
@@ -421,7 +438,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 題材と環境：シナリオ B。オフライン（CI）
 - 作るトークン・要求：入れ子の act.act.sub を特権の主体（admin-console）にし、scope に invoices.refund を足したトークン（署名は正しい）で返金と支払い。最も外側を admin-console にして invoice-mcp を内側に入れたトークン、深さ 4 の連鎖、mTLS の相手と違う act.sub、act の無いトークン
 - 期待する結果：認可は最も外側の act.sub（今の代理者）だけで決まる。入れ子に admin-console があっても返金は `actor-not-allowed`（invoice-mcp に許した操作は H15 の scope の pay だけ）、支払いは invoice-mcp として通る（入れ子の act があること自体では拒否しない）。外側が admin-console なら `actor-mismatch`、深さ 4 は `delegation-too-deep`、act が無ければ `missing-claim`
-- 注：RFC 8693 §4.1 は、入れ子の act は情報であり、アクセス制御には最も外側の act だけを使うとしている。そのため参照の受け手は、入れ子の act の中身を判断に使わない。深さの上限（TASK_AT の max_delegation_depth 3、ケーススタディの depth_rule）は連鎖の長さだけを数える**組織の規則**で、RFC の規則ではない。記入例の H15 の checks「その内側が agent:expense」は入れ子の act を判断に使う書き方なので、参照の受け手は実装していない（記入例の担当 #6・#18 に返す）。L12 は「入れ子の act を q-actor の答えにしていないか」と、入れ子の act を別の行にしたときの認可の宣言（usage authz・identifier、enforced_at）を宣言で見る。enforced_at の check やホップの checks の文に書いた入れ子の act（H15 の「その内側が」）は見ない（triage.yaml の案 N24）
+- 注：RFC 8693 §4.1 は、入れ子の act は情報であり、アクセス制御には最も外側の act だけを使うとしている。そのため参照の受け手は、入れ子の act の中身を判断に使わない。深さの上限（TASK_AT の max_delegation_depth 3、ケーススタディの depth_rule）は連鎖の長さだけを数える**組織の規則**で、RFC の規則ではない。記入例の H15 の checks は、以前は「その内側が agent:expense」と入れ子の act を判断に使う書き方だった。2026-12-19 に「内側の act（agent:expense）は監査の記録だけで、認可に使わない」に直した（`research/template-design/core-misc.md`）。L12 は「入れ子の act を q-actor の答えにしていないか」と、入れ子の act を別の行にしたときの認可の宣言（usage authz・identifier、enforced_at）を宣言で見る。enforced_at の check やホップの checks の文に書いた入れ子の act（act.act・内側の act・入れ子の act・その内側が）は、同じ文に拒否・「記録だけ」などの語が無ければ warn にする（triage.yaml の案 N24。文を読む規則なので、言い換えればすり抜ける）
 
 <a id="req-wl-changed"></a>
 
@@ -434,8 +451,9 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - claim-lint：`lint:L12`
 - スライド：`slide:p06-validation-split`
 - 題材と環境：シナリオ B。オフライン（CI）
-- 作るトークン・要求：req_wl だけを書き換えたトークン（署名はそのまま）、TTS が req_wl=orders で発行したトークン、mTLS の相手が orders でない要求
-- 期待する結果：`bad-signature`・`req-wl-not-allowed`・`peer-mismatch` で拒否する。req_wl（どのワークロードが求めたか）と直接の通信相手（mTLS）は別々に確かめる。照合の値は定数でなく台帳から引く：req_wl の期待値は H9 の from（gateway）、ledger の相手は H10 の from（orders）。SPIFFE ID は `spiffe://<TXN の aud のホスト>/<サービス名>` とする（このテストの命名の約束。台帳の C-req-wl は「入口の SPIFFE ID」とだけ書く）。確かめたのは ledger の 1 か所だけ
+- 作るトークン・要求：req_wl だけを書き換えたトークン（署名はそのまま）、TTS が req_wl=orders で発行したトークン、mTLS の相手が呼び出し元（ledger では orders、orders では gateway）でない要求。同じ組を、Txn-Token の連鎖の 2 つの受け手（orders＝H9、ledger＝H10）の両方に送る
+- 期待する結果：`bad-signature`・`req-wl-not-allowed`・`peer-mismatch` で拒否する。req_wl（どのワークロードが求めたか）と直接の通信相手（mTLS）は別々に確かめる。照合の値は定数でなく台帳から引く：req_wl の期待値は H9 の from（gateway）、ledger の相手は H10 の from（orders）。SPIFFE ID は `spiffe://<TXN の aud のホスト>/<サービス名>` とする（このテストの命名の約束。台帳の C-req-wl は「入口の SPIFFE ID」とだけ書く）。orders の相手は H9 の from（gateway）で、H9 の checks に「mTLS の相手を gateway と確かめ、req_wl も照合する」を 2026-12-19 に足した（`research/template-design/core-misc.md`）。正規の Txn-Token は orders・ledger とも受理する
+- 限界：記入例 B で Txn-Token を受けるのは orders と ledger の 2 つだけで、両方を確かめた。参照の受け手で確かめたもので、実際のサービスとサービスメッシュの設定ではない
 
 <a id="tctx-mismatch"></a>
 
@@ -547,7 +565,6 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 | 計画の項目 | 要件 | 作っていない理由 |
 | --- | --- | --- |
-| `test:negative_tests#legit-idp-variants-accepted` | `p04-reject-missing-required.R4` | シナリオ B の入口の正規化（groups の超過、aud の代わりの client_id）の参照実装がまだ無い |
 | `test:negative_tests#insufficient-acr` | `p06-step-up-approval.R1` | acr・auth_time で操作を分ける受け手の参照実装がまだ無い（シナリオ A は認証の強さで操作を分けない） |
 | `test:negative_tests#push-delivery-identity` | `p06-flow-partner-events.R5`・`p08-async-processing.R5`（2026-12-19 に後回し。#21） | push 配送の受け手の参照実装がまだ無い（シナリオ A・B に push 配送のホップが無い） |
 | `test:negative_tests#nested-inner-unsigned` | `p09-jwe-sd-jwt.R2`・`p09-checklist.R5` | ネストした JWT を受ける受け手が記入例に無い（担当は #4・#5） |

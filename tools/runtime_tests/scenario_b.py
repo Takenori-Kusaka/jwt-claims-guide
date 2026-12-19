@@ -95,6 +95,101 @@ def naive_edge_filter(raw_headers):
     return [(n, v) for n, v in raw_headers if n != 'X-User-Id']
 
 
+# ---------------------------------------------------------------- edge (gateway, H3): the external IdPs' access tokens
+# The entry's settings per IdP. EXT_AT keeps them out of the ledger ("required_claims は IdP ごとに入口の設定で持つ（1 つの行
+# では書けない）", token_types.yaml EXT_AT note), so they are this reference's configuration, built from what the ledger says:
+# the user key per IdP (C-user-id upstream_issuer: Entra tid+oid, Okta uid, Cognito / Auth0 sub), the roles source (C-roles:
+# Entra / Okta groups, an Entra overage resolved from the directory or rejected, Cognito cognito:groups and never the
+# user-writable custom:role, Auth0 namespaced roles) and the audience (EXT_AT aud; a Cognito access token has no aud and is
+# checked by client_id, EXT_AT note). The Cognito app client ID is a value of this reference, not of the ledger.
+EDGE_IDPS = {
+    'login.microsoftonline.com': {'name': 'entra', 'required': ['iss', 'sub', 'aud', 'exp', 'iat', 'tid', 'oid'],
+                                  'user': ('tid', 'oid'), 'groups': 'groups'},
+    'corp.okta.example.com': {'name': 'okta', 'required': ['iss', 'sub', 'aud', 'exp', 'iat', 'uid'],
+                              'user': ('uid',), 'groups': 'groups'},
+    'cognito-idp.ap-northeast-1.amazonaws.com': {'name': 'cognito', 'required': ['iss', 'sub', 'exp', 'iat', 'client_id', 'token_use'],
+                                                 'user': ('sub',), 'groups': 'cognito:groups', 'client_id': 'group-app-client',
+                                                 'token_use': 'access'},
+    'corp.auth0.example.com': {'name': 'auth0', 'required': ['iss', 'sub', 'aud', 'exp', 'iat'],
+                               'user': ('sub',), 'groups': NS + 'roles'},
+}
+
+
+class Edge:
+    """gateway (H3): accepts EXT_AT from each IdP in the IdP's own legitimate shape and maps it to the organization's
+    user and roles (P5 edge-conversion). user_map: {(idp, *user key values): organization user id}. directory: {oid:
+    [groups]} for an Entra token whose groups were replaced by _claim_names (overage); None means the lookup fails."""
+
+    def __init__(self, jwks_by_iss, user_map, directory=None, design_dir=DESIGN):
+        self.d = Design(design_dir)
+        tt = self.d.tts['EXT_AT']
+        self.aud = tt['aud'][0]
+        self.user_map, self.directory = user_map, directory
+        self.by_iss = {}
+        for i in tt['issuers']:
+            host = i['iss'].split('://', 1)[1].split('/', 1)[0]
+            conf = EDGE_IDPS[host]
+            one = dict(tt, typ=None, issuers=[i], required_claims=conf['required'])  # typ differs per IdP (EXT_AT typ)
+            self.by_iss[i['iss']] = (conf, TokenValidator(one, self.aud, JwksCache(jwks_by_iss)))
+
+    def accept(self, token, now):
+        try:
+            _, payload = decode_unverified(token)
+        except ValueError:
+            raise Reject('malformed')
+        entry = self.by_iss.get(payload.get('iss') if isinstance(payload, dict) else None)
+        if not entry:
+            raise Reject('iss-not-allowed', repr(payload.get('iss') if isinstance(payload, dict) else None))
+        conf, v = entry
+        c = v.verify(token, now)
+        if conf['name'] == 'cognito':
+            if c.get('token_use') != conf['token_use']:
+                raise Reject('token-use-mismatch', repr(c.get('token_use')))
+            if c.get('client_id') != conf['client_id']:
+                raise Reject('client-mismatch', repr(c.get('client_id')))
+        key = (conf['name'],) + tuple(str(c.get(k)) for k in conf['user'])
+        user = self.user_map.get(key)
+        if user is None:
+            raise Reject('unknown-user', repr(key))
+        groups = c.get(conf['groups'])
+        if groups is None and conf['name'] == 'entra' and 'groups' in (c.get('_claim_names') or {}):
+            groups = (self.directory or {}).get(c['oid'])
+            if groups is None:
+                raise Reject('groups-overage-unresolved', 'the directory lookup failed')
+        if groups is not None and (not isinstance(groups, list) or not all(isinstance(g, str) for g in groups)):
+            raise Reject('claim-type', conf['groups'])
+        return {'idp': conf['name'], 'user_id': user, 'roles': sorted(groups or [])}
+
+
+# ---------------------------------------------------------------- orders (H9): the first receiver of the Txn-Token
+class Orders:
+    """orders (H9). Like ledger, it compares its mTLS peer with the `from` of its hop (the gateway) and req_wl with the
+    workload that may ask for a Txn-Token (the `from` of H9): every service of the chain does both (slide:p06-validation-split,
+    hops.yaml H9 checks). It does not read tctx (H9 checks do not ask it)."""
+
+    def __init__(self, jwks_by_iss, design_dir=DESIGN):
+        self.d = Design(design_dir)
+        self.v = TokenValidator(self.d.tts['TXN'], self.d.trust_domain, JwksCache(jwks_by_iss))
+        self.peer = self.d.spiffe(service(self.d.hops['H9']['from']))
+
+    def accept(self, headers, peer, now):
+        h = {norm_header(k): v for k, v in headers.items()}
+        if h.get('authorization', '').lower().startswith('bearer '):
+            raise Reject('txn-token-in-authorization')  # H9 checks: Authorization では受けない
+        tok = h.get('txn-token')
+        if not tok:
+            raise Reject('missing-txn-token')
+        c = self.v.verify(tok, now)
+        for k in ('txn', 'sub', 'req_wl'):
+            if not isinstance(c.get(k), str) or not c[k]:
+                raise Reject('missing-claim', k)
+        if c['req_wl'] != self.d.txn_requester:
+            raise Reject('req-wl-not-allowed', repr(c['req_wl']))
+        if peer != self.peer:
+            raise Reject('peer-mismatch', repr(peer))
+        return c
+
+
 # ---------------------------------------------------------------- ledger (H10): Txn-Token
 class Ledger:
     def __init__(self, jwks_by_iss, design_dir=DESIGN):
@@ -173,9 +268,9 @@ class Invoices:
     """invoices (H15). Authorization reads the outermost act only: RFC 8693 §4.1 says the nested act claims are
     informational and are not used for access control. A nested act is therefore never a reason to grant anything,
     and a token is not rejected for what its nested act says. One ORGANIZATION rule counts the chain without reading it:
-    the depth limit (TASK_AT max_delegation_depth 3, the casestudy's depth_rule). The H15 check of the example
-    「その内側が agent:expense」 would read the nested act for a decision; this receiver does not implement it (returned
-    to the owners of the example, #6 / #18).
+    the depth limit (TASK_AT max_delegation_depth 3, the casestudy's depth_rule). The H15 check of the example once read
+    「その内側が agent:expense」 (the nested act used for a decision); since 2026-12-19 it keeps the inner act for the audit
+    trail only (research/template-design/core-misc.md), which is what this receiver does.
     """
 
     def __init__(self, jwks_by_iss, design_dir=DESIGN, approvals=None):

@@ -94,7 +94,7 @@ proposed_rules:
   N22: {rule: "sender_constraint が mtls・dpop の RT の種別で、証明書・鍵の寿命の宣言が RT の max_lifetime より短ければ warn（列の追加を伴う。M_sender_constraint の 4.）", pilot: [C-R2 F24]}
   N23: {rule: "IdP が 2 つ以上で、reissue のホップの上流が複数のとき、元の発行者を残す宣言（added_claims に上流の iss から導く値、または catalog_answers の questions.q-via の channel）が無ければ warn（P5 の 1.）", pilot: [pilot.md 5. B-8]}
   # N24・N25：初回の測定（#12）で経路が none だった誤り（A01・B03・B05）を戻すとき（#80。research/template-design/feedback-80.md）に、規則が見ない書き方を案にした
-  N24: {rule: "受け手の照合の宣言（claims の enforced_at の check、hops の validates.checks）に、入れ子の act のパス（act.act・act.act.sub など、act が 2 つ以上つながる名前）があり、同じ文に拒否・打ち消しの語（拒否・拒む・reject・使わない・照合しない・読まない）が無ければ warn（L12 の拡張。L12 は path に act が 2 つある台帳の行だけを見る）", pilot: []}
+  N24: {rule: "受け手の照合の宣言（claims の enforced_at の check、hops の validates.checks）に、入れ子の act のパス（act.act・act.act.sub など、act が 2 つ以上つながる名前）があり、同じ文に拒否・打ち消しの語（拒否・拒む・reject・使わない・照合しない・読まない）が無ければ warn（L12 の拡張。L12 は path に act が 2 つある台帳の行だけを見る）。2026-12-19 に L12 の文の部分（warn）として入れた（research/template-design/core-misc.md）。言い換えを見ないので、問いは書き手の点検に残す", pilot: []}
   N25: {rule: "Txn-Token の種別（kind が txn_token）を運ぶホップで、(1) ホップに運び方の列 transport を足して宣言にし、txn_token_header でなければ warn（L43 は目録の種別ごとの transport だけを見る。代わりの案：validates.checks・note が Authorization ヘッダーを名指し、同じ文に打ち消し〔読まない・使わない・受けない〕が無ければ warn）、(2) ホップの to（受け手）が tctx の行の consumers・enforced_at.service に無ければ warn（L11 は consumers に挙げた受け手だけを見る）", pilot: []}
   # N26・N27：2 組目の測定（#12）で経路が none だった誤り（D15・D16）を戻すとき（#88。research/template-design/feedback-88.md）に、機械で決まる部分と、列を足して機械で決まるようにする案にした
   N26: {rule: "種別の key_rotation に、署名の鍵の名前（signing_key。列の追加を伴う。signing_key_scope は鍵の範囲の 3 値で、どの鍵かを決めない）を宣言にし、retire_after_seconds が 0 より大きい種別で、同じ signing_key の種別の retire_after_seconds が、その種別たちの最も長い max_lifetime より短ければ warn（max_clock_skew は足さない。外部の IdP の鍵・起動ごとの鍵のように retire_after_seconds が 0 の種別は見ない。L17 は鍵のローテーションについては unknown_kid・jwks_cache_ttl の有無だけを見る。代わりの案：note が別の種別と同じ鍵と書けば、その種別と比べる〔書き方でずれるので下げた〕）", pilot: []}
@@ -103,6 +103,9 @@ proposed_rules:
   # L46・L56 を作るとき（#68。research/template-design/rules-68.md）に、自由記述なので規則にできなかった残り
   N28: {rule: "すべてのホップで、トークンを受け取って使う側が、署名・iss・exp・aud を自分で確かめると validates.checks に書いてある（入口の検証に任せない。受け取って保持するだけのホップは、どこが検証するかを書いてある）", pilot: []}
   N29: {rule: "クライアント・代理の主体が、トークンを要求するときに resource で宛先を 1 つ指定すると書いてある。種別の aud に宛先が 2 つ以上あるなら、1 つのトークンに入るのは 1 つで、宛先ごとに別のトークンを取ると書いてある", pilot: [B-R1 F02]}
+  # N30・N31：core の未着手の締めくくり（2026-12-19。research/template-design/core-misc.md）で L34・L41 を warn で入れたとき、規則が見ない残りを案にした
+  N30: {rule: "L34 の予約名の一覧（tools/claim_lint/idp_reserved.yaml）を、一次資料で一覧を読める IdP（Keycloak・Entra ID・Okta）と、受け手の基盤（API ゲートウェイ・メッシュ）の予約名に広げる（L34 は Cognito・Auth0 だけを見る）", pilot: []}
+  N31: {rule: "service・entry のホップの aud を上流のホップの aud と比べ、受け取ったトークンを宛先の違う次の受け手へ渡すなら warn（L41 は種別が上流と同じかだけを見て、aud を比べない）", pilot: []}
 
 # 開いた問い：問いの一覧の内側では見つからなかった Major の指摘（パイロット #9 のテンプレート外・カタログ）から作った。
 # 旧経路・テストの経路は q-outside-catalog に、同意と宛先の束縛は q-approval-from-as にまとめた（重なりを減らすため）。
@@ -151,9 +154,9 @@ questions:
   # ---- 1. 定義：1.1 設計のチェックリスト
   - {id: dc-01, class: A, lint: [L5], why: "usage と volatility と寿命の比較は、台帳と目録の値の計算で決まる"}
   - {id: dc-02, class: A, lint: [L1a], proposed: [N1], interim: B, why: "探した記録の列があるかは欄の有無。登録名の側は L1a が見る。独自クレームの prior_art_search の必須は案"}
-  - {id: dc-03, class: A, lint: [L1b], proposed: [L34], interim: B, why: "名前空間の宣言と所属は L1b が見る。予約名との照合は未実装の L34"}
+  - {id: dc-03, class: A, lint: [L1b, L34], proposed: [N30], interim: B, why: "名前空間の宣言と所属は L1b が見る。予約名との照合は L34（warn）が見るが、一覧があるのは Cognito・Auth0 だけ（残りは案 N30）"}
   - {id: dc-04, class: A, lint: [], proposed: [N1], interim: B, why: "受け手ごとの consumer_access_path があるかは欄の有無。実際に参照できるかは実行テスト"}
-  - {id: dc-05, class: C, priority: 1, unit: row, show_when: [approval], until_rule: [L24, N5], ask: "認可に使うオブジェクトの値の、内側の型と比べ方が決まっているか", hint: "authorization_details などオブジェクト型の行の type・value_normalization と、受け手のスキーマを見る。金額・ID は文字列か", why: "機械で決まるが、規則（L24・N5）がまだ無い。パイロットの Major（C-R2 F10）で、試行でも見つからなかったので、規則ができるまで人に戻す"}
+  - {id: dc-05, class: C, priority: 1, unit: row, show_when: [approval], until_rule: [N5], ask: "認可に使うオブジェクトの値の、内側の型と比べ方が決まっているか", hint: "authorization_details などオブジェクト型の行の type・value_normalization と、受け手のスキーマを見る。金額・ID は文字列か", why: "機械で決まるが、規則（L24・N5）がまだ無い。パイロットの Major（C-R2 F10）で、試行でも見つからなかったので、規則ができるまで人に戻す"}
   - {id: dc-06, class: A, lint: [], proposed: [L36], interim: B, why: "shape の値（space_delimited でないか）で決まる"}
   - {id: dc-07, class: A, lint: [L37, L7], proposed: [N6], interim: B, why: "absent_semantics と on_missing の有無と整合で決まる"}
   - {id: dc-08, class: A, lint: [], proposed: [N1], interim: B, why: "value_normalization の欄の有無。受け手が完全一致で比べるかは実行テスト"}
@@ -166,11 +169,11 @@ questions:
   - {id: pa-01, class: C, priority: 2, unit: row, show_when: [org_claims], ask: "このクレームを読んで、どの受け手が何を決めるかを言えるか", hint: "25 問の問 1 の回答と usage を見る。使い道の無い値、表示用の値での認可が無いか", why: "使い道が実在するか、usage と合うかは、回答の文を読んで判断する"}
   - {id: pa-02, class: A, lint: [L5], why: "dc-01 と同じ計算。対策の欄の有無まで L5 が見る。対策が足りるかは q-freshness-mitigation で人が見る"}
   - {id: pa-03, class: B, group: pa-answers, why: "回答が空欄・未定でないことは L72 が見る。回答が問いに答えているか（探した順と、表せない理由）は書き手が確かめる"}
-  - {id: pa-04, class: A, lint: [L1b], proposed: [L34], interim: B, why: "dc-03 と同じ"}
+  - {id: pa-04, class: A, lint: [L1b, L34], proposed: [N30], interim: B, why: "dc-03 と同じ"}
   - {id: pa-05, class: B, group: pa-answers, why: "回答が空欄でないことは L72。確かめた記録になっているかは書き手が確かめる"}
   - {id: pa-06, class: B, group: pa-answers, why: "25 問の回答の文と、台帳の namespace・shape が合うか（書き手が見比べる）"}
   - {id: pa-07, class: A, lint: [], proposed: [L36], interim: B, why: "dc-06 と同じ"}
-  - {id: pa-08, class: A, lint: [], proposed: [L24, N5], interim: B, why: "dc-05 と同じ。規則ができるまで、人には dc-05 として出す（承認つきの設計）"}
+  - {id: pa-08, class: A, lint: [L24], proposed: [N5], interim: B, why: "dc-05 と同じ。規則ができるまで、人には dc-05 として出す（承認つきの設計）"}
   - {id: pa-09, class: A, lint: [L37, L7], proposed: [N6], interim: B, why: "dc-07 と同じ"}
   - {id: pa-10, class: B, group: pa-answers, why: "回答が空欄でないことは L72。比べ方が書けているかは書き手が確かめる。欄の必須は dc-08 の案"}
   - {id: pa-11, class: A, lint: [L31], why: "書き手と configurable_by、照合の宣言（enforced_at）の値で決まる。書ける人の範囲が妥当かは ap-1-7"}
@@ -181,7 +184,7 @@ questions:
   - {id: pa-16, class: B, group: pa-answers, why: "回答が空欄でないことは L72。共通の検証部品で提供すると書けているかは書き手が確かめる"}
   - {id: pa-17, class: A, lint: [L8], why: "forwarded_headers の strip_inbound の宣言で決まる"}
   - {id: pa-18, class: B, group: pa-answers, why: "回答が空欄でないことは L72。未検証の値を流すモードが無いと書けているかは書き手が確かめる"}
-  - {id: pa-19, class: C, priority: 3, unit: row, show_when: [org_claims], ask: "このクレームを知らない受け手が無視しても安全か", hint: "制限を表す値なら、読まない受け手で制限が効かなくならないか", why: "値の意味（許可か制限か）と受け手の事情の判断。機械の規則（L60）は未実装"}
+  - {id: pa-19, class: C, priority: 3, unit: row, show_when: [org_claims], ask: "このクレームを知らない受け手が無視しても安全か", hint: "制限を表す値なら、読まない受け手で制限が効かなくならないか", why: "値の意味（許可か制限か）と受け手の事情の判断。機械の規則 L60（warn）は restrictive の印がある行だけを見る。印を付けるか（値が制限か）は人が決める"}
   - {id: pa-20, class: B, group: pa-answers, why: "25 問の回答の文と、台帳の log_policy・pii_category が合うか（書き手が見比べる。L70・L6 は台帳の中の整合だけを見る。pa-06 と同じ扱い）"}
   - {id: pa-21, class: B, when: [delegation], why: "act・承認 ID との関係が 25 問の回答に書いてあるか（自由記述の有無）"}
   - {id: pa-22, class: A, lint: [R1], proposed: [N7], interim: B, why: "consumers の有無は R1。設計書に出る受け手との一致は案 N7"}
@@ -205,7 +208,7 @@ questions:
   # ---- 1.5 載せる値の選び方と個人情報
   - {id: ap-2-1, class: A, lint: [R8, L69], why: "件数の上限・超過時の扱いは R8、権限の詰め込みは L69"}
   - {id: ap-2-2, class: A, lint: [L5], why: "変わりやすい値の対策の有無は L5"}
-  - {id: ap-2-3, class: A, lint: [L1a], proposed: [L24], interim: B, why: "型と形の固定は台帳の値。受け手のスキーマは render --check が台帳から作って比べる"}
+  - {id: ap-2-3, class: A, lint: [L1a, L24], why: "型と形の固定は台帳の値。ID・金額を number にしないのは L24（warn）。受け手のスキーマは render --check が台帳から作って比べる"}
   - {id: ap-2-4, class: A, lint: [L1b], why: "名前空間なしの未登録名は L1b が error にする"}
   - {id: q-payload-readable, class: A, lint: [L65, L6], why: "confidential_from と visible_to・stored_at の突き合わせで決まる"}
   - {id: q-confidential-reaches-reader, class: A, lint: [L65, L66], why: "q-payload-readable と同じ突き合わせ。JWE の宣言は L66"}
@@ -228,20 +231,20 @@ questions:
   # ---- 3. 伝搬：3.1 流れの規則
   - {id: cf-01, class: A, lint: [L4, L5], why: "段階ごとの書き手と、フックに入れる値の volatility で決まる"}
   - {id: cf-02, class: A, lint: [L7], why: "必須のクレームの on_missing で決まる"}
-  - {id: cf-03, class: A, lint: [], proposed: [L41], interim: B, why: "入口のホップの exchanger・token_type の値で決まる"}
-  - {id: cf-04, class: A, lint: [], proposed: [L41], interim: B, why: "ホップごとの token_type・aud の変化で決まる"}
+  - {id: cf-03, class: A, lint: [L41], proposed: [N31], interim: B, why: "入口のホップの exchanger・token_type の値で決まる。受け取った種別をそのまま次へ渡すのは L41（warn）が見る。aud の違いは案 N31"}
+  - {id: cf-04, class: A, lint: [L41], proposed: [N31], interim: B, why: "ホップごとの token_type・aud の変化で決まる。token_type は L41（warn）が見る。aud は案 N31"}
   - {id: cf-05, class: A, lint: [L16], why: "上流との aud・scope・寿命の比較は L16"}
   - {id: cf-06, class: A, lint: [L43], proposed: [N25], interim: B, why: "目録の Txn-Token の transport の値は L43 が見る。ホップの validates・note に書いた Authorization での送り方は見ない（初回の測定の B03。案 N25）"}
   - {id: cf-07, class: A, lint: [L46], proposed: [N28], interim: B, why: "検証しない宣言（validates.mode が none）のホップは L46。検証すると書いたホップの中身は自由記述で、規則は読まない（案 N28）"}
   - {id: cf-08, class: A, lint: [L8], why: "strip_inbound の宣言で決まる"}
   - {id: cf-09, class: B, why: "PEP が要求ごとに評価すると、モジュールの欄に書いてあるか"}
-  - {id: cf-10, class: A, lint: [], proposed: [L45], interim: B, why: "log_policy の値で決まる"}
+  - {id: cf-10, class: A, lint: [L45], why: "log_policy の値で決まる（L45、warn）"}
   # ---- 3.2 下流ほど絞る
   - {id: q-hop-narrowing, class: A, lint: [L16], rest: q-no-passthrough, why: "上流との比較と narrowing_exception の有無は L16。交換を担うサービスが規則を強制する設定は q-no-passthrough で人が見る"}
   - {id: q-hop-lifetime, class: A, lint: [L16], proposed: [N27], interim: B, why: "上流との寿命の比較は L16。ホップの寿命を運ぶ種別の寿命より短く宣言すると、L16 は上流を超える寿命を見ない（2 組目の測定の D15。案 N27）"}
   - {id: q-single-aud-resource, class: A, lint: [L56], proposed: [N29], interim: B, when: [exchange, delegation], why: "1 つのトークンを運ぶホップの aud の数は L56（#68）。resource で宛先を要求するか、種別の複数の宛先が 1 つのトークンに入るかは、台帳の列に無い（案 N29）"}
   # ---- 3.3 渡し方
-  - {id: ap-2-6, class: A, lint: [], proposed: [L41], interim: B, why: "cf-04 と同じ"}
+  - {id: ap-2-6, class: A, lint: [L41], proposed: [N31], interim: B, why: "cf-04 と同じ"}
   - {id: q-no-passthrough, class: C, priority: 1, unit: hop, show_when: [exchange, delegation], ask: "交換・作り直しを頼める相手と、割り当てる宛先・範囲が、規則として決まっているか", hint: "hops の exchanger と、交換の規則の節（P4 の delegation-policy）を見る。頼んではいけない相手や、広すぎる範囲が通らないか", why: "交換の規則が要求に合うかの判断。パイロットの Major 2 件（C-R1 F03・C-R2 F05）"}
   - {id: ap-2-5, class: A, lint: [L8, L67], why: "同名のヘッダーの除去と、入口だけが書けるという宣言で決まる"}
   - {id: q-unverified-claim-extraction, class: A, lint: [L46], proposed: [N28], interim: B, why: "cf-07 と同じ"}
@@ -321,7 +324,7 @@ questions:
   - {id: q-key-rotation, class: A, lint: [L17], proposed: [N26], interim: B, why: "unknown_kid・jwks_cache_ttl の有無は L17。古い鍵を外すまでの秒数が、同じ鍵で署名する種別の寿命より短いかは見ない（2 組目の測定の D16。案 N26。L17 が鍵のローテーションについて見るのは有無だけ）。鍵の保管と漏えい時の手順は、開いた問い op-key-custody で人が見る"}
   - {id: q-dependency-outage, class: C, priority: 1, unit: design, show_when: [always], ask: "頼る先が止まったとき、通すのか止めるのかが決まっているか", hint: "種別の unknown_kid・jwks_cache_ttl・introspection_cache_ttl と on_revoke を見る。頼る先：IdP・発行のサービス・鍵の取得先・その場で引く記録（承認など）。その倒し方は、業務が許す停止の時間と合うか", why: "閉じる・開けるの取り引きは要求による。パイロットの Major（C-R2 F08）"}
   # ---- 6.3 ログと監査
-  - {id: ap-2-8, class: A, lint: [], proposed: [L45], interim: B, why: "log_policy の値で決まる"}
+  - {id: ap-2-8, class: A, lint: [L45], why: "log_policy の値で決まる（L45、warn）"}
   - {id: q-token-logging, class: B, why: "ヘッダーの許可リストと HAR の手順が書いてあるか（パイロットで B）"}
   - {id: q-audit-log-protected, class: B, why: "監査ログの保護の方針が、モジュールの欄に書いてあるか"}
   - {id: q-audit-correlation, class: C, priority: 2, unit: hop, show_when: [delegation], ask: "1 つの操作の「誰の権限で・誰が代理で・どの承認で」を、ログから 1 本につなげられるか", hint: "log_policy と、監査の節を見る。経路の途中で値の作り方（ハッシュなど）が変わらないか。全体の書き方（「ハッシュで残す」など）で Yes にせず、操作を受けるツール・サービスごとに、ログに残る主体と業務の ID（案件・承認・注文）を並べる。欠けるものが 1 つでもあれば No", why: "監査で辿れるかを、経路を通して判断する"}

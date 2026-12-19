@@ -266,7 +266,7 @@
 | `test:negative_tests#tenant-mismatch` | 別テナントのトークン（発行者・鍵・テナントのクレーム）や、URL・ヘッダーのテナント ID とトークンのテナントが食い違う要求が拒否される | `p00-incident-signature-valid.R2`, `p01-attack-patterns.R3`, `p02-tenant-org.R3`, `p05-multitenancy.R3`, `p05-multitenancy.R6`, `p06-flow-multitenant-saas.R2`, `p08-reissue-triggers.R1`, `p12-antipatterns-1.R4` |
 | `test:negative_tests#duplicate-claim` | 同名のクレームが重複したトークンが拒否される | `p01-attack-patterns.R6` |
 | `test:negative_tests#disabled-subject-exchange` | 無効にした利用者のトークンを交換しても、新しいトークンが出ない（CVE-2025-14559 の型） | `p03-keycloak-aud-lightweight.R5` |
-| `test:consumer_contract#issued-claims-present` | 実際に発行したトークンに、台帳で宣言した独自クレームが名前・型どおりに全部入っている（黙った欠落の検出） | `p03-entra-scp-roles-groups.R4`, `p03-auth0-namespace.R2` |
+| `test:consumer_contract#issued-claims-present` | 実際に発行したトークンに、台帳で宣言した独自クレームが名前・型どおりに全部入っている（黙った欠落の検出） | `p03-entra-scp-roles-groups.R4`, `p03-auth0-namespace.R2`, `p11-pre-add-questions-2.R13` |
 | `test:negative_tests#missing-required-claim` | 必須の独自クレームが欠けたトークン（フックの打ち切りを模擬）が拒否される | `p03-custom-claim-injection.R1`, `p03-absorb-idp-differences.R5`, `p04-absent-null-false-empty.R3`, `p04-forward-compatibility.R2`, `p04-reject-missing-required.R4`, `p06-grant-types.R4` |
 | `test:negative_tests#legit-idp-variants-accepted` | IdP ごとの形の正規の要求（groups の超過、aud の代わりの client_id）が入口の正規化を経て受理される（誤拒否の確認） | `p04-reject-missing-required.R4` |
 | `test:negative_tests#case-variant` | 大文字小文字だけが違う値のトークンが、別の値として扱われる（照合に通らない） | `p04-case-and-characters.R3` |

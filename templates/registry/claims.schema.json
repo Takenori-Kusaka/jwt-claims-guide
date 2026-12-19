@@ -1109,6 +1109,11 @@
      "description": "What the consumer does when the claim is missing (details in absent_semantics)",
      "$comment": "Trace: req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p04-design-checklist.R12 req:p11-pre-add-questions-1.R9"
     },
+    "restrictive": {
+     "type": "boolean",
+     "description": "true: a restrictive claim, one that narrows what the token allows (ip_allow, a limit). A receiver that does not know it ignores it (RFC 7519 section 4) and access widens, so every consumer must enforce it (enforced_at) and a missing value must be rejected (on_missing). Checked by L60 of claim_lint",
+     "$comment": "Trace: req:p11-pre-add-questions-2.R7"
+    },
     "enforced_at": {
      "type": "array",
      "items": {
@@ -1154,7 +1159,7 @@
       ]
      },
      "maxItems": 30,
-     "$comment": "Trace: req:p05-coarse-fine-layers.R5 req:p06-validation-split.R4"
+     "$comment": "Trace: req:p05-coarse-fine-layers.R5 req:p06-validation-split.R4 req:p05-one-request-carries.R4"
     },
     "max_bytes": {
      "type": "integer",

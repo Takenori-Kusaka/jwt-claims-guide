@@ -313,7 +313,7 @@ Lite での扱い（`research/template-design/gate1.md` の 10.、`tools/claim_l
 ## 12. 発行前の確かめ（Evaluate）〔Full：記入／Lite：参照〕
 
 項目 ID：`template:modules/M_idp_keycloak#token-preview`
-<!-- req:p11-schema-contract-tests.R3 req:p11-change-procedure.R4 -->
+<!-- req:p11-schema-contract-tests.R3 req:p11-change-procedure.R4 req:p11-pre-add-questions-2.R13 -->
 
 決めること：新しい形式や設定の変更を、発行の前に実際のトークンで確かめる手段。Keycloak では、クライアントの Client scopes タブの「Evaluate」で、選んだ利用者・スコープでの AT・ID トークン・UserInfo の例を作れます（audience パラメータはトークン交換でだけ使える）。
 

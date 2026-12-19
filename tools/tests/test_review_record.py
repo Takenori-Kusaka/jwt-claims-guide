@@ -47,7 +47,8 @@ def test_schemas_are_valid_2020_12():
 # 3., レビューの記録がある設計書を変えるとき), so these viewed marks are stale; any other stale mark is a failure.
 # #64: volatility of scope / act / authorization_details is seconds, not never; the db_lookup note of AGENT_AT names
 # C-authorization-details (L5)
-CHANGED_AFTER_REVIEW = {'claims:C-act', 'claims:C-authorization-details', 'claims:C-scope', 'token_types:AGENT_AT'}
+# core-misc (2026-12-19): the H15 check no longer reads the nested act (L12, research/template-design/core-misc.md)
+CHANGED_AFTER_REVIEW = {'claims:C-act', 'claims:C-authorization-details', 'claims:C-scope', 'hops:H15', 'token_types:AGENT_AT'}
 
 
 def _new_notes(notes):

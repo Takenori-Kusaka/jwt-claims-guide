@@ -55,6 +55,14 @@ def h(d, rid):
     return row(d, 'hops', 'hops', rid)
 
 
+def _log_whole_token(d):
+    t(d, 'KC_AT')['log_policy'] = '記録する'
+
+
+def _id_as_number(d):
+    c(d, 'C-user-id')['type'] = 'integer'
+
+
 def _volatile(d):
     r = c(d, 'C-department')
     r['volatility'] = 10
@@ -191,6 +199,9 @@ MUTATIONS = {
     'rt-no-idle': ('B', _rt_no_idle, 'RT の idle_timeout を消す'),
     'public-plain-rt': ('B', _public_plain_rt, 'クライアントを public にし、RT のローテーションと再利用の検知を外す'),
     'many-items': ('B', _many_items, 'C-roles の max_items を 500 にする'),
+    # core-misc (2026-12-19, research/template-design/core-misc.md): L45 and L24 decide these questions alone
+    'log-whole-token': ('B', _log_whole_token, 'KC_AT の log_policy を「記録する」にする'),
+    'id-as-number': ('B', _id_as_number, 'C-user-id の type を integer にする'),
 }
 
 # question -> the mutation that makes its answer No (the rules that must report are the question's `lint` in triage.yaml)
@@ -207,6 +218,7 @@ AUDIT = {
     'cf-05': 'wider-scope', 'q-hop-narrowing': 'wider-scope', 'q-claim-earliest-hop': 'not-upstream',
     'ap-1-1': 'alg-none', 'ap-1-3': 'aud-optional', 'ap-1-4': 'no-tenant-binding', 'ap-1-5': 'no-key-source', 'ap-1-8': 'skew',
     'q-nested-jwt-both-layers': 'jwe-no-inner', 'q-session-rt-bounds': 'rt-no-idle', 'q-rt-policy-by-client': 'public-plain-rt',
+    'cf-10': 'log-whole-token', 'ap-2-8': 'log-whole-token', 'ap-2-3': 'id-as-number',
 }
 
 

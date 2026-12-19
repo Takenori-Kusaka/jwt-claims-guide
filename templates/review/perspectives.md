@@ -75,9 +75,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **dc-03**　（名前）名前が組織の名前空間（`namespaces` に宣言した URI）の中にあり、予約名と照合した記録があるか
 - 見る欄：`registry:claims#namespace`、`registry:claims#namespaces`、`template:claim_request#q04`
 - No なら：Major（IdP が黙って消す・上書きする）。`ap-2-4` も見る
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`・`lint:L34`（未実装）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`・`lint:L34`
 - 根拠：slide:p04-design-checklist、slide:p04-namespace
-- 区分：A 機械。lint の `lint:L1b` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：`lint:L34`（未実装））は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L1b`・`lint:L34` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N30）は、規則ができるまで書き手の自己点検で確かめる
 
 **dc-04**　（ツール）受け手のすべてのツール（ゲートウェイの式・ポリシー言語・DB）でその名前を参照できることを、受け手ごとに確かめたか
 - 見る欄：`registry:claims#consumer_access_path`、`template:claim_request#q05`
@@ -89,9 +89,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **dc-05**　（型）型が 1 つに決まり、ID・金額は文字列か
 - 見る欄：`registry:claims#type`、`template:claim_request#q07`、`template:claim_request#q08`
 - No なら：Major（受け手ごとに解釈が分かれる）
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L24`（未実装）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L24`
 - 根拠：slide:p04-design-checklist、slide:p04-type
-- 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：操作ごとの承認がある。機械で決まるが規則がまだ無いので（案：`lint:L24`（未実装）・N5）、規則ができるまでレビュアーが答える）
+- 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：操作ごとの承認がある。機械で決まるが規則がまだ無いので（案：N5）、規則ができるまでレビュアーが答える）
 
 **dc-06**　（形）複数の値を JSON の配列で運び、区切り文字の連結も JSON の文字列化も使っていない、と台帳の `shape` から言えるか
 - 見る欄：`registry:claims#shape`
@@ -180,9 +180,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **pa-04**　（問 4）組織の名前空間の中で、予約名（IdP が既定で出す名前を含む）と照合した結果が書いてあるか
 - 見る欄：`template:claim_request#q04`、`registry:claims#namespace`
 - No なら：Major
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`・`lint:L34`（未実装）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`・`lint:L34`
 - 根拠：slide:p11-pre-add-questions-1
-- 区分：A 機械。lint の `lint:L1b` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：`lint:L34`（未実装））は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L1b`・`lint:L34` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N30）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-05**　（問 5）「.」「/」入りの名前を、すべての受け手のツールで参照できると確かめた記録があるか（回答が「確かめていない」なら No）
 - 見る欄：`template:claim_request#q05`、`registry:claims#consumer_access_path`
@@ -208,9 +208,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **pa-08**　（問 8）ID・金額を文字列で運ぶか
 - 見る欄：`template:claim_request#q08`、`registry:claims#type`
 - No なら：Minor〜Major（大きな数値の精度落ち）
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L24`（未実装）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L24`
 - 根拠：slide:p11-pre-add-questions-1、slide:p04-type
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L24`（未実装）・N5）。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L24` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N5）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-09**　（問 9）無い・null・false・空配列の意味と、無いときに拒否するかが、台帳の `on_missing` と一致しているか
 - 見る欄：`template:claim_request#q09`、`registry:claims#absent_semantics`、`registry:claims#on_missing`
@@ -285,7 +285,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **pa-19**　（問 19）知らない受け手が無視しても安全か。安全でない（制限のクレーム）なら、読む受け手を限定し、受け手の対応を先に済ませる手順があるか
 - 見る欄：`template:claim_request#q19`、`registry:claims#consumers`
 - No なら：Major（制限が効かない受け手が出る）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L60`（未実装）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L60`
 - 根拠：slide:p11-pre-add-questions-2、slide:p04-forward-compatibility
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：組織独自のクレームがある）
 
@@ -477,10 +477,10 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-3**　（アンチパターン：型を決めない・配列を区切り文字列にする）型と形が台帳で 1 つに固定され、受け手のスキーマ（`schemas/*.consumer.schema.json`）と一致しているか
 - 見る欄：`registry:claims#type`、`registry:claims#shape`
 - No なら：Major
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1a`・`lint:L24`（未実装）／実行 `test:consumer_contract#type-shape-match`／事例 ガイドに事例の行なし
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1a`・`lint:L24`／実行 `test:consumer_contract#type-shape-match`／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p04-type、slide:p04-shape
 <!-- req:p12-antipatterns-2.R3 -->
-- 区分：A 機械。lint の `lint:L1a` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：`lint:L24`（未実装））は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L1a`・`lint:L24` が確かめる（レビュアーは答えない）
 
 <a id="ap-2-4"></a>
 
@@ -712,16 +712,16 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **cf-03**　（項目 3）外部のトークンは入口で終わらせ、内部専用の形（内部の発行者・内部の `aud`）に替えているか
 - 見る欄：`registry:hops#exchanger`、`registry:hops#token_type`、`template:profiles/P5_internal_propagation#edge-conversion`
 - No なら：Major。詳しくは `q-idp-diff-absorbed`
-- つながり：対比表 `review:contrasts/id-vs-access-token#misuse`／lint `lint:L41`（未実装）
+- つながり：対比表 `review:contrasts/id-vs-access-token#misuse`／lint `lint:L41`
 - 根拠：slide:p06-flow-checklist、slide:p06-edge-exchange
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L41`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L41` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N31）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-04**　（項目 4）サービスは受け取ったトークンを、交換せずにそのまま別の宛先へ渡さず、ホップごとに `token_type` か `aud` が替わるか（Txn-Token を受け取ったまま下流に渡すのは、§12.2 の決まりどおりで、ここでは問わない）
 - 見る欄：`registry:hops#token_type`、`registry:hops#aud`、`registry:hops#upstream`
 - No なら：Major。詳しくは `ap-2-6`
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L41`（未実装）
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L41`
 - 根拠：slide:p06-flow-checklist
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L41`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L41` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N31）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-05**　（項目 5）下流のホップの `aud`・`scope`・寿命が、どれも上流以下か（上流より長い寿命・広い宛先は、`narrowing_exception` に理由があるものだけ）
 - 見る欄：`registry:hops#aud`、`registry:hops#scope`、`registry:hops#max_lifetime`
@@ -761,10 +761,10 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **cf-10**　（項目 10）`sub`・`act`・`txn`・承認 ID を分けて記録し、トークン全文は記録しない、と `log_policy` に書いてあるか
 - 見る欄：`registry:claims#log_policy`、`registry:token_types#log_policy`、`template:modules/M_privacy_minimization#audit-log`
 - No なら：Major。詳しくは `q-audit-correlation`・`q-token-logging`
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L45`（未実装）
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L45`
 - 根拠：slide:p06-flow-checklist、slide:p06-audit-trail
 <!-- req:p06-flow-checklist.R1 req:p06-flow-checklist.R2 req:p06-flow-checklist.R3 req:p06-flow-checklist.R4 req:p06-flow-checklist.R5 req:p06-flow-checklist.R6 req:p06-flow-checklist.R7 req:p06-flow-checklist.R8 req:p06-flow-checklist.R9 req:p06-flow-checklist.R10 -->
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L45`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L45` が確かめる（レビュアーは答えない）
 
 ### 3.2 下流ほど絞る
 
@@ -804,10 +804,10 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-6**　（アンチパターン：受け取ったトークンを上流へそのまま渡す）サービス・MCP サーバー・エージェントが、受け取ったトークンを別の宛先に渡さず、宛先ごとに交換しているか
 - 見る欄：`registry:hops#token_type`、`registry:hops#exchanger`、`registry:hops#aud`
 - No なら：Major（代理の混乱・監査の崩壊）
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L41`（未実装）／実行 `test:negative_tests#passthrough-rejected`／事例 MCP の認可仕様が禁じるトークンのパススルー
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L41`／実行 `test:negative_tests#passthrough-rejected`／事例 MCP の認可仕様が禁じるトークンのパススルー
 - 根拠：slide:p12-antipatterns-2、slide:p10-mcp-authorization、MCP Authorization 2026-07-28
 <!-- req:p12-antipatterns-2.R6 -->
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L41`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L41` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N31）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-no-passthrough"></a>
 
@@ -1056,7 +1056,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **q-required-rejected**　必須のクレームが欠けたトークンを拒否し、誤拒否を避けたいときも必須の確認や宛先の確認を外さず、IdP の差は入口で埋めてから当てているか
 - 見る欄：`registry:token_types#required_claims`、`registry:claims#on_missing`、`template:profiles/P5_internal_propagation#edge-conversion`
 - No なら：Major
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L7`／実行 `test:negative_tests#missing-required`・`test:negative_tests#legit-idp-variants-accepted`（未実装）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L7`／実行 `test:negative_tests#missing-required`・`test:negative_tests#legit-idp-variants-accepted`
 - 根拠：slide:p04-reject-missing-required、slide:p04-forward-compatibility
 - 区分：A 機械。lint の `lint:L7` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N6）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -1559,17 +1559,17 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 **ap-2-8**　（アンチパターン：トークン全文をログに出す）ログ・トレースに残すのが、種別・発行者・ハッシュ（と台帳で許したクレーム）だけか
 - 見る欄：`registry:token_types#log_policy`、`registry:claims#log_policy`
 - No なら：Major（ログ経由の窃取・個人情報の流出）
-- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`（未実装）／事例 ガイドに事例の行なし
+- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p09-logs-traces、NIST IR 8587 §5.3.1.7
 <!-- req:p12-antipatterns-2.R8 -->
-- 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L45`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L45` が確かめる（レビュアーは答えない）
 
 <a id="q-token-logging"></a>
 
 **q-token-logging**　ログ・トレースにトークン全文を出さず、記録する HTTP ヘッダーを許可リストにしているか（障害調査で共有する HAR ファイル・ログからトークンを除く手順を含む）
 - 見る欄：`registry:token_types#log_policy`、`template:modules/M_privacy_minimization#audit-log`
 - No なら：Major
-- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`（未実装）
+- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`
 - 根拠：slide:p09-logs-traces、slide:p09-checklist、slide:p09-url-browser
 <!-- req:p09-checklist.R7 req:p09-checklist.R8 req:p12-antipatterns-2.R8 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）

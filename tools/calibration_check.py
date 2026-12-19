@@ -89,9 +89,9 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY).
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '2655a8d1d8d35777a694afe20a15a905c9a4962fe468c99d2f4bd65931915b3e'},  # L56 (LINT_LATER), R4 (#104)
+    'seeded-a': {'design.md': '1ea092e7baf4d916631c54f32b91001c5a45a7a298d9c764887c4330e1274a50'},  # L56 (LINT_LATER), R4 (#104), L12 and L41 (core-misc)
     'seeded-b': {
-        'design.md': '071af5024a1052e4ee8999d6f9b519bc65511c69bdc34b99e06361467a5f8af3',  # R4 (#104)
+        'design.md': 'd0e355faef0a092ccb79e2e157999f637e2952e93e1f769567155baf1430be86',  # R4 (#104), L41 (core-misc)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
@@ -115,6 +115,10 @@ LINT_LATER = {
     'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104,  # #68
     **{d: list(R4_104) for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
 }
+# core-misc (2026-12-19, research/template-design/core-misc.md): the nested act read in a check (L12, A01) and the token
+# passed on without exchange (L41, A09 and B02). The controls get none (measured: no finding on a correct design).
+LINT_LATER['seeded-a'] += ['L12 C-act', 'L12 hop H11', 'L41 hop H12', 'L41 hop H13']
+LINT_LATER['seeded-b'] += ['L41 hop H21', 'L41 hop H5']
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}
 HINT_DERIVED = ('A01', 'A03', 'A17', 'B02', 'B03', 'B05', 'B14')  # set-1 errors whose core the #80 hints restate
