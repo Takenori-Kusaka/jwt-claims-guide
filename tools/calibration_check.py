@@ -89,9 +89,9 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '17d9203387738aa610173177d6b65d0a91eb2beb0baadeaee311f08ead409022'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
+    'seeded-a': {'design.md': 'd7c05c7f7905e4cbde24fb19515f6c81b97e2400568c655e546edf8549e384ce'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc)
     'seeded-b': {
-        'design.md': '581a20fffdd4484c4248e5e27ce3c1f691eaccc80fca11509ee7786144673b30',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
+        'design.md': 'b10be1a8af88ac458958df554885bc4123642f57dbc7b1b80cdd1cf00c9e74fd',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
@@ -132,6 +132,10 @@ LINT_LATER = {
     'seeded-a': ['L56 hop H12', 'L56 hop H13', 'L56 hop H2', 'L56 hop H4', 'L56 hop H5', 'L56 hop H6', 'L56 hop H7', 'L56 hop H8'] + R4_104 + CORE6['seeded-a'] + R11_14['seeded-a'],  # #68
     **{d: list(R4_104) + CORE6.get(d, []) + R11_14[d] for d in ('seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d')},
 }
+# core-misc (2026-12-19, research/template-design/core-misc.md): the nested act read in a check (L12, A01) and the token
+# passed on without exchange (L41, A09 and B02). The controls get none (measured: no finding on a correct design).
+LINT_LATER['seeded-a'] += ['L12 C-act', 'L12 hop H11', 'L41 hop H12', 'L41 hop H13']
+LINT_LATER['seeded-b'] += ['L41 hop H21', 'L41 hop H5']
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}
 HINT_DERIVED = ('A01', 'A03', 'A17', 'B02', 'B03', 'B05', 'B14')  # set-1 errors whose core the #80 hints restate

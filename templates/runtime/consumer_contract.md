@@ -23,12 +23,12 @@
 
 ## 2. declared-reads　読むクレームの宣言
 
-<!-- req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4 -->
+<!-- req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4 req:p11-pre-add-questions-2.R13 -->
 
 - テスト ID：`test:consumer_contract#declared-reads`
-- 要件：`p00-claims-are-contracts.R7`（#8・core）、`p11-schema-contract-tests.R4`（#8・core）、`p11-why-govern.R3`（#3・core）、`p11-ownership.R4`（#3・core）
-- claim-lint：`lint:L18`（deprecated・sunset のクレームを読む受け手）、`lint:L11`（読む受け手ごとの `enforced_at`）。どちらも宣言を見る規則で、受け手が宣言のとおりに読むかはこのテストが見る
-- スライド：`slide:p00-claims-are-contracts`、`slide:p11-schema-contract-tests`
+- 要件：`p00-claims-are-contracts.R7`（#8・core）、`p11-schema-contract-tests.R4`（#8・core）、`p11-why-govern.R3`（#3・core）、`p11-ownership.R4`（#3・core）、`p11-pre-add-questions-2.R13`（#4・core）
+- claim-lint：`lint:L18`（deprecated・sunset のクレームを読む受け手）、`lint:L11`（読む受け手ごとの `enforced_at`）、`lint:L72`（25 問の回答の欄。問 25 で発行前の確認とこのテストを答える）。どれも宣言を見る規則で、受け手が宣言のとおりに読むかはこのテストが見る
+- スライド：`slide:p00-claims-are-contracts`、`slide:p11-pre-add-questions-2`、`slide:p11-schema-contract-tests`
 - 題材と環境：シナリオ A。オフライン（CI）
 - 手順：
   1. 見本の AT（[golden_tokens.md](golden_tokens.md#scenario-a-at)）で参照の saas-api に一覧の要求を送り、読まれたメンバーを記録する
@@ -58,12 +58,12 @@
 
 ## 4. issued-claims-present　発行されたトークンの黙った欠落
 
-<!-- req:p03-entra-scp-roles-groups.R4 req:p03-auth0-namespace.R2 -->
+<!-- req:p03-entra-scp-roles-groups.R4 req:p03-auth0-namespace.R2 req:p11-pre-add-questions-2.R13 -->
 
 - テスト ID：`test:consumer_contract#issued-claims-present`
-- 要件：`p03-entra-scp-roles-groups.R4`（#8・full）、`p03-auth0-namespace.R2`（#8・full）
-- claim-lint：—（宣言と発行の食い違いは、発行されたトークンでしか分からない）
-- スライド：`slide:p03-entra-scp-roles-groups`、`slide:p03-auth0-namespace`
+- 要件：`p03-entra-scp-roles-groups.R4`（#8・full）、`p03-auth0-namespace.R2`（#8・full）、`p11-pre-add-questions-2.R13`（#4・core）
+- claim-lint：`lint:L72`（25 問の回答の欄があるかだけ。宣言と発行の食い違いは、発行されたトークンでしか分からない）
+- スライド：`slide:p03-auth0-namespace`、`slide:p03-entra-scp-roles-groups`、`slide:p11-pre-add-questions-2`
 - 題材と環境：シナリオ A。オフライン（CI：Keycloak 26.8.0 が発行した見本 `tools/tests/fixtures/claim_lint/golden/token.json`）・実物（Keycloak 26.8.0 のレルム t1）
 - 手順：台帳で `decision: 採用` かつ `carried_in` に AT がある行が、発行された AT に全部あるかを見る。`on_missing: 既定値` の行（roles）は、無くてもよい
 - 期待する結果：クライアント saas-web の AT は欠落 0 件。軽量アクセストークン（クライアント saas-light）は欠落を検出する（名前空間・aud・sub が落ちる。ケーススタディ keycloak.lightweight と同じ）

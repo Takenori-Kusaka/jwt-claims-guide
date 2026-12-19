@@ -16,3 +16,24 @@ idps:
     prefixes: ["cognito:"]
     prefix_exceptions: [cognito:groups, cognito:preferred_role, cognito:roles]
     suppress_only_prefixes: ["dev:"]
+# Lists read by L34 only (core-misc, 2026-12-19): names an IdP keeps for itself, read in a primary source like the lists
+# above. They are kept apart from `idps` because L2 reads `idps`: moving a block there makes L2 compare the design's hooks
+# with it, a change of L2 to be measured on the designs on its own (the Auth0 designs of the calibration set would lose the
+# L2 info "no list"). Same keys as `idps`, plus reserved_namespaces (values a namespace must not start with or contain).
+l34_only:
+  auth0:
+    # Auth0 drops a custom claim whose name collides with this list ("In case of collisions, the transaction won't fail,
+    # but your custom claim won't be added to your tokens"): an Action cannot add or modify these names. The page gives one
+    # list for access tokens and ID tokens. Namespaces: urn:auth0 and the Auth0 domains auth0.com, webtask.io and webtask.run
+    # cannot be used ("Namespaced guidelines"): L34 compares them with the namespace of the claim (reserved_namespaces).
+    source:
+      title: "Auth0 Docs, Create Custom Claims (General restrictions; Namespaced guidelines)"
+      url: "https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims"
+      verified_on: "2026-12-19"
+      review_by: "2027-03-19"
+    immutable: [acr, act, active, amr, at_hash, ath, attest, aud, auth_time, authorization_details, azp, c_hash, client_id, cnf,
+                cty, dest, entitlements, events, exp, groups, gty, htm, htu, iat, internalService, iss, jcard, jku, jti, jwe, jwk,
+                kid, may_act, mky, nbf, nonce, object_id, org_id, org_name, orig, origid, permissions, roles, rph, s_hash, sid,
+                sip_callid, sip_cseq_num, sip_date, sip_from_tag, sip_via_branch, sub, sub_jwk, toe, txn, typ, uuid, vot, vtm,
+                "x5t#S256"]
+    reserved_namespaces: ["urn:auth0", "auth0.com", "webtask.io", "webtask.run"]

@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 対応表の core の未着手（#18・#5・#4・#8・#13 の 27 件）の締めくくり（#22・#68。決め方と測った値は `research/template-design/core-misc.md`。LLM による判断で、人の点検ではない。#20）。20 件を実装済みにし、7 件は理由を書いて未着手に残した
+  - **claim_lint の締めくくりの規則**（`tools/claim_lint/closeout.py`。すべて warn。新しい規則は warn から）：L12 の文の部分（照合の文が入れ子の act を判断に使う。triage の案 N24）、L13 の両方の ID の部分、L24（識別子・金額を number で運ぶ）、L34（IdP の予約名・予約の名前空間との衝突）、L41（受け取ったトークンを交換せずに渡す）、L45（トークン全体をログに残す）、L60（制限のクレームを全受け手が照合しない）。L61 は drift の D1 が実装していると RULES.md に書いた。記入例 A・B、パイロット B・C、較正の 8 つで測り、正しい設計での誤検知は 0（L41 は最初の版で対照 B に誤検知があり直した）
+  - **`registry/claims.schema.json`（0.3.0 のまま）**：任意の列 `restrictive`（制限のクレームか。boolean）。既存の設計書はそのまま通る
+  - **`tools/claim_lint/idp_reserved.yaml`**：L34 だけが読む `l34_only` に Auth0 の予約名と予約の名前空間（Auth0 Docs「Create Custom Claims」、2026-12-19 に確認）。L2 が読む `idps` は変えていない
+  - **実行テスト**（#8）：`test:negative_tests#legit-idp-variants-accepted`（シナリオ B の入口で、IdP ごとの正規の形を受理し、欠落・別の宛先・別のクライアントを拒否する。オフライン）。`req-wl-changed` を orders（H9）にも広げた
+  - **`review/triage.yaml`**：作った規則を `proposed` から `lint` に移した。ap-2-8（L45）・ap-2-3（L24）は書き手の自己点検から外れた。一部だけを見る問いには、残りを案 N30（L34 の一覧を広げる）・N31（L41 で aud を比べる）・N32（sub・act・txn・承認 ID の log_policy。cf-10。独立点検で足した）にして自己点検に残した。`perspectives.md`・`short_list.md`・PR の様式は `review_triage.py --write` で作り直した
+  - **`CONTRIBUTING.md` の 1.「書き方の決まり」**（0.1.0 のまま）：根拠の無い目安を規範の根拠にしない、いくつかの仕様を組み合わせた手順は `author-proposal` として表示する
+
 - 台帳 v1 の値の規則 R11〜R14（#3・#2・#16・#17、core-3。決め方・一次資料の節・測った誤検知は `research/template-design/core-3-registry.md`。判断は LLM によるもので、人の判断ではない（#20））。**どれも warn**（マイナーの追加。error にするかは次のメジャーで決める。#73 の前例）
   - **R11**（鍵の切り替え）：`retire_after_seconds` が種別の受け入れの上限より短い、`publish_before_use_seconds` が受け手の取り直しの間隔より短い、両方 0（IdP の製品が切り替える種別は除く）、`unknown_kid.refetch_min_interval_seconds` が 0（OpenID Connect Core 1.0 §10.1.1）
   - **R12**（種別の必須の形）：JWT の AT の typ at+jwt と RFC 9068 §2.2 の必須（IdP が typ を選べないとき・逸脱を却下の行に記録したときは info）、Txn-Token の §9.2 の必須、JARM の iss・aud・exp と 600 秒、SET の exp（RFC 8417 §2.2）
@@ -158,6 +166,12 @@
   - 版の行：どのファイルも上げていない。`M_token_validation.md`（0.4.0）・`P4_ai_agent_delegation.md`（0.7.0）・`P5_internal_propagation.md`（0.4.0）は同じ未リリースの節で #63 が上げた版のまま、`claim_request.md`（0.3.0）は同じ未リリースの節の MVP の版のまま（「未リリースの間は、次に付ける版を書く」）
 
 ### 変更
+
+- core の未着手の締めくくり（`research/template-design/core-misc.md`）で記入例と文言を直した
+  - `examples/scenario-b/hops.yaml` の H15（と `variants/sender-none.yaml`）：checks の「その内側が agent:expense」（入れ子の act を判断に使う）を「内側の act（agent:expense）は監査の記録だけで、認可に使わない」に。H9 の checks に、mTLS の相手（gateway）と req_wl の照合を足した。レビューの記録の H15 の印は「前回の確認から変更あり」になり、報告を作り直した
+  - `examples/scenario-a/token_types.yaml` の RT：`reuse_detection` を unverified から yes に（Keycloak 26.8.0 の実測。`research/runtime/keycloak-observations-2026-11-23.md` の 2.）。同じ台帳の `rt_strategy` の rationale と `design.md` の 9.・12. の「確かめていない」も直した
+  - `profiles/P5_internal_propagation.md`（0.4.0 のまま）：「下流の呼び出し」の行に、交換で作り直す組み立ては筆者の提案と書いた
+  - `claim_request.md`（0.3.0 のまま）：問 8・19・25 の「対応」を、作った規則・列・契約テストに合わせた
 
 - #61 の辿り直し（`research/template-design/issue-61-walkthrough-case0.md`）で決め手の無かった迷いを直した（#100。選んだ理由は `research/template-design/issue-100-choices.md`。LLM による判断で、人による検証ではない）。**スキーマ・列挙値・lint の規則は変えていない**（既存の設計書の検査の結果は変わらない）。版の行は変えていない（どのファイルも未リリースの版のまま）
   - **`max_delegation_depth` の定義**：`profiles/P4_ai_agent_delegation.md` の 7. と `registry/README.md` の 3.2 の行に同じ文を書いた。書く行は `claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わるトークンは別の行）、数え方は入れ子の `act` の数（最も外側を 1、`sub` の利用者は数えない、`act` が無ければ 0）、拒む場所は交換を担う部品と受け手の両方（P4 の 7. の候補「交換を担う部品／受け手／両方」を「両方」に固定）。根拠は RFC 8693 §4.1（入れ子の `act`。深さの上限と数え方は定めない）と、筆者の提案（追跡 #100）。数え方は、記入例 B の参照の受け手（`tools/runtime_tests/scenario_b.py`）の数え方と同じ。2 つの文書の文が同じことと受け手の数え方を、`tools/tests/test_new_design.py` が確かめる

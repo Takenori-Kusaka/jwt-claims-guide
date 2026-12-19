@@ -35,7 +35,7 @@ issuance_profile:
       - {kind: spec, id: "RFC 9068 §2.1", url: "https://www.rfc-editor.org/rfc/rfc9068#section-2.1"}
   rt_strategy:
     value: rotation
-    rationale: レルムの Revoke Refresh Token を有効にしてローテーションする。RFC 9700 §4.14.2 のローテーションの要求は公開クライアントへのもので、機密クライアントの BFF には課されない（クライアント認証で RT の利用者を縛れるため）。それでも採るのは、BFF の保存場所から RT が漏れたとき、古い RT が次のリフレッシュで使えなくなるため。古い RT の再利用でセッションまで失効させるか（再利用の検知）は確かめていないので、検知による守りは当てにしない
+    rationale: レルムの Revoke Refresh Token を有効にしてローテーションする。RFC 9700 §4.14.2 のローテーションの要求は公開クライアントへのもので、機密クライアントの BFF には課されない（クライアント認証で RT の利用者を縛れるため）。それでも採るのは、BFF の保存場所から RT が漏れたとき、古い RT が次のリフレッシュで使えなくなるため。古い RT の再提示で系列の新しい RT も失効すること（再利用の検知）は、Keycloak 26.8.0・Refresh Token Max Reuse 0 で実測した（rt_rotation の note）。消えるのはクライアントのセッションで SSO のセッションは残り、試験は live だけなので、検知は版と設定を変えたら測り直す前提の守りとする
     refs:
       - {kind: spec, id: "RFC 9700 §4.14.2", url: "https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2"}
       - {kind: guide-slide, id: p08-rotation}
@@ -153,7 +153,7 @@ token_types:
       - {kind: guide-slide, id: p08-token-types-lifetimes}
     idle_timeout: 1800
     refresh: 使うたびにローテーション（Revoke Refresh Token）。idle 1800 秒、絶対的な上限は SSO セッションの最大（36000 秒）
-    rt_rotation: {rotation: true, reuse_detection: unverified}
+    rt_rotation: {rotation: true, reuse_detection: "yes"}
     sender_constraint: none
     revocation:
       - {method: rp_initiated_logout, delay_seconds: 0, note: ログアウト（U06）で SSO セッションと一緒に失効する}
@@ -161,7 +161,7 @@ token_types:
     stored_at: bff_server
     transport: token_response_body
     visible_to: [bff, idp]
-    note: Keycloak の RT は JWT の形をしているが、クライアントは中身を読まないので opaque とした。idle はケーススタディのレルムの ssoSessionIdleTimeout（1800 秒）
+    note: Keycloak の RT は JWT の形をしているが、クライアントは中身を読まないので opaque とした。idle はケーススタディのレルムの ssoSessionIdleTimeout（1800 秒）。reuse_detection は、レルムの Revoke Refresh Token を ON・Refresh Token Max Reuse を 0 にした Keycloak 26.8.0 で、使い終えた RT の再提示が invalid_grant で拒否され、続けて系列の新しい RT も失効した（クライアントのセッションが消える。利用者の SSO セッションは残る）ことの実測による（2026-11-23、test:negative_tests#rt-reuse の live、research/runtime/keycloak-observations-2026-11-23.md の 2.）。設定を変えたら測り直す
 
   - id: CODE
     kind: authorization_code

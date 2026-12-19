@@ -91,7 +91,7 @@ def test_v5_contrast_link_and_incident(root):
 
 
 def test_v6_unimplemented_lint_and_test_must_be_marked(root):
-    edit(root, PERSP, '`lint:L34`（未実装）', '`lint:L34`')
+    edit(root, PERSP, '`lint:L36`（未実装）', '`lint:L36`')  # L34 was made in core-misc (2026-12-19)
     assert rules(root)[0] == ['V6']
 
 

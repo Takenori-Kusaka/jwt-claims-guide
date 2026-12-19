@@ -10,7 +10,7 @@
 
 ## 提出前の自己点検（書き手が確かめる）
 
-書き手が自分の設計書を開けば確かめられることを、55 行にまとめました（観点書 `templates/review/perspectives.md` の 76 問に当たる。行の末尾が問いの ID で、見る欄は観点書の同じ ID の問いにある）。レビュアーは、ここの問いには答えません。
+書き手が自分の設計書を開けば確かめられることを、54 行にまとめました（観点書 `templates/review/perspectives.md` の 74 問に当たる。行の末尾が問いの ID で、見る欄は観点書の同じ ID の問いにある）。レビュアーは、ここの問いには答えません。
 満たす行に印を付け、満たさない・当てはまらない行は、印を付けずに行の末尾に理由を書いてください。レビュアーは、印の無い行を読み、**25 問の回答の行（必ず）と、【No なら Blocker】の行から 2 件を抜き取って、欄を開きます**（手順の段 0）。
 区分と理由は `templates/review/triage.yaml` にあります。量と分け方は筆者の提案です（追跡 #56）。
 
@@ -51,24 +51,23 @@
 
 ### lint の規則ができるまで（機械で決まる。規則ができたら、ここから外す）
 
-- [ ] （名前）名前が組織の名前空間（`namespaces` に宣言した URI）の中にあり、予約名と照合した記録があるか（規則の案：L34。いまの lint が一部を見る） — `dc-03`・`pa-04`
+- [ ] L34 の予約名の一覧（tools/claim_lint/idp_reserved.yaml）を、一次資料で一覧を読める IdP（Keycloak・Entra ID・Okta）と、受け手の基盤（API ゲートウェイ・メッシュ）の予約名に広げる（L34 は Cognito・Auth0 だけを見る）（規則の案：N30。いまの lint が一部を見る） — `dc-03`・`pa-04`
 - [ ] （形）複数の値を JSON の配列で運び、区切り文字の連結も JSON の文字列化も使っていない、と台帳の `shape` から言えるか（規則の案：L36） — `dc-06`・`pa-07`
 - [ ] on_missing が拒否なのに、carried_in の種別の一部の required_claims に無い行（無いのが正規のトークンがある）（規則の案：N6。いまの lint が一部を見る） — `dc-07`・`pa-09`・`q-required-rejected`
-- [ ] 認可に使うオブジェクト型のクレームに、内側の型（受け手のスキーマの properties）と比べ方を求める（規則の案：L24・N5） — `pa-08`
+- [ ] 認可に使うオブジェクト型のクレームに、内側の型（受け手のスキーマの properties）と比べ方を求める（規則の案：N5。いまの lint が一部を見る） — `pa-08`
 - [ ] 種別の required_claims が、その種別を運ぶホップの custom_claims に含まれる（25 問の問 14 と目録の必須の食い違い）（規則の案：N3。いまの lint が一部を見る） — `pa-14`
 - [ ] 台帳の consumers・enforced_at.service と、ホップの to の名前が結びつく（生成の矢印の表が空になる）（規則の案：N7。いまの lint が一部を見る） — `pa-22`
 - [ ] 25 問の回答（claim_request_*.md）が、ほかのクレームの回答と同じ文なら warn（規則の案：N11。いまの lint が一部を見る） — `pa-gate`
 - [ ] iat・amr・sid の行の usage が authz、または enforced_at で認証の時刻・強さ・セッションの判断に使っていれば warn（規則の案：N16） — `q-auth-context-semantics`（当てはまるときだけ：認証の強さ・新しさで判断する）
 - [ ] 組織の外に届く種別（lite_criteria.crosses_boundary が Yes のときの外向きの aud）に subject_type を求める（規則の案：N10） — `q-pairwise-external`
-- [ ] （アンチパターン：型を決めない・配列を区切り文字列にする）型と形が台帳で 1 つに固定され、受け手のスキーマ（`schemas/*.consumer.schema.json`）と一致しているか（規則の案：L24。いまの lint が一部を見る） — `ap-2-3`
 - [ ] **【No なら Blocker】** どのトークンのクレームも、認証の秘密（パスワード・API キー）と平文の個人情報（生年月日・住所など）を含まない、と台帳の `data_category`・`pii_category` から言えるか（規則の案：L51。いまの lint が一部を見る） — `q-no-secret-or-raw-pii`
 - [ ] 書き手がフック（authoritative_writer の writer にフック・hook・Lambda）の行で、pii_category が個人情報・要配慮個人情報なら warn（規則の案：N14） — `q-hook-adds-raw-pii`
 - [ ] 個人情報の値を、トークンを運ぶだけの持ち主のほかに、使わない相手（consumers に無い）が読めない。読めるなら、渡す理由を行の rationale に書いてある（規則の案：N4（作らない）。いまの lint が一部を見る） — `q-minimal-per-recipient`
-- [ ] 受け手の照合の宣言（claims の enforced_at の check、hops の validates.checks）に、入れ子の act のパス（act.act・act.act.sub など、act が 2 つ以上つながる名前）があり、同じ文に拒否・打ち消しの語（拒否・拒む・reject・使わない・照合しない・読まない）が無ければ warn（L12 の拡張。L12 は path に act が 2 つある台帳の行だけを見る）（規則の案：N24。いまの lint が一部を見る） — `q-agent-delegation-claims`
-- [ ] （項目 3）外部のトークンは入口で終わらせ、内部専用の形（内部の発行者・内部の `aud`）に替えているか（規則の案：L41） — `cf-03`・`cf-04`・`ap-2-6`
+- [ ] 受け手の照合の宣言（claims の enforced_at の check、hops の validates.checks）に、入れ子の act のパス（act.act・act.act.sub など、act が 2 つ以上つながる名前）があり、同じ文に拒否・打ち消しの語（拒否・拒む・reject・使わない・照合しない・読まない）が無ければ warn（L12 の拡張。L12 は path に act が 2 つある台帳の行だけを見る）。2026-12-19 に L12 の文の部分（warn）として入れた（research/template-design/core-misc.md）。言い換えを見ないので、問いは書き手の点検に残す（規則の案：N24。いまの lint が一部を見る） — `q-agent-delegation-claims`
+- [ ] service・entry のホップの aud を上流のホップの aud と比べ、受け取ったトークンを宛先の違う次の受け手へ渡すなら warn（L41 は種別が上流と同じかだけを見て、aud を比べない）（規則の案：N31。いまの lint が一部を見る） — `cf-03`・`cf-04`・`ap-2-6`
 - [ ] Txn-Token の種別（kind が txn_token）を運ぶホップで、(1) ホップに運び方の列 transport を足して宣言にし、txn_token_header でなければ warn（L43 は目録の種別ごとの transport だけを見る。代わりの案：validates.checks・note が Authorization ヘッダーを名指し、同じ文に打ち消し〔読まない・使わない・受けない〕が無ければ warn）、(2) ホップの to（受け手）が tctx の行の consumers・enforced_at.service に無ければ warn（L11 は consumers に挙げた受け手だけを見る）（規則の案：N25。いまの lint が一部を見る） — `cf-06`・`q-txn-scope-fixed`
 - [ ] **【No なら Blocker】** すべてのホップで、トークンを受け取って使う側が、署名・iss・exp・aud を自分で確かめると validates.checks に書いてある（入口の検証に任せない。受け取って保持するだけのホップは、どこが検証するかを書いてある）（規則の案：N28。いまの lint が一部を見る） — `cf-07`・`q-unverified-claim-extraction`・`ap-1-2`
-- [ ] （項目 10）`sub`・`act`・`txn`・承認 ID を分けて記録し、トークン全文は記録しない、と `log_policy` に書いてあるか（規則の案：L45） — `cf-10`・`ap-2-8`
+- [ ] q-sub・q-actor に答える採用のクレームと、txn・承認 ID の採用のクレームの log_policy が「記録しない」なら warn（監査で 1 本につなげる値を分けて残す。L45 はトークン全体の記録だけを見る）（規則の案：N32。いまの lint が一部を見る） — `cf-10`
 - [ ] ホップの max_lifetime が、そのホップが運ぶ種別（token_type）の max_lifetime より短ければ warn（ホップの寿命は運ぶトークンの受け入れの上限。短く書くと L16 が上流との比較を見落とす）（規則の案：N27。いまの lint が一部を見る） — `q-hop-lifetime`
 - [ ] クライアント・代理の主体が、トークンを要求するときに resource で宛先を 1 つ指定すると書いてある。種別の aud に宛先が 2 つ以上あるなら、1 つのトークンに入るのは 1 つで、宛先ごとに別のトークンを取ると書いてある（規則の案：N29。いまの lint が一部を見る） — `q-single-aud-resource`（当てはまるときだけ：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる））
 - [ ] 採用の Txn-Token の required_claims に、草案の必須（iat・aud・exp・txn・sub・scope・req_wl）がそろう（規則の案：N8。いまの lint が一部を見る） — `q-txn-required-claims`

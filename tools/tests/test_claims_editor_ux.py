@@ -903,7 +903,8 @@ class EditorUX(unittest.TestCase):
             self.assertNotRegex(title, r'^lint:')
             self.assertRegex(title, r'^[A-Z]+\d+[a-z]?：.{8,}')
         self.assertTrue(any(t == '規則の案 N5' and 'まだ無い規則の案' in title for t, title in tips))
-        self.assertTrue(any(t == '規則 L24' and 'まだ無い規則の案' in title for t, title in tips))
+        # L24 was made in core-misc (2026-12-19); L36 (dc-06, pa-07) is still a proposal
+        self.assertTrue(any(t == '規則 L36' and 'まだ無い規則の案' in title for t, title in tips))
         # the two traits of the sender constraint do not read as a contradiction
         traits = pg.eval_on_selector_all('[data-trait^="sender_"]', 'els => els.map((e) => e.textContent)')
         self.assertEqual(len(traits), 2)

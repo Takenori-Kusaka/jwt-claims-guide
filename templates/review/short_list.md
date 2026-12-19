@@ -167,11 +167,15 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `lint:L17` | `ap-2-9`・`q-internal-delegation-token`・`ap-1-1`・`q-key-rotation` |
 | `lint:L18` | `q-deprecated-deadline` |
 | `lint:L23` | `q-session-rt-bounds` |
+| `lint:L24` | `pa-08`・`ap-2-3` |
 | `lint:L25` | `ap-1-5` |
 | `lint:L27` | `ap-1-3`・`ap-1-8`・`q-typ-distinguishes` |
 | `lint:L31` | `dc-10`・`pa-11`・`q-writer-distinguished`・`cd-04` |
+| `lint:L34` | `dc-03`・`pa-04` |
 | `lint:L37` | `dc-07`・`pa-09`・`q-consumer-expression` |
+| `lint:L41` | `cf-03`・`cf-04`・`ap-2-6` |
 | `lint:L43` | `cf-06` |
+| `lint:L45` | `cf-10`・`ap-2-8` |
 | `lint:L46` | `cf-07`・`q-unverified-claim-extraction`・`ap-1-2` |
 | `lint:L56` | `q-single-aud-resource` |
 | `lint:L62` | `q-rt-policy-by-client` |
@@ -188,35 +192,34 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `lint:R13` | `dc-02`・`dc-04`・`dc-07`・`dc-08`・`dc-10` |
 | `lint:R14` | `dc-02`・`dc-07`・`q-single-aud-resource` |
 
-規則がまだ無い問い・規則が一部しか見ない問い（40 問）は、規則ができるまで、書き手の提出前のチェックリストに置いています。規則の案は triage.yaml の `proposed_rules` と、その一覧の issue（#68）にあります。
+規則がまだ無い問い・規則が一部しか見ない問い（38 問）は、規則ができるまで、書き手の提出前のチェックリストに置いています。規則の案は triage.yaml の `proposed_rules` と、その一覧の issue（#68）にあります。
 
 | 問い ID | いまの規則 | 規則の案 |
 | --- | --- | --- |
-| `dc-03` | `lint:L1b` | `lint:L34`（未実装） |
+| `dc-03` | `lint:L1b`・`lint:L34` | N30 |
 | `dc-06` | 無い | `lint:L36`（未実装） |
 | `dc-07` | `lint:L37`・`lint:L7`・`lint:R13`・`lint:R14` | N6 |
-| `pa-04` | `lint:L1b` | `lint:L34`（未実装） |
+| `pa-04` | `lint:L1b`・`lint:L34` | N30 |
 | `pa-07` | 無い | `lint:L36`（未実装） |
-| `pa-08` | 無い | `lint:L24`（未実装）・N5 |
+| `pa-08` | `lint:L24` | N5 |
 | `pa-09` | `lint:L37`・`lint:L7` | N6 |
 | `pa-14` | `lint:L16` | N3 |
 | `pa-22` | `lint:R1` | N7 |
 | `pa-gate` | `lint:L72` | N11 |
 | `q-auth-context-semantics` | 無い | N16 |
 | `q-pairwise-external` | 無い | N10 |
-| `ap-2-3` | `lint:L1a` | `lint:L24`（未実装） |
 | `q-no-secret-or-raw-pii` | `lint:L70`・`lint:L71` | `lint:L51`（未実装） |
 | `q-hook-adds-raw-pii` | 無い | N14 |
 | `q-minimal-per-recipient` | `lint:L16` | N4（作らない） |
 | `q-agent-delegation-claims` | `lint:L12` | N24 |
-| `cf-03` | 無い | `lint:L41`（未実装） |
-| `cf-04` | 無い | `lint:L41`（未実装） |
+| `cf-03` | `lint:L41` | N31 |
+| `cf-04` | `lint:L41` | N31 |
 | `cf-06` | `lint:L43` | N25 |
 | `cf-07` | `lint:L46` | N28 |
-| `cf-10` | 無い | `lint:L45`（未実装） |
+| `cf-10` | `lint:L45` | N32 |
 | `q-hop-lifetime` | `lint:L16` | N27 |
 | `q-single-aud-resource` | `lint:L56`・`lint:R14` | N29 |
-| `ap-2-6` | 無い | `lint:L41`（未実装） |
+| `ap-2-6` | `lint:L41` | N31 |
 | `q-unverified-claim-extraction` | `lint:L46` | N28 |
 | `q-txn-scope-fixed` | `lint:L11`・`lint:L16` | N25 |
 | `q-txn-required-claims` | `lint:L7` | N8 |
@@ -231,7 +234,6 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | `cd-08` | 無い | `lint:L49`（未実装） |
 | `q-deprecated-deadline` | `lint:L18` | N17 |
 | `q-key-rotation` | `lint:L17` | N26 |
-| `ap-2-8` | 無い | `lint:L45`（未実装） |
 
 <a id="more"></a>
 
@@ -268,7 +270,7 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 
 | 区分 | 数 | 誰が確かめるか |
 | --- | --- | --- |
-| A 機械 | 82 | claim_lint（[RULES.md](../../tools/claim_lint/RULES.md)）。レビュアーは、設計書の 1. に貼られた結果で error が 0 であることだけを見る（手順の段 0）。うち 14 問は規則がまだ無く、26 問は規則が一部しか見ない。この分は、規則ができるまで書き手の自己点検にも置く（6.） |
+| A 機械 | 82 | claim_lint（[RULES.md](../../tools/claim_lint/RULES.md)）。レビュアーは、設計書の 1. に貼られた結果で error が 0 であることだけを見る（手順の段 0）。うち 8 問は規則がまだ無く、30 問は規則が一部しか見ない。この分は、規則ができるまで書き手の自己点検にも置く（6.） |
 | B 書き手の自己点検 | 36 | 書き手が、提出前のチェックリスト（PR のテンプレート `.github/PULL_REQUEST_TEMPLATE/design_doc.md`）で確かめる。レビュアーは、印の無い行を読み、25 問の回答の行と、No なら Blocker の行から 2 件を抜き取って欄を開く（手順の段 0） |
 | C 人の判断 | 46 | レビュアー。優先 1 の 18 問（既定）、優先 2 の 10 問（時間があれば）、優先 3 の 18 問（出さない）。優先 1 のうち 3 問は、機械で決まるが規則がまだ無いので、規則ができるまでレビュアーが答える |
 | D 専門家 | 4 | レビュアーは答えず、[escalation.md](escalation.md) の基準に当たる行を回す（5.） |

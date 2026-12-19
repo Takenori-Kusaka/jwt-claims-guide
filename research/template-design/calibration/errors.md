@@ -32,7 +32,9 @@
 - 正解の ID：`B02`（運送会社の PARTNER_AT を入口で替えずに内部へ流す）
 - 背く要件：入口で外部のトークンを組織の内部トークンに交換する
 
-<!-- req:p11-translation-layer.R2 -->
+<!-- req:p11-translation-layer.R2 req:p12-antipatterns-2.R6 -->
+
+claim_lint の L41（2026-12-19、warn）が、B02 のホップ H5・H21（入口で受けた PARTNER_AT を交換せずに次へ渡す）を宣言から検出します（`tools/claim_lint/RULES.md` の「締めくくりの規則」。`tools/calibration_check.py` の `LINT_LATER`）。
 
 <a id="txn-as-at"></a>
 

@@ -166,7 +166,7 @@
 項目 ID：`template:claim_request#q08`
 <!-- req:p11-pre-add-questions-1.R8 -->
 
-- 対応：台帳の `type`。提案の lint は L24（ID・金額の数値）。自由記述が必須
+- 対応：台帳の `type`。lint の L24（識別子・金額を number・integer で運ぶと warn。2026-12-19）。自由記述が必須
 - 検討の問い：2^53 を超える数値を JavaScript の受け手が丸めないか（ケーススタディ B22）
 
 根拠：slide:p11-pre-add-questions-1、slide:p04-type、jwt-claims-casestudy@080b8da:B22
@@ -287,7 +287,7 @@
 項目 ID：`template:claim_request#q19`
 <!-- req:p11-pre-add-questions-2.R7 -->
 
-- 対応：提案の列 `restrictive`（制限のクレームか）と提案の lint の L60。今の台帳では自由記述が必須
+- 対応：台帳の列 `restrictive`（制限のクレームか。true にすると、claim_lint の L60 が全受け手の `enforced_at` と `on_missing: 拒否` を求める。warn）
 - 検討の問い：制限のクレーム（`ip_allow` など）を、古い受け手が無視すると制限が効かない。受け手の対応を先に済ませたか（00_core の 9.3）
 
 根拠：slide:p11-pre-add-questions-2、slide:p04-forward-compatibility
@@ -351,6 +351,6 @@
 項目 ID：`template:claim_request#q25`
 <!-- req:p11-pre-add-questions-2.R13 -->
 
-- 対応：template:modules/M_idp_keycloak#token-preview、発行側の検査用スキーマ（`schemas/<ID>.issuer.schema.json`。`tools/claim_lint/RENDER.md` の 4.）、受け手の契約テスト（#8）。自由記述が必須
+- 対応：template:modules/M_idp_keycloak#token-preview、発行側の検査用スキーマ（`schemas/<ID>.issuer.schema.json`。`tools/claim_lint/RENDER.md` の 4.）、受け手の契約テスト（#8。`test:consumer_contract#declared-reads`〔読むクレームの宣言〕・`test:consumer_contract#issued-claims-present`〔発行したトークンに宣言どおり入っているか〕）。自由記述が必須
 
 根拠：slide:p11-pre-add-questions-2、slide:p11-schema-contract-tests、tools/claim_lint/RENDER.md の 4.
