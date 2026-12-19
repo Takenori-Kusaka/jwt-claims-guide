@@ -4,6 +4,8 @@
 # token_types.schema.json: the names of the OAuth Token Endpoint Authentication Methods registry).
 #   methods     the methods that the sources describe for a confidential client. `none` (a public client) is not listed and
 #               L75 does not look at it
+#               Methods outside that enum are not listed even where a source describes them (Okta: spiffe_jwt; Keycloak:
+#               a client assertion issued by an identity provider, such as a SPIFFE JWT SVID). A design cannot name them
 #   conditions  {method: what the source requires (plan, add-on, early access)}. Not checked by L75: for the author, who states in rationale or 12. that the design meets it
 #   not_found   methods that the sources read do not describe. Not a statement that the product refuses them: the method
 #               is missing from the pages below. A design that needs one reads the documentation again and sends a PR

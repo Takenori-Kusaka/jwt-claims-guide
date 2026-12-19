@@ -148,7 +148,7 @@
 | RT | 失効 | 取り消した付与の RT は使えなくなる（RFC 7009 §2.1）。同意の画面での取り消しが RT を失効させるかは製品による | 同上 | 同上 |
 | ID | 影響なし | 失効の仕組みがない（OpenID Connect Core 1.0 §2） | — | — |
 | 内部トークン | 影響なし | 入口が外部の AT から作るので、外部の AT が exp まで通る間は作られ続ける（slide:p06-edge-exchange） | — | — |
-| Logout Token | 影響なし | 委任の取り消しは IdP のセッションを終えないので出ない（OpenID Connect Back-Channel Logout 1.0 §2.4） | — | — |
+| Logout Token | 影響なし | Logout Token は利用者のログアウトを RP に知らせるもので（OpenID Connect Back-Channel Logout 1.0 §2）、委任の取り消しは IdP のセッションを終えないので出ない | — | — |
 | IdP のセッション | 影響なし | 委任の取り消しは利用者のログインのセッションを終えない（標準の定めがない） | — | — |
 | RP・BFF のセッション | 影響なし | クライアント（エージェント）は取り消しを知らない。次のリフレッシュの失敗（RFC 6749 §5.2 の invalid_grant）で知る | — | — |
 
