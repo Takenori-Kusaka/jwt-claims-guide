@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = '16fe1777d491';
+  const BUILD_ID = 'c8fb17947d11';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -121,6 +121,11 @@
     if (kind === 'review' && path === 'decision_tree') {
       const sec = ((R.decision_tree || {}).sections || []).find((x) => x.id === anchor);
       return h('a', { href: gh('templates/review/decision_tree.md', anchor), 'data-ref': ref, title: 'GitHub で、この教材の節を開く（教材の中での参照の名前：' + ref + '）' }, '判断の木' + (sec ? `「${sec.number} ${treeTitle(sec.title)}」` : ''));
+    }
+    // the criteria of escalation by their names (the reread of #109: 「レビューの教材（escalation の custom-crypto）」)
+    if (kind === 'review' && path === 'escalation') {
+      const c = ((R.escalation || {}).criteria || []).find((x) => x.id === anchor);
+      return h('a', { href: gh('templates/review/escalation.md', anchor), 'data-ref': ref, title: 'GitHub で、専門家に回す基準を開く（教材の中での参照の名前：' + ref + '）' }, '専門家に回す基準' + (c && c.title ? `「${c.title}」` : anchor ? `（${anchor}）` : ''));
     }
     if (kind === 'review') return h('a', { href: gh('templates/review/' + path + '.md', anchor), 'data-ref': ref, title: '参照の ID：' + ref }, 'レビューの教材' + (anchor ? `（${path} の ${anchor}）` : `（${path}）`));
     if (kind === 'test') return h('span', { 'data-ref': ref, title: '参照の ID：' + ref }, '実行で確かめるテスト（' + path.replace(/_/g, ' ') + (anchor ? '：' + anchor : '') + '）');
@@ -342,6 +347,9 @@
   function colLabel(kind, key) { const c = H.columns(kind).find((x) => x.key === key); return c ? c.label : key; }
   function kindOf(anchor) { return String(anchor).slice(0, String(anchor).indexOf(':')); }
   function idOf(anchor) { return String(anchor).slice(String(anchor).indexOf(':') + 1); }
+  // the submit dialog names what is left with words, not with bare IDs (the reread of #109)
+  function shortText(t) { const s = H.plain(String(t || '')).replace(/^（問 \d+）/, ''); return s.length > 48 ? s.slice(0, 47) + '…' : s; }
+  function leftRowTitle(a) { const r = CE.anchors().find((x) => x.anchor === a); const row = r && r.row; return ({ claims: 'クレーム', token_types: 'トークン種別', hops: '経路', issuance_profile: '発行方式の項目' }[kindOf(a)] || kindOf(a)) + (kindOf(a) === 'claims' && row && row.name ? '：' + H.fullName(row) : ''); }
   function rowTitle(a) {
     const r = a.row;
     if (a.kind === 'claims' && isObj(r)) return [h('strong', null, r.name ? H.fullName(r) : a.id), ' ', h('span', { class: 'muted' }, '(' + a.id + ')')];
@@ -436,7 +444,7 @@
       const n = known.has(k) ? qn(k) : 0;
       return h('div', { class: 'col', 'data-col': k }, h('div', { class: 'ch' }, h('span', { class: 'lbl' }, label), label !== k ? h('span', { class: 'key muted' }, k) : null,
         h('span', { class: 'rv-coltools small' }, h('button', { type: 'button', class: 'link', 'data-add-comment-col': anchor + '#' + k, 'aria-label': `${label} にコメントを追加`, disabled: m ? null : true,
-          onclick: () => openForm({ anchor, column: k }) }, 'コメント'),
+          onclick: () => openForm({ anchor, column: k }) }, 'コメントを追加'),  // the same words as the lead (the reread of #109)
         n ? [' ・ ', h('a', { href: P.route('review', 'col') + '/' + kind + '/' + encodeURIComponent(k), title: 'この欄を見る確認事項' }, `確認事項 ${n}`)] : null)),
       h('div', { class: 'cv' }, known.has(k) ? H.columnValue(kind, k, row[k]) : H.value(row[k]),
         m && st.form && st.form.anchor === anchor && st.form.column === k ? commentForm(st.form) : null));
@@ -631,7 +639,8 @@
         return { show: false, more: true, prio: x.priority, why: `時間があれば（この設計書に当てはまるが、先に優先 ${short.priorities.join('・')} の問いに答える）` };
       }
       // (#109) an optional priority whose condition does not hold, and a priority that is never shown, each with its own reason
-      if ((short.optional_priorities || []).includes(x.priority)) return { show: false, prio: x.priority, why: 'この設計書に当てはまらない（' + when.map(label).join('・') + ' に当たらない）' };
+      // (the reread of #109: the same reason in two rows, 「—」 and 「優先 2」: a question that does not apply is one reason, whatever its priority)
+      if ((short.optional_priorities || []).includes(x.priority)) return { show: false, why: 'この設計書に当てはまらない（' + when.map(label).join('・') + ' に当たらない）' };
       return { show: false, prio: x.priority, why: '既定では出さない優先度（当てはまる設計が限られる、またはほかの問いに答える中で見える）' };
     }
     if (hit.length) return { show: true, why: hit.includes('always') ? 'どの設計書でも確かめる' : hit.map(label).join('・') + '（設計書から読んだ性質）' };
@@ -804,12 +813,12 @@
             [[null, 'まだ分からない'], [true, 'はい'], [false, 'いいえ']].map(([v, label]) => h('label', null, h('input', { type: 'radio', name: 'rv-trait-' + t.id, value: String(v), checked: tr[t.id] === v ? true : null, 'data-trait-answer': t.id,
               onchange: () => { const me = mine(); if (!me) return; me.traits = me.traits || {}; if (v === null) delete me.traits[t.id]; else me.traits[t.id] = v; if (!Object.keys(me.traits).length) delete me.traits; st.focus = null; changed(true); } }), ' ', label)))),
           m ? null : h('p', { class: 'muted small' }, '答えるには、上の「レビューを開始」を押します。')] : null),
-      h('p', { id: 'rv-q-count', class: 'count', 'data-shown': String(shownN), 'data-total': String(total) }, `全 ${total} 件のうち ${shownN} 件を表示`, st.allQ ? '（いまは、全件を表示しています）' : '', ' ',
+      h('p', { id: 'rv-q-count', class: 'count', 'data-shown': String(shownN), 'data-total': String(total) }, st.allQ ? `全 ${total} 件を表示（この設計書に当てはまる問いは ${shownN} 件）` : `全 ${total} 件のうち ${shownN} 件を表示`, ' ',
         h('button', { type: 'button', id: 'rv-q-all', 'aria-pressed': st.allQ ? 'true' : 'false', onclick: () => { st.allQ = !st.allQ; st.focus = 'rv-q-all'; history.replaceState(null, '', P.route('review', 'checklist', st.allQ ? { all: '1' } : null)); H.keepScroll(); P.render(); restoreFocus(); } }, st.allQ ? '当てはまる問いだけに戻す' : `すべての確認事項を見る（${total} 件）`)),
       reasons.size ? h('details', { id: 'rv-q-why' }, h('summary', null, `出していない ${total - shownN} 件の理由`),
         h('table', { 'data-table': 'hidden-reasons' }, h('thead', null, h('tr', null, h('th', { scope: 'col' }, '優先度'), h('th', { scope: 'col' }, '出していない理由'), h('th', { scope: 'col', class: 'num' }, '件数'))),
           h('tbody', null, Array.from(reasons.entries()).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const [prio, why] = k.split('\u0000');
-            return h('tr', null, h('td', { class: 'nowrap', title: prio ? ((R.checklist.priorities || {})[prio]) || null : null }, prio ? '優先 ' + prio : '—'), h('td', null, why), h('td', { class: 'num' }, String(n))); })))) : null,
+            return h('tr', null, h('td', { class: 'nowrap', title: prio ? ((R.checklist.priorities || {})[prio]) || null : '優先度に関係なく、この理由で出していない' }, prio ? '優先 ' + prio : '—'), h('td', null, why), h('td', { class: 'num' }, String(n))); })))) : null,
       h('p', { class: 'muted small', id: 'rv-short-note' }, `「はい」「いいえ」で答える問い ${shownN} 件と、コメントで答える問い ${prompts.shown.length} 件を出しています（コメントで答える問いは、はい・いいえでは答えず、設計書を辿って気づいたことをコメントにします。正解の決まった問いではありません）。`,
         budget.minutes ? `答える時間の目安は ${budget.minutes[0]}〜${budget.minutes[1]} 分です（見積もり。人では測っていません）。` : '', moreBtn ? ' ' : '', moreBtn),
       m ? null : h('p', { class: 'note warn' }, '答えを記録するには、上の「レビューを開始」を押して、名前（自己申告）を決めます。'),
@@ -1462,8 +1471,9 @@
     h('p', { id: 'rv-submit-counts', 'data-default': def, 'data-rows-left': String(leftRows), 'data-questions-left': String(leftQs) },
       `要確認 ${p.reqViewed} / ${p.reqTotal} 行・確認事項 ${p.qAnswered} / ${p.qTotal} 問（すべての行のうち確認済み ${p.viewed} / ${p.total} 行）。未提出のコメント ${p.pending} 件（提出すると「未解決」になり、ほかの人に見えます）。未解決のコメント ${p.unresolved} 件。`),
     rowsLeft.length || qsLeft.length ? h('details', { id: 'rv-submit-left', open: true }, h('summary', null, `残っているもの：要確認の行 ${rowsLeft.length} 行・確認事項 ${qsLeft.length} 問`),
-      rowsLeft.length ? h('p', { class: 'small' }, '要確認の行：', rowsLeft.slice(0, 30).map((a, i) => [i ? '、' : '', h('a', { href: P.route('review', null, { filter: 'required' }), onclick: () => { st.openRow = a; d.close('cancel'); } }, idOf(a))]), rowsLeft.length > 30 ? ` ほか ${rowsLeft.length - 30} 行` : '') : null,
-      qsLeft.length ? h('p', { class: 'small' }, '確認事項：', qsLeft.slice(0, 30).map((x, i) => [i ? '、' : '', h('a', { href: P.route('review', 'checklist', { q: x.id }), onclick: () => d.close('cancel') }, x.id)])) : null,
+      rowsLeft.length ? h('p', { class: 'small' }, '要確認の行：', rowsLeft.slice(0, 30).map((a, i) => [i ? '、' : '', h('a', { href: P.route('review', null, { filter: 'required' }), onclick: () => { st.openRow = a; d.close('cancel'); }, class: 'nowrap', title: leftRowTitle(a) }, idOf(a))]), rowsLeft.length > 30 ? ` ほか ${rowsLeft.length - 30} 行` : '') : null,
+      qsLeft.length ? h('div', { class: 'small' }, '確認事項：', h('ul', { class: 'rv-left-qs' }, qsLeft.slice(0, 30).map((x) => h('li', null, h('a', { href: P.route('review', 'checklist', { q: x.id }), onclick: () => d.close('cancel'), class: 'nowrap', 'data-left-q': x.id }, x.id), ' ', h('span', { class: 'muted' }, shortText(x.text))))),
+        qsLeft.length > 30 ? h('p', { class: 'small' }, `ほか ${qsLeft.length - 30} 問`) : null) : null,
       h('p', { class: 'muted small' }, '全部が済んでいなければ、判定の既定は「コメントのみ」です。')) : null,
     h('label', { class: 'rv-field', for: 'rv-summary' }, '総評（全体について、ひとこと）'), summary,
     h('fieldset', { class: 'rv-verdict' }, h('legend', null, '判定（レビュー全体に 1 つ）'),
@@ -1732,7 +1742,8 @@
     const q = new URLSearchParams(query || '');
     const n = Number(q.get('q')) || 0;
     const files = paFiles();
-    const qtext = (k) => { const f = files.find((x) => x.rows[k]); return f ? f.rows[k].q : ''; };
+    // the question of the files; without a file (the skeleton: #109 showed 「問 1：」 alone), the question of the template
+    const qtext = (k) => { const f = files.find((x) => x.rows[k] && x.rows[k].q); if (f) return f.rows[k].q; const t = (R.template_heads || {})['template:claim_request#q' + String(k).padStart(2, '0')]; return t ? String(t.title).replace(/^問 \d+\s*/, '') : ''; };
     const sel = h('select', { id: 'rv-pa-q', onchange: () => { location.hash = '#/review/pa' + (sel.value ? '?q=' + sel.value : ''); } }, h('option', { value: '' }, '問いを選ぶ'),
       Array.from({ length: 25 }, (_, i) => i + 1).map((k) => h('option', { value: String(k), selected: k === n ? true : null }, `問 ${k}：${qtext(k)}`)));
     const pq = n ? QBY.get('pa-' + String(n).padStart(2, '0')) : null;
@@ -1743,7 +1754,7 @@
     if (n && pq) out.push(h('div', { class: 'note' }, h('p', null, h('a', { href: P.route('review', 'checklist', { q: pq.id, all: '1' }) }, pq.id), ' ', H.inlineRepo(pq.text))));
     if (n) {
       out.push(h('div', { class: 'tablewrap' }, h('table', { 'data-table': 'pa' }, h('caption', null, `問 ${n}：${qtext(n)}`),
-        h('thead', null, h('tr', null, ['クレーム', '回答', '根拠', ''].map((x) => h('th', { scope: 'col' }, x)))),
+        h('thead', null, h('tr', null, ['クレーム', '回答', '根拠', 'ファイルの行'].map((x) => h('th', { scope: 'col' }, x)))),
         h('tbody', null, files.map((f) => { const r = f.rows[n]; return h('tr', { 'data-pa-file': f.name }, h('th', { scope: 'row' }, f.target ? rowLink('claims:' + f.target) : code(f.name)),
           h('td', null, r ? H.inline(r.a) : h('span', { class: 'err' }, '（回答が無い）')), h('td', null, r ? paSource(r.src) : '—'),
           h('td', null, r ? h('button', { type: 'button', class: 'link', onclick: () => CE.goto(f.name, r.line) }, `${f.name}:${r.line}`) : null)); })))));

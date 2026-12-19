@@ -1207,6 +1207,200 @@ class EditorUX(unittest.TestCase):
         self.assertEqual(pg.locator('main details[data-review]').count(), 0)
         self.assertEqual([p for p in pg.problems if 'review.js' not in p and 'ERR_FAILED' not in p and 'Failed to load' not in p], [])
 
+    # ------------------------------------------------------------------ 5c. the reread of the branch of #109 (a separate session)
+    def _reviewing(self, letter, width=1280):
+        pg = self._sample(letter, width)
+        pg.click('#btn-start-review')
+        pg.fill('#rv-name', '読む人')
+        pg.click('#rv-start-go')
+        self.poll(pg, '() => ClaimsReview.me() === "読む人"')
+        return pg
+
+    def test_r109_1_the_25_questions_of_the_skeleton_have_their_text(self):
+        # the skeleton has no claim_request_*.md: the choices read 「問 1：」〜「問 25：」 with nothing after them
+        pg = self.open()
+        pg.click('#btn-skeleton')
+        self.poll(pg, '() => ClaimsEditor.state().open && ClaimsReview.ready()')
+        self.go(pg, '#/review/pa', '25 問')
+        opts = pg.eval_on_selector_all('#rv-pa-q option', 'os => os.slice(1).map((o) => o.textContent)')
+        self.assertEqual(len(opts), 25)
+        self.assertEqual([o for o in opts if re.fullmatch(r'問 \d+：\s*', o)], [])
+        self.assertIn('受け手はこのクレームで何を決めるか', opts[0])
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_2_the_untouched_kinds_of_the_skeleton_are_not_read_as_decisions(self):
+        # the skeleton starts all 17 kinds as 却下 with no reason; the inventory showed 17 「却下」 as if decided
+        pg = self.open()
+        pg.click('#btn-skeleton')
+        self.poll(pg, '() => ClaimsEditor.state().open')
+        self.go(pg, '#/tokens', 'トークン目録')
+        note = pg.locator('main p[data-untouched-reject]')
+        self.assertEqual(note.count(), 1)
+        self.assertEqual(note.get_attribute('data-untouched-reject'), '17')
+        self.assertIn('雛形は、カタログの全種類を「却下」で始めます', note.inner_text())
+        self.go(pg, '#/token/ID_TOKEN', 'ID_TOKEN')
+        self.assertIn('雛形の初期値のまま', pg.inner_text('main [data-untouched-reject]'))
+        # a design whose rejected kinds have their reasons says nothing
+        pg2 = self._sample('b')
+        self.go(pg2, '#/tokens', 'トークン目録')
+        self.assertEqual(pg2.locator('main [data-untouched-reject]').count(), 0)
+        self.assertEqual(pg.problems + pg2.problems, [])
+
+    def test_r109_3_the_count_of_all_questions_does_not_contradict_itself(self):
+        # 「全 168 件のうち 17 件を表示（いまは、全件を表示しています）」
+        pg = self._sample('b')
+        self.go(pg, '#/review/checklist', '確認事項')
+        shown = int(pg.get_attribute('#rv-q-count', 'data-shown'))
+        pg.click('#rv-q-all')
+        self.poll(pg, '() => document.querySelector("#rv-q-all").getAttribute("aria-pressed") === "true"')
+        t = pg.inner_text('#rv-q-count')
+        self.assertIn(f'全 168 件を表示（この設計書に当てはまる問いは {shown} 件）', t)
+        self.assertNotIn('件のうち', t)
+        self.assertEqual(pg.locator('.rv-q').count(), 168)
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_4_the_badge_of_personal_data_names_its_axis(self):
+        # 「◆ 個人情報：個人情報」: the label and the value were the same word
+        pg = self._sample('b')
+        self.go(pg, '#/claim/C-user-id', '(C-user-id)')
+        t = pg.inner_text('main .cbadges')
+        self.assertIn('個人情報の区分：個人情報', t)
+        self.assertNotIn('個人情報：個人情報', t.replace('区分：', ''))
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_5_6_the_head_of_a_claim_shows_every_token_and_its_name_at_900(self):
+        # 「入るトークン」 scrolled inside its cell (TASK_AT hidden, no sign of it); at 900px the issuer URL, INT_AT_PAYROLL and
+        # the heading 「https://claims.example.com/.user_id」 were cut at the right edge
+        for width in (1280, 900):
+            pg = self._sample('b', width)
+            self.go(pg, '#/claim/C-user-id', '(C-user-id)')
+            cut = pg.evaluate('''() => Array.from(document.querySelectorAll('.chead dd')).filter((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1).map((d) => d.textContent.slice(0, 40))''')
+            self.assertEqual(cut, [], width)
+            self.assertIn('TASK_AT', pg.inner_text('.chead'))
+            # every code of the head is inside its cell
+            out = pg.evaluate('''() => Array.from(document.querySelectorAll('.chead dd code, .chead dd a')).filter((c) => { const r = c.getBoundingClientRect(); const d = c.closest('dd').getBoundingClientRect(); return r.right > d.right + 1; }).map((c) => c.textContent)''')
+            self.assertEqual(out, [], width)
+            hd = pg.evaluate('''() => { const h = document.querySelector('main h1'); const r = h.getBoundingClientRect(); const m = document.querySelector('main').getBoundingClientRect(); return [h.scrollWidth - h.clientWidth, Math.round(r.right - m.right)]; }''')
+            self.assertLessEqual(hd[0], 0, width)
+            self.assertLessEqual(hd[1], 0, width)
+            self.assertEqual(pg.problems, [])
+
+    def test_r109_7_a_finding_on_a_whole_file_is_said_in_words(self):
+        # the skeleton's empty claim list was placed at 「claims:claims」
+        pg = self.open()
+        pg.click('#btn-skeleton')
+        self.poll(pg, '() => ClaimsEditor.state().open')
+        self.go(pg, '#/lint', '問題')
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=180)
+        pg.wait_for_timeout(300)
+        text = pg.evaluate('() => document.querySelector("main").textContent')
+        self.assertNotIn('claims:claims', text)
+        self.assertIn('クレーム一覧（claims.yaml）の全体', text)
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_8_the_submit_dialog_says_what_is_left_in_words_and_keeps_ids_whole(self):
+        # 「dc-05、q-value-vocabulary、ap-1-7」: bare IDs, no tooltip; 「C-↵dpop-htu」 broke at the hyphen
+        for width in (1280, 900):
+            pg = self._reviewing('b', width)
+            pg.click('#rv-submit')
+            pg.wait_for_selector('#rv-submit-left')
+            items = pg.eval_on_selector_all('#rv-submit-left [data-left-q]', 'els => els.map((a) => [a.textContent, a.parentElement.textContent])')
+            self.assertTrue(items)
+            for qid, li in items:
+                self.assertGreater(len(li.strip()), len(qid) + 5, li)  # the start of the question after its ID
+            self.assertEqual(pg.evaluate('''() => Array.from(document.querySelectorAll('#rv-submit-left a')).filter((a) => a.getClientRects().length > 1).map((a) => a.textContent)'''), [], width)
+            rows = pg.eval_on_selector_all('#rv-submit-left a:not([data-left-q])', 'els => els.map((a) => a.title)')
+            self.assertTrue(rows and all(rows), rows)
+            self.assertEqual(pg.problems, [])
+
+    def test_r109_9_the_menu_says_why_the_review_comes_first(self):
+        # the section 「レビュー」 moved above 「設計書の画面」 on the review screens without a word
+        pg = self._sample('a')
+        self.go(pg, '#/dashboard', 'ダッシュボード')
+        self.assertEqual(pg.locator('#nav-order').count(), 0)
+        pg.click('#btn-start-review')
+        pg.fill('#rv-name', '読む人')
+        pg.click('#rv-start-go')
+        self.poll(pg, '() => ClaimsReview.me() === "読む人"')
+        self.go(pg, '#/review')
+        self.poll(pg, '() => !!document.querySelector("#nav-order")')
+        self.assertIn('メニューの上にレビューの画面', pg.inner_text('#nav-order'))
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_10_11_the_screens_made_by_the_design_rules_start_them_and_the_legend_follows_the_marks(self):
+        # the issuance profile and the four layers waited at 「まだ動かしていません」 while 「問題」 started by itself; the
+        # issuance profile of the Full sample B showed the legend of the Lite marks with every mark folded away
+        pg = self._sample('b')
+        self.go(pg, '#/profile', '発行方式')
+        self.assertNotEqual(pg.evaluate('() => ClaimsEditor.state().lint'), 'off')
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=180)
+        self.go(pg, '#/profile', '発行方式')
+        pg.wait_for_timeout(300)
+        marks = pg.evaluate('''() => Array.from(document.querySelectorAll('main .col > .ch .lite')).map((e) => e.checkVisibility())''')
+        self.assertTrue(marks)
+        self.assertFalse(any(marks))
+        self.assertEqual(pg.locator('#lite-legend').count(), 0)
+        pg.evaluate('''() => { const d = document.querySelector('main .col > .ch .lite').closest('details'); d.open = true; }''')
+        self.poll(pg, '() => !!document.querySelector("#lite-legend")')
+        # who 「platform」 is, on the four layers (the generated table)
+        self.go(pg, '#/lifecycle', '寿命')
+        pg.wait_for_timeout(300)
+        text = pg.evaluate('() => document.querySelector("main").textContent')
+        self.assertIn('基盤の運用者：IdP・入口を運用する側', text)
+        self.assertNotIn('ホップ', text)
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_12_the_comment_button_of_a_column_says_what_it_does(self):
+        # the lead says 「コメントを追加」, the button of a column said 「コメント」
+        pg = self._reviewing('a')
+        self.go(pg, '#/review')
+        pg.wait_for_selector('.rv-row')
+        b = pg.locator('.rv-row').first.get_attribute('data-anchor')
+        pg.click(f'.rv-row[data-anchor="{b}"] .rv-row-title')
+        texts = pg.eval_on_selector_all('.rv-row.open [data-add-comment-col]', 'els => els.map((e) => e.textContent.trim())')
+        self.assertTrue(texts)
+        self.assertEqual(set(texts), {'コメントを追加'})
+        self.assertIn('「コメントを追加」', pg.evaluate('() => document.querySelector("main").textContent'))
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_13_the_name_of_the_design_gets_two_lines_at_900(self):
+        # 「シナリオ B（社内の業務システムと…」 was cut on one line at 900px
+        pg = self._sample('b', 900)
+        r = pg.evaluate('''() => { const e = document.querySelector('#ws-name'); return [e.scrollHeight - e.clientHeight, e.textContent]; }''')
+        self.assertLessEqual(r[0], 1, r)
+        self.assertEqual(pg.problems, [])
+
+    def test_r109_the_words_of_the_reread(self):
+        pg = self._reviewing('b')
+        # slide links say the slide, not 「slide:p06-…」
+        self.go(pg, '#/claim/C-iss', '(C-iss)')
+        links = pg.eval_on_selector_all('a[data-slide]', 'els => els.map((a) => a.textContent)')
+        self.assertTrue(links)
+        self.assertEqual([t for t in links if t.startswith('slide:')], [])
+        self.assertTrue(all(re.match(r'スライド \d+：', t) for t in links), links[:3])
+        # who 「platform」 is, on the claim detail (段ごとの書き手)
+        pg.evaluate('() => document.querySelectorAll("main [hidden]").forEach((e) => { e.hidden = false; })')
+        self.assertIn('基盤の運用者：IdP・入口を運用する側', pg.evaluate('() => document.querySelector("main").textContent'))
+        # the escalation criteria by their names; the hidden reasons once each
+        self.go(pg, '#/review/checklist?all=1', '確認事項')
+        pg.wait_for_timeout(300)
+        text = pg.evaluate('() => document.querySelector("main").textContent')
+        self.assertNotIn('escalation の', text)
+        self.assertIn('専門家に回す基準「独自の暗号」', text)
+        self.go(pg, '#/review/checklist', '確認事項')
+        whys = pg.eval_on_selector_all('[data-table="hidden-reasons"] tbody tr', 'rs => rs.map((r) => r.cells[1].textContent)')
+        self.assertTrue(whys)
+        self.assertEqual(len(whys), len(set(whys)), whys)
+        # the column of the 25 answers that moves to the file has a heading
+        self.go(pg, '#/review/pa?q=1', '25 問')
+        self.assertEqual(pg.eval_on_selector_all('[data-table="pa"] thead th', 'els => els.map((e) => e.textContent.trim()).filter((t) => !t)'), [])
+        # R8 also says the duplicate candidates; the kind of check of the editor itself says it is a check
+        self.assertIn('重複の候補', pg.evaluate('() => CLAIMS_VIEWER_DATA.review.rules.R8'))
+        self.go(pg, '#/lint', '問題')
+        opts = pg.eval_on_selector_all('main form.filters select option', 'os => os.map((o) => o.textContent)')
+        self.assertNotIn('レビューの記録が指す行の名前（一意か）', opts)
+        self.assertEqual(pg.problems, [])
+
     # ------------------------------------------------------------------ 6. a narrow window
     def test_the_editor_and_the_menu_fold_on_a_narrow_window(self):
         pg = self.open(width=900)

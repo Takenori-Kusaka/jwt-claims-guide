@@ -279,6 +279,8 @@ def screen_text(text):
 
 # a first sentence that does not say what the messages of the rule are about
 RULE_SUMMARY_FIX = {
+    # the reread of #109: most R8 findings are 「…のすべてに載る（重複の候補）」, which the size alone did not explain
+    'R8': 'トークン種別ごとの最悪のサイズと、経路の上限。同じクレームが複数の種別に載ると、そのぶん大きくなる（重複の候補）。',
     'L72': '組織の名前空間で採用した共有クレームに、追加前の 25 問の回答（claim_request_*.md）が無い。',
     'REF': 'ファイルの間の参照（問いの ID・クレームの ID・トークン目録の ID・経路の ID）が実在する。',
     'L10': '前の版と比べて、受け手を壊す変更（採用のクレームの削除・改名・型の変更など）が無いか。',
@@ -430,7 +432,8 @@ def review_bundle():
                               'sections': [{'id': a, 'title': h['title']} for a, h in _md_heads(rel).items()]})
     dt_rel = 'templates/review/decision_tree.md'
     esc = _read('templates/review/escalation.md')
-    criteria = [{'id': m.group(1), 'when': m.group(2).strip(), 'why': m.group(3).strip()}
+    esc_titles = {m.group(1): m.group(2).strip() for m in re.finditer(r'^## ([a-z0-9-]+)：(.+)$', esc, re.M)}
+    criteria = [{'id': m.group(1), 'title': esc_titles.get(m.group(1), ''), 'when': m.group(2).strip(), 'why': m.group(3).strip()}
                 for m in re.finditer(r'^\| `([a-z0-9-]+)` \|([^|]*)\|([^|]*)\|\s*$', esc, re.M)]
     rub = _read('templates/review/rationale_rubric.md')
     rubric = [{'id': m.group(1), 'name': m.group(2).strip(), 'question': m.group(3).strip()}

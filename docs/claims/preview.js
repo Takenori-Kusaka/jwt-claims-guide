@@ -10,7 +10,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). editor.js checks it; this module also checks editor.js when the
   // page has read every script, in case editor.js is the one of another build (it would not check anything)
-  const BUILD_ID = '16fe1777d491';
+  const BUILD_ID = 'c8fb17947d11';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['preview.js'] = BUILD_ID;
   addEventListener('DOMContentLoaded', () => {
     const ce = window.ClaimsEditor;
@@ -115,7 +115,13 @@
   const UI_TERMS = [['検査の正は L5（#6）で、この表は検査ではない。', 'この表は検査ではない。検査するのは規則 L5 で、結果は「問題」の画面に出る。'], ['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン'], ['適合のプロファイル', '準拠するプロファイル'], ['（正は L62）', '（正しい判定は規則 L62）']];
   // the places of findings that are not a row (#109: 「pairwise」 reads as the pairwise sub of OIDC to a reader of OAuth)
   const PLACE_WORDS = { pairwise: '2 因子の組み合わせの検討', subject_states: '利用者の状態と寿命の層の組み合わせ' };
-  function placeWords(t) { return own(PLACE_WORDS, t) ? `${PLACE_WORDS[t]}（${t}）` : t; }
+  const WHOLE_FILE = { claims: 'クレーム一覧（claims.yaml）', token_types: 'トークン目録（token_types.yaml）', hops: '経路の一覧（hops.yaml）', catalog_answers: 'カタログへの回答（catalog_answers.yaml）' };
+  function placeWords(t) {
+    if (own(PLACE_WORDS, t)) return `${PLACE_WORDS[t]}（${t}）`;
+    // 「claims:claims」: the list of a file as a whole (the reread of #109 read it as a doubled word)
+    const m = /^([a-z_]+):\1$/.exec(String(t));
+    return m && own(WHOLE_FILE, m[1]) ? WHOLE_FILE[m[1]] + 'の全体' : t;
+  }
   // item names of the generated tables that the screen says in words (#109: 「grant」 was the only English item name)
   const LABEL_WORDS = { grant: 'トークンを得る方式（grant）' };
   // PDP is not in the basics of JWT and OAuth (#109): the screens say what it is (once per mention; a text already
@@ -128,8 +134,9 @@
   function ext(url, text) { const u = safeUrl(url); return u ? h('a', { href: u, rel: 'noreferrer noopener' }, text) : text; }
   function slideLink(id) {
     const s = lookup(META.names.slides, id);
-    return h('a', { href: '../#' + encodeURIComponent(id), title: s ? `スライド ${s.n}：${s.title}` : 'スライド（ID が一覧に無い）',
-      'data-slide': id }, 'slide:' + id);
+    // the words of the slide as the link (the reread of #109: 「slide:p06-…」 said nothing without the tooltip)
+    return h('a', { href: '../#' + encodeURIComponent(id), title: 'スライドの Web 版で開く（参照の名前：slide:' + id + '）',
+      'data-slide': id }, s ? `スライド ${s.n}：${s.title}` : 'slide:' + id);
   }
   // #/<view>[/<id>][?<query>]; the query keeps the filters and the folds (fold=<keys that are closed>)
   function route(view, id, query) {
@@ -194,12 +201,15 @@
   function repoFile(path, asCode) {
     return h('a', { href: REPO + '/blob/main/' + path, rel: 'noreferrer noopener', title: 'このガイドのリポジトリ（GitHub）で開く', 'data-repo-file': path }, asCode ? code(path) : path);
   }
+  // the values of who can change a setting that are not plain words, said where generated tables write them as code
+  const WHO_INLINE = new Set(['platform', 'tenant_admin', 'end_user']);
   function inline(text) {
     const out = []; const s = String(text); let last = 0; let m;
     INLINE.lastIndex = 0;
     while ((m = INLINE.exec(s))) {
       if (m.index > last) out.push(s.slice(last, m.index));
-      if (m[1]) out.push(REPO_FILE.test(m[1].slice(1, -1)) ? repoFile(m[1].slice(1, -1), true) : code(m[1].slice(1, -1)));
+      if (m[1] && WHO_INLINE.has(m[1].slice(1, -1))) out.push(h('span', null, code(m[1].slice(1, -1)), h('span', { class: 'muted small' }, `（${WHO_WORD[m[1].slice(1, -1)]}）`)));
+      else if (m[1]) out.push(REPO_FILE.test(m[1].slice(1, -1)) ? repoFile(m[1].slice(1, -1), true) : code(m[1].slice(1, -1)));
       else if (m[2]) out.push(h('strong', null, m[2].slice(2, -2)));
       else if (m[3]) out.push(slideLink(m[3].slice(6)));
       else if (m[4]) out.push(ext(m[4], m[4]));
@@ -266,7 +276,7 @@
   // diagnostics by target (claim id, token type id, hop id, event id), from editor.js: JSON Schema (in the browser) and
   // claim_lint (Pyodide). Each has source 'schema' | 'claim_lint' | 'yaml'.
   function lintIndex() { return state.diag.byTarget; }
-  const SOURCE = { schema: 'Schema', claim_lint: '設計の規則', yaml: 'YAML', editor: 'レビューの記録が指す行の名前（一意か）' };
+  const SOURCE = { schema: 'Schema', claim_lint: '設計の規則', yaml: 'YAML', editor: 'レビューの記録の参照（行の名前が一意か）' };
   function lintBadges(id) {
     const fs = lintIndex().get(id) || [];
     if (!fs.length) return null;
@@ -516,9 +526,13 @@
   }
   // the words of some values of the design (#53): 「hop:nginx」 is a service on a route, 「unverified」 is not checked
   const VALUE_WORD = { yes: 'あり', no: 'なし', unverified: '未確認：実際には確かめていない' };
+  // who can change a setting (configurable_by, lifetime_set_by; templates/registry/README.md): the reread of #109 could not
+  // tell who 「platform」 is
+  const WHO_WORD = { platform: '基盤の運用者：IdP・入口を運用する側', tenant_admin: 'テナントの管理者', end_user: '利用者本人', client: 'クライアント（アプリ）', caller: '呼び出す側のサービス' };
   function valueWord(s, key) {
     if (key === 'visible_to' && /^hop:/.test(s)) return '経路上の ' + s.slice(4);
     if (key === 'reuse_detection' && own(VALUE_WORD, s)) return VALUE_WORD[s];
+    if ((key === 'configurable_by' || key === 'lifetime_set_by' || key === 'set_by') && own(WHO_WORD, s)) return WHO_WORD[s];
     return '';
   }
   function linkish(s, key) {
@@ -598,8 +612,12 @@
       v.nav().forEach((it) => ul.append(h('li', null, h('a', { href: route(name, it.sub || null), 'data-view': name + (it.sub ? '/' + it.sub : ''),
         'aria-current': cur === name && (cur2[1] || '') === (it.sub || '') ? 'page' : null }, it.label, it.count ? h('span', { class: 'cnt' }, ' ', it.count) : null))));
     });
-    // while a review is going on, its screens come first; otherwise the screens of the design come first (#67)
-    if (mode === 'review') { extras(); design(); } else { design(); extras(); }
+    // while a review is going on, its screens come first; otherwise the screens of the design come first (#67). The menu
+    // says so when it changes (the reread of #109 saw the order move without a word)
+    if (mode === 'review') {
+      ul.append(h('li', { class: 'legend', id: 'nav-order' }, 'レビューの画面を開いたので、メニューの上にレビューの画面を出しています（設計書の画面は、その下）。'));
+      extras(); design();
+    } else { design(); extras(); }
     ul.append(h('li', { class: 'sep' }, 'ガイド全体'));
     ul.append(h('li', null, h('a', { href: '#/trace', 'aria-current': cur === 'trace' ? 'page' : null }, 'スライドと成果物の対応')));
     ul.append(h('li', { class: 'legend', id: 'nav-legend' }, h('span', { class: 'py', 'aria-hidden': 'true' }, 'Py'), '：Python で計算する画面（初めて開くと読み込みに数秒〜数十秒。その間も画面は使える）。',
@@ -850,7 +868,7 @@
           { closed: true, eager: true, cls: 'unfilled' }) : null));
     });
     mark(first);
-    const pii = typeof c.pii_category === 'string' && c.pii_category !== '該当なし' ? badge('info', '◆', '個人情報：' + c.pii_category) : null;
+    const pii = typeof c.pii_category === 'string' && c.pii_category !== '該当なし' ? badge('info', '◆', '個人情報の区分：' + c.pii_category) : null;
     return [h('p', null, h('a', { href: route('claims') }, '← クレームの一覧')),
       h('h1', { tabindex: '-1', 'data-anchor': anchorOf('claims', c.id) }, nameParts(c), String(c.name || ''), ' ', h('span', { class: 'muted' }, '(' + c.id + ')')),
       h('p', { class: 'cbadges' }, pii, ' ', lintBadges(c.id), ' ', revealLink('claims', c.id)),
@@ -895,11 +913,15 @@
   function viewTokens() {
     const s = section('token-inventory');
     const out = [h('h1', { tabindex: '-1' }, 'トークン目録')];
+    // the skeleton starts every kind as 却下 with no reason (the reread of #109 read 17 「却下」 as decisions made)
+    const unset = tokenTypes().filter(untouchedReject);
+    if (unset.length) out.push(h('p', { class: 'note', 'data-untouched-reject': String(unset.length) }, `「却下」の ${unset.length} 行は、理由（rationale）がまだ空です。雛形は、カタログの全種類を「却下」で始めます。使う種類は「採用」に変えて列を書き、使わない種類は「却下」のまま、何ができなくなるかを理由に書きます。`));
     if (s) out.push(paras(s.notes), s.tables.map((t) => table(t)));
     else out.push(registryTable('token_types', tokenTypes(), ['id', 'kind', 'decision', 'purpose', 'issuer', 'aud', 'holder', 'format', 'max_lifetime', 'transport'], 'token'));
     out.push(h('p', { class: 'muted' }, '種別の ID を開くと、目録の全列を表示します。'));
     return out;
   }
+  function untouchedReject(t) { return t && t.decision === '却下' && !(typeof t.rationale === 'string' && t.rationale.trim()); }
   function viewToken(id) {
     const t = tokenById(id);
     if (!t) return notFound('トークン種別 ' + id);
@@ -907,7 +929,7 @@
     const carried = claims().filter((c) => arr(c.carried_in).includes(id));
     return [h('p', null, h('a', { href: route('tokens') }, '← トークン目録')),
       h('h1', { tabindex: '-1', 'data-anchor': anchorOf('token_types', id) }, id, ' ', h('span', { class: 'muted' }, String(lookup(META.names.token_kinds, t.kind) || t.kind || ''))),
-      h('p', null, badge(d[0], d[1], String(t.decision || '—')), ' ', revealLink('token_types', id)),
+      h('p', null, badge(d[0], d[1], String(t.decision || '—')), untouchedReject(t) ? h('span', { class: 'muted small', 'data-untouched-reject': '1' }, '（雛形の初期値のまま。理由が空。使うなら「採用」に変える）') : null, ' ', revealLink('token_types', id)),
       h('aside', { class: 'rowpanel', 'data-panel-for': anchorOf('token_types', id) }, rowExtras('token_types', id, t, 'detail')), lintList(id),
       carried.length ? h('p', null, '含まれるクレーム：', h('span', { class: 'codes' }, carried.map((c) => h('a', { href: route('claim', c.id), title: c.id }, fullName(c))))) : null,
       record('token_types', t)];
@@ -1068,7 +1090,7 @@
       all.filter((f) => (!fsel.value || f.source === fsel.value) && (!ssel.value || f.severity === ssel.value) && (!onlyRule || f.rule === onlyRule)).forEach((f) => {
         const tg = f.target || '';
         const where = f.anchorKind === 'claims' ? claimLink(f.anchorId) : f.anchorKind === 'token_types' ? tokenLink(f.anchorId) : f.anchorKind === 'hops' ? hopLink(f.anchorId)
-          : f.anchorKind === 'catalog_answers' ? h('a', { href: route('catalog') }, f.anchorId) : own(PLACE_WORDS, tg) ? h('span', null, PLACE_WORDS[tg], ' ', code(tg)) : code(tg || '—');
+          : f.anchorKind === 'catalog_answers' ? h('a', { href: route('catalog') }, f.anchorId) : own(PLACE_WORDS, tg) ? h('span', null, PLACE_WORDS[tg], ' ', code(tg)) : placeWords(tg) !== tg ? h('span', { 'data-place-whole': tg }, placeWords(tg)) : code(tg || '—');
         tbody.append(h('tr', { 'data-row': f.anchorId || tg, 'data-source': f.source },
           h('th', { scope: 'row' }, ruleCode(f.rule)), h('td', null, sevBadge(f.severity)), h('td', null, SOURCE[f.source] || f.source), h('td', null, where),
           h('td', null, f.line ? h('button', { type: 'button', class: 'link', 'data-goto': f.file + ':' + f.line, onclick: () => state.hooks.goto && state.hooks.goto(f.file, f.line) }, `${f.file}:${f.line}`) : (f.file || '—')),
@@ -1176,7 +1198,9 @@
     if (!state.bundle) return;
     const view = parts[0] === 'overview' ? 'dashboard' : parts[0] || 'dashboard';
     const id = parts[1];
-    if (view === 'lint' && state.hooks.onLintView) state.hooks.onLintView();
+    // every screen that claim_lint makes starts it, as 「問題」 did (the reread of #109: the issuance profile and the four
+    // layers waited at 「まだ動かしていません」)
+    if (PYTHON_VIEWS[view] && state.hooks.onLintView) state.hooks.onLintView();
     const base = lookup(DETAIL, view) || view;
     const noFile = own(VIEW_FILE, base) && !hasFile(VIEW_FILE[base]) ? () => viewNoFile(base) : null;
     const fn = noFile || lookup({ dashboard: viewDashboard, claims: () => viewClaims(query), claim: () => viewClaim(id, query), ledger: viewLedger, tokens: viewTokens, token: () => viewToken(id),
@@ -1204,7 +1228,12 @@
     main.textContent = '';
     if (python) add(main, staleNote());
     add(main, fn());
-    if ((navView === 'ledger' || main.querySelector('.col > .ch .lite')) && main.querySelector('h1') && !main.querySelector('#lite-legend')) main.querySelector('h1').after(liteLegend());
+    // the legend only where a mark can be seen; a mark in a closed fold brings it when the fold is opened (the reread of
+    // #109: the issuance profile of a Full design showed the legend with every mark folded away)
+    const marks = Array.from(main.querySelectorAll('.col > .ch .lite'));
+    const addLegend = () => { const h1 = main.querySelector('h1'); if (h1 && !main.querySelector('#lite-legend')) h1.after(liteLegend()); };
+    if (navView === 'ledger' || marks.some((e) => !e.closest('details:not([open]), [hidden]'))) addLegend();
+    else new Set(marks.map((e) => e.closest('details:not([open])')).filter(Boolean)).forEach((d) => d.addEventListener('toggle', () => { if (d.open) addLegend(); }));
     scrollHints(main);
     const h1 = main.querySelector('h1');
     document.title = (h1 ? h1.textContent + ' ― ' : '') + '設計書のエディター';
