@@ -8,17 +8,17 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 356
-  実装済み: 351
-  後回し: 42
+  未着手: 339
+  実装済み: 362
+  後回し: 48
   扱わない: 1
-  core_未着手: 226
-  core_実装済み: 264
+  core_未着手: 216
+  core_実装済み: 273
   core_後回し: 0
   core_扱わない: 0
-  full_未着手: 130
-  full_実装済み: 87
-  full_後回し: 42
+  full_未着手: 123
+  full_実装済み: 89
+  full_後回し: 48
   full_扱わない: 1
 
 # tier（core／full）を確定した記録（関門 1、#16）。無ければ tier は提案のまま
@@ -39,6 +39,7 @@ tier_changes:
   - {id: "p05-one-request-carries.R7", from: "full", to: "core", changed_on: "2026-11-22", reason: "#10 でスライドを追加・分割したときに足した要件。#11 の完了状態 2（問い × 仕組みの表・寿命の 4 つの層・検証の設定）に当たるので core にした"}
   - {id: "p08-four-lifetimes.R1", from: "full", to: "core", changed_on: "2026-11-22", reason: "#10 でスライドを追加・分割したときに足した要件。#11 の完了状態 2（問い × 仕組みの表・寿命の 4 つの層・検証の設定）に当たるので core にした"}
   - {id: "p11-why-govern.R4", from: "full", to: "core", changed_on: "2026-11-23", reason: "新しい要件（#6 で足した。749 件から 750 件）。前の tier はなく、from の full は計画の項目 lint:L10（#21 の担当、MVP の外）の扱い。#6 のコメントで L10 を MVP に移したので core にする"}
+  - {id: "p11-schema-contract-tests.R2", from: "core", to: "full", changed_on: "2026-12-19", reason: "作成者の判断（2026-12-19、#21）：CI で Keycloak を起動しない。今は保存した Keycloak のトークンを確かめるだけなので、MVP の外に出して後回しにする（research/template-design/trace-5.md）"}
 
 # 159 枚すべての分類（deck/slide_ids.json の順）。sha は docs/slides.json の title・text・notes の sha256 の先頭 12 桁
 classification:
@@ -540,8 +541,9 @@ requirements:
     text: "API に渡すのはアクセストークンとし、ID トークンを API に送らない・受け入れない"
     owner_issue: "#5"
     planned_items: [review:contrasts/id-vs-access-token#misuse, test:negative_tests#typ-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "対比表 id-vs-access-token の誤用 m-1（送らない）と、test:negative_tests#typ-wrong（受け入れない。live で Keycloak の ID トークンを API に送ると typ-mismatch で拒否。run-live-2026-11-23）"
   - id: p01-id-token-vs-access-token.R2
     slide: slide:p01-id-token-vs-access-token
     text: "API は aud を確かめ、別のクライアント向けのトークンを拒否する"
@@ -1655,10 +1657,11 @@ requirements:
   - id: p04-namespace.R2
     slide: slide:p04-namespace
     text: "その形が受け手の全ツール（ゲートウェイ・メッシュ・CEL・JSONPath）で参照できることを確かめてから決める"
-    owner_issue: "#8"
-    planned_items: [registry:claims#consumer_access_path, test:consumer_contract#tool-access-path]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:live-environments, registry:claims#consumer_access_path, test:consumer_contract#tool-access-path]
+    status: 後回し
     tier: full
+    note: "後回し（2026-12-19、作成者の判断）：動かす環境が要る（#21 で需要が出たら着手）。https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/21 。要るもの：実物のゲートウェイ・メッシュ（と CEL・JSONPath の評価器）で名前空間のクレームを読む試験（test:consumer_contract#tool-access-path）。参照の受け手は Python だけ"
   - id: p04-namespace.R3
     slide: slide:p04-namespace
     text: "「.」を含む名前をドット区切りで解釈するツールでは、キーの完全一致の参照（claim_path など）を使う"
@@ -3051,8 +3054,9 @@ requirements:
     text: "ID トークンを API に送らない"
     owner_issue: "#5"
     planned_items: [review:contrasts/id-vs-access-token#misuse, test:negative_tests#typ-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "対比表 id-vs-access-token の誤用 m-1 と、test:negative_tests#typ-wrong（live で Keycloak の ID トークンを API が拒否）"
   - id: p06-flow-browser-to-db.R3
     slide: slide:p06-flow-browser-to-db
     text: "アクセストークンの宛先を resource（RFC 8707）で API に限る"
@@ -3149,10 +3153,11 @@ requirements:
   - id: p06-flow-partner-events.R5
     slide: slide:p06-flow-partner-events
     text: "push 配送のトークンは aud と期待する送信元のアカウントかを確かめる"
-    owner_issue: "#8"
-    planned_items: [test:negative_tests#push-delivery-identity, template:profiles/P5_internal_propagation#async-messaging]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:live-environments, test:negative_tests#push-delivery-identity, template:profiles/P5_internal_propagation#async-messaging]
+    status: 後回し
     tier: full
+    note: "後回し（2026-12-19、作成者の判断）：動かす環境が要る（#21 で需要が出たら着手）。https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/21 。要るもの：push 配送の受け手の参照実装と、それを使う記入例（test:negative_tests#push-delivery-identity）。シナリオ A・B に push 配送のホップが無い"
   - id: p06-flow-partner-events.R6
     slide: slide:p06-flow-partner-events
     text: "コンシューマーは自分の ID で Txn-Token を取り、利用者と承認の有効性を TTS に判断させる"
@@ -3336,10 +3341,11 @@ requirements:
   - id: p07-connection-pool.R2
     slide: slide:p07-connection-pool
     text: "接続プールが前の要求の文脈を残さないことを試験で確かめる（PgBouncer の transaction pooling を含む）"
-    owner_issue: "#8"
-    planned_items: [test:negative_tests#pool-context-leak]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:live-environments, test:negative_tests#pool-context-leak]
+    status: 後回し
     tier: full
+    note: "後回し（2026-12-19、作成者の判断）：動かす環境が要る（#21 で需要が出たら着手）。https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/21 。要るもの：PgBouncer の transaction pooling の環境で、test:negative_tests#pool-context-leak を回す。MVP の受け手は SET LOCAL・set_config(…, true) で取引の範囲に閉じる（p07-data-layer-checklist.R2）"
   - id: p07-connection-pool.R3
     slide: slide:p07-connection-pool
     text: "コミット後の値（PostgREST は空文字）を「文脈なし」として扱い、全件を許さない"
@@ -3858,10 +3864,11 @@ requirements:
   - id: p08-logout.R1
     slide: slide:p08-logout
     text: "Logout Token は ID トークンと同じ手順で検証し、events・sub か sid・nonce の不在・typ を確かめ、ID トークンと取り違えない"
-    owner_issue: "#8"
-    planned_items: [test:negative_tests#typ-wrong, catalog:token_kinds]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:live-environments, test:negative_tests#typ-wrong, catalog:token_kinds]
+    status: 後回し
     tier: full
+    note: "後回し（2026-12-19、作成者の判断）：動かす環境が要る（#21 で需要が出たら着手）。https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/21 。要るもの：Logout Token を受ける RP の参照実装（events・sub か sid・nonce の不在・typ の検証）。今の test:negative_tests#typ-wrong は API が logout+jwt を AT として拒否することだけを見る。記入例 A はログアウトトークンを却下し、記入例 B には種別が無い"
   - id: p08-logout.R2
     slide: slide:p08-logout
     text: "ログアウトと失効の要求で止まるのはセッションと RT で、手元で検証する JWT の AT は exp まで残ることを前提に、失効の手段を決める"
@@ -3915,10 +3922,11 @@ requirements:
   - id: p08-async-processing.R5
     slide: slide:p08-async-processing
     text: "push 配送のトークンは aud・送信元のアカウント（email・email_verified）を確かめる"
-    owner_issue: "#8"
-    planned_items: [test:negative_tests#push-delivery-identity]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:live-environments, test:negative_tests#push-delivery-identity]
+    status: 後回し
     tier: full
+    note: "後回し（2026-12-19、作成者の判断）：動かす環境が要る（#21 で需要が出たら着手）。https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/21 。要るもの：push 配送の受け手の参照実装と、それを使う記入例（test:negative_tests#push-delivery-identity）。シナリオ A・B に push 配送のホップが無い"
   # ---- 116 slide:p08-downstream-after-expiry
   - id: p08-downstream-after-expiry.R1
     slide: slide:p08-downstream-after-expiry
@@ -4654,8 +4662,9 @@ requirements:
     text: "チェック：resource で要求し、aud を 1 つに絞ったか"
     owner_issue: "#5"
     planned_items: [review:perspectives#q-single-aud-resource, lint:L56]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "L56 は AT・内部トークンを運ぶホップの aud が 2 つ以上なら warn。resource で要求するかは台帳に列が無く L56 は見ない（案 N29）。その部分は提出前の自己点検（.github/PULL_REQUEST_TEMPLATE/design_doc.md の q-single-aud-resource の行）で確かめる"
   - id: p10-agent-checklist.R4
     slide: slide:p10-agent-checklist
     text: "チェック：受け取ったトークンを渡さないか。ホップごとの交換と交換の宛先・範囲の絞り込みを組織で決めたか"
@@ -4682,8 +4691,9 @@ requirements:
     text: "チェック：機微な操作は CIBA・RAR の承認を照合するか"
     owner_issue: "#5"
     planned_items: [review:perspectives#q-approval-from-as, test:negative_tests#approval-mismatch]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "観点書 q-approval-from-as（区分 C）と、test:negative_tests#approval-mismatch（承認と食い違う金額・相手先・対象、取り消した承認を拒否）"
   - id: p10-agent-checklist.R8
     slide: slide:p10-agent-checklist
     text: "チェック：深さの上限と、根元からの一括失効を決めたか"
@@ -4830,10 +4840,11 @@ requirements:
   - id: p11-schema-contract-tests.R2
     slide: slide:p11-schema-contract-tests
     text: "発行側は、発行前のフック・設定の変更が Schema を満たすかを CI で確かめる"
-    owner_issue: "#19"
-    planned_items: [render:payload-schema]
-    status: 未着手
-    tier: core
+    owner_issue: "#21"
+    planned_items: [deferred:live-environments, render:payload-schema]
+    status: 後回し
+    tier: full
+    note: "後回し（2026-12-19、作成者の判断）：動かす環境が要る（#21 で需要が出たら着手）。https://github.com/Takenori-Kusaka/jwt-claims-guide/issues/21 。要るもの：CI で Keycloak を起動し、PR の設定（マッパー・フック）でトークンを発行し直して、発行側の Schema で検証するジョブ。今の CI は保存した Keycloak の AT を 1 つ確かめるだけ（RENDER.md の 6.）。tier を core から full にした（tier_changes）"
   - id: p11-schema-contract-tests.R3
     slide: slide:p11-schema-contract-tests
     text: "発行前に実際のトークンをプレビューで確かめる"
@@ -5323,8 +5334,9 @@ requirements:
     text: "アンチパターン：トークンの alg に従って検証しない。許可リストで鍵ごとに 1 つに固定する"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-1-1, review:perspectives#role-attacker, registry:token_types#alg_allowlist, test:negative_tests#alg-none, test:negative_tests#alg-confusion]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "registry:token_types#alg_allowlist と L17（none、HS* と jwks_uri の発行者の並び）、試験 alg-none・alg-confusion。p01-attack-patterns.R1 と同じ根拠。「鍵ごとに 1 つ」はスキーマの description だけで、列は鍵と alg の対を持たず、機械では見ない（非対称の alg を 2 つ並べても通る）。参照の受け手は RS256 だけに固定"
   - id: p12-antipatterns-1.R2
     slide: slide:p12-antipatterns-1
     text: "アンチパターン：署名を確かめずに中身で認可しない。必ず検証してから読む"
@@ -5337,22 +5349,25 @@ requirements:
     text: "アンチパターン：aud を確かめないことを避け、aud を必須にして自分宛てか確認する"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-1-3, review:perspectives#role-consumer, registry:token_types#required_claims, test:negative_tests#aud-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "required_claims に aud が無ければ L27 が error（Cognito の AT の client_id の条件つきの例外は info）。受け手が自分宛てかは試験 aud-wrong"
   - id: p12-antipatterns-1.R4
     slide: slide:p12-antipatterns-1
     text: "アンチパターン：マルチテナントで iss・tid を見ないことを避け、発行者とテナントの許可リストで照合する"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-1-4, review:perspectives#role-attacker, lint:L9, test:negative_tests#tenant-mismatch]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L9 はマルチテナントの種別に tenant_binding、束縛のクレームと iss（か aud）の照合（against）、全受け手の enforced_at、データ層の照合を求める。発行者の許可リストは registry:token_types#issuers。試験 tenant-mismatch"
   - id: p12-antipatterns-1.R5
     slide: slide:p12-antipatterns-1
     text: "アンチパターン：署名が通れば発行者も正しいと仮定せず、鍵と発行者の対応を確かめる"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-1-5, review:perspectives#role-consumer, registry:token_types#issuers, test:negative_tests#untrusted-key]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "registry:token_types#issuers は iss とその jwks_uri を対で持ち、鍵はそこからだけ取る。試験 untrusted-key は別の発行者の鍵の署名を拒否する"
   - id: p12-antipatterns-1.R6
     slide: slide:p12-antipatterns-1
     text: "アンチパターン：email・upn を利用者のキーにせず、iss＋sub（Entra は tid＋oid）を使う"
@@ -5372,8 +5387,9 @@ requirements:
     text: "アンチパターン：exp を必須にせず、時刻のずれを大きく許すことを避ける（ずれは数分まで）"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-1-8, review:perspectives#role-consumer, lint:L27, test:negative_tests#expired]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L27 は required_claims の exp の欠け、max_clock_skew が無いか 300 秒を超えることを error にする。試験 expired"
   # ---- 154 slide:p12-antipatterns-2
   - id: p12-antipatterns-2.R1
     slide: slide:p12-antipatterns-2
@@ -5408,8 +5424,9 @@ requirements:
     text: "アンチパターン：クレームをヘッダーに移すとき、同名ヘッダーを消さないことを避け、入口で除去してから書き込む"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-2-5, review:perspectives#role-attacker, lint:L8, test:negative_tests#spoofed-identity-header]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L8 は forwarded_headers の strip_inbound が true でないこと、http_header に写すクレームに同名のヘッダーを捨てる宣言が無いことを warn にする。試験 spoofed-identity-header は大文字小文字・_ と - の変種・重複を入口で除去・拒否することを確かめる"
   - id: p12-antipatterns-2.R6
     slide: slide:p12-antipatterns-2
     text: "アンチパターン：受け取ったトークンを上流へそのまま渡さず、宛先ごとに交換する"
@@ -5528,8 +5545,9 @@ requirements:
     text: "レビューの観点 認可：オブジェクト単位の確認を DB で行い、クレームで代用しないか"
     owner_issue: "#5"
     planned_items: [review:perspectives#stage-authorization, test:negative_tests#bola-other-owner]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "観点書の 5. 認可の段（q-object-level-authz）と、test:negative_tests#bola-other-owner（Postgres で owner_sub＝sub を照合。live・オフラインとも PASS）"
   - id: p12-review-viewpoints.R14
     slide: slide:p12-review-viewpoints
     text: "レビューの観点 認可：テナントを保存データと照合するか"
