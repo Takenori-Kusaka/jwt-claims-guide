@@ -62,7 +62,7 @@ core の件数は、未着手 117・実装済み 372 から、未着手 97・実
 | --- | --- | --- |
 | p04-reject-missing-required.R4（正規の形の受理と攻撃の拒否） | 実装済み | `test:negative_tests#legit-idp-variants-accepted` を作りました。参照の受け手は `scenario_b.Edge` で、15 の確認をオフラインで動かします。**限界**：トークンは各社の文書の形を写した模擬で、実物の IdP の発行は確かめていません |
 | p06-validation-split.R3（各サービスが mTLS の相手と req_wl を照合） | 実装済み | 記入例 B で Txn-Token を受けるのは、orders（H9）と ledger（H10）の 2 つだけです。両方で確かめるようにしました：H9 の checks に照合を足し、`scenario_b.Orders` を作り、`req-wl-changed` を広げました。**限界**：参照の受け手での確認で、実際のメッシュの設定ではありません |
-| p08-rotation.R3（RT の再提示で系列も失効） | 実装済み | 実測（Keycloak 26.8.0、2026-11-23）を根拠に、シナリオ A の `reuse_detection` を unverified から yes に直しました。PR #48 の点検は、この値を直すまで未着手としていました。**限界**：試験は live だけです。消えるのはクライアントのセッションで、SSO のセッションは残ります |
+| p08-rotation.R3（RT の再提示で系列も失効） | 実装済み | 実測（Keycloak 26.8.0、2026-11-23）を根拠に、シナリオ A の `reuse_detection` を unverified から yes に直しました。独立点検で、同じ台帳の `rt_strategy` の rationale と `design.md` の 9.・12. に「再利用の検知は確かめていない」が残っていたので直しました。PR #48 の点検は、この値を直すまで未着手としていました。**限界**：試験は live だけです。消えるのはクライアントのセッションで、SSO のセッションは残ります |
 
 ### #13
 
@@ -100,7 +100,7 @@ core の件数は、未着手 117・実装済み 372 から、未着手 97・実
 - `python tools/claim_lint` を、記入例 A（warn 3）と記入例 B（warn 7。H15 を直した後）に流しました。
 - `python tools/calibration_check.py check`：OK
 - `python tools/trace_check.py`・`--tier core`：OK
-- `python tools/runtime_tests/run.py --env offline`：36 件すべて通過
+- `python tools/runtime_tests/run.py --env offline`：35 件すべて通過（独立点検で 36 から直した）
 - `template_check`・`review_check`・`review_triage --check`・`check_slide_refs`・`build_claims_viewer --check`、記入例 A・B とパイロット B・C の `render --check`、`variant_compare --check`、記入例 B の `review_record check`・`report --check`：OK
 - pytest はファイルごとに、時間の上限つきで流しました。ブラウザの試験（`test_claims_*_ui`・`test_viewer` など）は、メモリが足りないので流していません。CI で確かめます。
 - 既存の試験を 2 か所直しました。どちらも、記入例を直したことに合わせたものです。
@@ -110,16 +110,16 @@ core の件数は、未着手 117・実装済み 372 から、未着手 97・実
   - `test_review_triage.py`：A の内訳、書き手の点検の問いの数・行の数、監査の問いの数（39→42）。T3 の反例は、まだ無い L55 に替えました。
   - `test_review_check.py`：V6 の反例は、まだ無い L36 に替えました。
   - `test_build_claims_viewer.py`：台帳の列の数（74→75）。
-- `tools/review_triage_audit.py`：cf-10・ap-2-8（L45）と ap-2-3（L24）について、答えを No にする変え方を足しました。3 問とも規則が指摘を出しました（`triage-audit.md`）。
+- `tools/review_triage_audit.py`：ap-2-8（L45）と ap-2-3（L24）について、答えを No にする変え方を足しました。2 問とも規則が指摘を出しました（`triage-audit.md`）。cf-10 は独立点検で外しました（上の 5.）。
 - `tools/tests/test_claim_lint_closeout.py`（新規）は、規則ごとに落ちる例（反例）と通る例（正しい設計）を持ちます。
 
 ## 5. 残したこと（後の作業）
 
 - **`templates/review/triage.yaml` で変えたこと**：作った規則を `proposed` から `lint` に移しました（`review_check.py` の V14・T3 が求める）。
-  - 規則が問いを全部決める cf-10・ap-2-8（L45）と ap-2-3（L1a・L24）は、書き手の自己点検（`interim: B`）から外れました。
+  - 規則が問いを全部決める ap-2-8（L45）と ap-2-3（L1a・L24）は、書き手の自己点検（`interim: B`）から外れました。cf-10 は、独立点検（`research/reviews/core-misc-2026-12-19.md`）で、前半の「sub・act・txn・承認 ID を分けて記録する」を L45 が見ないと分かったので、案 N32 にして書き手の自己点検に残しました。
   - 規則が一部だけを見る問いには、残りを新しい案にして `interim: B` に残しました：dc-03・pa-04（L34。一覧の無い IdP は案 N30）、cf-03・cf-04・ap-2-6（L41。aud の比較は案 N31）、pa-08（L24。オブジェクトの内側は N5）。
   - q-agent-delegation-claims は、N24 を L12 の文の部分として入れました。ただし言い換えを見ないので、`proposed: [N24]` と `interim: B` を残しました。
-  - 規則が warn のまま書き手の点検から外れるのは cf-10・ap-2-8・ap-2-3 の 3 問です。どれも宣言の値 1 つで決まる問いです。
+  - 規則が warn のまま書き手の点検から外れるのは ap-2-8・ap-2-3 の 2 問です。ap-2-3 の見出しにある「配列を区切り文字列にする」は、dc-06・pa-07（案 L36、書き手の点検）が見ます。
 - **人の一覧から外すか**：残した `interim: B` の問いを lint に任せるかは、#56・#68 の測定で決めます。
 - **規則を error に上げるか**：次のメジャー版で、機会が増えたら測り直して決めます。
 - **記入例 B のレビューの記録**：H15 の行の見直し（人の点検、#20）が残っています。H9 の行には確認の印がありません。

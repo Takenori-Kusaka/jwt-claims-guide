@@ -35,7 +35,7 @@ issuance_profile:
       - {kind: spec, id: "RFC 9068 §2.1", url: "https://www.rfc-editor.org/rfc/rfc9068#section-2.1"}
   rt_strategy:
     value: rotation
-    rationale: レルムの Revoke Refresh Token を有効にしてローテーションする。RFC 9700 §4.14.2 のローテーションの要求は公開クライアントへのもので、機密クライアントの BFF には課されない（クライアント認証で RT の利用者を縛れるため）。それでも採るのは、BFF の保存場所から RT が漏れたとき、古い RT が次のリフレッシュで使えなくなるため。古い RT の再利用でセッションまで失効させるか（再利用の検知）は確かめていないので、検知による守りは当てにしない
+    rationale: レルムの Revoke Refresh Token を有効にしてローテーションする。RFC 9700 §4.14.2 のローテーションの要求は公開クライアントへのもので、機密クライアントの BFF には課されない（クライアント認証で RT の利用者を縛れるため）。それでも採るのは、BFF の保存場所から RT が漏れたとき、古い RT が次のリフレッシュで使えなくなるため。古い RT の再提示で系列の新しい RT も失効すること（再利用の検知）は、Keycloak 26.8.0・Refresh Token Max Reuse 0 で実測した（rt_rotation の note）。消えるのはクライアントのセッションで SSO のセッションは残り、試験は live だけなので、検知は版と設定を変えたら測り直す前提の守りとする
     refs:
       - {kind: spec, id: "RFC 9700 §4.14.2", url: "https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2"}
       - {kind: guide-slide, id: p08-rotation}

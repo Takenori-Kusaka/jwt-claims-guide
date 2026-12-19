@@ -10,7 +10,7 @@
 
 ## 提出前の自己点検（書き手が確かめる）
 
-書き手が自分の設計書を開けば確かめられることを、54 行にまとめました（観点書 `templates/review/perspectives.md` の 76 問に当たる。行の末尾が問いの ID で、見る欄は観点書の同じ ID の問いにある）。レビュアーは、ここの問いには答えません。
+書き手が自分の設計書を開けば確かめられることを、55 行にまとめました（観点書 `templates/review/perspectives.md` の 77 問に当たる。行の末尾が問いの ID で、見る欄は観点書の同じ ID の問いにある）。レビュアーは、ここの問いには答えません。
 満たす行に印を付け、満たさない・当てはまらない行は、印を付けずに行の末尾に理由を書いてください。レビュアーは、印の無い行を読み、**25 問の回答の行（必ず）と、【No なら Blocker】の行から 2 件を抜き取って、欄を開きます**（手順の段 0）。
 区分と理由は `templates/review/triage.yaml` にあります。量と分け方は筆者の提案です（追跡 #56）。
 
@@ -68,6 +68,7 @@
 - [ ] service・entry のホップの aud を上流のホップの aud と比べ、受け取ったトークンを宛先の違う次の受け手へ渡すなら warn（L41 は種別が上流と同じかだけを見て、aud を比べない）（規則の案：N31。いまの lint が一部を見る） — `cf-03`・`cf-04`・`ap-2-6`
 - [ ] Txn-Token の種別（kind が txn_token）を運ぶホップで、(1) ホップに運び方の列 transport を足して宣言にし、txn_token_header でなければ warn（L43 は目録の種別ごとの transport だけを見る。代わりの案：validates.checks・note が Authorization ヘッダーを名指し、同じ文に打ち消し〔読まない・使わない・受けない〕が無ければ warn）、(2) ホップの to（受け手）が tctx の行の consumers・enforced_at.service に無ければ warn（L11 は consumers に挙げた受け手だけを見る）（規則の案：N25。いまの lint が一部を見る） — `cf-06`・`q-txn-scope-fixed`
 - [ ] **【No なら Blocker】** すべてのホップで、トークンを受け取って使う側が、署名・iss・exp・aud を自分で確かめると validates.checks に書いてある（入口の検証に任せない。受け取って保持するだけのホップは、どこが検証するかを書いてある）（規則の案：N28。いまの lint が一部を見る） — `cf-07`・`q-unverified-claim-extraction`・`ap-1-2`
+- [ ] q-sub・q-actor に答える採用のクレームと、txn・承認 ID の採用のクレームの log_policy が「記録しない」なら warn（監査で 1 本につなげる値を分けて残す。L45 はトークン全体の記録だけを見る）（規則の案：N32。いまの lint が一部を見る） — `cf-10`
 - [ ] ホップの max_lifetime が、そのホップが運ぶ種別（token_type）の max_lifetime より短ければ warn（ホップの寿命は運ぶトークンの受け入れの上限。短く書くと L16 が上流との比較を見落とす）（規則の案：N27。いまの lint が一部を見る） — `q-hop-lifetime`
 - [ ] クライアント・代理の主体が、トークンを要求するときに resource で宛先を 1 つ指定すると書いてある。種別の aud に宛先が 2 つ以上あるなら、1 つのトークンに入るのは 1 つで、宛先ごとに別のトークンを取ると書いてある（規則の案：N29。いまの lint が一部を見る） — `q-single-aud-resource`（当てはまるときだけ：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる））
 - [ ] 採用の Txn-Token の required_claims に、草案の必須（iat・aud・exp・txn・sub・scope・req_wl）がそろう（規則の案：N8。いまの lint が一部を見る） — `q-txn-required-claims`

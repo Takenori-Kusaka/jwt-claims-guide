@@ -106,6 +106,8 @@ proposed_rules:
   # N30・N31：core の未着手の締めくくり（2026-12-19。research/template-design/core-misc.md）で L34・L41 を warn で入れたとき、規則が見ない残りを案にした
   N30: {rule: "L34 の予約名の一覧（tools/claim_lint/idp_reserved.yaml）を、一次資料で一覧を読める IdP（Keycloak・Entra ID・Okta）と、受け手の基盤（API ゲートウェイ・メッシュ）の予約名に広げる（L34 は Cognito・Auth0 だけを見る）", pilot: []}
   N31: {rule: "service・entry のホップの aud を上流のホップの aud と比べ、受け取ったトークンを宛先の違う次の受け手へ渡すなら warn（L41 は種別が上流と同じかだけを見て、aud を比べない）", pilot: []}
+  # N32：core-misc の独立点検（2026-12-19、research/reviews/core-misc-2026-12-19.md）で、cf-10 の前半を L45 が見ないと分かったときの案
+  N32: {rule: "q-sub・q-actor に答える採用のクレームと、txn・承認 ID の採用のクレームの log_policy が「記録しない」なら warn（監査で 1 本につなげる値を分けて残す。L45 はトークン全体の記録だけを見る）", pilot: []}
 
 # 開いた問い：問いの一覧の内側では見つからなかった Major の指摘（パイロット #9 のテンプレート外・カタログ）から作った。
 # 旧経路・テストの経路は q-outside-catalog に、同意と宛先の束縛は q-approval-from-as にまとめた（重なりを減らすため）。
@@ -238,7 +240,7 @@ questions:
   - {id: cf-07, class: A, lint: [L46], proposed: [N28], interim: B, why: "検証しない宣言（validates.mode が none）のホップは L46。検証すると書いたホップの中身は自由記述で、規則は読まない（案 N28）"}
   - {id: cf-08, class: A, lint: [L8], why: "strip_inbound の宣言で決まる"}
   - {id: cf-09, class: B, why: "PEP が要求ごとに評価すると、モジュールの欄に書いてあるか"}
-  - {id: cf-10, class: A, lint: [L45], why: "log_policy の値で決まる（L45、warn）"}
+  - {id: cf-10, class: A, lint: [L45], proposed: [N32], interim: B, why: "トークン全文を記録しないのは L45（warn）が見る。sub・act・txn・承認 ID を分けて記録するか（claims の log_policy）は見ない（案 N32。core-misc の独立点検、2026-12-19）"}
   # ---- 3.2 下流ほど絞る
   - {id: q-hop-narrowing, class: A, lint: [L16], rest: q-no-passthrough, why: "上流との比較と narrowing_exception の有無は L16。交換を担うサービスが規則を強制する設定は q-no-passthrough で人が見る"}
   - {id: q-hop-lifetime, class: A, lint: [L16], proposed: [N27], interim: B, why: "上流との寿命の比較は L16。ホップの寿命を運ぶ種別の寿命より短く宣言すると、L16 は上流を超える寿命を見ない（2 組目の測定の D15。案 N27）"}

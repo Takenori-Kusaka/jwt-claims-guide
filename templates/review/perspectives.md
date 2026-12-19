@@ -764,7 +764,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L45`
 - 根拠：slide:p06-flow-checklist、slide:p06-audit-trail
 <!-- req:p06-flow-checklist.R1 req:p06-flow-checklist.R2 req:p06-flow-checklist.R3 req:p06-flow-checklist.R4 req:p06-flow-checklist.R5 req:p06-flow-checklist.R6 req:p06-flow-checklist.R7 req:p06-flow-checklist.R8 req:p06-flow-checklist.R9 req:p06-flow-checklist.R10 -->
-- 区分：A 機械。lint の `lint:L45` が確かめる（レビュアーは答えない）
+- 区分：A 機械。lint の `lint:L45` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N32）は、規則ができるまで書き手の自己点検で確かめる
 
 ### 3.2 下流ほど絞る
 

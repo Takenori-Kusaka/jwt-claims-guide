@@ -11,7 +11,7 @@
   - **`registry/claims.schema.json`（0.3.0 のまま）**：任意の列 `restrictive`（制限のクレームか。boolean）。既存の設計書はそのまま通る
   - **`tools/claim_lint/idp_reserved.yaml`**：L34 だけが読む `l34_only` に Auth0 の予約名と予約の名前空間（Auth0 Docs「Create Custom Claims」、2026-12-19 に確認）。L2 が読む `idps` は変えていない
   - **実行テスト**（#8）：`test:negative_tests#legit-idp-variants-accepted`（シナリオ B の入口で、IdP ごとの正規の形を受理し、欠落・別の宛先・別のクライアントを拒否する。オフライン）。`req-wl-changed` を orders（H9）にも広げた
-  - **`review/triage.yaml`**：作った規則を `proposed` から `lint` に移した。cf-10・ap-2-8（L45）・ap-2-3（L24）は書き手の自己点検から外れた。一部だけを見る問いには、残りを案 N30（L34 の一覧を広げる）・N31（L41 で aud を比べる）にして自己点検に残した。`perspectives.md`・`short_list.md`・PR の様式は `review_triage.py --write` で作り直した
+  - **`review/triage.yaml`**：作った規則を `proposed` から `lint` に移した。ap-2-8（L45）・ap-2-3（L24）は書き手の自己点検から外れた。一部だけを見る問いには、残りを案 N30（L34 の一覧を広げる）・N31（L41 で aud を比べる）・N32（sub・act・txn・承認 ID の log_policy。cf-10。独立点検で足した）にして自己点検に残した。`perspectives.md`・`short_list.md`・PR の様式は `review_triage.py --write` で作り直した
   - **`CONTRIBUTING.md` の 1.「書き方の決まり」**（0.1.0 のまま）：根拠の無い目安を規範の根拠にしない、いくつかの仕様を組み合わせた手順は `author-proposal` として表示する
 
 - #64 の確かめで残った欠け（#104。`research/template-design/issue-64-walkthrough.md`）。決め方と当てた結果は `research/template-design/issue-104.md`（LLM による判断で、人による検証ではない）。**どれも任意の追加か、猶予つきの行の追加（マイナー）で、既存の設計書は検査を通る**。版の行は 0.3.0 のまま（台帳・カタログは、この未リリースの節で #58・#63 が 0.3.0 にした版。「未リリースの間は、次に付ける版を書く」）
@@ -155,7 +155,7 @@
 
 - core の未着手の締めくくり（`research/template-design/core-misc.md`）で記入例と文言を直した
   - `examples/scenario-b/hops.yaml` の H15（と `variants/sender-none.yaml`）：checks の「その内側が agent:expense」（入れ子の act を判断に使う）を「内側の act（agent:expense）は監査の記録だけで、認可に使わない」に。H9 の checks に、mTLS の相手（gateway）と req_wl の照合を足した。レビューの記録の H15 の印は「前回の確認から変更あり」になり、報告を作り直した
-  - `examples/scenario-a/token_types.yaml` の RT：`reuse_detection` を unverified から yes に（Keycloak 26.8.0 の実測。`research/runtime/keycloak-observations-2026-11-23.md` の 2.）
+  - `examples/scenario-a/token_types.yaml` の RT：`reuse_detection` を unverified から yes に（Keycloak 26.8.0 の実測。`research/runtime/keycloak-observations-2026-11-23.md` の 2.）。同じ台帳の `rt_strategy` の rationale と `design.md` の 9.・12. の「確かめていない」も直した
   - `profiles/P5_internal_propagation.md`（0.4.0 のまま）：「下流の呼び出し」の行に、交換で作り直す組み立ては筆者の提案と書いた
   - `claim_request.md`（0.3.0 のまま）：問 8・19・25 の「対応」を、作った規則・列・契約テストに合わせた
 
