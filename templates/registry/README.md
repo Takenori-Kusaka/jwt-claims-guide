@@ -445,8 +445,8 @@ slide:p11-registry-fields（#3 の本文でいう「スライド 134」。#10 �
 <a id="slide-61-map"></a>
 ## 5. 設計のチェックリスト（スライド 61）と台帳の列
 
-<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R2 req:p04-design-checklist.R4 req:p04-design-checklist.R7 req:p04-design-checklist.R8 req:p04-design-checklist.R9 req:p04-design-checklist.R10 req:p04-design-checklist.R11 req:p04-design-checklist.R12 -->
-slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）の `review:perspectives#design-checklist` が 12 の観点を問い、答えはこの表の列に残します。任意の列（`prior_art_search`・`consumer_access_path`・`absent_semantics`・`value_normalization`・`provenance`）は、書いたかどうかを機械では確かめません。観点書で問います。対応表の要件のうち、「名前」（予約名の照合、案 L34）・「型」（ID を文字列にしているか、案 L24）・「形」（連結・文字列化した複数値、案 L36）は、規則がまだ無いので未着手です（`research/template-design/trace-3.md`）。
+<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R9 req:p04-design-checklist.R11 req:p04-design-checklist.R12 -->
+slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）の `review:perspectives#design-checklist` が 12 の観点を問い、答えはこの表の列に残します。任意の列（`prior_art_search`・`consumer_access_path`・`absent_semantics`・`value_normalization`・`provenance`）は、書いたかどうかを機械では確かめません。観点書の該当の問い（`dc-02`・`dc-04`・`dc-07`・`dc-08`）は区分 A で、レビュアーは答えず、規則の案（N1・N6）ができるまでは書き手の自己点検（`.github/PULL_REQUEST_TEMPLATE/design_doc.md`）に置いています。`dc-10` は L31 が見ますが、`provenance` が空の行には出ません。そのため、対応表の要件のうち、答えを任意の列だけに残す「既存」「ツール」「欠落」（null・false・空配列）「比較」「書き手」（申告の値と分けたか）と、規則がまだ無い「名前」（予約名の照合、案 L34）・「型」（ID を文字列にしているか、案 L24）・「形」（連結・文字列化した複数値、案 L36）は未着手です。実装済みは、答えを必須の列と規則が求める「載せるか」「識別子」「サイズ」「必須」の 4 つです（`research/template-design/trace-3.md`、`research/reviews/trace-3-2026-12-19.md`）。
 
 | 観点 | 確認すること（スライド） | 列 |
 | --- | --- | --- |

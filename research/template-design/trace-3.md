@@ -20,10 +20,13 @@
 | --- | --- | --- |
 | #3（前） | 98（core 79・full 19） | 54 |
 | #3（後） | 59（core 44・full 15） | 93 |
+| #3（独立点検の後） | 66（core 50・full 16） | 86 |
 | 全体（前） | 339 | 362 |
 | 全体（後） | 300 | 401 |
+| 全体（独立点検の後） | 307 | 394 |
 | core（前） | 216 | 273 |
 | core（後） | 181 | 308 |
+| core（独立点検の後） | 187 | 302 |
 
 ## この PR で変えたもの
 
@@ -43,6 +46,8 @@
 ## 要件ごとの判断
 
 ### 実装済みにした 39 件
+
+独立点検（`research/reviews/trace-3-2026-12-19.md`）で、このうち 7 件（行の「限界」の列に **独立点検で未着手に戻した** と書いたもの）を未着手に戻した。実装済みは 32 件。
 
 | ID | tier | 要件 | 成果物とアンカー（`req:` の場所） | 満たす理由 | 限界 |
 | --- | --- | --- | --- | --- | --- |
@@ -68,18 +73,18 @@
 | p04-type.R1 | core | クレームごとに型を 1 つに固定して台帳に書き、実際のトークンの型と一致することを確かめる | `registry:claims#type`、`test:consumer_contract#type-shape-match` | type（列挙の 1 つ、R1 で必須）と試験 type-shape-match（実際に発行したトークンの型と形が台帳と一致） | — |
 | p04-single-issuer.R3 | core | 受け手は、許可した発行者のクレームだけを信じる | `registry:token_types#issuers`、`template:modules/M_token_validation#issuer` | token_types の issuers（許可する iss の一覧、JWT で R1 必須）、M_token_validation の 2.。試験 iss-mismatch・untrusted-key | — |
 | p04-design-checklist.R1 | core | 「載せるか」：認可に使い、寿命の間に変わらないかを答える | `registry:README#slide-61-map`、`registry:claims#usage`、`registry:claims#volatility`、`review:perspectives#design-checklist` | README の 5. の表と usage・volatility（どちらも R1 で必須）、観点書の design-checklist | — |
-| p04-design-checklist.R2 | core | 「既存」：登録名・IdP の既存クレームで足りないかを答える | `registry:README#slide-61-map`、`registry:claims#registered_ref`、`registry:claims#prior_art_search`、`review:perspectives#design-checklist` | README の 5. と registered_ref（IANA の登録名に無ければ L1a が error）・prior_art_search、観点書の design-checklist | prior_art_search は任意の列（答えを残す場所。書いたかは観点書で問う） |
-| p04-design-checklist.R4 | core | 「ツール」：受け手の全ツールで参照できるかを答える | `registry:README#slide-61-map`、`registry:claims#consumer_access_path`、`review:perspectives#design-checklist` | README の 5. と consumer_access_path、観点書の design-checklist | consumer_access_path は任意の列。全ツールで実際に読めるかの試験（tool-access-path）は #21 に後回し |
-| p04-design-checklist.R7 | core | 「欠落」：無い・null・false・空配列の意味を決めたかを答える | `registry:README#slide-61-map`、`registry:claims#absent_semantics`、`review:perspectives#design-checklist` | README の 5. と absent_semantics・on_missing（R1 で必須）、観点書の design-checklist | absent_semantics は任意の列（認可のクレームで拒否しないなら L37 が absent を求める） |
-| p04-design-checklist.R8 | core | 「比較」：大小の扱いを決め、完全一致で比べるかを答える | `registry:README#slide-61-map`、`registry:claims#value_normalization`、`review:perspectives#design-checklist` | README の 5. と value_normalization（case・compare・normalized_by を必須）、観点書の design-checklist | value_normalization は任意の列 |
+| p04-design-checklist.R2 | core | 「既存」：登録名・IdP の既存クレームで足りないかを答える | `registry:README#slide-61-map`、`registry:claims#registered_ref`、`registry:claims#prior_art_search`、`review:perspectives#design-checklist` | README の 5. と registered_ref（IANA の登録名に無ければ L1a が error）・prior_art_search、観点書の design-checklist | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。prior_art_search は任意の列（答えを残す場所。書いたかは観点書で問う） |
+| p04-design-checklist.R4 | core | 「ツール」：受け手の全ツールで参照できるかを答える | `registry:README#slide-61-map`、`registry:claims#consumer_access_path`、`review:perspectives#design-checklist` | README の 5. と consumer_access_path、観点書の design-checklist | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。consumer_access_path は任意の列。全ツールで実際に読めるかの試験（tool-access-path）は #21 に後回し |
+| p04-design-checklist.R7 | core | 「欠落」：無い・null・false・空配列の意味を決めたかを答える | `registry:README#slide-61-map`、`registry:claims#absent_semantics`、`review:perspectives#design-checklist` | README の 5. と absent_semantics・on_missing（R1 で必須）、観点書の design-checklist | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。absent_semantics は任意の列（認可のクレームで拒否しないなら L37 が absent を求める） |
+| p04-design-checklist.R8 | core | 「比較」：大小の扱いを決め、完全一致で比べるかを答える | `registry:README#slide-61-map`、`registry:claims#value_normalization`、`review:perspectives#design-checklist` | README の 5. と value_normalization（case・compare・normalized_by を必須）、観点書の design-checklist | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。value_normalization は任意の列 |
 | p04-design-checklist.R9 | core | 「識別子」：名前ではなく変わらない ID かを答える | `registry:README#slide-61-map`、`registry:claims#paired_id`、`lint:L3`、`review:perspectives#design-checklist` | README の 5. と paired_id・identifier_properties（usage: identifier でスキーマ必須）、L3（変わりうる名前を識別子・認可に使うと error）、観点書の design-checklist | — |
-| p04-design-checklist.R10 | core | 「書き手」：誰が書けるかを決め、申告の値と分けたかを答える | `registry:README#slide-61-map`、`registry:claims#provenance`、`registry:claims#authoritative_writer`、`review:perspectives#design-checklist` | README の 5. と authoritative_writer（R1）・provenance、観点書の design-checklist | — |
+| p04-design-checklist.R10 | core | 「書き手」：誰が書けるかを決め、申告の値と分けたかを答える | `registry:README#slide-61-map`、`registry:claims#provenance`、`registry:claims#authoritative_writer`、`review:perspectives#design-checklist` | README の 5. と authoritative_writer（R1）・provenance、観点書の design-checklist | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。— |
 | p04-design-checklist.R11 | core | 「サイズ」：上限と、超えたときの挙動を決めたかを答える | `registry:README#slide-61-map`、`registry:claims#max_bytes`、`registry:claims#overflow_strategy`、`review:perspectives#design-checklist` | README の 5. と max_bytes・overflow_strategy（R1。切り詰めは書けない）、観点書の design-checklist | — |
 | p04-design-checklist.R12 | core | 「必須」：欠けたら拒否するか、発行者は 1 つかを答える | `registry:README#slide-61-map`、`registry:claims#on_missing`、`lint:L7`、`lint:L4`、`review:perspectives#design-checklist` | README の 5. と on_missing（R1）、L7（必須クレームの on_missing が拒否でない、逆向きも error）、L4（段階ごとの書き手が 1 つ）、観点書の design-checklist | — |
-| p05-coarse-fine-layers.R4 | core | ロール・グループには roles・groups・entitlements の名前を使い、値の語彙は組織で決めて台帳に書く | `registry:claims#value_vocabulary`、`lint:L1a` | L1a（roles・groups・entitlements 以外の名前で役割を作ると error）と value_vocabulary（values と owner を必須） | value_vocabulary は任意の列（p02-roles-groups-entitlements.R2 と同じ「宣言（任意）」） |
+| p05-coarse-fine-layers.R4 | core | ロール・グループには roles・groups・entitlements の名前を使い、値の語彙は組織で決めて台帳に書く | `registry:claims#value_vocabulary`、`lint:L1a` | L1a（roles・groups・entitlements 以外の名前で役割を作ると error）と value_vocabulary（values と owner を必須） | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。value_vocabulary は任意の列（p02-roles-groups-entitlements.R2 と同じ「宣言（任意）」） |
 | p06-grant-types.R1 | full | 利用者の発行は認可コードを使い、公開クライアントは PKCE を使う | `registry:token_types#client_type`、`template:00_core#issuance-profile`、`lint:L62`（足した項目：`lint:L62`） | grants の列挙に implicit・password は無く、認可コードは authorization_code_pkce だけ（スキーマ）。client_type: public なら L62 が E-public-pkce（grants に authorization_code_pkce）を warn で求める。00_core の発行方式の選択 | 台帳 v1 の見直し（registry-v1-trace-review.md）で L62 が無いため戻した要件。L62 ができたので実装済みにした |
 | p08-revocation-propagation.R1 | core | トークン種別ごとに、失効を届ける手段（イントロスペクション・状態リスト・SSF/CAEP）を選び、届くまでの時間を書く | `registry:token_types#revocation`、`review:perspectives#q-revocation-delivery` | revocation（R1 で必須。method と delay_seconds をスキーマで必須）、観点書の q-revocation-delivery | — |
-| p09-pairwise-identifiers.R1 | full | 外部の受け手に出す sub をペアワイズにするかを、トークン種別ごとに決める | `registry:token_types#subject_type`、`review:perspectives#q-pairwise-external` | subject_type（public・pairwise）を種別ごとに書く。観点書の q-pairwise-external | subject_type は任意の列（宣言（任意））。外部の受け手がいる種別で書いたかは観点書で問う |
+| p09-pairwise-identifiers.R1 | full | 外部の受け手に出す sub をペアワイズにするかを、トークン種別ごとに決める | `registry:token_types#subject_type`、`review:perspectives#q-pairwise-external` | subject_type（public・pairwise）を種別ごとに書く。観点書の q-pairwise-external | **独立点検で未着手に戻した**（任意の列だけで、書かなくても検査が通る）。subject_type は任意の列（宣言（任意））。外部の受け手がいる種別で書いたかは観点書で問う |
 | p10-four-questions.R5 | core | 誰が持つべきかは cnf で表し、DPoP・mTLS の鍵に束縛する | `registry:questions#q-holder`、`lint:L15`、`template:modules/M_sender_constraint#dpop-vs-mtls` | questions.yaml の q-holder（仕組みは cnf）、L15（送信者制約のある種別に cnf の行が無い、cnf の受け手の enforced_at が無いと warn）、M_sender_constraint の dpop-vs-mtls | — |
 | p11-why-govern.R3 | core | クレームの集合を、受け手と事前に合意した契約として台帳と契約テストで管理する | `registry:claims#consumers`、`test:consumer_contract#declared-reads`（付け替え：`test:consumer_contract` → `test:consumer_contract#declared-reads`） | consumers（R1。読んでよい受け手）と試験 declared-reads（参照の受け手が読むクレームが consumers にあるか。外すと失敗する）。変更は L10（diff）が破壊的変更を error にする。p00-claims-are-contracts.R7 と同じ根拠 | 計画の項目をファイル全体（test:consumer_contract）から、その試験のアンカーに直した |
 | p11-registry-fields.R1 | core | 名前：名前空間つきの完全な名前を決める | `registry:claims#name`、`registry:claims#namespace`、`lint:L1b` | name・namespace（R1）と L1b（p00-claims-are-contracts.R2 と同じ） | — |
@@ -87,6 +92,8 @@
 | p11-ownership.R4 | core | 受け手のチームは読むクレームを台帳に登録し、契約テストを持つ | `registry:claims#consumers`、`test:consumer_contract#declared-reads`（付け替え：`test:consumer_contract` → `test:consumer_contract#declared-reads`） | consumers（R1）と試験 declared-reads（受け手が読むクレームを台帳に登録していなければ失敗） | 計画の項目をファイル全体から、その試験のアンカーに直した |
 
 ### 未着手のままの 59 件
+
+（独立点検で戻した 7 件は、上の表に残し、下の「足りないもののまとめ」の「任意の列を、条件つきで求める規則が無い」に足した。未着手は 66 件）
 
 | ID | tier | 要件 | 足りないもの | 分類 |
 | --- | --- | --- | --- | --- |
@@ -152,13 +159,13 @@
 
 ## 足りないもののまとめ
 
-未着手の 59 件を、足りないものの種類で分けました（1 件は 1 つの分類だけに入れた）。
+未着手の 66 件（独立点検で戻した 7 件を含む）を、足りないものの種類で分けました（1 件は 1 つの分類だけに入れた）。
 
 | 分類 | 件数 | 担当の候補 | 要件 |
 | --- | --- | --- | --- |
 | 提案の lint（L24〜L61）がまだ無い | 9 | #6 | p04-design-checklist.R3、p04-design-checklist.R5、p04-design-checklist.R6、p08-copies-outlive-token.R1、p08-copies-outlive-token.R3、p09-logs-traces.R2、p10-per-tool-scopes.R4、p10-delegation-chain-depth.R1、p11-why-govern.R2 |
 | 列はあるが、値を見る規則が無い（既存の規則の拡張で足りる） | 7 | #6 | p01-key-rotation-jwks.R3、p01-key-rotation-jwks.R4、p01-id-token-vs-access-token.R3、p02-registered-claims.R6、p02-delegation-client.R6、p06-transaction-tokens.R4、p08-rotation.R2 |
-| 任意の列を、条件つきで求める規則が無い | 5 | #6・#3 | p02-check-before-creating.R4、p04-namespace.R4、p04-namespace-object-example.R2、p05-multitenancy.R5、p06-header-forwarding.R6 |
+| 任意の列を、条件つきで求める規則が無い | 12 | #6・#3 | p02-check-before-creating.R4、p04-namespace.R4、p04-namespace-object-example.R2、p05-multitenancy.R5、p06-header-forwarding.R6、（独立点検で戻した）p04-design-checklist.R2、p04-design-checklist.R4、p04-design-checklist.R7、p04-design-checklist.R8、p04-design-checklist.R10、p05-coarse-fine-layers.R4、p09-pairwise-identifiers.R1 |
 | 新しい規則が要る（列はある） | 22 | #6 | p01-client-made-jwts.R1、p01-client-made-jwts.R4、p02-name-categories.R3、p02-user-identifier.R3、p02-user-identifier.R5、p02-scope.R4、p02-keys-events-identity-assurance.R5、p02-keys-events-identity-assurance.R6、p02-keys-events-identity-assurance.R7、p03-entra-scp-roles-groups.R1、p03-custom-claim-injection.R3、p05-coarse-fine-layers.R2、p05-role-explosion.R4、p05-system-privileges.R6、p06-edge-exchange.R2、p06-access-context.R2、p06-return-results.R3、p08-logout.R3、p10-four-questions.R1、p10-four-questions.R3、p10-human-approval-evidence.R2、p11-reserved-names.R3 |
 | エージェント・委任を表す規則が無い（案 L55 など） | 3 | #18 | p02-delegation-client.R5、p05-one-request-carries.R1、p05-confused-deputy.R1 |
 | 実際の失敗の形が、規則の読まない自由記述にある | 6 | #6・#68 | p02-keys-events-identity-assurance.R4、p03-keycloak-aud-lightweight.R3、p05-one-request-carries.R6、p05-one-request-carries.R7、p10-four-questions.R2、p11-ownership.R2 |

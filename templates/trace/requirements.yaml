@@ -8,16 +8,16 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 300
-  実装済み: 401
+  未着手: 307
+  実装済み: 394
   後回し: 48
   扱わない: 1
-  core_未着手: 181
-  core_実装済み: 308
+  core_未着手: 187
+  core_実装済み: 302
   core_後回し: 0
   core_扱わない: 0
-  full_未着手: 119
-  full_実装済み: 93
+  full_未着手: 120
+  full_実装済み: 92
   full_後回し: 48
   full_扱わない: 1
 
@@ -2081,9 +2081,9 @@ requirements:
     text: "「既存」：登録名・IdP の既存クレームで足りないかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#registered_ref, registry:claims#prior_art_search, review:perspectives#design-checklist]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "実装済み（trace-3、2026-12-19）：README の 5. と registered_ref（IANA の登録名に無ければ L1a が error）・prior_art_search、観点書の design-checklist。限界：prior_art_search は任意の列（答えを残す場所。書いたかは観点書で問う）"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：答えを残す列 prior_art_search は任意で、組織の名前空間の行で書かなくてもどの規則も出ない。L1a は名前空間なしの登録名の registered_ref だけを見る。観点書の dc-02 は区分 A で、レビュアーは答えず、規則の案 N1 ができるまで書き手の自己点検（design_doc.md）に置く。p02-check-before-creating.R4 と同じ妨げ。R1（か案 N1）で組織の採用の行に prior_art_search を求めれば実装済みにできる"
   - id: p04-design-checklist.R3
     slide: slide:p04-design-checklist
     text: "「名前」：自社の名前空間か、予約名と照合したかを答える"
@@ -2097,9 +2097,9 @@ requirements:
     text: "「ツール」：受け手の全ツールで参照できるかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#consumer_access_path, review:perspectives#design-checklist]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "実装済み（trace-3、2026-12-19）：README の 5. と consumer_access_path、観点書の design-checklist。限界：consumer_access_path は任意の列。全ツールで実際に読めるかの試験（tool-access-path）は #21 に後回し"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：consumer_access_path は任意の列で、読む規則が無い（案 N1）。観点書の dc-04 は区分 A で、規則ができるまで書き手の自己点検。全ツールで読めるかの試験（tool-access-path）は #21 に後回し"
   - id: p04-design-checklist.R5
     slide: slide:p04-design-checklist
     text: "「型」：型は 1 つか、ID は文字列かを答える"
@@ -2121,17 +2121,17 @@ requirements:
     text: "「欠落」：無い・null・false・空配列の意味を決めたかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#absent_semantics, review:perspectives#design-checklist]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "実装済み（trace-3、2026-12-19）：README の 5. と absent_semantics・on_missing（R1 で必須）、観点書の design-checklist。限界：absent_semantics は任意の列（認可のクレームで拒否しないなら L37 が absent を求める）"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：無いときの受け手の動き（on_missing、R1）と、認可のクレームで拒否しないときの absent の意味（L37）は求めるが、null・false・空配列の意味（absent_semantics の残り）は任意の列で、どの規則も求めない（案 N6）。観点書の dc-07 の残りは書き手の自己点検"
   - id: p04-design-checklist.R8
     slide: slide:p04-design-checklist
     text: "「比較」：大小の扱いを決め、完全一致で比べるかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#value_normalization, review:perspectives#design-checklist]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "実装済み（trace-3、2026-12-19）：README の 5. と value_normalization（case・compare・normalized_by を必須）、観点書の design-checklist。限界：value_normalization は任意の列"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：value_normalization は任意の列で、読む規則が無い（案 N1）。観点書の dc-08 は区分 A で、規則ができるまで書き手の自己点検"
   - id: p04-design-checklist.R9
     slide: slide:p04-design-checklist
     text: "「識別子」：名前ではなく変わらない ID かを答える"
@@ -2145,9 +2145,9 @@ requirements:
     text: "「書き手」：誰が書けるかを決め、申告の値と分けたかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#provenance, registry:claims#authoritative_writer, review:perspectives#design-checklist]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "実装済み（trace-3、2026-12-19）：README の 5. と authoritative_writer（R1）・provenance、観点書の design-checklist"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：誰が書けるか（authoritative_writer、R1・L4）は求めるが、申告の値と分けたかを表す provenance は任意の列。L31 は provenance に「本人が編集できる値」「呼び出し側の申告」と書いた行だけを見て、空の行は出ない（configurable_by も任意）。認可・識別子の行に provenance を R1 か L31 で求めれば実装済みにできる"
   - id: p04-design-checklist.R11
     slide: slide:p04-design-checklist
     text: "「サイズ」：上限と、超えたときの挙動を決めたかを答える"
@@ -2325,9 +2325,9 @@ requirements:
     text: "ロール・グループには roles・groups・entitlements の名前を使い、値の語彙は組織で決めて台帳に書く"
     owner_issue: "#3"
     planned_items: [registry:claims#value_vocabulary, lint:L1a]
-    status: 実装済み
+    status: 未着手
     tier: core
-    note: "実装済み（trace-3、2026-12-19）：L1a（roles・groups・entitlements 以外の名前で役割を作ると error）と value_vocabulary（values と owner を必須）。限界：value_vocabulary は任意の列（p02-roles-groups-entitlements.R2 と同じ「宣言（任意）」）"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：前半（roles・groups・entitlements の名前）は L1a が見るが、後半（値の語彙を台帳に書く）は value_vocabulary が任意の列で、計画の項目に求める規則も観点書の問いも無い。レビュアーが答える q-value-vocabulary（区分 C）を計画の項目に足すか、roles・groups の行に value_vocabulary を求める規則を足せば実装済みにできる"
   - id: p05-coarse-fine-layers.R5
     slide: slide:p05-coarse-fine-layers
     text: "sub・scope・authorization_details があれば、必ず認可の判断に使う（ASVS 10.3.2）"
@@ -4223,9 +4223,9 @@ requirements:
     text: "外部の受け手に出す sub をペアワイズにするかを、トークン種別ごとに決める"
     owner_issue: "#3"
     planned_items: [registry:token_types#subject_type, review:perspectives#q-pairwise-external]
-    status: 実装済み
+    status: 未着手
     tier: full
-    note: "実装済み（trace-3、2026-12-19）：subject_type（public・pairwise）を種別ごとに書く。観点書の q-pairwise-external。限界：subject_type は任意の列（宣言（任意））。外部の受け手がいる種別で書いたかは観点書で問う"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：subject_type は任意の列で、外部の受け手がいる種別で書かなくても出ない。観点書の q-pairwise-external は区分 A で、規則の案 N10 ができるまで書き手の自己点検（design_doc.md）に置く"
   - id: p09-pairwise-identifiers.R2
     slide: slide:p09-pairwise-identifiers
     text: "社内で突き合わせる ID と外部に出す ID を分け、突き合わせが要るなら同じセクターか別の ID を設計する"
