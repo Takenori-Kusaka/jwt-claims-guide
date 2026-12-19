@@ -162,6 +162,33 @@ def _composites(role):
             'client': {k: sorted(v) for k, v in sorted((comp.get('client') or {}).items())}}
 
 
+UP_COMPONENT = 'org.keycloak.userprofile.UserProfileProvider'
+UP_CONFIG_KEY = 'kc.user.profile.config'
+
+
+def user_profile(export):
+    """The declarative user profile of the realm (core-6 pass 2, drift D15), or None when the export has no user profile
+    component (Keycloak then uses its built-in default configuration). The configuration is one JSON string in the
+    component's config under kc.user.profile.config (Keycloak source: DeclarativeUserProfileProvider.UP_COMPONENT_CONFIG_KEY);
+    it holds the attributes with their permissions (view / edit: "user", "admin") and unmanagedAttributePolicy
+    (DISABLED, the default; ENABLED; ADMIN_VIEW; ADMIN_EDIT. Keycloak Server Administration Guide 26.8, "Understanding
+    Managed and Unmanaged Attributes")."""
+    comps = (export.get('components') or {}).get(UP_COMPONENT) or []
+    for comp in comps:
+        raw = (comp.get('config') or {}).get(UP_CONFIG_KEY)
+        raw = raw[0] if isinstance(raw, list) and raw else raw
+        if not raw:
+            continue
+        cfg = json.loads(raw) if isinstance(raw, str) else raw
+        attrs = {}
+        for a in cfg.get('attributes') or []:
+            perm = a.get('permissions') or {}
+            attrs[a.get('name')] = {'view': sorted(perm.get('view') or []), 'edit': sorted(perm.get('edit') or [])}
+        return {'unmanaged_attribute_policy': cfg.get('unmanagedAttributePolicy') or 'DISABLED',
+                'attributes': dict(sorted(attrs.items()))}
+    return None
+
+
 def normalize(export, source=None):
     realm = export
     roles = (export.get('roles') or {})
@@ -275,6 +302,9 @@ def normalize(export, source=None):
         'client_scopes': dict(sorted(scopes.items())),
         'clients': {},
     }
+    up = user_profile(export)
+    if up is not None:  # only when the export holds the user profile component (older observed files stay as they were)
+        out['realm']['user_profile'] = up
     implicit = load_implicit()
     for cid in sorted(clients):
         clients[cid]['effective_role_scope'] = effective_role_scope(out, clients[cid])

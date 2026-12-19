@@ -6,6 +6,11 @@
 
 ### 追加
 
+- #6 の core の未着手 22 件の 2 回目（core-6 の 2 回目。#22。決め方と測った値は `research/template-design/core-6-pass2.md`。LLM による判断で、人の点検ではない。#20）。反例が自由記述にしか書けなかった要件を、任意の列で判定できる形にし、その列を読む規則の部分を足した。21 件を実装済みにし、1 件（p02-check-before-creating.R6。IdP の予約名と衝突したときの挙動は一次資料に無く、実テナントで測るしかない）は理由を書いて未着手に残した
+  - **台帳の任意の列（0.3.0 のまま。既存の設計書はそのまま通る）**：`claims.schema.json` に `absent_effect`（認可のクレームが無いときに何を許すか）・`embedded_token`・`authoritative_writer[]`／`modifiers[]` の `writer_ref`・`enforced_at[]` の `key`・`value_vocabulary.consumers_by_value`、`integrity_until[].place` の値 `trace`。`hops.schema.json` に `transport`・`tenant_filter`・`validates.accepts`。`token_types.schema.json` に `on_issuer_unavailable`
+  - **claim_lint の部分**（`tools/claim_lint/pass2.py`。すべて warn）：L37.absent_effect・L37.db_only・L9.tenant_filter・L3.match_key・L4.writer_ref・L43.hop_transport・L43.embedded・L17.accepts・L8.issuer_down・L6.trace・L16.ad_receivers、info の L18.by_consumer。列が要る行に無ければ書くよう求める（#73・#104 の先例）。指摘に `part` を入れ、`frozen_designs.yaml` の `rules_not_run` は部分の名前も受け付ける
+  - **drift の D15**（`tools/claim_lint/drift.py`・`keycloak.py`）：Keycloak のユーザープロファイルで本人が編集できる属性を、マッパーが authz・identifier のクレームに写す（warn）。`import keycloak` はエクスポートにユーザープロファイルがあるときだけ `realm.user_profile` を書く
+  - 記入例 A・B に新しい列を書いた（指摘 0 件）。パイロット B は凍結の記録なので、`rules_not_run` に 3 つの部分を足した。較正の 8 つの設計書の「列が無い」の警告は `calibration_check.py` の `PASS2` に記録した（正しい設計への指摘・誤検知は 0 件）
 - 対応表の core の未着手（#18・#5・#4・#8・#13 の 27 件）の締めくくり（#22・#68。決め方と測った値は `research/template-design/core-misc.md`。LLM による判断で、人の点検ではない。#20）。20 件を実装済みにし、7 件は理由を書いて未着手に残した
   - **claim_lint の締めくくりの規則**（`tools/claim_lint/closeout.py`。すべて warn。新しい規則は warn から）：L12 の文の部分（照合の文が入れ子の act を判断に使う。triage の案 N24）、L13 の両方の ID の部分、L24（識別子・金額を number で運ぶ）、L34（IdP の予約名・予約の名前空間との衝突）、L41（受け取ったトークンを交換せずに渡す）、L45（トークン全体をログに残す）、L60（制限のクレームを全受け手が照合しない）。L61 は drift の D1 が実装していると RULES.md に書いた。記入例 A・B、パイロット B・C、較正の 8 つで測り、正しい設計での誤検知は 0（L41 は最初の版で対照 B に誤検知があり直した）
   - **`registry/claims.schema.json`（0.3.0 のまま）**：任意の列 `restrictive`（制限のクレームか。boolean）。既存の設計書はそのまま通る

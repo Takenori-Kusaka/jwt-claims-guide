@@ -1146,6 +1146,33 @@
      ],
      "$comment": "Trace: req:p08-copies-outlive-token.R4"
     },
+    "on_issuer_unavailable": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "action"
+     ],
+     "properties": {
+      "action": {
+       "enum": [
+        "reject",
+        "fallback"
+       ]
+      },
+      "fallback_hops": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^H[0-9]+$"
+       },
+       "minItems": 1,
+       "maxItems": 20,
+       "uniqueItems": true
+      }
+     },
+     "description": "What the path does while the organization's issuer of this internal token or Txn-Token (the entry's STS, the TTS) is unavailable: reject the request, or fall back to the hops of hops.yaml listed in fallback_hops (the degraded path is written as hops, so that its headers are checked like any hop). L8 (warn; core-6 pass 2) asks it of adopted internal tokens and Txn-Tokens, and reports a fallback hop that carries no token but copies authorization or identifier claims into headers (identity in unsigned headers while the issuer is down)",
+     "$comment": "Trace: req:p06-header-forwarding.R1 req:p06-flow-checklist.R8"
+    },
     "visible_to": {
      "type": "array",
      "items": {

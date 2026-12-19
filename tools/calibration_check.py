@@ -89,23 +89,23 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': 'd7c05c7f7905e4cbde24fb19515f6c81b97e2400568c655e546edf8549e384ce'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc)
+    'seeded-a': {'design.md': '2adc3a0a3a44c94051062687bbecef927cf30cae5f69cb1e5bae2f29fa241732'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), core-6 pass 2 (PASS2)
     'seeded-b': {
-        'design.md': 'b10be1a8af88ac458958df554885bc4123642f57dbc7b1b80cdd1cf00c9e74fd',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc)
+        'design.md': '5fdf93d8bea0c5dd97ae64c35083c0279a14ddbebede4cf0598c898996b3b96b',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), core-6 pass 2 (PASS2)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
-    'control-a': {'design.md': '5322e35e687ed9291b6f4ee4ced57739f77d8cb8f2c66927956825de8e629ca3'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'control-a': {'design.md': 'dbd70522345b19b773b43e951f6fbc9e8115d8d47a964f261fba4e8c71f02c4b'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
     'control-b': {
-        'design.md': 'eef361836d27f99aa2e8184615ad061ac770602c3171d604d0ae677a181d564a',  # R4 (#104), R11-R14 (#3, LINT_LATER)
+        'design.md': 'e24c9c05094f37622bead9d398f0d3104574385795dde77f4df5af6d3b5def56',  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
-    'seeded-c': {'design.md': 'aebcbbfddb98b4957bf408dfa6543f8f97cf539de3c59967f6c583e235b421bf'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
-    'seeded-d': {'design.md': '5d08c6c3e7fa0730e634b9aa19843a3ef9b09c0263d05f07567dd5c926e906c8'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
-    'control-c': {'design.md': '4f52375e51c7fae84de437701c6d95f65e813b6c4e30894df55b74ea45822f61'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
-    'control-d': {'design.md': 'e1d2220c750935e1504e9f845b179eb3315aa1fb4e0c8a8ca19615285f63a119'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'seeded-c': {'design.md': '11832c06031879b08010fbd1fceebc321901780148e03b283b5ea81d795d1cfc'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
+    'seeded-d': {'design.md': '32f611ec1555c9c7d594e6782a2347e28f689182240a75810480fb6e951173be'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
+    'control-c': {'design.md': '050b13ebc7d791a5f22411af48782ad6dfaf52578b8cf2d041e191a0a9374e36'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
+    'control-d': {'design.md': '2ca5b58d66431b9e747d0c77a4831745069fe5c2a0a6fc6b81c2a726820a2b0b'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
 }
 DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
@@ -136,6 +136,24 @@ LINT_LATER = {
 # passed on without exchange (L41, A09 and B02). The controls get none (measured: no finding on a correct design).
 LINT_LATER['seeded-a'] += ['L12 C-act', 'L12 hop H11', 'L41 hop H12', 'L41 hop H13']
 LINT_LATER['seeded-b'] += ['L41 hop H21', 'L41 hop H5']
+# core-6 pass 2 (2026-12-19, research/template-design/core-6-pass2.md): the parts of tools/claim_lint/pass2.py read
+# optional columns added after the sets were written (absent_effect, writer_ref, tenant_filter, validates.accepts,
+# on_issuer_unavailable, consumers_by_value). Every finding below is such a column that is not written (measured: no
+# finding about the design itself, on the seeded designs or the controls).
+PASS2 = {
+    'seeded-a': ['L37 C-acr', 'L37 C-act', 'L37 C-auth-time', 'L37 C-authorization-details', 'L4 C-approval-id', 'L4 C-case-id', 'L4 C-customer-contact', 'L4 C-customer-ref'],
+    'seeded-b': ['L17 hop H10', 'L17 hop H13', 'L17 hop H19', 'L17 hop H20', 'L17 hop H21', 'L17 hop H5', 'L17 hop H6', 'L17 hop H7', 'L17 hop H9', 'L37 C-auth-time', 'L37 C-org-roles',
+                 'L4 C-entra', 'L4 C-org-roles', 'L4 C-tenant-id', 'L4 C-tenant-name', 'L8 token_type TXN_OPS', 'L8 token_type TXN_TOKEN', 'L9 hop H14', 'L9 hop H15', 'L9 hop H16', 'L9 hop H17'],
+    'control-a': ['L37 C-acr', 'L37 C-act', 'L37 C-auth-time', 'L37 C-authorization-details', 'L4 C-approval-id', 'L4 C-case-id', 'L4 C-customer-ref'],
+    'control-b': ['L37 C-auth-time', 'L37 C-org-roles', 'L4 C-entra', 'L4 C-org-roles', 'L4 C-tenant-id', 'L8 token_type TXN_OPS', 'L8 token_type TXN_TOKEN',
+                  'L9 hop H14', 'L9 hop H15', 'L9 hop H16', 'L9 hop H17'],
+    'seeded-c': ['L16 C-authorization-details', 'L37 C-authorization-details', 'L4 C-approval-ref', 'L4 C-repair-id'],
+    'seeded-d': ['L17 hop H17', 'L17 hop H30', 'L37 C-agency-code', 'L4 C-agency-code', 'L8 token_type TXN_PROXY', 'L8 token_type TXN_STAFF', 'L8 token_type TXN_TOKEN'],
+    'control-c': ['L16 C-authorization-details', 'L37 C-authorization-details', 'L4 C-approval-ref', 'L4 C-repair-id'],
+    'control-d': ['L17 hop H17', 'L17 hop H30', 'L37 C-agency-code', 'L4 C-agency-code', 'L8 token_type TXN_PROXY', 'L8 token_type TXN_STAFF', 'L8 token_type TXN_TOKEN'],
+}
+for _d, _rows in PASS2.items():
+    LINT_LATER[_d] += _rows
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}
 HINT_DERIVED = ('A01', 'A03', 'A17', 'B02', 'B03', 'B05', 'B14')  # set-1 errors whose core the #80 hints restate

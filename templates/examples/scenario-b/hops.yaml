@@ -72,6 +72,7 @@ hops:
     validates:
       mode: local
       checks: ["署名（sts の JWKS、ES256 だけ）", iss が https://sts.corp.example.com, aud が orders だけ, ヘッダーの typ が corp-internal+jwt, "exp・iat（ずれ 30 秒）", required_claims, 通信相手が gateway（mTLS の SPIFFE ID）]
+      accepts: [INT_AT]
     note: KC_AT の aud・scope・組織のクレームの部分集合だけを写す。寿命は KC_AT と同じ 300 秒を上限に、残りの寿命以下にする
 
   - id: H5
@@ -88,6 +89,7 @@ hops:
     validates:
       mode: local
       checks: ["署名（sts の JWKS）", aud が ledger だけ, ヘッダーの typ が corp-internal+jwt, required_claims, 経理の操作のたびに sid の Keycloak のセッションと現在の部署を引き直す（ケーススタディ B11・B12）, "ledger.post は scope に ledger.post があり、acr が組織の MFA の値で auth_time から 900 秒以内のときだけ（付録 B）"]
+      accepts: [INT_AT_LEDGER]
     note: ledger はロールではなく部署で決める。部署はトークンから読まず、経理の操作のたびに Keycloak の管理 API で引き直す（ケーススタディ B11 の freshness。design.md の 9.2）。そのため INT_AT_LEDGER には部署を載せない（KC_AT の部分集合だけを写す）
 
   - id: H6
@@ -134,6 +136,7 @@ hops:
     validates:
       mode: local
       checks: ["署名（sts の JWKS）", aud が orders だけ, ヘッダーの typ が corp-internal+jwt, required_claims]
+      accepts: [INT_AT]
     note: >-
       グループ会社の社員（H3 の EXT_AT）の内部トークン。組織のクレームは入口が IdP ごとの規則で書く起点なので upstream を置かない
       （外部の AT とクレームの集合で比べられない）。宛先・寿命の絞り込みは入口が強制する：aud は呼び出し先の 1 つ、寿命は 300 秒で、
@@ -153,6 +156,7 @@ hops:
     validates:
       mode: local
       checks: ["署名（tts の JWKS）", ヘッダーの typ が txntoken+jwt, aud が信頼ドメイン, "txn・sub・req_wl がある", Txn-Token ヘッダーで受け、Authorization では受けない, "呼び出し元のサービス（mTLS の SPIFFE ID）を gateway と確かめ、req_wl も gateway の SPIFFE ID と照合する（Txn-Token を求めてよいのは入口だけ）"]
+      accepts: [TXN]
     note: >-
       入口が tts から取る Txn-Token の起点。aud は信頼ドメインで、INT_AT の aud（リソース）と集合で比べられないので upstream を置かない。
       寿命は INT_AT と同じ 300 秒を上限にする（草案は元のトークンより長くてよいとするが、この例では長くしない）
@@ -171,6 +175,7 @@ hops:
     validates:
       mode: local
       checks: ["署名（tts の JWKS）", txn が監査ログで H9 と同じ, 呼び出し元のサービス（mTLS の SPIFFE ID）を orders と確かめ、呼び出し元と社員（sub）をそれぞれ認可する, "TXN の scope と tctx の operation が ledger.read のときだけ受ける（経理の書き込みは受けない）"]
+      accepts: [TXN]
     note: >-
       orders は Txn-Token を改変せずに渡す（orders の INT_AT は下流へ渡さない）。この経路で ledger が受けるのは読み取り（ledger.read）だけ。
       経理の書き込み（ledger.post）は、追加認証（acr・auth_time）とセッション・部署の引き直しが掛かる H5 の INT_AT_LEDGER でだけ受ける

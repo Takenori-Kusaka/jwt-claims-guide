@@ -20,7 +20,7 @@ import sys
 
 import yaml
 
-from . import closeout, coverage, purpose, r8, registry_rules, semantic
+from . import closeout, coverage, pass2, purpose, r8, registry_rules, semantic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -239,7 +239,9 @@ def without_later_rules(findings, frozen):
     """(findings, left out): the warnings and infos of the rules added after a frozen record was written (rules_not_run)
     are left out of its result while the files they read are the recorded ones; an error always stays."""
     later = set((frozen or {}).get('rules_not_run') or []) if (frozen or {}).get('matches') and frozen.get('rules_match') else set()
-    out = [f for f in findings if f['rule'] in later and f['severity'] != ERROR]
+    # an entry is a rule ID (L46) or a part of a rule (L37.absent_effect: the `part` of the findings of pass2.py), so that
+    # a part added to an old rule does not take the rule's earlier warnings out of the record
+    out = [f for f in findings if (f['rule'] in later or f.get('part') in later) and f['severity'] != ERROR]
     return [f for f in findings if f not in out], out
 
 
@@ -678,8 +680,11 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     # rules added to close core requirements of the trace (closeout.py, all warn): like the semantic rules, a frozen record
     # does not get the warnings of rules added after it was written (rules_not_run)
     co_findings, co_checked = closeout.run(docs, profile, design_dir, root, catalog_dir, today)
-    sem_findings, left_out = without_later_rules(sem_findings + co_findings, frozen)
-    for k, v in co_checked.items():
+    # core-6 pass 2 (pass2.py, all warn): parts of earlier rules that read the columns added for the last core
+    # requirements of #6. Their findings carry `part`, which rules_not_run of a frozen record may name
+    p2_findings, p2_checked = pass2.run(docs, profile, design_dir, root, catalog_dir, today)
+    sem_findings, left_out = without_later_rules(sem_findings + co_findings + p2_findings, frozen)
+    for k, v in list(co_checked.items()) + list(p2_checked.items()):
         checked[k] = checked.get(k, 0) + v
     findings += sem_findings
     findings[at:at] = frozen_findings(frozen, not_asked, left_out, as_recorded, states_not_asked)

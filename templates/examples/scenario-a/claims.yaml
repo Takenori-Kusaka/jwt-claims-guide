@@ -350,7 +350,7 @@ claims:
         verified_on: 2026-11-22
     usage: protocol
     issuers: ["https://idp.example.com/realms/{tenant}"]
-    authoritative_writer: [{stage: "②", writer: Keycloak, configurable_by: [platform, tenant_admin]}]
+    authoritative_writer: [{stage: "②", writer: Keycloak, writer_ref: keycloak, configurable_by: [platform, tenant_admin]}]
     issue_events: [I01, I02]
     source_system: Keycloak
     volatility: never
@@ -718,7 +718,7 @@ claims:
     revisit_trigger: 1 人の利用者が複数のテナントに属する（テナントの切り替え）要件が出たとき
     usage: authz
     issuers: ["https://idp.example.com/realms/{tenant}"]
-    authoritative_writer: [{stage: "②", writer: Keycloak（クライアント saas-web の Hardcoded claim マッパー。レルムごとに固定値）, configurable_by: [platform, tenant_admin]}]
+    authoritative_writer: [{stage: "②", writer: Keycloak（クライアント saas-web の Hardcoded claim マッパー。レルムごとに固定値）, writer_ref: keycloak, configurable_by: [platform, tenant_admin]}]
     issue_events: [I01, I02]
     source_system: SaaS のテナントの台帳（レルムの作成時にマッパーへ書く）
     volatility: never
@@ -773,7 +773,7 @@ claims:
     revisit_trigger: 顧客が自分の IdP を持ち込む（BYO IdP）とき
     usage: identifier
     issuers: ["https://idp.example.com/realms/{tenant}"]
-    authoritative_writer: [{stage: "②", writer: Keycloak（User Property マッパー id）, configurable_by: [platform, tenant_admin]}]
+    authoritative_writer: [{stage: "②", writer: Keycloak（User Property マッパー id）, writer_ref: keycloak, configurable_by: [platform, tenant_admin]}]
     issue_events: [I01, I02]
     source_system: Keycloak のユーザー
     volatility: never
@@ -821,7 +821,7 @@ claims:
     usage: authz
     answers: [q-authorized]
     issuers: ["https://idp.example.com/realms/{tenant}"]
-    authoritative_writer: [{stage: "②", writer: Keycloak（User Realm Role マッパー。スコープで 2 つに限る）, configurable_by: [platform, tenant_admin]}]
+    authoritative_writer: [{stage: "②", writer: Keycloak（User Realm Role マッパー。スコープで 2 つに限る）, writer_ref: keycloak, configurable_by: [platform, tenant_admin]}]
     issue_events: [I01, I02]
     source_system: Keycloak のレルムロールの割り当て（テナントの管理者が付ける）
     volatility: 330
@@ -831,6 +831,7 @@ claims:
     carried_in: [AT]
     consumers: [saas-api]
     on_missing: 既定値
+    absent_effect: grants_nothing
     absent_semantics: {absent: ロールなし（何も許さない）, empty_array: ロールなし（何も許さない）, "null": 拒否（型の誤り。配列であることの照合で落とす）}
     enforced_at:
       - {service: saas-api, check: 配列であること。2 件を超えたら拒否。approver・tenant-admin 以外の値は無視する（語彙は API 側で固定）, against: [api_config]}
@@ -870,7 +871,7 @@ claims:
     assumption: 構造を変えるときは受け手を先に直し、発行者を後に変える
     usage: protocol
     issuers: ["https://idp.example.com/realms/{tenant}"]
-    authoritative_writer: [{stage: "②", writer: Keycloak（Hardcoded claim マッパー）, configurable_by: [platform, tenant_admin]}]
+    authoritative_writer: [{stage: "②", writer: Keycloak（Hardcoded claim マッパー）, writer_ref: keycloak, configurable_by: [platform, tenant_admin]}]
     issue_events: [I01, I02]
     source_system: 台帳（このファイル）
     volatility: never

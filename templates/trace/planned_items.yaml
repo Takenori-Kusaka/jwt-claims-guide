@@ -512,6 +512,16 @@ items:
   - {ref: lint:L58, issue: "#6", origin: proposed, title: "エージェント・交換のトークン種別で RT を出す、または寿命がタスク単位の上限を超える（仮称 agent-token-refresh）"}
   - {ref: lint:L59, issue: "#6", origin: proposed, title: "委任のあるトークン種別に max_delegation_depth がない、または経路の深さが上限を超える（仮称 delegation-depth）"}
   - {ref: lint:L61, issue: "#6", origin: proposed, title: "発行の設定（マッパー・フック）に台帳に無いクレーム名がある（仮称 issuer-config-unregistered）"}
+  - {ref: registry:claims#absent_effect, issue: "#6", origin: proposed, title: "認可のクレームが無いときに何を許すか（grants_nothing・grants_default・grants_all）（core-6 の 2 回目）"}
+  - {ref: registry:claims#writer_ref, issue: "#6", origin: proposed, title: "書き手がどの発行者か（idp の名前・交換の担い手・入口）（core-6 の 2 回目）"}
+  - {ref: registry:claims#embedded_token, issue: "#6", origin: proposed, title: "クレームの値に入れたトークンの種別（core-6 の 2 回目）"}
+  - {ref: registry:claims#consumers_by_value, issue: "#6", origin: proposed, title: "値（authorization_details の type など）ごとに読む受け手（core-6 の 2 回目）"}
+  - {ref: registry:claims#key, issue: "#6", origin: proposed, title: "受け手が保存データを引くキー（enforced_at の中。台帳の行）（core-6 の 2 回目）"}
+  - {ref: registry:hops#tenant_filter, issue: "#6", origin: proposed, title: "DB の接続で行を絞るテナントの出どころと、接続のロールが BYPASSRLS か（core-6 の 2 回目）"}
+  - {ref: registry:hops#transport, issue: "#6", origin: proposed, title: "ホップでトークンを運ぶ経路（core-6 の 2 回目）"}
+  - {ref: registry:hops#accepts, issue: "#6", origin: proposed, title: "受け手の検証が受け入れるトークンの種別（core-6 の 2 回目）"}
+  - {ref: registry:token_types#on_issuer_unavailable, issue: "#6", origin: proposed, title: "内部で作るトークンの発行者が止まったときの扱い（拒否か縮退の経路か）（core-6 の 2 回目）"}
+  - {ref: registry:claims#integrity_until, issue: "#6", origin: proposed, title: "署名の保護が外れる場所（place に trace を足した。core-6 の 2 回目）"}
   # ---- #8
   - {ref: test:negative_tests#revoked-token-rejected, issue: "#8", origin: proposed, title: "失効（剥奪・ログアウト・SSF/CAEP のイベント）を受け取った受け手が、そのトークンを拒否し、セッションを終えることを確かめる"}
   - {ref: test:negative_tests#untrusted-key, issue: "#8", origin: proposed, title: "設定外の鍵、または別の発行者の鍵で正しく署名したトークンが拒否される"}

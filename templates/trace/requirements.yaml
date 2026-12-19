@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 57
-  実装済み: 533
+  未着手: 36
+  実装済み: 554
   後回し: 159
   扱わない: 1
-  core_未着手: 57
-  core_実装済み: 432
+  core_未着手: 36
+  core_実装済み: 453
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 0
@@ -925,10 +925,10 @@ requirements:
     slide: slide:p02-scope
     text: "authorization_details は受け手向けに絞って入れる"
     owner_issue: "#6"
-    planned_items: [lint:L16, registry:hops#custom_claims]
-    status: 未着手
+    planned_items: [lint:L16, registry:hops#custom_claims, registry:claims#consumers_by_value]
+    status: 実装済み
     tier: core
-    note: "core-6 で一度は実装済みにしたが、独立の点検（research/reviews/core-6-rules-2026-12-19.md）で未着手に戻した：L16 の新しい部分（warn、宛先ごとの絞り込み）は、authorization_details を consumers に無いサービスに届けることだけを出す（クレームの単位）。要件の中心である、受け手に届ける authorization_details の中身（type・locations）を受け手ごとに絞ったか（RFC 9396 §9.1）は見ない。ホップの authorization_details（hops.schema.json）の type を、受け手が読む type と比べる宣言（type ごとの受け手の列、#3）が要る。authorization_details を使う fail の fixture も無い"
+    note: core-6 の 2 回目（2026-12-19）：L16.ad_receivers（warn）：authorization_details の type が 2 つ以上なら type ごとの受け手（value_vocabulary.consumers_by_value、任意の列）を求め、ホップの authorization_details に受け手が読まない type があれば出す（RFC 9396 §9.1）。限界：交換の前のホップ（交換で絞る）と、受け手をサービスの名前に解決できないホップは見ない。locations は比べない。research/template-design/core-6-pass2.md
   - id: p02-scope.R6
     slide: slide:p02-scope
     text: "同じ API では scope か authorization_details の一方を使う（推奨。RFC 9396 §3.1 は主に移行のための併用を認める。併用するならどちらで何を決めるかを台帳に書く）"
@@ -1169,7 +1169,7 @@ requirements:
     planned_items: [lint:L2, template:modules/M_idp_keycloak#immutable-claims]
     status: 未着手
     tier: core
-    note: "core-6 で未着手のまま：L34 には IdP ごとの予約名と、衝突したときの挙動（黙って外れる・拒否する）の一覧が要る。一覧は一次資料（URL と確認日）で集める必要があり、この作業では確かめていない。今は Cognito だけ（L2、idp_reserved.yaml）"
+    note: core-6 の 2 回目（2026-12-19）でも未着手：IdP の予約名の一覧は L2・L34 が見るが、要件の後半「衝突したときの挙動」は一次資料に無い。Okta（Reserved scopes and claims）と Entra（restricted claim set は変更できない）は一覧だけで衝突時の挙動を書かず、Keycloak は予約・保護の一覧自体が無い（マッパーの優先順で上書き）。台帳の列にしても、何を正解とするかが決まらない。要るもの：IdP ごとの実テナントで、予約名と同名のクレームをフック・マッパーで足したときの発行結果を測る（#8 の実行環境）。research/template-design/core-6-pass2.md
   # ---- 35 slide:p03-entra-oid-tid
   - id: p03-entra-oid-tid.R1
     slide: slide:p03-entra-oid-tid
@@ -1196,10 +1196,10 @@ requirements:
     slide: slide:p03-entra-oid-tid
     text: "トークンのテナントが保存データのテナントと一致するかを確かめる"
     owner_issue: "#6"
-    planned_items: [lint:L9, template:modules/M_multitenancy#data-layer-filter]
-    status: 未着手
+    planned_items: [lint:L9, registry:hops#tenant_filter]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：反例 B06（BYPASSRLS の役割で繋ぎ、要求の引数の tenant_id で絞る）は hops の validates の文にだけある。db_connection のホップに、接続の役割が RLS をすり抜けるか・絞り込みの値の出どころ（検証したクレーム・tctx・要求の引数）の列が無い。列（hops.schema.json、#3）を足せば宣言として読める（T6-B）"
+    note: 'core-6 の 2 回目（2026-12-19）：L9.tenant_filter（warn）：DB の接続のホップに tenant_filter（任意の列）を求め、要求の引数で絞る・BYPASSRLS のロール（PostgreSQL 19 CREATE ROLE）・テナントの束縛でないクレーム・受け取らないトークンを出す。限界：SQL・ポリシーの中身は読まない。宣言と実装の一致は #8。research/template-design/core-6-pass2.md'
   - id: p03-entra-oid-tid.R5
     slide: slide:p03-entra-oid-tid
     text: "自分の API 宛てでないトークン（Microsoft Graph 向けなど）を検証も受け入れもしない"
@@ -1525,10 +1525,10 @@ requirements:
     slide: slide:p03-custom-claim-injection
     text: "受け手は、必要な独自クレームが無いトークンを拒否し、「無い」を既定の権限ありと読まない（fail-closed）"
     owner_issue: "#6"
-    planned_items: [lint:L7, registry:claims#on_missing, test:negative_tests#missing-required-claim]
-    status: 未着手
+    planned_items: [lint:L37, registry:claims#absent_effect, test:negative_tests#missing-required-claim]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：無いときに何を許すかは absent_semantics.absent の文にだけある。正しい設計にも on_missing: 既定値 で「ロールなし（何も許さない）」の行（記入例 A の roles、対照 B の org_roles）と、基本の権限を許す行（対照 A の authorization_details）があり、on_missing だけでは決まらない。claims.schema.json（#3）に effect（許可・制限）と、無いときに許すもの（例：absent_grants: none）の列が要る（L37 の残り）"
+    note: 'core-6 の 2 回目（2026-12-19）：L37.absent_effect（warn）：無いときに拒否しない認可のクレームの absent_effect（任意の列）が grants_default・grants_all なら fail-open として出し、列が無ければ求める。限界：宣言だけ。受け手が実際に拒否するかは #8 の test:negative_tests#missing-required-claim。research/template-design/core-6-pass2.md'
   - id: p03-custom-claim-injection.R2
     slide: slide:p03-custom-claim-injection
     text: "フックの失敗・打ち切り・予約名との衝突で、クレームの無いトークンが出るかを IdP ごとに書く"
@@ -1847,10 +1847,10 @@ requirements:
     slide: slide:p04-absent-null-false-empty
     text: "許可を与えるクレーム（roles など）は、無いときに何も許さない"
     owner_issue: "#6"
-    planned_items: [registry:claims#effect, lint:L37]
-    status: 未着手
+    planned_items: [lint:L37, registry:claims#absent_effect]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p03-custom-claim-injection.R1 と同じ（registry:claims#effect の列が無い）"
+    note: core-6 の 2 回目（2026-12-19）：1 回目で無かった effect の列を absent_effect（grants_nothing・grants_default・grants_all）として足し、L37.absent_effect（warn）が grants_nothing 以外を出す。限界：宣言だけ（#8 の負のテストで実装を見る）。research/template-design/core-6-pass2.md
   - id: p04-absent-null-false-empty.R3
     slide: slide:p04-absent-null-false-empty
     text: "制限をかけるクレーム（区分・地域など）は、無いときに拒否する"
@@ -1911,10 +1911,10 @@ requirements:
     slide: slide:p04-immutable-identifiers
     text: "認可の条件は、改名や再利用で別の主体を指しうる名前ではなく、変わらない ID で書く"
     owner_issue: "#6"
-    planned_items: [lint:L3, review:perspectives#role-attacker]
-    status: 未着手
+    planned_items: [lint:L3, registry:claims#key, review:perspectives#role-attacker]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：反例 C08（preferred_username で引く）・D11（台帳に行の無い emp_no で引く）・B08（メールのドメイン）は validates.checks・enforced_at.check・verification_method の文にだけある。文を読まずに決めるには、照合のキーを台帳の行の ID で書く列（enforced_at の with を照合のキーに必須にするなど）が要る（T6-C）"
+    note: core-6 の 2 回目（2026-12-19）：L3.match_key（warn）：受け手が保存データを引くキー（enforced_at[].key、任意の列）が変わりうる値（メール・ユーザー名など）か台帳に無い行なら出す。key が無い行は照合の文の語から推す。限界：key を書かず文にも名前が無い照合は見ない。research/template-design/core-6-pass2.md
   - id: p04-immutable-identifiers.R2
     slide: slide:p04-immutable-identifiers
     text: "名前と ID を対で出し、名前は表示と補助にだけ使う"
@@ -1955,10 +1955,10 @@ requirements:
     slide: slide:p04-split-by-writer
     text: "本人が編集できる値（user_metadata など）に依存した行単位の制御をしない"
     owner_issue: "#6"
-    planned_items: [lint:L31, template:modules/M_multitenancy#data-layer-filter]
-    status: 未着手
+    planned_items: [lint:L31]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：反例 A13 は、本人が編集できることが本文と IdP の設定にだけあり、台帳の書き手は hr-sync。IdP の設定の書き出し（Keycloak のユーザープロファイルの edit に user）を読む drift の規則（T6-D、DRIFT.md）が要る。この作業では作っていない"
+    note: core-6 の 2 回目（2026-12-19）：drift の D15（warn。L31 の行に記載）：Keycloak のユーザープロファイルで本人が編集できる属性（permissions.edit に user、または管理外の属性で Unmanaged Attributes が Enabled）を、マッパーが authz・identifier のクレームに写すと出す（Keycloak 26.8 Server Administration Guide）。台帳の側は L31（provenance「本人が編集できる値」）が見る。限界：Keycloak だけ。エクスポートにユーザープロファイルが無い（既定の設定）ときは判定しない。Auth0 の user_metadata などほかの IdP は設定を取り込めず見ない。research/template-design/core-6-pass2.md
   - id: p04-split-by-writer.R4
     slide: slide:p04-split-by-writer
     text: "Txn-Token の rctx は要求時点の環境の値として扱い、TTS が決めた認可の詳細（tctx）と区別する"
@@ -2016,10 +2016,10 @@ requirements:
     slide: slide:p04-forward-compatibility
     text: "受け手が判断に使うクレームは、受け手の側で必須と宣言し、無ければ拒否する"
     owner_issue: "#6"
-    planned_items: [registry:token_types#required_claims, lint:L7, test:negative_tests#missing-required-claim]
-    status: 未着手
+    planned_items: [lint:L37, registry:claims#absent_effect, test:negative_tests#missing-required-claim]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p03-custom-claim-injection.R1 と同じ。判断に使うクレームをすべて必須にする規則は、記入例 A の roles（既定値＝ロールなし）に出る（誤検知）"
+    note: core-6 の 2 回目（2026-12-19）：L37.absent_effect（warn）：判断に使う（authz の）クレームが無いときに拒否しないなら、無いときに何を許すか（absent_effect）を求め、fail-open を出す。必須の宣言（required_claims）は L7 が見る。限界：宣言だけ。research/template-design/core-6-pass2.md
   - id: p04-forward-compatibility.R3
     slide: slide:p04-forward-compatibility
     text: "新しい制限のクレームは、古い受け手が無視して効かない前提で、受け手の対応を先に済ませる"
@@ -2070,10 +2070,10 @@ requirements:
     slide: slide:p04-single-issuer
     text: "クレームを書くのは組織の発行者 1 か所（IdP か入口のトークン交換）に限る"
     owner_issue: "#6"
-    planned_items: [registry:claims#authoritative_writer, lint:L4]
-    status: 未着手
+    planned_items: [lint:L4, registry:claims#writer_ref, registry:claims#authoritative_writer]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：authoritative_writer・modifiers の writer は自由記述で、組織の発行者かを機械で決められない。writer を catalog_answers の idp の名前で書く列（例：writer_ref）が要る。サービスが作り直す書き方は p04-single-issuer.R2（L4 の新しい部分）が exchanger で見る"
+    note: core-6 の 2 回目（2026-12-19）：L4.writer_ref（warn）：組織のクレームの書き手に writer_ref（任意の列）を求め、それが組織の発行者（catalog_answers の idp、交換の担い手、入口）でなければ出す。限界：発行者の集合は設計書の宣言から作る。IdP の管理 API の書き込み権限は見ない。research/template-design/core-6-pass2.md
   - id: p04-single-issuer.R2
     slide: slide:p04-single-issuer
     text: "各サービスは、クレームを独自に追記したりトークンを再発行したりしない"
@@ -2732,10 +2732,10 @@ requirements:
     slide: slide:p06-issuance-hook
     text: "フックで足すクレームが無いトークンは、受け手が「権限なし」として拒否する。既定の権限にしない"
     owner_issue: "#6"
-    planned_items: [lint:L7, registry:claims#on_missing]
-    status: 未着手
+    planned_items: [lint:L37, registry:claims#absent_effect]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p03-custom-claim-injection.R1 と同じ。フックが書く認可のクレームに on_missing: 拒否 を求めると、対照 B の org_roles（Auth0 の Action、既定値＝ロールなし）に出る（誤検知）"
+    note: core-6 の 2 回目（2026-12-19）：L37.absent_effect（warn）：フックで足すクレームが無いときに既定の権限（grants_default）・すべて（grants_all）を許す宣言を出す。限界：宣言だけ（#8）。research/template-design/core-6-pass2.md
   - id: p06-issuance-hook.R2
     slide: slide:p06-issuance-hook
     text: "フックが呼ばれない発行・失敗する発行を、カタログのイベントごとに明示する"
@@ -2857,10 +2857,10 @@ requirements:
     slide: slide:p06-transaction-tokens
     text: "Txn-Token を Authorization ヘッダーで送らず、アクセストークンとして受け入れない。外部の AT を中に含めない"
     owner_issue: "#6"
-    planned_items: [lint:L43, test:negative_tests#txn-token-as-at, calib:errors#txn-as-at]
-    status: 未着手
+    planned_items: [lint:L43, registry:hops#transport, registry:claims#embedded_token, registry:hops#accepts, test:negative_tests#txn-token-as-at]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：反例 B03（Authorization の Bearer で送る）は hops の validates の文にだけある。L43 は目録の種別ごとの transport を見る。ホップに運び方の列 transport（hops.schema.json、#3）を足せば宣言として読める（N25 の本案）。外部の AT を中に含めないことも列が無い"
+    note: 'core-6 の 2 回目（2026-12-19）：L43.hop_transport（ホップの transport が txn_token_header でない。draft-ietf-oauth-transaction-tokens-11 §12）、L43.embedded（Txn-Token に AT を入れる。§13.4）、L17.accepts（同じ検証が AT と Txn-Token を受ける。§13.13）。すべて warn。限界：12 件で列を使う設計書が無く機会 0（テストの例だけ）。実際のヘッダーは #8 の test:negative_tests#txn-token-as-at。research/template-design/core-6-pass2.md'
   - id: p06-transaction-tokens.R3
     slide: slide:p06-transaction-tokens
     text: "Txn-Token の寿命を分以下に宣言する"
@@ -3094,10 +3094,10 @@ requirements:
     slide: slide:p06-header-forwarding
     text: "クレームをヘッダーに転記する入口は、同名ヘッダーを除去してから検証・書き込みをし、サービスは入口が書いたヘッダーだけを読む"
     owner_issue: "#6"
-    planned_items: [lint:L8, template:profiles/P5_internal_propagation#edge-conversion, test:negative_tests#spoofed-identity-header]
-    status: 未着手
+    planned_items: [lint:L8, registry:token_types#on_issuer_unavailable, test:negative_tests#spoofed-identity-header]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：反例 B16（縮退時に入口が X-Tenant-Id・X-User-Id を書く）は catalog_answers の回答とホップの note の文にだけある。forwarded_headers に書けば L8 が出る。文を読まずに決める手段が無い（T6-H）"
+    note: core-6 の 2 回目（2026-12-19）：L8.issuer_down（warn）：内部で作るトークンの発行者が止まったときの扱い（on_issuer_unavailable、任意の列）を求め、縮退の経路が利用者を署名の無いヘッダーで運ぶなら出す。同名ヘッダーの除去は L8（strip_inbound）が見る。限界：宣言だけ。research/template-design/core-6-pass2.md
   - id: p06-header-forwarding.R2
     slide: slide:p06-header-forwarding
     text: "大文字小文字と _・- の変種も除去されることを試験で確かめる"
@@ -3168,10 +3168,10 @@ requirements:
     slide: slide:p06-audit-trail
     text: "ログでは sub をハッシュなどで隠し、tracestate に個人情報を入れない"
     owner_issue: "#6"
-    planned_items: [registry:claims#log_policy, lint:L6]
-    status: 未着手
+    planned_items: [lint:L6, registry:claims#integrity_until]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：sub をハッシュにすることは L6（個人情報の識別子を値のまま記録）が見る。tracestate に写すことを表す値が integrity_until の place に無い（trace を足す必要。claims.schema.json、#3）"
+    note: 'core-6 の 2 回目（2026-12-19）：integrity_until の place に trace を足し、L6.trace（warn）が利用者に関わるクレームをトレースの文脈に写す宣言を出す（W3C Trace Context §6.2）。ログの sub のハッシュは L6（log_policy）。限界：place: trace を書かない設計は見ない。research/template-design/core-6-pass2.md'
   - id: p06-audit-trail.R6
     slide: slide:p06-audit-trail
     text: "トークンそのものをログに残さない"
@@ -3192,10 +3192,10 @@ requirements:
     slide: slide:p06-return-results
     text: "結果の JWT は typ で種類を分け、種類ごとに検証規則を分ける。署名つきイントロスペクション応答などを AT として受けない"
     owner_issue: "#6"
-    planned_items: [registry:token_types#typ, lint:L17, test:negative_tests#typ-wrong]
-    status: 未着手
+    planned_items: [lint:L17, registry:hops#accepts, test:negative_tests#typ-wrong]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：typ の取り違えは L17。反例 B03（受け手の検証部品が AT と Txn-Token の両方を受ける）は validates の文にだけある。受け手が受ける種別をホップごとに宣言する列が要る（N25）"
+    note: 'core-6 の 2 回目（2026-12-19）：L17.accepts（warn）：1 つの検証が種類の違うトークンを受ける宣言を出し、種類の違うトークンを受けるサービスのホップに validates.accepts（任意の列）を求める（RFC 9068 §4、RFC 9701 §8.1）。限界：検証の部品が typ を見るかは #8 の test:negative_tests#typ-wrong。research/template-design/core-6-pass2.md'
   - id: p06-return-results.R3
     slide: slide:p06-return-results
     text: "JARM の応答では iss・aud・exp を必須とし、寿命を 10 分以内にする"
@@ -3246,19 +3246,19 @@ requirements:
     slide: slide:p06-flow-browser-to-db
     text: "行の絞り込みに Txn-Token の tctx のテナントを使う"
     owner_issue: "#6"
-    planned_items: [lint:L9, template:modules/M_multitenancy#data-layer-filter]
-    status: 未着手
+    planned_items: [lint:L9, registry:hops#tenant_filter]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p03-entra-oid-tid.R4 と同じ（絞り込みの値が tctx のテナントかを表す列が hops に無い。B06・B07 は文にだけある）"
+    note: core-6 の 2 回目（2026-12-19）：L9.tenant_filter（warn）：Txn-Token を受けるサービスが、DB の行を Txn-Token でないトークンの値で絞る宣言を出す。限界：tctx の中のどのメンバーかは見ない（台帳の行で見る）。research/template-design/core-6-pass2.md
   # ---- 91 slide:p06-flow-multitenant-saas
   - id: p06-flow-multitenant-saas.R1
     slide: slide:p06-flow-multitenant-saas
     text: "入口で iss とテナントの対応と aud を確かめる"
     owner_issue: "#6"
-    planned_items: [lint:L9, template:modules/M_multitenancy#tenant-determination]
-    status: 未着手
+    planned_items: [lint:L3, registry:claims#key]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：反例 B08（テナントをメールのドメインで決める）は文にだけある。p04-immutable-identifiers.R1 と同じ（T6-C）"
+    note: core-6 の 2 回目（2026-12-19）：L3.match_key（warn）：テナントを決める値（ホップの added_claims の from、tenant_binding.claim）が変わりうる値なら出す。iss とテナントの対応と aud は L9・L5 が見る。限界：入口の実装は見ない。research/template-design/core-6-pass2.md
   - id: p06-flow-multitenant-saas.R2
     slide: slide:p06-flow-multitenant-saas
     text: "URL やヘッダーのテナント ID がトークンのテナントと一致するかを確かめ、不一致なら拒否する"
@@ -3278,10 +3278,10 @@ requirements:
     slide: slide:p06-flow-multitenant-saas
     text: "テナントを書ける者を発行時フックと TTS の 2 つに限る"
     owner_issue: "#6"
-    planned_items: [registry:claims#authoritative_writer, lint:L4]
-    status: 未着手
+    planned_items: [lint:L4, registry:claims#writer_ref, registry:claims#authoritative_writer]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p04-single-issuer.R1 と同じ（テナントの書き手が発行時フックと TTS かを、自由記述の writer から決められない）"
+    note: core-6 の 2 回目（2026-12-19）：L4.writer_ref（warn）：テナントなど組織のクレームを、発行者（IdP のフック・TTS など）でないサービスが書く宣言を出す。限界：p04-single-issuer.R1 と同じ。research/template-design/core-6-pass2.md
   - id: p06-flow-multitenant-saas.R5
     slide: slide:p06-flow-multitenant-saas
     text: "運用者のテナント横断作業は交換による委任トークン（act.sub＝運用者）とし、緊急時の承認と期限を確かめ、監査に顧客と運用者の両方を残す"
@@ -3364,10 +3364,10 @@ requirements:
     slide: slide:p06-flow-checklist
     text: "フックの失敗でクレームが欠けたら、受け手は拒否する（項目 2）"
     owner_issue: "#6"
-    planned_items: [lint:L7, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    planned_items: [lint:L37, registry:claims#absent_effect, review:perspectives#checklist-p06-flow]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p06-issuance-hook.R1 と同じ"
+    note: core-6 の 2 回目（2026-12-19）：L37.absent_effect（warn）：フックの失敗で欠けたクレームを、受け手が拒否せず許す宣言を出す。限界：宣言だけ（#8）。research/template-design/core-6-pass2.md
   - id: p06-flow-checklist.R3
     slide: slide:p06-flow-checklist
     text: "外部のトークンは入口で終わらせ、内部専用の形に替える（項目 3）"
@@ -3412,10 +3412,10 @@ requirements:
     slide: slide:p06-flow-checklist
     text: "利用者が送った ID 系のヘッダーは、除去してから書き込む（項目 8）"
     owner_issue: "#6"
-    planned_items: [lint:L8, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    planned_items: [lint:L8, registry:token_types#on_issuer_unavailable, review:perspectives#checklist-p06-flow]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p06-header-forwarding.R1 と同じ（T6-H）"
+    note: core-6 の 2 回目（2026-12-19）：L8.issuer_down（warn）：縮退の経路で ID 系のヘッダーを運ぶ宣言を出す（同名ヘッダーの除去は L8 の strip_inbound）。限界：宣言だけ。research/template-design/core-6-pass2.md
   - id: p06-flow-checklist.R9
     slide: slide:p06-flow-checklist
     text: "アクセス元の文脈は、PEP が要求ごとに評価する（項目 9）"
@@ -3714,9 +3714,9 @@ requirements:
     text: "認可には、本人が書き換えられない属性だけを使う（項目 4）"
     owner_issue: "#6"
     planned_items: [lint:L31, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p04-split-by-writer.R3 と同じ（T6-D）"
+    note: core-6 の 2 回目（2026-12-19）：drift の D15（warn）：本人が書き換えられる Keycloak のユーザー属性を、認可・照合のクレームに写すマッパーを出す。限界：p04-split-by-writer.R3 と同じ。research/template-design/core-6-pass2.md
   - id: p07-data-layer-checklist.R5
     slide: slide:p07-data-layer-checklist
     text: "DB ロールを選ぶクレームは高権限として発行元を限定する（項目 5）"
@@ -3761,10 +3761,10 @@ requirements:
     slide: slide:p07-data-layer-checklist
     text: "クレームが欠けたら全件を許さず拒否し、DDM・RLS だけに頼らない（項目 10）"
     owner_issue: "#6"
-    planned_items: [lint:L7, review:perspectives#q-ddm-rls-only, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    planned_items: [lint:L37, registry:claims#absent_effect, review:perspectives#q-ddm-rls-only, review:perspectives#checklist-p07-data-layer]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：p03-custom-claim-injection.R1 と同じ（欠けたときに全件を許すかは effect の列が無く読めない）"
+    note: core-6 の 2 回目（2026-12-19）：L37.absent_effect（warn）：欠けたときに全件を許す（grants_all）宣言を出し、L37.db_only（warn）がテナントのクレームの照合をデータ層（DDM・RLS）だけに置く宣言を出す。限界：宣言だけ。research/template-design/core-6-pass2.md
   - id: p07-data-layer-checklist.R11
     slide: slide:p07-data-layer-checklist
     text: "データ層の設定を製品の既定値に任せず、設計書に書いて試験で確かめる"
@@ -5593,10 +5593,10 @@ requirements:
     slide: slide:p11-audit-metrics
     text: "廃止予定のクレームを読む受け手を、契約テストの宣言から集計する"
     owner_issue: "#6"
-    planned_items: [lint:L18, test:consumer_contract]
-    status: 未着手
+    planned_items: [lint:L18, test:consumer_contract#declared-reads]
+    status: 実装済み
     tier: core
-    note: "core-6 で未着手のまま：test:consumer_contract に受け手ごとの宣言のアンカーが無い（#8）。L18 は台帳の consumers から数える（T6-K）"
+    note: core-6 の 2 回目（2026-12-19）：L18.by_consumer（info）：受け手ごとに、読む廃止予定・廃止のクレームの数を出す（台帳の consumers から）。consumers が実際の読み方と合うことは test:consumer_contract#declared-reads（契約テストの宣言）。限界：集計は宣言どおり。research/template-design/core-6-pass2.md
   - id: p11-audit-metrics.R3
     slide: slide:p11-audit-metrics
     text: "共通の検証ライブラリの採用率と版を、依存関係の走査で測る"
