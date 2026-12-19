@@ -223,6 +223,7 @@ P4 は Full だけなので、この項目と `token_types[].max_delegation_dept
 | 誰が実行したか |  |  | `claims[].log_policy`（act の行） |
 | どの取引か |  |  |  |
 | 何の承認か |  |  |  |
+| スコープの引き上げ（相関 ID） |  |  |  |
 
 根拠：slide:p06-audit-trail、slide:p10-agent-identity、draft-ietf-oauth-transaction-tokens-11 §9.2、筆者の提案：委任の監査の項目を問いごとに 1 行にする（追跡 #4）
 

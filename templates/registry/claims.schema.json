@@ -260,7 +260,7 @@
       "null"
      ],
      "description": "Namespace the claim sits in, or null for a top-level claim. How the namespace is carried (one object or a flat prefix) is declared once in the top-level namespaces[].style",
-     "$comment": "Trace: req:p04-namespace.R1 req:p07-row-level-security.R1"
+     "$comment": "Trace: req:p04-namespace.R1 req:p07-row-level-security.R1 req:p11-pre-add-questions-1.R6"
     },
     "catalog_refs": {
      "type": "array",
@@ -280,7 +280,7 @@
     },
     "registered_ref": {
      "$ref": "#/$defs/ref",
-     "$comment": "Trace: req:p02-roles-groups-entitlements.R1 req:p10-four-questions.R7 req:p02-registered-claims.R7 req:p04-design-checklist.R2"
+     "$comment": "Trace: req:p02-roles-groups-entitlements.R1 req:p10-four-questions.R7 req:p02-registered-claims.R7 req:p04-design-checklist.R2 req:p11-pre-add-questions-1.R3"
     },
     "idp_defined": {
      "type": "object",
@@ -310,7 +310,7 @@
       "object"
      ],
      "description": "JSON type of one value (of each element when shape is array). Exactly one type",
-     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p11-registry-fields.R2 req:p03-keycloak-mappers.R2 req:p12-antipatterns-2.R3 req:p12-review-viewpoints.R2 req:p04-type.R1"
+     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p11-registry-fields.R2 req:p03-keycloak-mappers.R2 req:p12-antipatterns-2.R3 req:p12-review-viewpoints.R2 req:p04-type.R1 req:p11-pre-add-questions-1.R7"
     },
     "shape": {
      "enum": [
@@ -319,7 +319,7 @@
       "space_delimited"
      ],
      "description": "single value, JSON array, or one string of space-delimited values (scope). Declared so that consumers do not read the form differently",
-     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p00-why-hard.R3 req:p02-scope.R7 req:p11-registry-fields.R2 req:p03-keycloak-mappers.R5 req:p12-antipatterns-2.R3 req:p03-confusing-differences.R2"
+     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p00-why-hard.R3 req:p02-scope.R7 req:p11-registry-fields.R2 req:p03-keycloak-mappers.R5 req:p12-antipatterns-2.R3 req:p03-confusing-differences.R2 req:p11-pre-add-questions-1.R6 req:p11-pre-add-questions-1.R7"
     },
     "allowed_values": {
      "type": "object",
@@ -445,7 +445,7 @@
      },
      "minProperties": 1,
      "description": "Meaning of a missing claim, null, false, an empty array and an empty string. A claim that can disappear at a limit (Entra groups overage) is never read as \"no membership\"",
-     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p12-review-viewpoints.R2 req:p04-design-checklist.R7"
+     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p12-review-viewpoints.R2 req:p04-design-checklist.R7 req:p11-pre-add-questions-1.R9"
     },
     "flat_alias": {
      "type": "string",
@@ -536,7 +536,7 @@
       "normalized_by"
      ],
      "description": "Normalization of the value, done once by the writer (normalized_by), and how consumers compare",
-     "$comment": "Trace: req:p04-case-and-characters.R2 req:p04-design-checklist.R8"
+     "$comment": "Trace: req:p04-case-and-characters.R2 req:p04-design-checklist.R8 req:p11-pre-add-questions-1.R10"
     },
     "prior_art_search": {
      "type": "object",
@@ -677,7 +677,7 @@
      "type": "string",
      "minLength": 1,
      "pattern": "\\S",
-     "$comment": "Trace: req:p02-name-categories.R2 req:p11-ownership.R5"
+     "$comment": "Trace: req:p02-name-categories.R2 req:p11-ownership.R5 req:p11-pre-add-questions-2.R14"
     },
     "assumption": {
      "type": "string",
@@ -699,7 +699,7 @@
      }
     },
     "answers": {
-     "$comment": "Trace: req:p10-agent-identity.R4",
+     "$comment": "Trace: req:p10-agent-identity.R4 req:p11-pre-add-questions-1.R1",
      "type": "array",
      "items": {
       "type": "string",
@@ -729,7 +729,7 @@
       "protocol"
      ],
      "description": "identifier: matches a subject or object; authz: decides access; display: shown only; protocol: protocol mechanics (exp, jti, nonce ...). A name is display only; matching uses the paired immutable ID",
-     "$comment": "Trace: req:p04-immutable-identifiers.R2 req:p03-cognito-token-use.R4 req:p04-split-by-writer.R2 req:p04-carry-or-query.R1 req:p05-cross-tenant.R1 req:p04-design-checklist.R1"
+     "$comment": "Trace: req:p04-immutable-identifiers.R2 req:p03-cognito-token-use.R4 req:p04-split-by-writer.R2 req:p04-carry-or-query.R1 req:p05-cross-tenant.R1 req:p04-design-checklist.R1 req:p11-pre-add-questions-1.R1"
     },
     "issuers": {
      "type": "array",
@@ -742,7 +742,7 @@
      "minItems": 1,
      "uniqueItems": true,
      "description": "iss values allowed to put this claim. Consumers trust the claim only from these",
-     "$comment": "Trace: req:p11-registry-fields.R4 req:p01-attack-patterns.R8 req:p02-roles-groups-entitlements.R5"
+     "$comment": "Trace: req:p11-registry-fields.R4 req:p01-attack-patterns.R8 req:p02-roles-groups-entitlements.R5 req:p11-pre-add-questions-2.R3"
     },
     "upstream_issuer": {
      "type": "object",
@@ -825,7 +825,7 @@
      "maxItems": 6,
      "minItems": 1,
      "description": "The one authoritative writer per stage (L4 of #6 checks uniqueness), and who can change its setting",
-     "$comment": "Trace: req:p04-case-and-characters.R2 req:p11-registry-fields.R5 req:p06-stage-map.R2 req:p09-minimize-derived.R2 req:p00-claims-are-contracts.R1 req:p04-design-checklist.R10"
+     "$comment": "Trace: req:p04-case-and-characters.R2 req:p11-registry-fields.R5 req:p06-stage-map.R2 req:p09-minimize-derived.R2 req:p00-claims-are-contracts.R1 req:p04-design-checklist.R10 req:p11-pre-add-questions-1.R11"
     },
     "modifiers": {
      "type": "array",
@@ -890,7 +890,7 @@
       "呼び出し側の申告"
      ],
      "description": "Where the value comes from and who can write it. Values of different provenance get different names",
-     "$comment": "Trace: req:p04-split-by-writer.R1 req:p11-registry-fields.R5 req:p03-cognito-pre-token-hook.R4 req:p07-three-db-paths.R4 req:p07-row-level-security.R2 req:p07-cloud-attributes.R1 req:p12-antipatterns-1.R7 req:p12-review-viewpoints.R15 req:p04-design-checklist.R10"
+     "$comment": "Trace: req:p04-split-by-writer.R1 req:p11-registry-fields.R5 req:p03-cognito-pre-token-hook.R4 req:p07-three-db-paths.R4 req:p07-row-level-security.R2 req:p07-cloud-attributes.R1 req:p12-antipatterns-1.R7 req:p12-review-viewpoints.R15 req:p04-design-checklist.R10 req:p11-pre-add-questions-1.R11"
     },
     "issue_events": {
      "type": "array",
@@ -959,7 +959,7 @@
       }
      ],
      "description": "One definition (#64): the most seconds the requirement allows between a change of the fact behind the value at its source_system (a role granted or removed, a department moved, a delegation or consent withdrawn, a tenant suspended) and the moment consumers stop deciding on the old value. A tolerance of the requirement, not the delay of the design (propagation_delay). 0: the change must be reflected at once. never: only when the fact cannot change during the life of a token that carries it (per-token values such as exp or jti, immutable identifiers such as sub); a per-token value whose underlying grant can be withdrawn (scope, authorization_details, act) takes seconds. Compared with max_lifetime + max_clock_skew of the carrying token types (L5 of #6). templates/registry/README.md 3.1",
-     "$comment": "Trace: req:p11-registry-fields.R10 req:p08-stale-claims.R1 req:p00-claims-are-contracts.R5 req:p04-token-is-snapshot.R1 req:p04-design-checklist.R1 req:p01-self-contained-vs-reference.R2 req:p04-carry-or-query.R2 req:p05-authz-models.R3"
+     "$comment": "Trace: req:p11-registry-fields.R10 req:p08-stale-claims.R1 req:p00-claims-are-contracts.R5 req:p04-token-is-snapshot.R1 req:p04-design-checklist.R1 req:p01-self-contained-vs-reference.R2 req:p04-carry-or-query.R2 req:p05-authz-models.R3 req:p11-pre-add-questions-1.R2"
     },
     "recompute_trigger": {
      "type": "array",
@@ -991,6 +991,7 @@
      "$comment": "Trace: req:p00-claims-are-contracts.R5 req:p01-self-contained-vs-reference.R3 req:p08-stale-claims.R2"
     },
     "carried_in": {
+     "$comment": "Trace: req:p11-pre-add-questions-2.R2",
      "type": "array",
      "items": {
       "type": "string",
@@ -1010,7 +1011,7 @@
      "maxItems": 50,
      "uniqueItems": true,
      "description": "Services allowed to read the claim (the contract; [] when nobody reads it)",
-     "$comment": "Trace: req:p00-claims-are-contracts.R6 req:p11-registry-fields.R6 req:p04-forward-compatibility.R3 req:p11-change-procedure.R3 req:p09-minimize-derived.R4 req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4"
+     "$comment": "Trace: req:p00-claims-are-contracts.R6 req:p11-registry-fields.R6 req:p04-forward-compatibility.R3 req:p11-change-procedure.R3 req:p09-minimize-derived.R4 req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4 req:p11-pre-add-questions-2.R10"
     },
     "consumer_access_path": {
      "type": "array",
@@ -1099,7 +1100,7 @@
       "無視"
      ],
      "description": "What the consumer does when the claim is missing (details in absent_semantics)",
-     "$comment": "Trace: req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p04-design-checklist.R12"
+     "$comment": "Trace: req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p04-design-checklist.R12 req:p11-pre-add-questions-1.R9"
     },
     "enforced_at": {
      "type": "array",
@@ -1158,7 +1159,7 @@
      "type": "integer",
      "minimum": 1,
      "description": "Worst-case number of elements when shape is array",
-     "$comment": "Trace: req:p02-roles-groups-entitlements.R4 req:p04-carry-or-query.R3 req:p04-size-budget.R1 req:p11-registry-fields.R7 req:p04-size-budget.R4"
+     "$comment": "Trace: req:p02-roles-groups-entitlements.R4 req:p04-carry-or-query.R3 req:p04-size-budget.R1 req:p11-registry-fields.R7 req:p04-size-budget.R4 req:p11-pre-add-questions-2.R1"
     },
     "typical_items": {
      "type": "integer",
@@ -1178,7 +1179,7 @@
       ]
      },
      "description": "What happens above max_bytes / max_items. Truncation is not a value (no silent loss)",
-     "$comment": "Trace: req:p02-roles-groups-entitlements.R4 req:p04-size-budget.R2 req:p06-edge-exchange.R3 req:p11-registry-fields.R7 req:p04-reject-missing-required.R2 req:p04-design-checklist.R11"
+     "$comment": "Trace: req:p02-roles-groups-entitlements.R4 req:p04-size-budget.R2 req:p06-edge-exchange.R3 req:p11-registry-fields.R7 req:p04-reject-missing-required.R2 req:p04-design-checklist.R11 req:p11-pre-add-questions-2.R1"
     },
     "confidential_from": {
      "type": "array",
@@ -1278,7 +1279,7 @@
       "該当なし"
      ],
      "description": "Category under the Act on the Protection of Personal Information (a separate axis from data_category)",
-     "$comment": "Trace: req:p09-jws-is-readable.R2 req:p11-registry-fields.R8 req:p01-jwt-structure.R2 req:p06-issuance-hook.R4"
+     "$comment": "Trace: req:p09-jws-is-readable.R2 req:p11-registry-fields.R8 req:p01-jwt-structure.R2 req:p06-issuance-hook.R4 req:p11-pre-add-questions-2.R8"
     },
     "data_category": {
      "type": "array",
@@ -1386,7 +1387,7 @@
       "ハッシュ化して記録",
       "記録しない"
      ],
-     "$comment": "Trace: req:p11-registry-fields.R8 req:p09-logs-traces.R4 req:p08-async-processing.R2 req:p09-logs-traces.R3"
+     "$comment": "Trace: req:p11-registry-fields.R8 req:p09-logs-traces.R4 req:p08-async-processing.R2 req:p09-logs-traces.R3 req:p11-pre-add-questions-2.R8"
     },
     "status": {
      "enum": [
@@ -1396,10 +1397,10 @@
       "sunset"
      ],
      "description": "Lifetime of the definition (slide:p11-change-procedure). The change history is the Git history of the file",
-     "$comment": "Trace: req:p11-registry-fields.R11 req:p04-forward-compatibility.R4 req:p11-change-procedure.R2"
+     "$comment": "Trace: req:p11-registry-fields.R11 req:p04-forward-compatibility.R4 req:p11-change-procedure.R2 req:p11-pre-add-questions-1.R13"
     },
     "sunset_on": {
-     "$comment": "Trace: req:p11-change-procedure.R5 req:p11-change-procedure.R2",
+     "$comment": "Trace: req:p11-change-procedure.R5 req:p11-change-procedure.R2 req:p11-pre-add-questions-2.R12",
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
