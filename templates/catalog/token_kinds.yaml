@@ -19,6 +19,8 @@
 #   verified_on / review_by / owner
 #
 # 件数：トークンの種類 17 件
+#
+# 対応表（#22）：req:p08-token-types-lifetimes.R5（目録で全種類に採否を書く。L22 が確かめる）
 kinds:
   - id: access_token
     name: アクセストークン
