@@ -58,7 +58,7 @@ p11-schema-contract-tests.R2 は core から full に移し、`tier_changes` に
 | p06-flow-browser-to-db.R2 | 実装済み | 同上 | 同上 |
 | p10-agent-checklist.R7 | 実装済み | `review:perspectives#q-approval-from-as`、`test:negative_tests#approval-mismatch` | 問いが「承認を AS が本人に確かめ、受け手が照合するか」を問う（区分 C）。試験が承認と食い違う金額・相手先・対象、取り消した承認を拒否する（オフラインで PASS） |
 | p12-review-viewpoints.R13 | 実装済み | `review:perspectives#stage-authorization`（`q-object-level-authz`）、`test:negative_tests#bola-other-owner` | 試験が Postgres で持ち主（owner_sub＝sub）を照合し、他人のオブジェクトを拒否する（live・オフラインとも PASS） |
-| p12-antipatterns-1.R1 | 実装済み | `review:perspectives#ap-1-1`、`registry:token_types#alg_allowlist`（`$comment` に `req:` を足した）、試験 alg-none・alg-confusion | 列が鍵ごとに 1 つの許可リストを持ち、L17 が none と HS*・jwks_uri の並びを error にする。すでに実装済みの p01-attack-patterns.R1 と同じ成果物 |
+| p12-antipatterns-1.R1 | 実装済み | `review:perspectives#ap-1-1`、`registry:token_types#alg_allowlist`（`$comment` に `req:` を足した）、試験 alg-none・alg-confusion | 列が許可リストを持ち、L17 が none と HS*・jwks_uri の並びを error にする。「鍵ごとに 1 つ」はスキーマの description だけで、機械では見ない（独立点検の指摘。note に書いた）。すでに実装済みの p01-attack-patterns.R1 と同じ成果物 |
 | p12-antipatterns-1.R3 | 実装済み | `registry:token_types#required_claims`（`req:` を足した）、試験 aud-wrong | required_claims に aud が無いと L27 が error。受け手が自分宛てかは試験が確かめる |
 | p12-antipatterns-1.R4 | 実装済み | `lint:L9`（RULES.md の L9 の行の注に `req:` を足した）、試験 tenant-mismatch | L9 はマルチテナントの種別に tenant_binding、束縛のクレームと iss（か aud）の照合、全受け手の enforced_at、データ層の照合を求める。発行者の許可リストは `issuers` |
 | p12-antipatterns-1.R5 | 実装済み | `registry:token_types#issuers`（`req:` を足した）、試験 untrusted-key | 列が iss と jwks_uri を対で持ち、鍵はそこからだけ取る。試験が別の発行者の鍵の署名を拒否する |

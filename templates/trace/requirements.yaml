@@ -5336,7 +5336,7 @@ requirements:
     planned_items: [review:perspectives#ap-1-1, review:perspectives#role-attacker, registry:token_types#alg_allowlist, test:negative_tests#alg-none, test:negative_tests#alg-confusion]
     status: 実装済み
     tier: core
-    note: "registry:token_types#alg_allowlist（鍵ごとに 1 つ）と L17（none、HS* と jwks_uri の発行者の並び）、試験 alg-none・alg-confusion。p01-attack-patterns.R1 と同じ根拠"
+    note: "registry:token_types#alg_allowlist と L17（none、HS* と jwks_uri の発行者の並び）、試験 alg-none・alg-confusion。p01-attack-patterns.R1 と同じ根拠。「鍵ごとに 1 つ」はスキーマの description だけで、列は鍵と alg の対を持たず、機械では見ない（非対称の alg を 2 つ並べても通る）。参照の受け手は RS256 だけに固定"
   - id: p12-antipatterns-1.R2
     slide: slide:p12-antipatterns-1
     text: "アンチパターン：署名を確かめずに中身で認可しない。必ず検証してから読む"
