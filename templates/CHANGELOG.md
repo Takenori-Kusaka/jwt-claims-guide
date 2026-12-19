@@ -137,6 +137,11 @@
 
 ### 変更
 
+- #61 の辿り直し（`research/template-design/issue-61-walkthrough-case0.md`）で決め手の無かった迷いを直した（#100。選んだ理由は `research/template-design/issue-100-choices.md`。LLM による判断で、人による検証ではない）。**スキーマ・列挙値・lint の規則は変えていない**（既存の設計書の検査の結果は変わらない）。版の行は変えていない（どのファイルも未リリースの版のまま）
+  - **`max_delegation_depth` の定義**：`profiles/P4_ai_agent_delegation.md` の 7. と `registry/README.md` の 3.2 の行に同じ文を書いた。書く行は `claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わるトークンは別の行）、数え方は入れ子の `act` の数（最も外側を 1、`sub` の利用者は数えない、`act` が無ければ 0）、拒む場所は交換を担う部品と受け手の両方（P4 の 7. の候補「交換を担う部品／受け手／両方」を「両方」に固定）。根拠は RFC 8693 §4.1（入れ子の `act`。深さの上限と数え方は定めない）と、筆者の提案（追跡 #100）。数え方は、記入例 B の参照の受け手（`tools/runtime_tests/scenario_b.py`）の数え方と同じ。2 つの文書の文が同じことと受け手の数え方を、`tools/tests/test_new_design.py` が確かめる
+  - **道具を動かすのに要る範囲**：`GETTING_STARTED.md` の前提に、CLI の道具はリポジトリの全体を取得して動かす、と書いた（`templates/` と `tools/` だけでは `claim_lint` が `deck/slide_ids.json` を読めずに止まる）
+  - **判定できないときの扱い**：`README.md` のプロファイルとモジュールの表に列「当てはまるか判定できないとき」を足し、判定できないものは足す（`--use` に入れ、後で当てはまらないと確かめたら記入欄に「無い：理由」）と書いた。5 問の問い 5 に Yes の例 ③「規制に当たるかを確かめられない情報を運ぶ（例：振込先の口座番号）」と読み方の決まりを足した（問い 4 と同じ向き）。`GETTING_STARTED.md` の手順 3 にも同じ扱いを書いた
+  - `tools/template_sources.yaml` の `tracking_issues` に #100 を足した
 - エディターの画面の言葉（#53。文言だけ。列・規則・版は変えていない）：`registry/README.md` の 3.1 で `stage` の見出しを「書き手の段」にし（① 〜 ⑥ の意味を意味の欄に書いた。対応表の段階（core・full）と分けるため）、`authoritative_writer` の見出しを「段ごとの書き手」にした。エディターが行の詳細の小さな表で読む入れ子の欄（`writer`・`action`・`consumer`・`via`・`service`・`check`・`against`・`with`）の行を、列の表に足した。`glossary.md` の 5. に「書き手の段」を足し、5.1 の「出どころ」の置き換えを、画面と同じ「データ源」にした（`provenance` の「値の出どころ」は「値の由来（誰が確かめた値か）」）
 - エディターの画面の言葉の 2 回目の読み直し（#53。文言だけ）：`glossary.md` の 5.1 に「適合のプロファイル → 準拠するプロファイル」を足した。列の意味の issue・PR の番号は `registry/README.md` に残し、画面では出さない（`tools/build_claims_viewer.py` が外す）。`review/triage.yaml` の優先 1 の説明の「パイロット（#9）」も、画面では「試しのレビュー」と出す
 - エディターの画面の言葉の 3 回目の読み直し（#53。文言だけ。列・規則・版は変えていない）：`registry/README.md` の 3.1 で `propagation_delay` の見出しを「反映の遅れ（秒）」（生成の表と同じ名前）に、`confidentiality_measure` を「秘匿の手段」にした。`review/triage.yaml` の性質の「読む欄」で「採用の行」を「却下でない行（採用・既定どおり）」にした（読み取りは前から既定どおりの行も数えていた）。それに合わせて `review/short_list.md`・`review/README.md`・PR のテンプレートを作り直した
