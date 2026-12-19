@@ -259,7 +259,7 @@
       "null"
      ],
      "description": "Namespace the claim sits in, or null for a top-level claim. How the namespace is carried (one object or a flat prefix) is declared once in the top-level namespaces[].style",
-     "$comment": "Trace: req:p04-namespace.R1"
+     "$comment": "Trace: req:p04-namespace.R1 req:p07-row-level-security.R1"
     },
     "catalog_refs": {
      "type": "array",
@@ -958,7 +958,7 @@
       }
      ],
      "description": "One definition (#64): the most seconds the requirement allows between a change of the fact behind the value at its source_system (a role granted or removed, a department moved, a delegation or consent withdrawn, a tenant suspended) and the moment consumers stop deciding on the old value. A tolerance of the requirement, not the delay of the design (propagation_delay). 0: the change must be reflected at once. never: only when the fact cannot change during the life of a token that carries it (per-token values such as exp or jti, immutable identifiers such as sub); a per-token value whose underlying grant can be withdrawn (scope, authorization_details, act) takes seconds. Compared with max_lifetime + max_clock_skew of the carrying token types (L5 of #6). templates/registry/README.md 3.1",
-     "$comment": "Trace: req:p11-registry-fields.R10 req:p08-stale-claims.R1"
+     "$comment": "Trace: req:p11-registry-fields.R10 req:p08-stale-claims.R1 req:p01-self-contained-vs-reference.R2 req:p04-carry-or-query.R2 req:p05-authz-models.R3"
     },
     "recompute_trigger": {
      "type": "array",
@@ -986,7 +986,8 @@
     "on_revoke": {
      "type": "string",
      "minLength": 1,
-     "pattern": "\\S"
+     "pattern": "\\S",
+     "$comment": "Trace: req:p08-stale-claims.R2"
     },
     "carried_in": {
      "type": "array",

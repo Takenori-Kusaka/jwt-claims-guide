@@ -221,7 +221,7 @@ flowchart LR
 ## 5. トークン目録〔Lite：生成〕
 
 項目 ID：`template:00_core#token-inventory`
-<!-- req:p08-token-types-lifetimes.R4 -->
+<!-- req:p06-transaction-tokens.R3 req:p08-token-types-lifetimes.R1 req:p08-token-types-lifetimes.R3 req:p08-token-types-lifetimes.R5 req:p08-choosing-lifetime.R1 req:p08-token-types-lifetimes.R4 -->
 
 決めること：どのトークンを、誰が誰に向けて、どの形式・寿命で発行し、誰が読めて、JWE を使うか。カタログの 17 種類（`templates/catalog/token_kinds.yaml`）のすべてに、採用・既定どおり・却下＋理由を付けます。値は `token_types.yaml` の `token_types` に書き、この節は render が生成します。目録の ID は、シーケンス図（7.）の矢印、ホップの表（8.）、ライフサイクル表（9.）、台帳の `carried_in` で同じものを使います。
 
@@ -242,7 +242,7 @@ flowchart LR
 ### 5.1 寿命の上限の方針〔Full だけ〕
 
 項目 ID：`template:00_core#lifetime-policy`
-<!-- req:p08-token-types-lifetimes.R4 req:p08-choosing-lifetime.R2 req:p08-choosing-lifetime.R4 req:p08-decision-table.R1 -->
+<!-- req:p08-choosing-lifetime.R1 req:p08-token-types-lifetimes.R4 req:p08-choosing-lifetime.R2 req:p08-choosing-lifetime.R4 req:p08-decision-table.R1 -->
 
 決めること：種類ごとの寿命の上限を、組織の規則として文書にします。上限を超える種別には、例外を認める手順（誰が承認し、どこに記録するか）を書きます。上限のファイルは `tools/claim_lint/lifetime_caps.yaml` の形（#6 の L23。自組織のファイルに替えられる）です。
 
@@ -353,7 +353,7 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 ## 9. ライフサイクル表〔Lite：手で書く〕
 
 項目 ID：`template:00_core#lifecycle`
-<!-- req:p02-auth-strength-session.R5 req:p08-async-processing.R4 req:p08-downstream-after-expiry.R3 -->
+<!-- req:p08-token-types-lifetimes.R1 req:p08-token-types-lifetimes.R3 req:p02-auth-strength-session.R5 req:p08-async-processing.R4 req:p08-downstream-after-expiry.R3 -->
 
 決めること：寿命の 4 つの層（トークン・クレームの値の鮮度・セッションと RT・クレームの定義）を、別々に書きます。9.1 はトークン種別とセッション層と接続ごと、9.2 はクレームごと、9.3 はクレームの定義ごとです。4 つは独立に動きます（AT が 5 分でも、セッションが 10 時間なら 10 時間トークンを得られる）。
 
