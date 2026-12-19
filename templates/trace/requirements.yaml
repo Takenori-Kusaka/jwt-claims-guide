@@ -8,16 +8,16 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 339
-  実装済み: 362
+  未着手: 300
+  実装済み: 401
   後回し: 48
   扱わない: 1
-  core_未着手: 216
-  core_実装済み: 273
+  core_未着手: 181
+  core_実装済み: 308
   core_後回し: 0
   core_扱わない: 0
-  full_未着手: 123
-  full_実装済み: 89
+  full_未着手: 119
+  full_実装済み: 93
   full_後回し: 48
   full_扱わない: 1
 
@@ -211,15 +211,17 @@ requirements:
     text: "クレームごとに、書き込める主体（発行者）を 1 つに決める"
     owner_issue: "#3"
     planned_items: [registry:claims#authoritative_writer, lint:L4]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：authoritative_writer（R1 で必須。段階ごとの書き手と configurable_by）と L4（同じ段階に書き手が 2 つ以上、書き手と modifiers の重複を error）"
   - id: p00-claims-are-contracts.R2
     slide: slide:p00-claims-are-contracts
     text: "衝突しない名前と名前空間を決める"
     owner_issue: "#3"
     planned_items: [registry:claims#namespace, lint:L1b]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：namespace（R1 で必須、最上位は null）と L1b（名前空間なしの未登録名、宣言していない名前空間・URI でない名前空間、同じ名前で型か意味の違う行を error）。限界：IdP の予約名との衝突（案 L34）は見ない"
   - id: p00-claims-are-contracts.R3
     slide: slide:p00-claims-are-contracts
     text: "型（文字列か配列か）と、無いときの意味を決める"
@@ -239,8 +241,9 @@ requirements:
     text: "値がいつまで正しいか、変わったらどう反映するか（寿命）を決める"
     owner_issue: "#3"
     planned_items: [registry:claims#volatility, registry:claims#on_revoke, lint:L5]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：volatility（R1 で必須。定義は README の 3.1）・propagation_delay（R1）・on_revoke と L5（volatility が受け入れの上限より短いのに、その秒数以内に効く失効の手段が無ければ error）。限界：on_revoke は自由記述で、L5 は目録の revocation と introspection_cache_ttl を見る"
   - id: p00-claims-are-contracts.R6
     slide: slide:p00-claims-are-contracts
     text: "変更を決める持ち主と、読んでよい受け手を決める"
@@ -311,8 +314,9 @@ requirements:
     text: "「署名が正しい」と「受け入れてよい」を分け、iss と検証の鍵の組を確かめる（鍵と発行者の対応）"
     owner_issue: "#3"
     planned_items: [registry:token_types#issuers, template:modules/M_token_validation#issuer, test:negative_tests#untrusted-key]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：token_types の issuers（iss と jwks_uri の対をスキーマで必須。鍵はそこからだけ取る）、M_token_validation の 2.（鍵と発行者の対応を問う）、試験 untrusted-key（別の発行者の鍵の署名を拒否）。p12-antipatterns-1.R5 と同じ根拠"
   - id: p00-incident-signature-valid.R2
     slide: slide:p00-incident-signature-valid
     text: "テナントのクレームを必ず照合し、内部の代理トークンにも署名と期限を求める"
@@ -347,8 +351,9 @@ requirements:
     text: "ヘッダーの値（alg・kid・typ）を受け手は鵜呑みにせず、受け手の設定と照合する"
     owner_issue: "#3"
     planned_items: [registry:token_types#alg_allowlist, registry:token_types#typ, template:modules/M_token_validation#header-params]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：受け手の設定を台帳に持つ：alg_allowlist（R1・L17、試験 alg-none・alg-confusion）、typ（R1・L17、試験 typ-wrong）、key_source（header_key_params は reject だけをスキーマで許す。試験 jku-x5u・embedded-jwk）。M_token_validation の 4. が kid・jku・x5u・jwk・x5c を問う。限界：kid を事前に取得した鍵の一覧の中だけで探すかは、テンプレートの問いだけで機械では見ない"
   - id: p01-jwt-structure.R2
     slide: slide:p01-jwt-structure
     text: "署名つき JWT のペイロードは誰でも読めるとして、秘密にしたい情報を入れない"
@@ -376,8 +381,9 @@ requirements:
     text: "alg が許可リストに入っているかを確かめる"
     owner_issue: "#3"
     planned_items: [registry:token_types#alg_allowlist, template:modules/M_token_validation#alg, lint:L17, test:negative_tests#alg-none]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：alg_allowlist（JWT で R1 必須の許可リスト）、L17（none、HS* と jwks_uri の発行者の並びを error）、M_token_validation の 3.、試験 alg-none"
   - id: p01-validation-order.R3
     slide: slide:p01-validation-order
     text: "署名は、ヘッダーの URL ではなく事前に設定した発行者の鍵で検証する"
@@ -433,8 +439,9 @@ requirements:
     text: "alg は禁止リストではなく許可リストで照合する"
     owner_issue: "#3"
     planned_items: [registry:token_types#alg_allowlist, template:modules/M_token_validation#alg, test:negative_tests#alg-none]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：alg_allowlist は許可リストの形しか持たない（禁止リストの列は無い）。JWT で R1 必須。M_token_validation の 3.、試験 alg-none。限界：「鍵ごとに 1 つ」は description だけで機械では見ない（p12-antipatterns-1.R1 の note と同じ）"
   - id: p01-dangerous-header-params.R2
     slide: slide:p01-dangerous-header-params
     text: "鍵ごとにアルゴリズムを 1 つに固定し、RS256 と HS256 の混同を防ぐ"
@@ -476,15 +483,17 @@ requirements:
     text: "検証の鍵は、設定した iss のメタデータの jwks_uri から取り、鍵がその発行者のものかを確かめる。jku・x5u はそのままたどらない（許可リストで SSRF を防ぐ）"
     owner_issue: "#3"
     planned_items: [registry:token_types#issuers, registry:token_types#key_source, test:negative_tests#untrusted-key]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "実装済み（trace-3、2026-12-19）：issuers（iss と jwks_uri の対）、key_source（header_key_params: reject だけをスキーマで許す）、試験 untrusted-key。限界：key_source.from は configured_jwks_uri・static_keys も書ける（メタデータの jwks_uri に限らない）。どれを選んでも鍵は設定した取得元からだけ取る"
   - id: p01-key-rotation-jwks.R2
     slide: slide:p01-key-rotation-jwks
     text: "JWKS を kid ごとにキャッシュし、キャッシュの寿命と更新の周期を決める"
     owner_issue: "#3"
     planned_items: [registry:token_types#jwks_cache_ttl, template:modules/M_token_validation#jwks-cache]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：jwks_cache_ttl（採用した JWT の種別に無ければ L17 が error）、unknown_kid の refetch_min_interval_seconds、M_token_validation の 9.。限界：L17 は宣言の有無だけを見て、値が十分かは見ない。「kid ごとに」キャッシュするかは列で表さない（受け手の実装）"
   - id: p01-key-rotation-jwks.R3
     slide: slide:p01-key-rotation-jwks
     text: "知らない kid では JWKS を取り直し、取り直しの間隔に下限を置き、取り直しに失敗したら最後に取れた鍵で続ける"
@@ -492,6 +501,7 @@ requirements:
     planned_items: [registry:token_types#unknown_kid, template:modules/M_token_validation#jwks-cache]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：unknown_kid の値を見る規則。L17 は宣言の有無だけを見る。refetch_min_interval_seconds が 0、on_fetch_failure が reject の行を warn にする（スキーマは両方を許す）"
   - id: p01-key-rotation-jwks.R4
     slide: slide:p01-key-rotation-jwks
     text: "新しい鍵は署名に使う前に公開し、古い鍵はその鍵で署名した最長の寿命のトークンが切れてから JWKS から外す"
@@ -499,6 +509,7 @@ requirements:
     planned_items: [registry:token_types#key_rotation, template:modules/M_token_validation#key-rotation, lint:L17]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：key_rotation の値を見る規則。retire_after_seconds が、その鍵で署名する種別の max_lifetime＋max_clock_skew より短い、publish_before_use_seconds が受け手の jwks_cache_ttl＋取り直しの間隔より短い、を error にする（L17 の拡張）"
   - id: p01-key-rotation-jwks.R5
     slide: slide:p01-key-rotation-jwks
     text: "公開鍵をコードに埋め込まない。ローテーションの頻度が変わっても追従できるようにする"
@@ -514,6 +525,7 @@ requirements:
     planned_items: [registry:token_types#aud, catalog:token_kinds]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：クライアントの assertion の種別の aud が AS の issuer 1 つだけかを見る規則（目録の aud と、AS の issuers の iss の照合）"
   - id: p01-client-made-jwts.R2
     slide: slide:p01-client-made-jwts
     text: "DPoP の proof は作成から短い間だけ受け入れ、その間の jti の再送を拒む"
@@ -525,9 +537,10 @@ requirements:
     slide: slide:p01-client-made-jwts
     text: "クライアントが作る JWT（assertion・Request Object・DPoP の proof）は、種類ごとに typ と検証の規則を分け、互いに受け入れない"
     owner_issue: "#3"
-    planned_items: [registry:token_types#typ, test:negative_tests#typ-wrong]
-    status: 未着手
+    planned_items: [registry:token_types#typ, test:negative_tests#typ-wrong, lint:L17]
+    status: 実装済み
     tier: full
+    note: "実装済み（trace-3、2026-12-19）：typ（種別ごと）と L17（種類の違う種別が同じ typ なら、排他の kind_discriminator が無い限り error）、試験 typ-wrong（dpop+jwt など AT でない typ を API が拒否）。限界：試験は API の側だけで、AS が assertion と Request Object を取り違えないかは IdP の製品の挙動で、試験していない"
   - id: p01-client-made-jwts.R4
     slide: slide:p01-client-made-jwts
     text: "クライアントが作る JWT に、組織の独自クレームを載せない（筆者の推奨）"
@@ -535,6 +548,7 @@ requirements:
     planned_items: [registry:token_types#purpose]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳の carried_in にクライアントが作る種別（assertion・Request Object・DPoP proof）を書いた組織のクレームを error にする規則"
   # ---- 15 slide:p01-id-token-vs-access-token
   - id: p01-id-token-vs-access-token.R1
     slide: slide:p01-id-token-vs-access-token
@@ -558,6 +572,7 @@ requirements:
     planned_items: [registry:token_types#typ, lint:L17]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：AT の typ を at+jwt にすることを求める規則。L17 は種別どうしの typ の違い（か排他の kind_discriminator）だけを求め、at+jwt でなくても通る。IdP が選べない場合を除き、JWT の AT の typ が at+jwt でなければ warn にする（記入例 A は at+jwt）"
   - id: p01-id-token-vs-access-token.R4
     slide: slide:p01-id-token-vs-access-token
     text: "独自クレームを ID トークンとアクセストークンのどちらに載せるかを、誰が読むかで決める"
@@ -584,9 +599,10 @@ requirements:
     slide: slide:p01-self-contained-vs-reference
     text: "すぐ取り消す必要がある重要な操作は、参照型か問い合わせで判断する"
     owner_issue: "#3"
-    planned_items: [registry:claims#on_revoke, review:perspectives#q-revocation-delivery]
-    status: 未着手
+    planned_items: [registry:claims#on_revoke, review:perspectives#q-revocation-delivery, lint:L5]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：volatility を短く（0 を含む）書いたクレームは、L5 が、その秒数以内に効く問い合わせ・失効の手段（introspection・db_lookup・status_list など）を求める。on_revoke に反映の手段、観点書の q-revocation-delivery。限界：どの操作が「重要」かは書き手が volatility で表す。値を長く書けば L5 は出ない（観点書で問う）"
   # ---- 17 slide:p01-library-defaults
   - id: p01-library-defaults.R1
     slide: slide:p01-library-defaults
@@ -649,9 +665,10 @@ requirements:
     slide: slide:p01-attack-patterns
     text: "トークンの種類ごとに検証規則を分ける"
     owner_issue: "#3"
-    planned_items: [registry:token_types#typ, test:negative_tests#typ-wrong]
-    status: 未着手
+    planned_items: [registry:token_types#typ, test:negative_tests#typ-wrong, lint:L17]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：typ と L17（種類の違う種別の typ の重なりを error）、試験 typ-wrong"
   - id: p01-attack-patterns.R5
     slide: slide:p01-attack-patterns
     text: "exp を必須にし、時刻のずれの許容は数分までにする"
@@ -723,6 +740,7 @@ requirements:
     planned_items: [registry:token_types#required_claims, lint:L17]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：L27 の RFC 9068 の検査は typ: at+jwt の種別だけで、却下の行で逸脱を記録すれば info に下がる。typ が JWT の AT（Keycloak の既定など）は見ない。記入例 A は client_id を却下して逸脱を記録している。計画の項目も lint:L17 で、検査をしているのは L27（項目の付け替えが要る）"
   - id: p02-registered-claims.R7
     slide: slide:p02-registered-claims
     text: "登録クレームと同じ意味の独自クレームを別名で作らない"
@@ -752,6 +770,7 @@ requirements:
     planned_items: [registry:claims#registered_ref, lint:L1a, review:perspectives#q-registered-synonym]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：L1a の同義語の検査は roles・groups・entitlements だけ。名前空間の下に登録名と同じ名前・同義の名前（https://…/email など）を作っても出ない。名前空間つきの名前が IANA の登録名と同じなら warn にする規則が要る"
   # ---- 23 slide:p02-user-identifier
   - id: p02-user-identifier.R1
     slide: slide:p02-user-identifier
@@ -774,6 +793,7 @@ requirements:
     planned_items: [registry:token_types#subject_type, review:perspectives#q-identifier-choice]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：ペアワイズの sub を、アプリ・IdP をまたぐキーに使っていないかを見る規則（subject_type: pairwise の種別の sub を、別の aud の受け手が識別子に使う宣言）"
   - id: p02-user-identifier.R4
     slide: slide:p02-user-identifier
     text: "sub_id と sub を組み合わせて主体を決めない"
@@ -788,6 +808,7 @@ requirements:
     planned_items: [registry:claims#usage, review:perspectives#q-identifier-choice]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：前半（名前を識別子にしない）は L3 が見るが、後半（複数の IdP をまたぐ社内キー）は見ない。IdP が複数の設計で、受け手が IdP の sub を識別子に使う宣言を warn にする規則"
   # ---- 24 slide:p02-tenant-org
   - id: p02-tenant-org.R1
     slide: slide:p02-tenant-org
@@ -851,8 +872,9 @@ requirements:
     text: "roles・groups を書いてよい発行者を限定し、別の発行者による詐称を受け入れない"
     owner_issue: "#3"
     planned_items: [registry:claims#issuers, lint:L1b]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：claims の issuers（R1 で必須。付けてよい iss）と L1b（クレームが載る種別の受け入れる iss が、クレームの issuers に無ければ error）"
   # ---- 26 slide:p02-scope
   - id: p02-scope.R1
     slide: slide:p02-scope
@@ -882,6 +904,7 @@ requirements:
     planned_items: [registry:claims#value_vocabulary, review:perspectives#q-scope-semantics]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：authorization_details の type の語彙（value_vocabulary.values）が組織の名前空間の URI か、外れるなら理由があるかを見る規則"
   - id: p02-scope.R5
     slide: slide:p02-scope
     text: "authorization_details は受け手向けに絞って入れる"
@@ -911,6 +934,7 @@ requirements:
     planned_items: [registry:claims#value_vocabulary, registry:questions#q-auth-strength]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：value_vocabulary は値の一覧と持ち主だけで、値ごとの水準（acr の値 → 保証の水準）を書く列が無い（スキーマの変更。#104 などで扱う）。q-auth-strength は pending の問いで answers から参照できない"
   - id: p02-auth-strength-session.R2
     slide: slide:p02-auth-strength-session
     text: "amr の mfa を保証の水準の代わりにしない"
@@ -983,6 +1007,7 @@ requirements:
     planned_items: [registry:questions#q-actor, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：エージェント・別サービス経由の操作を act で表しているかを見る規則（案 L55）。L13 は q-actor を「要る」とした設計で仕組みがあるかだけを見て、要るかどうかは書き手の回答"
   - id: p02-delegation-client.R6
     slide: slide:p02-delegation-client
     text: "アクセストークンに client_id を入れ、azp（ID トークンの発行先）と区別して扱う"
@@ -990,6 +1015,7 @@ requirements:
     planned_items: [registry:token_types#required_claims, registry:claims#not_meaning]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。L27 は typ: at+jwt の種別だけで client_id を求め、却下の記録で逸脱を許す。記入例 A は client_id を却下している。azp と区別しているかは not_meaning の自由記述"
   # ---- 29 slide:p02-keys-events-identity-assurance
   - id: p02-keys-events-identity-assurance.R1
     slide: slide:p02-keys-events-identity-assurance
@@ -1019,6 +1045,7 @@ requirements:
     planned_items: [registry:claims#verification_method, review:perspectives#q-reuse-standard-structure]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：verification_method は自由記述で、確認済みの属性を verified_claims で運んでいるか、未確認の属性と同じ名前にしていないかを規則が読まない"
   - id: p02-keys-events-identity-assurance.R5
     slide: slide:p02-keys-events-identity-assurance
     text: "email_verified を本人確認済みの意味で使わない"
@@ -1026,6 +1053,7 @@ requirements:
     planned_items: [registry:claims#not_meaning, lint:L3]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：email_verified を usage: authz・identifier（本人確認の意味）で使う行を warn にする規則。not_meaning は自由記述で規則が読まない"
   - id: p02-keys-events-identity-assurance.R6
     slide: slide:p02-keys-events-identity-assurance
     text: "cnf に入れる鍵は 1 つだけにする"
@@ -1033,6 +1061,7 @@ requirements:
     planned_items: [registry:token_types#sender_constraint, lint:L15]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：cnf の行が確認の方法（jkt か x5t#S256）を 1 つだけ持つかを見る規則。sender_constraint は値を 1 つ選ぶだけで、cnf の中の鍵の数は表さない"
   - id: p02-keys-events-identity-assurance.R7
     slide: slide:p02-keys-events-identity-assurance
     text: "イベントトークン（SET）には exp を入れない（推奨。入れるなら理由を書く）"
@@ -1040,6 +1069,7 @@ requirements:
     planned_items: [registry:token_types#required_claims]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：SET（kind の security_event_token）の required_claims・台帳に exp があり、理由（rationale）が無ければ warn にする規則"
   # ---- 31 slide:p02-saml-attributes
   - id: p02-saml-attributes.R1
     slide: slide:p02-saml-attributes
@@ -1105,6 +1135,7 @@ requirements:
     planned_items: [registry:claims#prior_art_search, lint:R1]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：prior_art_search は任意の列で、計画の項目の R1 は必須にしていない（R1 に req: を書けない）。組織の名前空間の採用の行に prior_art_search を R1（か L72）で求める変更が要る"
   - id: p02-check-before-creating.R5
     slide: slide:p02-check-before-creating
     text: "組織の台帳に、同じ意味のクレームが別名で既にないかを確かめる"
@@ -1163,6 +1194,7 @@ requirements:
     planned_items: [registry:claims#absent_semantics, registry:claims#overflow_strategy]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。上限で消えうるクレーム（overflow_strategy・IdP の超過）を「所属なし」と読まないかの規則（案 L33）が無い"
   - id: p03-entra-scp-roles-groups.R2
     slide: slide:p03-entra-scp-roles-groups
     text: "Entra のグループの超過は idtyp を見て Microsoft Graph に問い合わせるか、アプリに割り当てたグループに絞る"
@@ -1249,6 +1281,7 @@ requirements:
     planned_items: [registry:claims#source_system, registry:claims#verification_method]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。verification_method は自由記述で、メールのドメインで所属を付けていないかを規則が読まない"
   - id: p03-keycloak-aud-lightweight.R4
     slide: slide:p03-keycloak-aud-lightweight
     text: "トークン交換で元に無いスコープ・宛先が出ないよう設定し、検査する"
@@ -1355,9 +1388,10 @@ requirements:
     slide: slide:p03-cognito-token-use
     text: "API では種類を判別するクレーム（typ・token_use など）で AT だけを受け、ID トークンを拒否する"
     owner_issue: "#3"
-    planned_items: [registry:token_types#typ, template:modules/M_token_validation#typ, test:negative_tests#typ-wrong]
-    status: 未着手
+    planned_items: [registry:token_types#typ, template:modules/M_token_validation#typ, test:negative_tests#typ-wrong, lint:L17]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：typ（無ければ (absent)）と kind_discriminator（token_use など）、L17（排他と言えない組は error）、M_token_validation の 7.（Cognito の token_use の行）、試験 typ-wrong（live で Keycloak の ID トークンを拒否）"
   - id: p03-cognito-token-use.R2
     slide: slide:p03-cognito-token-use
     text: "Cognito の AT は既定で aud が無いため、client_id での宛先の照合か resource の指定かを決める"
@@ -1369,9 +1403,10 @@ requirements:
     slide: slide:p03-cognito-token-use
     text: "aud を必須とする検証部品をそのまま使わず、aud の無いトークンの扱いを検証の設定に明示する"
     owner_issue: "#3"
-    planned_items: [registry:token_types#required_claims, test:negative_tests#missing-required]
-    status: 未着手
+    planned_items: [registry:token_types#required_claims, test:negative_tests#missing-required, lint:L27]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：required_claims と audience_claim、L27（aud の欠けは error。Cognito の AT の client_id を audience_claim に書いたときだけ info）、試験 missing-required"
   - id: p03-cognito-token-use.R4
     slide: slide:p03-cognito-token-use
     text: "利用者のキーは sub とし、一意とは限らない username をキーにしない"
@@ -1391,8 +1426,9 @@ requirements:
     text: "署名と exp の確認だけではサインアウト・失効を検出できないので、失効の手段を決める"
     owner_issue: "#3"
     planned_items: [registry:token_types#revocation, template:00_core#lifecycle, review:perspectives#q-revocation-delivery]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：revocation（R1 で必須。手段と最悪の秒数をスキーマで必須。exp_only も明示の選択）、00_core の 9.、観点書の q-revocation-delivery。L5 が鮮度の許容より長い場合に手段を求める"
   - id: p03-cognito-token-use.R7
     slide: slide:p03-cognito-token-use
     text: "Cognito の acr・amr は固定の 4 段階で、発行前のフックでは変えられない前提で設計する"
@@ -1480,13 +1516,15 @@ requirements:
     planned_items: [registry:claims#max_bytes, lint:R8]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：IdP の独自クレームの上限（合計バイト・件数）を R8 の入力に持たない。path_limits.yaml は HTTP の経路の上限だけ。IdP ごとの上限の一覧（一次資料つき）と、R8 での比較が要る"
   - id: p03-custom-claim-injection.R4
     slide: slide:p03-custom-claim-injection
     text: "リフレッシュ時にもフックが実行されるか（再計算の契機）を IdP ごとに書く"
     owner_issue: "#3"
-    planned_items: [registry:claims#recompute_trigger, catalog:issue_events#lifetime_impact]
-    status: 未着手
+    planned_items: [registry:claims#recompute_trigger, catalog:issue_events#lifetime_impact, lint:R3b]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：カタログの I02（リフレッシュ）に IdP ごとの hook_invoked と lifetime_impact（#2）、台帳の recompute_trigger。R3b は hook_invoked が no の発行で独自クレームを運ぶ設計を error にする。限界：recompute_trigger は R3b が読まない。カタログに IdP の行が無い IdP は見られない"
   - id: p03-custom-claim-injection.R5
     slide: slide:p03-custom-claim-injection
     text: "Keycloak 以外の IdP（Entra・Okta・Auth0・Cognito）の入れ方・失敗時の挙動・上限を IdP モジュールに書く"
@@ -1506,9 +1544,10 @@ requirements:
     slide: slide:p03-confusing-differences
     text: "scope は正規化した 1 つの形で内側に渡す"
     owner_issue: "#3"
-    planned_items: [registry:claims#shape, template:profiles/P5_internal_propagation#edge-conversion]
-    status: 未着手
+    planned_items: [registry:claims#shape, template:profiles/P5_internal_propagation#edge-conversion, lint:L1a]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：shape と L1a（登録名 scope の形は登録どおり space_delimited だけ）。IdP の scp は L1b の idp_defined の条件で入口だけが読む行に限られる。P5 の 1.（scope の形を入口でそろえる）"
   - id: p03-confusing-differences.R3
     slide: slide:p03-confusing-differences
     text: "groups の超過（超過の印・欠落）を「所属なし」と読まない"
@@ -1572,8 +1611,9 @@ requirements:
     text: "載せたクレームは発行時点の写しで期限まで使われる前提で、値の変化が反映されるまでに許す時間を決める"
     owner_issue: "#3"
     planned_items: [registry:claims#volatility, template:00_core#freshness, review:perspectives#q-freshness-mitigation]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：volatility（R1 で必須。元になる事実の変化から受け手が古い値で判断しなくなるまでに許す秒数）、00_core の 9.2、観点書の q-freshness-mitigation"
   - id: p04-token-is-snapshot.R2
     slide: slide:p04-token-is-snapshot
     text: "変わりやすい権限・関係はトークンに載せず、都度 PDP・DB に問い合わせる"
@@ -1676,14 +1716,16 @@ requirements:
     planned_items: [registry:claims#flat_alias]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。flat_alias は任意で、ネストを扱えない IdP（・受け手のツール）があるときに求める規則が無い"
   # ---- 52 slide:p04-type
   - id: p04-type.R1
     slide: slide:p04-type
     text: "クレームごとに型を 1 つに固定して台帳に書き、実際のトークンの型と一致することを確かめる"
     owner_issue: "#3"
     planned_items: [registry:claims#type, test:consumer_contract#type-shape-match]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：type（列挙の 1 つ、R1 で必須）と試験 type-shape-match（実際に発行したトークンの型と形が台帳と一致）"
   - id: p04-type.R2
     slide: slide:p04-type
     text: "ID は文字列で運ぶ（大きな数値はパーサによって化ける）"
@@ -1985,8 +2027,9 @@ requirements:
     text: "受け手は、許可した発行者のクレームだけを信じる"
     owner_issue: "#3"
     planned_items: [registry:token_types#issuers, template:modules/M_token_validation#issuer]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：token_types の issuers（許可する iss の一覧、JWT で R1 必須）、M_token_validation の 2.。試験 iss-mismatch・untrusted-key"
   - id: p04-single-issuer.R4
     slide: slide:p04-single-issuer
     text: "サービスの中で追加の文脈が要るなら、トークン交換か Txn-Token の発行サービスに書かせる"
@@ -2016,6 +2059,7 @@ requirements:
     planned_items: [registry:claims#flat_alias]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：同上（p04-namespace.R4）"
   - id: p04-namespace-object-example.R3
     slide: slide:p04-namespace-object-example
     text: "名前空間のオブジェクトには発行者が確かめた値だけを入れ、文書ごとの権限や氏名・メールは載せない"
@@ -2029,15 +2073,17 @@ requirements:
     text: "「載せるか」：認可に使い、寿命の間に変わらないかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#usage, registry:claims#volatility, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. の表と usage・volatility（どちらも R1 で必須）、観点書の design-checklist"
   - id: p04-design-checklist.R2
     slide: slide:p04-design-checklist
     text: "「既存」：登録名・IdP の既存クレームで足りないかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#registered_ref, registry:claims#prior_art_search, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と registered_ref（IANA の登録名に無ければ L1a が error）・prior_art_search、観点書の design-checklist。限界：prior_art_search は任意の列（答えを残す場所。書いたかは観点書で問う）"
   - id: p04-design-checklist.R3
     slide: slide:p04-design-checklist
     text: "「名前」：自社の名前空間か、予約名と照合したかを答える"
@@ -2045,13 +2091,15 @@ requirements:
     planned_items: [registry:README#slide-61-map, registry:claims#namespace, lint:L34, review:perspectives#design-checklist]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L34（予約名との照合）が無い"
   - id: p04-design-checklist.R4
     slide: slide:p04-design-checklist
     text: "「ツール」：受け手の全ツールで参照できるかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#consumer_access_path, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と consumer_access_path、観点書の design-checklist。限界：consumer_access_path は任意の列。全ツールで実際に読めるかの試験（tool-access-path）は #21 に後回し"
   - id: p04-design-checklist.R5
     slide: slide:p04-design-checklist
     text: "「型」：型は 1 つか、ID は文字列かを答える"
@@ -2059,6 +2107,7 @@ requirements:
     planned_items: [registry:README#slide-61-map, registry:claims#type, lint:L24, review:perspectives#design-checklist]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L24（ID を文字列にしているか）が無い"
   - id: p04-design-checklist.R6
     slide: slide:p04-design-checklist
     text: "「形」：複数値は配列か、連結・文字列化していないかを答える"
@@ -2066,48 +2115,55 @@ requirements:
     planned_items: [registry:README#slide-61-map, registry:claims#shape, lint:L36, review:perspectives#design-checklist]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L36（連結・文字列化した複数値）が無い"
   - id: p04-design-checklist.R7
     slide: slide:p04-design-checklist
     text: "「欠落」：無い・null・false・空配列の意味を決めたかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#absent_semantics, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と absent_semantics・on_missing（R1 で必須）、観点書の design-checklist。限界：absent_semantics は任意の列（認可のクレームで拒否しないなら L37 が absent を求める）"
   - id: p04-design-checklist.R8
     slide: slide:p04-design-checklist
     text: "「比較」：大小の扱いを決め、完全一致で比べるかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#value_normalization, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と value_normalization（case・compare・normalized_by を必須）、観点書の design-checklist。限界：value_normalization は任意の列"
   - id: p04-design-checklist.R9
     slide: slide:p04-design-checklist
     text: "「識別子」：名前ではなく変わらない ID かを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#paired_id, lint:L3, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と paired_id・identifier_properties（usage: identifier でスキーマ必須）、L3（変わりうる名前を識別子・認可に使うと error）、観点書の design-checklist"
   - id: p04-design-checklist.R10
     slide: slide:p04-design-checklist
     text: "「書き手」：誰が書けるかを決め、申告の値と分けたかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#provenance, registry:claims#authoritative_writer, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と authoritative_writer（R1）・provenance、観点書の design-checklist"
   - id: p04-design-checklist.R11
     slide: slide:p04-design-checklist
     text: "「サイズ」：上限と、超えたときの挙動を決めたかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#max_bytes, registry:claims#overflow_strategy, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と max_bytes・overflow_strategy（R1。切り詰めは書けない）、観点書の design-checklist"
   - id: p04-design-checklist.R12
     slide: slide:p04-design-checklist
     text: "「必須」：欠けたら拒否するか、発行者は 1 つかを答える"
     owner_issue: "#3"
     planned_items: [registry:README#slide-61-map, registry:claims#on_missing, lint:L7, lint:L4, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：README の 5. と on_missing（R1）、L7（必須クレームの on_missing が拒否でない、逆向きも error）、L4（段階ごとの書き手が 1 つ）、観点書の design-checklist"
   - id: p04-design-checklist.R13
     slide: slide:p04-design-checklist
     text: "1 つでも答えられない項目があればトークンに載せず、答えを台帳に残して受け手と共有する"
@@ -2145,6 +2201,7 @@ requirements:
     planned_items: [registry:questions#q-sub, registry:questions#q-actor, registry:questions#q-req-wl, registry:questions#q-peer, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：L12 は not_this の問いに同じクレームで答える宣言を error にするが、エージェントの ID を sub に入れる（なりすまし）形は見ない（案 L55）。記入例 B の p10-agent-identity.R3 と同じ妨げ"
   - id: p05-one-request-carries.R2
     slide: slide:p05-one-request-carries
     text: "どこを経由したかは、経由を示す別の属性（aws:CalledVia に当たるもの）で運ぶ"
@@ -2180,6 +2237,7 @@ requirements:
     planned_items: [registry:questions#q-actor, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：入れ子の act を認可に使う、実際に起きる形（enforced_at の check・ホップの checks の文）を読む規則（案 N24、担当 #68）。PR #101 の点検で戻した 5 件と同じ妨げ"
   - id: p05-one-request-carries.R7
     slide: slide:p05-one-request-carries
     text: "Txn-Token の req_wl（求めたワークロード）を直接の通信相手とみなさない。直接の相手は mTLS（SPIFFE など）で確かめる"
@@ -2187,6 +2245,7 @@ requirements:
     planned_items: [registry:questions#q-req-wl, registry:questions#q-peer, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：req_wl を直接の相手として照合する形は、enforced_at・ホップの checks の文に書かれ、規則が読まない（p06-validation-split.R3 と同じ）。L12 は req_wl の行で q-peer に答える宣言だけを見る"
   # ---- 67 slide:p05-authz-models
   - id: p05-authz-models.R1
     slide: slide:p05-authz-models
@@ -2253,6 +2312,7 @@ requirements:
     planned_items: [registry:hops#authorization_details, lint:L16]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：L16 は交換・作り直しのホップで上流の部分集合かを見るだけで、宛先が使わない type を載せていないかは見ない（最初のトークンに全部の type を載せて、そのまま渡せば出ない）。type ごとに読む受け手（consumers）を持ち、ホップの to と照合する規則が要る"
   - id: p05-coarse-fine-layers.R3
     slide: slide:p05-coarse-fine-layers
     text: "発行者は、知らない type や知らないフィールドを含む authorization_details の要求を拒否する（RFC 9396 §5）"
@@ -2265,8 +2325,9 @@ requirements:
     text: "ロール・グループには roles・groups・entitlements の名前を使い、値の語彙は組織で決めて台帳に書く"
     owner_issue: "#3"
     planned_items: [registry:claims#value_vocabulary, lint:L1a]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：L1a（roles・groups・entitlements 以外の名前で役割を作ると error）と value_vocabulary（values と owner を必須）。限界：value_vocabulary は任意の列（p02-roles-groups-entitlements.R2 と同じ「宣言（任意）」）"
   - id: p05-coarse-fine-layers.R5
     slide: slide:p05-coarse-fine-layers
     text: "sub・scope・authorization_details があれば、必ず認可の判断に使う（ASVS 10.3.2）"
@@ -2325,6 +2386,7 @@ requirements:
     planned_items: [registry:claims#typical_items, registry:claims#max_items, lint:R8]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：typical_items を読む規則が無い。typical_items が max_items に近い（例：8 割以上）行を、集約の兆候として warn にする"
   # ---- 72 slide:p05-system-privileges
   - id: p05-system-privileges.R1
     slide: slide:p05-system-privileges
@@ -2368,6 +2430,7 @@ requirements:
     planned_items: [registry:token_types#max_lifetime, registry:hops#scope, template:00_core#token-inventory]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：非人間の主体（client_credentials・ワークロード）の種別に、寿命の上限と狭い scope を求める規則が無い（L23 の上限は種類ごとで、主体の種類で分けない。scope の広さは案 L57）"
   - id: p05-system-privileges.R7
     slide: slide:p05-system-privileges
     text: "基盤自身の操作は、管理者も権限を編集できないサービス専用の ID で行い、利用者の権限と分ける"
@@ -2411,6 +2474,7 @@ requirements:
     planned_items: [registry:token_types#signing_key_scope, template:modules/M_multitenancy#tenant-determination]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：signing_key_scope は任意で、L9 はマルチテナントの設計でも求めない。計画のテンプレートの項目（M_multitenancy の 1.）は署名鍵のスコープを問わない（問うのは M_token_validation の 8.）"
   - id: p05-multitenancy.R6
     slide: slide:p05-multitenancy
     text: "別のテナントのトークンが拒否されることを実行で確かめる"
@@ -2506,6 +2570,7 @@ requirements:
     planned_items: [registry:questions#q-actor, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：委任の連鎖を act のネストで記録しているか（交換し直すときに前の act を内側に残すか）を見る規則が無い。E-token-exchange（L62）は act・may_act の行の有無だけを見る"
   - id: p05-confused-deputy.R2
     slide: slide:p05-confused-deputy
     text: "アクセス制御に使うのはトップレベルのクレームと今の実行者までとし、ネストした過去の act は情報としてだけ扱う"
@@ -2647,9 +2712,10 @@ requirements:
     slide: slide:p06-grant-types
     text: "利用者の発行は認可コードを使い、公開クライアントは PKCE を使う"
     owner_issue: "#3"
-    planned_items: [registry:token_types#client_type, template:00_core#issuance-profile]
-    status: 未着手
+    planned_items: [registry:token_types#client_type, template:00_core#issuance-profile, lint:L62]
+    status: 実装済み
     tier: full
+    note: "実装済み（trace-3、2026-12-19）：grants の列挙に implicit・password は無く、認可コードは authorization_code_pkce だけ（スキーマ）。client_type: public なら L62 が E-public-pkce（grants に authorization_code_pkce）を warn で求める。00_core の発行方式の選択。限界：台帳 v1 の見直し（registry-v1-trace-review.md）で L62 が無いため戻した要件。L62 ができたので実装済みにした"
   - id: p06-grant-types.R2
     slide: slide:p06-grant-types
     text: "ROPC を使わない。AT を認可応答で返す型（implicit・その種の hybrid）を使わない"
@@ -2686,6 +2752,7 @@ requirements:
     planned_items: [registry:hops#aud, registry:hops#custom_claims, registry:hops#exchanger]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。内部トークンの中身（正規化した主体 ID・認証レベル・内部の aud）と、サービスが内部の形だけを読むことを見る規則が無い"
   - id: p06-edge-exchange.R3
     slide: slide:p06-edge-exchange
     text: "入口の変換で独自属性が上限超過で切り捨てられないか（例：約 1KB）を確かめ、切り捨てを方針にしない"
@@ -2722,6 +2789,7 @@ requirements:
     planned_items: [registry:token_types#required_claims, lint:L7]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：txn_token の種別の required_claims に txn・sub・scope・req_wl・aud があり、tctx・rctx が無いことを見る規則が無い（L27 は exp・aud・iss だけ）。記入例 B は満たしている"
   - id: p06-transaction-tokens.R5
     slide: slide:p06-transaction-tokens
     text: "作り直しでは権限の削減と値の追加だけを許し、scope の拡大と txn・sub・aud の変更を禁じる"
@@ -2911,6 +2979,7 @@ requirements:
     planned_items: [registry:claims#name, registry:claims#not_meaning]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。アクセス元の値の名前の規則（認証時の値と分かる名前）を見る規則が無い。name の description に書いただけ"
   - id: p06-access-context.R3
     slide: slide:p06-access-context
     text: "サービス間にアクセス元の文脈を伝えるなら、TTS が書く Txn-Token の rctx に入れる"
@@ -2968,6 +3037,7 @@ requirements:
     planned_items: [registry:claims#shape, test:consumer_contract]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：forwarded_headers の encoding は任意の自由記述で、配列を写すときに求める規則が無い。計画の試験はファイル全体（test:consumer_contract）を指し、ヘッダーの符号化の試験も無い"
   # ---- 88 slide:p06-audit-trail
   - id: p06-audit-trail.R1
     slide: slide:p06-audit-trail
@@ -3034,6 +3104,7 @@ requirements:
     planned_items: [registry:token_types#required_claims, registry:token_types#max_lifetime, template:00_core#token-inventory]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：JARM の応答の種別に iss・aud・exp の必須と寿命 600 秒以内を求める規則が無い"
   - id: p06-return-results.R4
     slide: slide:p06-return-results
     text: "Webhook・サービス間の応答を RFC 9421 で署名し、署名する部分（@method・@path・Content-Digest）と created・keyid の必須を決める"
@@ -3064,6 +3135,7 @@ requirements:
     planned_items: [registry:hops#aud]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。L56 は aud が 2 つ以上を warn にするが、resource（RFC 8707）で要求するかは台帳に列が無い（案 N29。スキーマの変更）"
   - id: p06-flow-browser-to-db.R4
     slide: slide:p06-flow-browser-to-db
     text: "DB にはサービスの資格情報で接続し、利用者の AT を渡さない"
@@ -3172,6 +3244,7 @@ requirements:
     planned_items: [registry:token_types#revocation]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。revocation.method: ssf_caep は書けるが、txn で同じ原因を相関することを表す列が無い（スキーマの変更）"
   # ---- 93 slide:p06-flow-checklist
   - id: p06-flow-checklist.R1
     slide: slide:p06-flow-checklist
@@ -3766,6 +3839,7 @@ requirements:
     planned_items: [registry:token_types#client_type, registry:token_types#sender_constraint, template:00_core#issuance-profile, template:modules/M_sender_constraint#rt-rotation]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。L62 の E-fapi-no-rotation は client_type: fapi で RT をローテーションしないことだけを見て、RT が送信者制約付きかは見ない（fapi で sender_constraint: none でも出ない）"
   - id: p08-rotation.R3
     slide: slide:p08-rotation
     text: "無効にした RT が提示されたら、系列の有効な RT も失効させることを試験で確かめる"
@@ -3809,14 +3883,16 @@ requirements:
     planned_items: [registry:token_types#rt_rotation, template:modules/M_idp_keycloak#refresh-token-settings]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：クライアントがローテーションに対応できるかは、台帳で表せないクライアントの実装の性質。試験（クライアントの側の RT の置き換え）が要る"
   # ---- 113 slide:p08-revocation-propagation
   - id: p08-revocation-propagation.R1
     slide: slide:p08-revocation-propagation
     text: "トークン種別ごとに、失効を届ける手段（イントロスペクション・状態リスト・SSF/CAEP）を選び、届くまでの時間を書く"
     owner_issue: "#3"
     planned_items: [registry:token_types#revocation, review:perspectives#q-revocation-delivery]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：revocation（R1 で必須。method と delay_seconds をスキーマで必須）、観点書の q-revocation-delivery"
   - id: p08-revocation-propagation.R2
     slide: slide:p08-revocation-propagation
     text: "失効を受け取った受け手は、トークンを拒否し、セッションを終える"
@@ -3832,6 +3908,7 @@ requirements:
     planned_items: [registry:token_types#introspection_cache_ttl]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。応答の exp との比較は実行時の性質で、introspection_cache_ttl の宣言では確かめられない。試験が要る"
   - id: p08-revocation-propagation.R4
     slide: slide:p08-revocation-propagation
     text: "受け手ごとに、手元で検証する（期限まで通す）か問い合わせるかを宣言する"
@@ -3883,6 +3960,7 @@ requirements:
     planned_items: [registry:token_types#revocation]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：revocation の手段が front_channel_logout だけの種別を warn にする規則が無い"
   - id: p08-logout.R4
     slide: slide:p08-logout
     text: "RP-Initiated Logout の戻り先は事前に登録し、完全一致で照合する"
@@ -3964,6 +4042,7 @@ requirements:
     planned_items: [registry:hops#connection_max_lifetime, lint:L49]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L49（接続の寿命とトークンの exp）が無い"
   - id: p08-copies-outlive-token.R2
     slide: slide:p08-copies-outlive-token
     text: "認可の判断のキャッシュの寿命は、トークンの残りと剥奪の遅れの許容の短いほうにし、キーに主体・テナント・対象・操作・ポリシーの版を入れる（筆者の推奨）"
@@ -3971,6 +4050,7 @@ requirements:
     planned_items: [registry:token_types#introspection_cache_ttl]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：introspection_cache_ttl はイントロスペクションの応答のキャッシュで、認可の判断のキャッシュ（寿命とキー）を表す列が無い（スキーマの変更）"
   - id: p08-copies-outlive-token.R3
     slide: slide:p08-copies-outlive-token
     text: "分析基盤にはトークンを複製せず、台帳で許した派生値を仮名化した ID で移し、取り込みの時刻と元の削除の伝達を持たせる（筆者の推奨）"
@@ -3978,6 +4058,7 @@ requirements:
     planned_items: [registry:token_types#log_policy, lint:L51]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L51 が無い。分析基盤への派生値・仮名化の ID・削除の伝達を表す列も無い"
   - id: p08-copies-outlive-token.R4
     slide: slide:p08-copies-outlive-token
     text: "ブラウザの WebSocket のためにトークンを URL に載せない"
@@ -4142,8 +4223,9 @@ requirements:
     text: "外部の受け手に出す sub をペアワイズにするかを、トークン種別ごとに決める"
     owner_issue: "#3"
     planned_items: [registry:token_types#subject_type, review:perspectives#q-pairwise-external]
-    status: 未着手
+    status: 実装済み
     tier: full
+    note: "実装済み（trace-3、2026-12-19）：subject_type（public・pairwise）を種別ごとに書く。観点書の q-pairwise-external。限界：subject_type は任意の列（宣言（任意））。外部の受け手がいる種別で書いたかは観点書で問う"
   - id: p09-pairwise-identifiers.R2
     slide: slide:p09-pairwise-identifiers
     text: "社内で突き合わせる ID と外部に出す ID を分け、突き合わせが要るなら同じセクターか別の ID を設計する"
@@ -4209,6 +4291,7 @@ requirements:
     planned_items: [registry:token_types#log_policy, lint:L45]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L45（ログの許可リスト）が無い"
   - id: p09-logs-traces.R3
     slide: slide:p09-logs-traces
     text: "ログには種別・発行者・宛先・scope・ハッシュ化した主体・イベントまでを残す"
@@ -4367,6 +4450,7 @@ requirements:
     planned_items: [registry:questions#q-sub, registry:questions#q-iss]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：利用者を iss と sub の組で表しているか（識別子の照合に iss を含めるか）を見る規則が無い。計画の q-iss は pending の問いで answers から参照できない"
   - id: p10-four-questions.R2
     slide: slide:p10-four-questions
     text: "エージェント・クライアントは client_id・azp・act.sub・req_wl で表し、現在のアクターは最も外側の act とする"
@@ -4374,6 +4458,7 @@ requirements:
     planned_items: [registry:questions#q-actor, registry:questions#q-req-wl, review:contrasts/act-txn-workload#misuse]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：現在のアクターを最も外側の act とする部分は、入れ子の act の文の検査（案 N24）が要る（p05-one-request-carries.R6 と同じ）"
   - id: p10-four-questions.R3
     slide: slide:p10-four-questions
     text: "承認の内容は scope・authorization_details・acr・amr・auth_time で表し、宛先ごとに絞って入れる"
@@ -4381,6 +4466,7 @@ requirements:
     planned_items: [registry:questions#q-authorized, registry:questions#q-auth-strength, registry:hops#authorization_details]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：「宛先ごとに絞って入れる」は p05-coarse-fine-layers.R2 と同じ妨げ（L16 は上流との比較だけ）"
   - id: p10-four-questions.R4
     slide: slide:p10-four-questions
     text: "宛先は aud で表し、1 つに絞る（MCP はサーバーの正規の URI）"
@@ -4393,8 +4479,9 @@ requirements:
     text: "誰が持つべきかは cnf で表し、DPoP・mTLS の鍵に束縛する"
     owner_issue: "#3"
     planned_items: [registry:questions#q-holder, lint:L15, template:modules/M_sender_constraint#dpop-vs-mtls]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：questions.yaml の q-holder（仕組みは cnf）、L15（送信者制約のある種別に cnf の行が無い、cnf の受け手の enforced_at が無いと warn）、M_sender_constraint の dpop-vs-mtls"
   - id: p10-four-questions.R6
     slide: slide:p10-four-questions
     text: "入れ子の act を アクセス制御の判断に使わない"
@@ -4439,6 +4526,7 @@ requirements:
     planned_items: [registry:hops#aud, registry:hops#exchanger, lint:L56]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：L56 は aud が 1 つかを見るが、タスク単位で作り直すことは見ない（案 L58）"
   - id: p10-per-tool-scopes.R5
     slide: slide:p10-per-tool-scopes
     text: "エージェント用のトークンは分単位の短命とし、RT を出さない"
@@ -4461,6 +4549,7 @@ requirements:
     planned_items: [registry:hops#authorization_details, lint:L16]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：「宛先ごとに絞って載せる」は p05-coarse-fine-layers.R2 と同じ妨げ"
   - id: p10-human-approval-evidence.R3
     slide: slide:p10-human-approval-evidence
     text: "受け手が実際の要求と承認された内容の一致を照合する"
@@ -4576,6 +4665,7 @@ requirements:
     planned_items: [registry:token_types#max_delegation_depth, lint:L59]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L59（max_delegation_depth が無い・超える）が無い"
   - id: p10-delegation-chain-depth.R2
     slide: slide:p10-delegation-chain-depth
     text: "各ホップの権限が前のホップの部分集合であることを確かめる"
@@ -4723,13 +4813,15 @@ requirements:
     planned_items: [registry:claims#absent_semantics, lint:L33, lint:L34]
     status: 未着手
     tier: full
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L33・L34 が無い"
   - id: p11-why-govern.R3
     slide: slide:p11-why-govern
     text: "クレームの集合を、受け手と事前に合意した契約として台帳と契約テストで管理する"
     owner_issue: "#3"
-    planned_items: [registry:claims#consumers, test:consumer_contract]
-    status: 未着手
+    planned_items: [registry:claims#consumers, test:consumer_contract#declared-reads]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：consumers（R1。読んでよい受け手）と試験 declared-reads（参照の受け手が読むクレームが consumers にあるか。外すと失敗する）。変更は L10（diff）が破壊的変更を error にする。p00-claims-are-contracts.R7 と同じ根拠。限界：計画の項目をファイル全体（test:consumer_contract）から、その試験のアンカーに直した"
   - id: p11-why-govern.R4
     slide: slide:p11-why-govern
     text: "前の版と比べて、クレームの削除・改名・型と意味の変更・必須化を検出し、互換性を壊す変更を止める"
@@ -4743,8 +4835,9 @@ requirements:
     text: "名前：名前空間つきの完全な名前を決める"
     owner_issue: "#3"
     planned_items: [registry:claims#name, registry:claims#namespace, lint:L1b]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：name・namespace（R1）と L1b（p00-claims-are-contracts.R2 と同じ）"
   - id: p11-registry-fields.R2
     slide: slide:p11-registry-fields
     text: "型：JSON の型を 1 つに決め、形式と許容値を決める"
@@ -4916,9 +5009,10 @@ requirements:
     slide: slide:p11-change-procedure
     text: "選択制→期日で既定→旧形式の廃止の段階で進め、台帳の状態を更新する"
     owner_issue: "#3"
-    planned_items: [registry:claims#status, registry:claims#sunset_on, lint:L18]
-    status: 未着手
+    planned_items: [registry:claims#status, registry:claims#sunset_on, lint:L18, lint:L10]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：status（proposed・active・deprecated・sunset）・sunset_on、L18（deprecated・sunset を読む受け手を warn）、L10（sunset でない採用のクレームの削除・改名を error）。限界：段階の順（選択制 → 期日で既定）そのものは列の値で表すだけで、順序は見ない"
   - id: p11-change-procedure.R3
     slide: slide:p11-change-procedure
     text: "変更を全受け手に事前に通知する"
@@ -4969,6 +5063,7 @@ requirements:
     planned_items: [registry:README#namespace-owner, lint:L1b]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：名前空間の下の名前が台帳に登録されているかを見る規則が無い（案 L61）。L1b は台帳の行の名前空間を見るだけ。Keycloak だけは drift の D1 が、設定が出すのに台帳に無いクレームを検出する（DRIFT.md。lint の種類の成果物ではない）"
   - id: p11-reserved-names.R4
     slide: slide:p11-reserved-names
     text: "発行の段階で、予約名と台帳に無い名前を拒否する検査を入れる"
@@ -5035,6 +5130,7 @@ requirements:
     planned_items: [registry:claims#owner, registry:claims#source_system]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。owner と source_system の関係（持ち主が権威ある情報源の部門か）を見る規則が無い（自由記述どうし）"
   - id: p11-ownership.R3
     slide: slide:p11-ownership
     text: "発行の設定を変えられるのは発行者の運用者だけにする"
@@ -5042,13 +5138,15 @@ requirements:
     planned_items: [registry:claims#authoritative_writer, deferred:codeowners]
     status: 未着手
     tier: core
+    note: "未着手（trace-3、2026-12-19 に点検）：deferred:codeowners（発行の設定の CODEOWNERS）は解決の手段が無い。着手するなら ci か具体の成果物に付け替える"
   - id: p11-ownership.R4
     slide: slide:p11-ownership
     text: "受け手のチームは読むクレームを台帳に登録し、契約テストを持つ"
     owner_issue: "#3"
-    planned_items: [registry:claims#consumers, test:consumer_contract]
-    status: 未着手
+    planned_items: [registry:claims#consumers, test:consumer_contract#declared-reads]
+    status: 実装済み
     tier: core
+    note: "実装済み（trace-3、2026-12-19）：consumers（R1）と試験 declared-reads（受け手が読むクレームを台帳に登録していなければ失敗）。限界：計画の項目をファイル全体から、その試験のアンカーに直した"
   - id: p11-ownership.R5
     slide: slide:p11-ownership
     text: "追加・変更・廃止はレビューの場で決め、決定・理由・却下した案を ADR（判断の行）に残す"

@@ -550,6 +550,7 @@ items:
   # ---------------------------------------------------------------- 関門 1（#16、2026-11-22）で足した提案
   - {ref: "review:perspectives#pre-add-questions", issue: "#5", origin: proposed, title: "観点書：追加・変更する共有クレームに追加前の 25 問の回答がそろい、回答が妥当か（スライド 142・143）"}
   - {ref: "lint:L72", issue: "#6", origin: proposed, title: "claim_request の 25 問に未回答がある共有クレーム（仮称 claim-request-complete）"}
+  - {ref: "lint:L62", issue: "#6", origin: proposed, title: "issuance_profile の選択から issuance_effects.yaml で導かれる要件を台帳が満たしていない（公開クライアントの認可コード＋PKCE など）"}
   - {ref: "review:perspectives#design-checklist", issue: "#5", origin: proposed, title: "観点書：設計のチェックリスト 12 項目（スライド 61）に、載せる独自クレームごとに答えているか"}
   - {ref: "review:perspectives#ap-1-1", issue: "#5", origin: proposed, title: "観点書：アンチパターン 1-1（トークンの alg に従って検証しない。許可リストで鍵ごとに 1 つに固定する）"}
   - {ref: "review:perspectives#ap-1-2", issue: "#5", origin: proposed, title: "観点書：アンチパターン 1-2（署名を確かめずに中身で認可しない。必ず検証してから読む）"}

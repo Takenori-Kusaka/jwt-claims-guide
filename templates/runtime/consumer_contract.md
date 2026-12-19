@@ -23,10 +23,10 @@
 
 ## 2. declared-reads　読むクレームの宣言
 
-<!-- req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 -->
+<!-- req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4 -->
 
 - テスト ID：`test:consumer_contract#declared-reads`
-- 要件：`p00-claims-are-contracts.R7`（#8・core）、`p11-schema-contract-tests.R4`（#8・core）
+- 要件：`p00-claims-are-contracts.R7`（#8・core）、`p11-schema-contract-tests.R4`（#8・core）、`p11-why-govern.R3`（#3・core）、`p11-ownership.R4`（#3・core）
 - claim-lint：`lint:L18`（deprecated・sunset のクレームを読む受け手）、`lint:L11`（読む受け手ごとの `enforced_at`）。どちらも宣言を見る規則で、受け手が宣言のとおりに読むかはこのテストが見る
 - スライド：`slide:p00-claims-are-contracts`、`slide:p11-schema-contract-tests`
 - 題材と環境：シナリオ A。オフライン（CI）
