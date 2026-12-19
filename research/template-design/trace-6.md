@@ -52,7 +52,7 @@
 
 ## 2. 未着手のままの 104 件
 
-「規則」の列は、その要件を片づける規則です。`L<番号>` は `templates/trace/planned_items.yaml` の未実装の規則、`N<番号>` は `templates/review/triage.yaml` の `proposed_rules`（#68）、`T6-<記号>` はこの点検で足す案（下の 3.）です。`lint:L<番号>` が未実装の 67 件は、計画の項目がそもそも解決しないので、中身の判断の前に未着手と決まります。残りの 37 件は、計画の項目がすべて実在し、規則が要件の一部を見るのに、要件の中心を見ないものです。
+「規則」の列は、その要件を片づける規則です。`L<番号>` は `templates/trace/planned_items.yaml` の未実装の規則、`N<番号>` は `templates/review/triage.yaml` の `proposed_rules`（#68）、`T6-<記号>` はこの点検で足す案（下の 3.）です。計画の項目が解決しない 67 件（`lint:L<番号>` が未実装の 65 件と、`registry:claims#effect` の列が無い 2 件）は、計画の項目がそもそも解決しないので、中身の判断の前に未着手と決まります。残りの 37 件は、計画の項目がすべて実在し、規則が要件の一部を見るのに、要件の中心を見ないものです。
 
 | ID | tier | 要件 | 判断 | 規則 | 理由 |
 | --- | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@
 | p02-delegation-client.R2 | full | act の中には識別のクレームだけを入れ、権限・exp・aud を入れない | 未着手 | L30 | `lint:L30` が無い（未実装） |
 | p02-check-before-creating.R6 | core | IdP の予約名と、衝突したときの挙動を確かめる | 未着手 | L34 | `lint:L34` が無い（未実装）。L2 は Cognito の一覧だけで、Keycloak は info。衝突したときの挙動（黙って外れる）は一覧に無い |
 | p03-entra-oid-tid.R4 | core | トークンのテナントが保存データのテナントと一致するかを確かめる | 未着手 | T6-B | L9 はデータ層の照合の宣言があるかを見る。#12 の B06（BYPASSRLS の役割で繋ぎ、要求の引数の tenant_id で絞る）は validates の文にあり、L9 を通った |
-| p03-custom-claim-injection.R1 | core | 受け手は、必要な独自クレームが無いトークンを拒否し、「無い」を既定の権限ありと読まない（fail-closed） | 未着手 | L37 | `lint:L37` が無い（未実装）。L7 は required_claims と on_missing: 拒否 の行だけを見る。on_missing: 既定値 の認可のクレームは、absent_semantics に何を書いても L37 を通る（「無い＝権限あり」を見ない） |
+| p03-custom-claim-injection.R1 | core | 受け手は、必要な独自クレームが無いトークンを拒否し、「無い」を既定の権限ありと読まない（fail-closed） | 未着手 | L37 | `lint:L37` は一部だけの実装（`absent_semantics.absent` の有無だけを見る。`effect` の列が無く、無いときに許すかは見ない）。L7 は required_claims と on_missing: 拒否 の行だけを見る。on_missing: 既定値 の認可のクレームは、absent_semantics に何を書いても L37 を通る（「無い＝権限あり」を見ない） |
 | p03-confusing-differences.R3 | full | groups の超過（超過の印・欠落）を「所属なし」と読まない | 未着手 | L33 | `lint:L33` が無い（未実装） |
 | p03-absorb-idp-differences.R4 | full | 内側のサービスが読むのは、組織の発行者が出した組織の名前空間のクレームだけにする | 未着手 | L32 | `lint:L32` が無い（未実装） |
 | p04-carry-or-query.R4 | core | 受け手の一部しか要らないクレームは、宛先ごとに絞るか交換のときに付ける | 未着手 | T6-A | L16 は下流で足さないことを見る。受け手の一部しか読まないクレームが、読まない宛先のトークンに載ることは見ない |
@@ -81,15 +81,15 @@
 | p04-shape.R1 | full | 複数値を区切り文字で連結せず、文字列の配列にする | 未着手 | L36 | `lint:L36` が無い（未実装） |
 | p04-shape.R2 | full | 空白区切りは scope だけに使い、それ以外の複数値は配列にする | 未着手 | L36 | `lint:L36` が無い（未実装） |
 | p04-shape.R3 | full | 構造は JSON の文字列にせずオブジェクトのまま載せる（IdP の制約で文字列化するなら台帳に理由と解析の規則を書く） | 未着手 | L36 | `lint:L36` が無い（未実装） |
-| p04-absent-null-false-empty.R2 | core | 許可を与えるクレーム（roles など）は、無いときに何も許さない | 未着手 | L37 | `lint:L37` が無い（未実装）。registry:claims#effect の列が無い。L37 は absent_semantics の有無だけ |
-| p04-absent-null-false-empty.R3 | full | 制限をかけるクレーム（区分・地域など）は、無いときに拒否する | 未着手 | L37 | `lint:L37` が無い（未実装）。effect の列が無い |
+| p04-absent-null-false-empty.R2 | core | 許可を与えるクレーム（roles など）は、無いときに何も許さない | 未着手 | L37 | `lint:L37` は一部だけの実装（`absent_semantics.absent` の有無だけを見る）。計画の項目 `registry:claims#effect` の列が無い |
+| p04-absent-null-false-empty.R3 | full | 制限をかけるクレーム（区分・地域など）は、無いときに拒否する | 未着手 | L37 | `lint:L37` は一部だけの実装。計画の項目 `registry:claims#effect` の列が無い |
 | p04-absent-null-false-empty.R4 | full | 上限で欠落しうるクレームは、無いことを 0 件とみなさず、認可に使わない | 未着手 | L33 | `lint:L33` が無い（未実装） |
 | p04-absent-null-false-empty.R5 | full | false は真偽値のクレームだけ、空配列は複数値のクレームだけで使い、「無い」と区別する | 未着手 | L24 | `lint:L24` が無い（未実装） |
 | p04-case-and-characters.R1 | full | 識別子の値は小文字の ASCII に限る | 未着手 | L38 | `lint:L38` が無い（未実装）。N1（value_normalization を必須に）も同じ |
 | p04-immutable-identifiers.R1 | core | 認可の条件は、改名や再利用で別の主体を指しうる名前ではなく、変わらない ID で書く | 未着手 | T6-C | L3 は台帳の行の名前と identifier_properties を見る。照合の文で変わりうる名前を使う書き方（#12 の C08：preferred_username で引く、D11：台帳に行の無い emp_no で引く、B08：メールで引く）は見ない |
 | p04-split-by-writer.R3 | core | 本人が編集できる値（user_metadata など）に依存した行単位の制御をしない | 未着手 | T6-D | L31 は台帳の provenance・configurable_by を見る。#12 の A13 は台帳が書き手を hr-sync とし、本人が編集できることは本文と IdP の設定にだけあった |
 | p04-size-budget.R3 | full | 上限で欠落・切り捨てが起きうる値で認可しない | 未着手 | L33 | `lint:L33` が無い（未実装） |
-| p04-forward-compatibility.R2 | core | 受け手が判断に使うクレームは、受け手の側で必須と宣言し、無ければ拒否する | 未着手 | L37 | `lint:L37` が無い（未実装）。判断に使うクレームを必須にしたかは見ない。on_missing: 既定値 なら L7 は当たらず、L37 は absent_semantics の有無だけ |
+| p04-forward-compatibility.R2 | core | 受け手が判断に使うクレームは、受け手の側で必須と宣言し、無ければ拒否する | 未着手 | L37 | `lint:L37` は一部だけの実装（`absent_semantics.absent` の有無だけを見る。`effect` の列が無く、無いときに許すかは見ない）。判断に使うクレームを必須にしたかは見ない。on_missing: 既定値 なら L7 は当たらず、L37 は absent_semantics の有無だけ |
 | p04-reject-missing-required.R1 | core | 誤拒否を避けるために必須の確認や宛先の確認を外さない | 未着手 | T6-E | L7 は 1 つの版の中の整合を見る。L10 は必須化（足す）を error にするが、必須を外す・on_missing を拒否から変える弱めは出さない |
 | p04-single-issuer.R1 | core | クレームを書くのは組織の発行者 1 か所（IdP か入口のトークン交換）に限る | 未着手 | T6-F | L4 は段階ごとに書き手が 1 つかを見る。書き手が組織の発行者かは見ない（RULES.md の「要件の文が規則より広い」の例） |
 | p04-single-issuer.R2 | core | 各サービスは、クレームを独自に追記したりトークンを再発行したりしない | 未着手 | T6-F | サービスが書き手・作り直しの exchanger になることを止める規則が無い |
@@ -102,7 +102,7 @@
 | p06-stage-map.R4 | full | 発行時フックでは比較的安定した属性だけを足し、秒単位で変わる状態や生の個人情報を足さない | 未着手 | L42 | `lint:L42` が無い（未実装）。安定は L5、ブラウザ・ログの個人情報は L6 が見るが、フックに生の個人情報を足すことは見ない（案 N14） |
 | p06-stage-map.R6 | full | サービス間では呼び出し全体で不変の文脈と取引 ID を運び、外部のアクセストークンそのものを運ばない | 未着手 | L41 | `lint:L41` が無い（未実装） |
 | p06-stage-map.R7 | full | 追加認証・承認の段階では、より新しい認証の事実と承認された取引の内容だけを足し、承認していない操作を足さない | 未着手 | L42 | `lint:L42` が無い（未実装） |
-| p06-issuance-hook.R1 | core | フックで足すクレームが無いトークンは、受け手が「権限なし」として拒否する。既定の権限にしない | 未着手 | L37 | `lint:L37` が無い（未実装）。フックが書く認可のクレームを fail closed にしたかは見ない（L7 は必須と宣言した行だけ） |
+| p06-issuance-hook.R1 | core | フックで足すクレームが無いトークンは、受け手が「権限なし」として拒否する。既定の権限にしない | 未着手 | L37 | `lint:L37` は一部だけの実装（`absent_semantics.absent` の有無だけを見る。`effect` の列が無く、無いときに許すかは見ない）。フックが書く認可のクレームを fail closed にしたかは見ない（L7 は必須と宣言した行だけ） |
 | p06-edge-exchange.R1 | full | 外部のトークンは入口で検証して終わらせ、内部専用のトークンに作り替える。内側のホップに外部のトークン種別を運ばない | 未着手 | L41 | `lint:L41` が無い（未実装）。#12 の B02 は lint に届かなかった |
 | p06-transaction-tokens.R2 | core | Txn-Token を Authorization ヘッダーで送らず、アクセストークンとして受け入れない。外部の AT を中に含めない | 未着手 | N25 | L43 は目録の transport だけを見る。外部の AT を含める宣言と、ホップの文に書いた Authorization での送り方は見ない（#12 の B03） |
 | p06-transaction-tokens.R5 | full | 作り直しでは権限の削減と値の追加だけを許し、scope の拡大と txn・sub・aud の変更を禁じる | 未着手 | L44 | `lint:L44` が無い（未実装） |
@@ -120,7 +120,7 @@
 | p06-flow-multitenant-saas.R4 | core | テナントを書ける者を発行時フックと TTS の 2 つに限る | 未着手 | T6-F | テナントの書き手を 2 つに限るかは見ない（L4 は段階ごとに 1 つ） |
 | p06-flow-multitenant-saas.R6 | core | 社内の照合には不変の ID を、外部にはアプリごとの値を使う | 未着手 | L52 | `lint:L52` が無い（未実装）。社内の照合の不変の ID は L3。外部へのアプリごとの値（ペアワイズ）は見ない |
 | p06-flow-partner-events.R4 | full | トピックへは発行者のワークロード ID で発行し、メタデータには利用者の間接参照と txn だけを入れ、AT を入れない | 未着手 | L47 | `lint:L47` が無い（未実装） |
-| p06-flow-checklist.R2 | core | フックの失敗でクレームが欠けたら、受け手は拒否する（項目 2） | 未着手 | L37 | `lint:L37` が無い（未実装）。同上 |
+| p06-flow-checklist.R2 | core | フックの失敗でクレームが欠けたら、受け手は拒否する（項目 2） | 未着手 | L37 | `lint:L37` は一部だけの実装（`absent_semantics.absent` の有無だけを見る。`effect` の列が無く、無いときに許すかは見ない）。同上 |
 | p06-flow-checklist.R3 | full | 外部のトークンは入口で終わらせ、内部専用の形に替える（項目 3） | 未着手 | L41 | `lint:L41` が無い（未実装） |
 | p06-flow-checklist.R4 | full | 受け取ったトークンを、別の宛先へそのまま渡さない（項目 4） | 未着手 | L41 | `lint:L41` が無い（未実装） |
 | p06-flow-checklist.R5 | core | 下流は aud・scope・寿命で上流を超えない（項目 5） | 未着手 | N27 | 同上 |
@@ -134,7 +134,7 @@
 | p07-data-layer-checklist.R4 | core | 認可には、本人が書き換えられない属性だけを使う（項目 4） | 未着手 | T6-D | 同上（A13 は返金の上限を担当者本人が書き換えられる） |
 | p07-data-layer-checklist.R5 | full | DB ロールを選ぶクレームは高権限として発行元を限定する（項目 5） | 未着手 | L48 | `lint:L48` が無い（未実装） |
 | p07-data-layer-checklist.R8 | full | トークンと接続の寿命を分け、プール接続の寿命を決める（項目 8） | 未着手 | L49 | `lint:L49` が無い（未実装） |
-| p07-data-layer-checklist.R10 | core | クレームが欠けたら全件を許さず拒否し、DDM・RLS だけに頼らない（項目 10） | 未着手 | L37 | `lint:L37` が無い（未実装）。欠けたときに全件を許すかは effect の列が無く見ない。DDM・RLS だけに頼らないかは観点書の問い |
+| p07-data-layer-checklist.R10 | core | クレームが欠けたら全件を許さず拒否し、DDM・RLS だけに頼らない（項目 10） | 未着手 | L37 | `lint:L37` は一部だけの実装（`absent_semantics.absent` の有無だけを見る。`effect` の列が無く、無いときに許すかは見ない）。欠けたときに全件を許すかは effect の列が無く見ない。DDM・RLS だけに頼らないかは観点書の問い |
 | p08-refresh-reevaluation.R2 | core | 再計算されない・確かめられない IdP では AT を短くし、重要な判断は PDP に問い合わせる | 未着手 | T6-I | L5 は AT の寿命と volatility を比べる。リフレッシュで値を計算し直さない IdP では RT の続く間ずっと古い値が残るが、その性質を台帳に表す列が無い |
 | p08-async-processing.R1 | full | キューやジョブの DB に利用者の AT・RT を入れない | 未着手 | L47 | `lint:L47` が無い（未実装） |
 | p08-downstream-after-expiry.R1 | full | 利用者の RT（offline_access）をジョブ側に保持して延命しない | 未着手 | L47 | `lint:L47` が無い（未実装） |
@@ -269,4 +269,4 @@ LLM の判断で、人の判断ではありません（#20）。件数の多い�
 
 - 実装済みにした 18 件のうち 8 件は宣言の値を信じる規則（L5・L9・L16）に頼る。限界は要件の `note` と 1. の表に書いた
 - 案 T6-A〜L は誤検知を測っていない。#68 で採るときに、記入例 A・B、パイロット B・C、較正の 8 つの設計書で測る
-- 人による点検は未実施（#20）。作成とは別の LLM のセッションによる独立点検もまだ
+- 人による点検は未実施（#20）。作成とは別の LLM のセッションによる独立点検は `research/reviews/trace-6-2026-12-19.md`（2026-12-19。2. の L37 の理由と 67 件の内訳を直した）
