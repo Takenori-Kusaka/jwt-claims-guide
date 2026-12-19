@@ -552,6 +552,7 @@ items:
   # ---- #21
   - {ref: deferred:data-platform-modules, issue: "#21", origin: proposed, title: "クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF）"}
   - {ref: deferred:live-environments, issue: "#21", origin: proposed, title: "動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手"}
+  - {ref: deferred:full-tier, issue: "#21", origin: proposed, title: "full の段の未着手の要件（2026-12-19 の作成者の判断で後回し。owner issue #2〜#18 を core の要件で閉じるため）。#21 で需要が出たら着手。着手するときの行き先は、各要件に残した元の計画の項目"}
 
   # ---------------------------------------------------------------- 関門 1（#16、2026-11-22）で足した提案
   - {ref: "review:perspectives#pre-add-questions", issue: "#5", origin: proposed, title: "観点書：追加・変更する共有クレームに追加前の 25 問の回答がそろい、回答が妥当か（スライド 142・143）"}

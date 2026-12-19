@@ -8,17 +8,17 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 200
+  未着手: 89
   実装済み: 501
-  後回し: 48
+  後回し: 159
   扱わない: 1
   core_未着手: 89
   core_実装済み: 400
   core_後回し: 0
   core_扱わない: 0
-  full_未着手: 111
+  full_未着手: 0
   full_実装済み: 101
-  full_後回し: 48
+  full_後回し: 159
   full_扱わない: 1
 
 # tier（core／full）を確定した記録（関門 1、#16）。無ければ tier は提案のまま
@@ -291,10 +291,11 @@ requirements:
   - id: p00-why-hard.R4
     slide: slide:p00-why-hard
     text: "言語によって丸められる数値を ID に使わない（ID は文字列で運ぶ）"
-    owner_issue: "#6"
-    planned_items: [lint:L24, registry:claims#type]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24, registry:claims#type]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p00-why-hard.R5
     slide: slide:p00-why-hard
     text: "クレームが無いのか null なのかの意味の違いを決める"
@@ -328,10 +329,11 @@ requirements:
   - id: p00-incident-signature-valid.R3
     slide: slide:p00-incident-signature-valid
     text: "変更できる属性（email など）を利用者のキーにせず、iss と sub の組をキーにする"
-    owner_issue: "#6"
-    planned_items: [lint:L3, lint:L28]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L3, lint:L28]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p00-incident-signature-valid.R4
     slide: slide:p00-incident-signature-valid
     text: "名前と不変の ID を対で出し、照合は ID で行う。合成の識別子は区切り文字も設計する"
@@ -525,11 +527,11 @@ requirements:
   - id: p01-client-made-jwts.R1
     slide: slide:p01-client-made-jwts
     text: "クライアントの assertion（private_key_jwt）の aud は AS の issuer だけにし、AS はそれ以外の aud を拒否する"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#aud, catalog:token_kinds]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#aud, catalog:token_kinds]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：クライアントの assertion の種別の aud が AS の issuer 1 つだけかを見る規則（目録の aud と、AS の issuers の iss の照合）"
+    note: "未着手（trace-3、2026-12-19 に点検）：クライアントの assertion の種別の aud が AS の issuer 1 つだけかを見る規則（目録の aud と、AS の issuers の iss の照合）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p01-client-made-jwts.R2
     slide: slide:p01-client-made-jwts
     text: "DPoP の proof は作成から短い間だけ受け入れ、その間の jti の再送を拒む"
@@ -548,11 +550,11 @@ requirements:
   - id: p01-client-made-jwts.R4
     slide: slide:p01-client-made-jwts
     text: "クライアントが作る JWT に、組織の独自クレームを載せない（筆者の推奨）"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#purpose]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#purpose]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：台帳の carried_in にクライアントが作る種別（assertion・Request Object・DPoP proof）を書いた組織のクレームを error にする規則"
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳の carried_in にクライアントが作る種別（assertion・Request Object・DPoP proof）を書いた組織のクレームを error にする規則。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   # ---- 15 slide:p01-id-token-vs-access-token
   - id: p01-id-token-vs-access-token.R1
     slide: slide:p01-id-token-vs-access-token
@@ -580,10 +582,11 @@ requirements:
   - id: p01-id-token-vs-access-token.R4
     slide: slide:p01-id-token-vs-access-token
     text: "独自クレームを ID トークンとアクセストークンのどちらに載せるかを、誰が読むかで決める"
-    owner_issue: "#18"
-    planned_items: [lint:L26, registry:claims#carried_in, registry:claims#consumers]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L26, registry:claims#carried_in, registry:claims#consumers]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #18）"
   # ---- 16 slide:p01-self-contained-vs-reference
   - id: p01-self-contained-vs-reference.R1
     slide: slide:p01-self-contained-vs-reference
@@ -716,10 +719,11 @@ requirements:
   - id: p02-registered-claims.R2
     slide: slide:p02-registered-claims
     text: "sub は発行者をまたいで一意ではないので、iss と組で使う"
-    owner_issue: "#6"
-    planned_items: [lint:L28, registry:claims#usage]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L28, registry:claims#usage]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p02-registered-claims.R3
     slide: slide:p02-registered-claims
     text: "aud は文字列と配列の両方の形を受け付け、自分が含まれなければ拒否する"
@@ -784,10 +788,11 @@ requirements:
   - id: p02-user-identifier.R1
     slide: slide:p02-user-identifier
     text: "利用者の安定したキーは iss と sub の組か、組織が決めた変わらない ID だけにする"
-    owner_issue: "#6"
-    planned_items: [lint:L28, registry:claims#usage, review:perspectives#q-identifier-choice]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L28, registry:claims#usage, review:perspectives#q-identifier-choice]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p02-user-identifier.R2
     slide: slide:p02-user-identifier
     text: "email・preferred_username・name を一意のキーにしない"
@@ -798,11 +803,11 @@ requirements:
   - id: p02-user-identifier.R3
     slide: slide:p02-user-identifier
     text: "ペアワイズの sub をアプリや IdP をまたいで突き合わせない"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#subject_type, review:perspectives#q-identifier-choice]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#subject_type, review:perspectives#q-identifier-choice]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：ペアワイズの sub を、アプリ・IdP をまたぐキーに使っていないかを見る規則（subject_type: pairwise の種別の sub を、別の aud の受け手が識別子に使う宣言）"
+    note: "未着手（trace-3、2026-12-19 に点検）：ペアワイズの sub を、アプリ・IdP をまたぐキーに使っていないかを見る規則（subject_type: pairwise の種別の sub を、別の aud の受け手が識別子に使う宣言）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p02-user-identifier.R4
     slide: slide:p02-user-identifier
     text: "sub_id と sub を組み合わせて主体を決めない"
@@ -829,10 +834,11 @@ requirements:
   - id: p02-tenant-org.R2
     slide: slide:p02-tenant-org
     text: "テナントをクレームだけで分離せず、aud・iss・鍵の分離と重ねる"
-    owner_issue: "#6"
-    planned_items: [lint:L29, template:modules/M_multitenancy#tenant-determination]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L29, template:modules/M_multitenancy#tenant-determination]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p02-tenant-org.R3
     slide: slide:p02-tenant-org
     text: "テナントごとに発行者を分けるなら、鍵と発行者の組を照合する"
@@ -909,11 +915,11 @@ requirements:
   - id: p02-scope.R4
     slide: slide:p02-scope
     text: "authorization_details の type は、自分が管理する URI を既定とする（推奨）。外れるなら理由を書く"
-    owner_issue: "#3"
-    planned_items: [registry:claims#value_vocabulary, review:perspectives#q-scope-semantics]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#value_vocabulary, review:perspectives#q-scope-semantics]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：authorization_details の type の語彙（value_vocabulary.values）が組織の名前空間の URI か、外れるなら理由があるかを見る規則"
+    note: "未着手（trace-3、2026-12-19 に点検）：authorization_details の type の語彙（value_vocabulary.values）が組織の名前空間の URI か、外れるなら理由があるかを見る規則。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p02-scope.R5
     slide: slide:p02-scope
     text: "authorization_details は受け手向けに絞って入れる"
@@ -991,10 +997,11 @@ requirements:
   - id: p02-delegation-client.R2
     slide: slide:p02-delegation-client
     text: "act の中には識別のクレームだけを入れ、権限・exp・aud を入れない"
-    owner_issue: "#6"
-    planned_items: [lint:L30]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L30]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p02-delegation-client.R3
     slide: slide:p02-delegation-client
     text: "may_act を交換の際に誰がどう評価するかを決める"
@@ -1005,11 +1012,11 @@ requirements:
   - id: p02-delegation-client.R4
     slide: slide:p02-delegation-client
     text: "委任の理由・承認者を独自に運ぶなら、act の外に置く"
-    owner_issue: "#4"
-    planned_items: [template:profiles/P4_ai_agent_delegation#delegation-policy, lint:L30]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, template:profiles/P4_ai_agent_delegation#delegation-policy, lint:L30]
+    status: 後回し
     tier: full
-    note: "trace-4：P4 の 4. に問いと記入欄（委任の理由・承認者）はある。lint:L30（act の中の独自の項目の検出）が無い"
+    note: "trace-4：P4 の 4. に問いと記入欄（委任の理由・承認者）はある。lint:L30（act の中の独自の項目の検出）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #4）"
   - id: p02-delegation-client.R5
     slide: slide:p02-delegation-client
     text: "sub だけを見ず、エージェントや別サービス経由の操作を act で本人の操作と区別する"
@@ -1552,11 +1559,11 @@ requirements:
   - id: p03-confusing-differences.R1
     slide: slide:p03-confusing-differences
     text: "共通の利用者のキーは入口で決め、IdP ごとに形の違う sub を各サービスのキーにしない"
-    owner_issue: "#4"
-    planned_items: [template:profiles/P5_internal_propagation#edge-conversion, lint:L32]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, template:profiles/P5_internal_propagation#edge-conversion, lint:L32]
+    status: 後回し
     tier: full
-    note: "trace-4：P5 の 1. の「利用者のキー」の問いと IdP ごとの記入欄はある。lint:L32（受け手が IdP ごとの sub をキーにする検出）が無い"
+    note: "trace-4：P5 の 1. の「利用者のキー」の問いと IdP ごとの記入欄はある。lint:L32（受け手が IdP ごとの sub をキーにする検出）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #4）"
   - id: p03-confusing-differences.R2
     slide: slide:p03-confusing-differences
     text: "scope は正規化した 1 つの形で内側に渡す"
@@ -1568,10 +1575,11 @@ requirements:
   - id: p03-confusing-differences.R3
     slide: slide:p03-confusing-differences
     text: "groups の超過（超過の印・欠落）を「所属なし」と読まない"
-    owner_issue: "#6"
-    planned_items: [registry:claims#overflow_strategy, lint:L33]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#overflow_strategy, lint:L33]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p03-confusing-differences.R4
     slide: slide:p03-confusing-differences
     text: "aud は文字列と配列の両方を受け、無ければ拒否する"
@@ -1611,10 +1619,11 @@ requirements:
   - id: p03-absorb-idp-differences.R4
     slide: slide:p03-absorb-idp-differences
     text: "内側のサービスが読むのは、組織の発行者が出した組織の名前空間のクレームだけにする"
-    owner_issue: "#6"
-    planned_items: [lint:L32, review:perspectives#role-consumer]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L32, review:perspectives#role-consumer]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p03-absorb-idp-differences.R5
     slide: slide:p03-absorb-idp-differences
     text: "入口で、必須のクレームが無いトークンは拒否する"
@@ -1701,10 +1710,11 @@ requirements:
   - id: p04-claim-names.R3
     slide: slide:p04-claim-names
     text: "名前を、IdP と受け手の基盤（Kubernetes など）の予約名の一覧と、発行の前に機械的に照合する（衝突しても黙って外れる IdP がある）"
-    owner_issue: "#6"
-    planned_items: [lint:L34, template:modules/M_idp_keycloak#immutable-claims]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L34, template:modules/M_idp_keycloak#immutable-claims]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 51 slide:p04-namespace
   - id: p04-namespace.R1
     slide: slide:p04-namespace
@@ -1724,18 +1734,19 @@ requirements:
   - id: p04-namespace.R3
     slide: slide:p04-namespace
     text: "「.」を含む名前をドット区切りで解釈するツールでは、キーの完全一致の参照（claim_path など）を使う"
-    owner_issue: "#6"
-    planned_items: [lint:L35, registry:claims#consumer_access_path]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L35, registry:claims#consumer_access_path]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-namespace.R4
     slide: slide:p04-namespace
     text: "ネストを扱えない IdP 向けに、同じ内容のフラットな名前も台帳に定義する"
-    owner_issue: "#3"
-    planned_items: [registry:claims#flat_alias]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#flat_alias]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。flat_alias は任意で、ネストを扱えない IdP（・受け手のツール）があるときに求める規則が無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。flat_alias は任意で、ネストを扱えない IdP（・受け手のツール）があるときに求める規則が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   # ---- 52 slide:p04-type
   - id: p04-type.R1
     slide: slide:p04-type
@@ -1748,60 +1759,68 @@ requirements:
   - id: p04-type.R2
     slide: slide:p04-type
     text: "ID は文字列で運ぶ（大きな数値はパーサによって化ける）"
-    owner_issue: "#6"
-    planned_items: [lint:L24]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-type.R3
     slide: slide:p04-type
     text: "金額・数量は文字列で運ぶ"
-    owner_issue: "#6"
-    planned_items: [lint:L24]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-type.R4
     slide: slide:p04-type
     text: "時刻は NumericDate（数値）で運ぶ"
-    owner_issue: "#6"
-    planned_items: [lint:L24]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-type.R5
     slide: slide:p04-type
     text: "真偽は JSON の true / false で運び、文字列の \"false\" と混ぜない"
-    owner_issue: "#6"
-    planned_items: [lint:L24]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-type.R6
     slide: slide:p04-type
     text: "複数の値を取りうるクレームは、1 件でも常に配列にする"
-    owner_issue: "#6"
-    planned_items: [lint:L24, registry:claims#shape]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24, registry:claims#shape]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 53 slide:p04-shape
   - id: p04-shape.R1
     slide: slide:p04-shape
     text: "複数値を区切り文字で連結せず、文字列の配列にする"
-    owner_issue: "#6"
-    planned_items: [lint:L36, registry:claims#shape]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L36, registry:claims#shape]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-shape.R2
     slide: slide:p04-shape
     text: "空白区切りは scope だけに使い、それ以外の複数値は配列にする"
-    owner_issue: "#6"
-    planned_items: [lint:L36]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L36]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-shape.R3
     slide: slide:p04-shape
     text: "構造は JSON の文字列にせずオブジェクトのまま載せる（IdP の制約で文字列化するなら台帳に理由と解析の規則を書く）"
-    owner_issue: "#6"
-    planned_items: [lint:L36, registry:claims#shape]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L36, registry:claims#shape]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-shape.R4
     slide: slide:p04-shape
     text: "受け手の式では真偽値を true と明示的に比べ、必須のクレームで欠落時に通す既定値（orValue(true) など）を使わない"
@@ -1827,32 +1846,36 @@ requirements:
   - id: p04-absent-null-false-empty.R3
     slide: slide:p04-absent-null-false-empty
     text: "制限をかけるクレーム（区分・地域など）は、無いときに拒否する"
-    owner_issue: "#6"
-    planned_items: [registry:claims#effect, lint:L37, test:negative_tests#missing-required-claim]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#effect, lint:L37, test:negative_tests#missing-required-claim]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-absent-null-false-empty.R4
     slide: slide:p04-absent-null-false-empty
     text: "上限で欠落しうるクレームは、無いことを 0 件とみなさず、認可に使わない"
-    owner_issue: "#6"
-    planned_items: [lint:L33, registry:claims#overflow_strategy]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L33, registry:claims#overflow_strategy]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-absent-null-false-empty.R5
     slide: slide:p04-absent-null-false-empty
     text: "false は真偽値のクレームだけ、空配列は複数値のクレームだけで使い、「無い」と区別する"
-    owner_issue: "#6"
-    planned_items: [lint:L24, registry:claims#absent_semantics]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24, registry:claims#absent_semantics]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 55 slide:p04-case-and-characters
   - id: p04-case-and-characters.R1
     slide: slide:p04-case-and-characters
     text: "識別子の値は小文字の ASCII に限る"
-    owner_issue: "#6"
-    planned_items: [registry:claims#value_normalization, lint:L38]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#value_normalization, lint:L38]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-case-and-characters.R2
     slide: slide:p04-case-and-characters
     text: "値の正規化は、発行時に書き手が一度だけ行う"
@@ -1952,10 +1975,11 @@ requirements:
   - id: p04-size-budget.R3
     slide: slide:p04-size-budget
     text: "上限で欠落・切り捨てが起きうる値で認可しない"
-    owner_issue: "#6"
-    planned_items: [lint:L33]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L33]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p04-size-budget.R4
     slide: slide:p04-size-budget
     text: "長い一覧は ID のような参照だけを載せる"
@@ -2076,11 +2100,11 @@ requirements:
   - id: p04-namespace-object-example.R2
     slide: slide:p04-namespace-object-example
     text: "ネストできない IdP 向けに、同じ内容のフラットな名前も台帳に定義する"
-    owner_issue: "#3"
-    planned_items: [registry:claims#flat_alias]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#flat_alias]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：同上（p04-namespace.R4）"
+    note: "未着手（trace-3、2026-12-19 に点検）：同上（p04-namespace.R4）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p04-namespace-object-example.R3
     slide: slide:p04-namespace-object-example
     text: "名前空間のオブジェクトには発行者が確かめた値だけを入れ、文書ごとの権限や氏名・メールは載せない"
@@ -2204,10 +2228,11 @@ requirements:
   - id: p05-three-principals.R2
     slide: slide:p05-three-principals
     text: "sub が利用者にもクライアントにもなり、名前空間が重なりうるなら、受け手が区別できる手段を用意する（RFC 9700 §4.15.1）"
-    owner_issue: "#6"
-    planned_items: [registry:token_types#subject_kind, lint:L39]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#subject_kind, lint:L39]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p05-three-principals.R3
     slide: slide:p05-three-principals
     text: "主体の種類ごとに、発行イベントと段階の組み合わせを検討する"
@@ -2384,10 +2409,11 @@ requirements:
   - id: p05-role-explosion.R1
     slide: slide:p05-role-explosion
     text: "役割 × テナント × 対象の組み合わせをロールの名前に焼き込まない"
-    owner_issue: "#6"
-    planned_items: [lint:L40, review:perspectives#q-role-explosion]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L40, review:perspectives#q-role-explosion]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p05-role-explosion.R2
     slide: slide:p05-role-explosion
     text: "ロールは役割の名前にし、テナントは別のクレームで運び、対象ごとの許可は PDP・DB で判定する"
@@ -2422,10 +2448,11 @@ requirements:
   - id: p05-system-privileges.R2
     slide: slide:p05-system-privileges
     text: "ワークロードのトークンを、受け手が利用者のトークンと区別できるようにする"
-    owner_issue: "#6"
-    planned_items: [registry:token_types#subject_kind, lint:L39]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#subject_kind, lint:L39]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p05-system-privileges.R3
     slide: slide:p05-system-privileges
     text: "運用者の操作は交換で得た委任のトークン（sub に利用者、act に運用者）で行い、利用者として振る舞わない"
@@ -2617,10 +2644,11 @@ requirements:
   - id: p05-confused-deputy.R4
     slide: slide:p05-confused-deputy
     text: "受け取ったトークンをそのまま次へ渡さず、自分宛てに発行されたトークン以外を受け入れない"
-    owner_issue: "#6"
-    planned_items: [lint:L41, test:negative_tests#aud-wrong, calib:errors#external-at-inside]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41, test:negative_tests#aud-wrong, calib:errors#external-at-inside]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p05-confused-deputy.R5
     slide: slide:p05-confused-deputy
     text: "経由したことは、ホップで消えうる IP などの文脈ではなく、経由を示す別の属性で示す"
@@ -2646,17 +2674,19 @@ requirements:
   - id: p06-stage-map.R3
     slide: slide:p06-stage-map
     text: "認証時の段階で書くのは認証の事実（方式・時刻・強さ）だけにし、業務の権限の詳細を入れない"
-    owner_issue: "#6"
-    planned_items: [lint:L42, registry:claims#stage]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L42, registry:claims#stage]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-stage-map.R4
     slide: slide:p06-stage-map
     text: "発行時フックでは比較的安定した属性だけを足し、秒単位で変わる状態や生の個人情報を足さない"
-    owner_issue: "#6"
-    planned_items: [lint:L42, lint:L5, lint:L6]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L42, lint:L5, lint:L6]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-stage-map.R5
     slide: slide:p06-stage-map
     text: "入口では、クライアントが送ってきた同名のヘッダーの値を使わない"
@@ -2667,17 +2697,19 @@ requirements:
   - id: p06-stage-map.R6
     slide: slide:p06-stage-map
     text: "サービス間では呼び出し全体で不変の文脈と取引 ID を運び、外部のアクセストークンそのものを運ばない"
-    owner_issue: "#6"
-    planned_items: [lint:L41, calib:errors#external-at-inside]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41, calib:errors#external-at-inside]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-stage-map.R7
     slide: slide:p06-stage-map
     text: "追加認証・承認の段階では、より新しい認証の事実と承認された取引の内容だけを足し、承認していない操作を足さない"
-    owner_issue: "#6"
-    planned_items: [lint:L42]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L42]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 79 slide:p06-issuance-hook
   - id: p06-issuance-hook.R1
     slide: slide:p06-issuance-hook
@@ -2733,10 +2765,11 @@ requirements:
   - id: p06-issuance-hook.R8
     slide: slide:p06-issuance-hook
     text: "client credentials の発行で、利用者向けと同じフックが動くか（別のフックか、動かないか）を、発行イベントごとに明示する"
-    owner_issue: "#2"
-    planned_items: [catalog:issue_events#hook_invoked]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:issue_events#hook_invoked]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   # ---- 80 slide:p06-grant-types
   - id: p06-grant-types.R1
     slide: slide:p06-grant-types
@@ -2749,32 +2782,36 @@ requirements:
   - id: p06-grant-types.R2
     slide: slide:p06-grant-types
     text: "ROPC を使わない。AT を認可応答で返す型（implicit・その種の hybrid）を使わない"
-    owner_issue: "#2"
-    planned_items: [catalog:issue_events, registry:token_types#transport]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:issue_events, registry:token_types#transport]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   - id: p06-grant-types.R3
     slide: slide:p06-grant-types
     text: "device flow を使うなら、user_code の試行を制限し、遠隔のフィッシングに備える（端末の情報を見せる）"
-    owner_issue: "#2"
-    planned_items: [catalog:issue_events]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:issue_events]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   - id: p06-grant-types.R4
     slide: slide:p06-grant-types
     text: "グラントを足すときは、そのグラントで発行時フックが動き、独自クレームが載るかを確かめる"
-    owner_issue: "#2"
-    planned_items: [catalog:issue_events#hook_invoked, test:negative_tests#missing-required-claim]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:issue_events#hook_invoked, test:negative_tests#missing-required-claim]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   # ---- 81 slide:p06-edge-exchange
   - id: p06-edge-exchange.R1
     slide: slide:p06-edge-exchange
     text: "外部のトークンは入口で検証して終わらせ、内部専用のトークンに作り替える。内側のホップに外部のトークン種別を運ばない"
-    owner_issue: "#6"
-    planned_items: [lint:L41, template:profiles/P5_internal_propagation#edge-conversion, calib:errors#external-at-inside]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41, template:profiles/P5_internal_propagation#edge-conversion, calib:errors#external-at-inside]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-edge-exchange.R2
     slide: slide:p06-edge-exchange
     text: "内部トークンには、正規化した主体 ID・認証レベル・内部の aud を入れ、サービスは内部の形だけを読む"
@@ -2824,10 +2861,11 @@ requirements:
   - id: p06-transaction-tokens.R5
     slide: slide:p06-transaction-tokens
     text: "作り直しでは権限の削減と値の追加だけを許し、scope の拡大と txn・sub・aud の変更を禁じる"
-    owner_issue: "#6"
-    planned_items: [lint:L44, lint:L16, test:negative_tests#txn-remint-immutable]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L44, lint:L16, test:negative_tests#txn-remint-immutable]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-transaction-tokens.R6
     slide: slide:p06-transaction-tokens
     text: "aud は信頼ドメインとし、その外では受け入れない"
@@ -2838,10 +2876,11 @@ requirements:
   - id: p06-transaction-tokens.R7
     slide: slide:p06-transaction-tokens
     text: "トークン全体をログに出さない"
-    owner_issue: "#6"
-    planned_items: [registry:token_types#log_policy, lint:L45]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#log_policy, lint:L45]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-transaction-tokens.R8
     slide: slide:p06-transaction-tokens
     text: "草案の旧名（purp・azd）を使わず、依存する草案の版と見直しの条件を記録する"
@@ -2861,11 +2900,11 @@ requirements:
   - id: p06-step-up-approval.R1
     slide: slide:p06-step-up-approval
     text: "高リスクの操作ごとに、受け手が要求する acr・max_age を決め、満たさなければ insufficient_user_authentication を返す"
-    owner_issue: "#4"
-    planned_items: [template:00_core#step-up, test:negative_tests#insufficient-acr]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, template:00_core#step-up, test:negative_tests#insufficient-acr]
+    status: 後回し
     tier: full
-    note: "trace-4：00_core の B. の問いと記入欄はある。test:negative_tests#insufficient-acr が無い（acr で操作を分ける参照の受け手が無い）"
+    note: "trace-4：00_core の B. の問いと記入欄はある。test:negative_tests#insufficient-acr が無い（acr で操作を分ける参照の受け手が無い）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #4）"
   - id: p06-step-up-approval.R2
     slide: slide:p06-step-up-approval
     text: "acr・auth_time を発行時点の事実として扱い、追加認証の起動をクレームでなく受け手の判断にする"
@@ -2927,10 +2966,11 @@ requirements:
   - id: p06-narrow-downstream.R5
     slide: slide:p06-narrow-downstream
     text: "受け取ったトークンを交換せずに別の宛先へそのまま渡さない"
-    owner_issue: "#6"
-    planned_items: [lint:L41]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-narrow-downstream.R6
     slide: slide:p06-narrow-downstream
     text: "act のネストや RFC 8693 の交換が縮小を保証しないこと、Txn-Token の寿命が元より長くてよいことを対比表に書く"
@@ -2942,10 +2982,11 @@ requirements:
   - id: p06-validation-split.R1
     slide: slide:p06-validation-split
     text: "入口で検証しても、各サービスが共通の検証部品で署名・iss・exp を再確認する"
-    owner_issue: "#6"
-    planned_items: [registry:hops#validates, lint:L46, template:modules/M_token_validation#issuer]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:hops#validates, lint:L46, template:modules/M_token_validation#issuer]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-validation-split.R2
     slide: slide:p06-validation-split
     text: "各サービスは aud が自分宛てかを確かめる"
@@ -3112,10 +3153,11 @@ requirements:
   - id: p06-audit-trail.R6
     slide: slide:p06-audit-trail
     text: "トークンそのものをログに残さない"
-    owner_issue: "#6"
-    planned_items: [registry:token_types#log_policy, lint:L45]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#log_policy, lint:L45]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 89 slide:p06-return-results
   - id: p06-return-results.R1
     slide: slide:p06-return-results
@@ -3202,10 +3244,11 @@ requirements:
   - id: p06-flow-multitenant-saas.R3
     slide: slide:p06-flow-multitenant-saas
     text: "テナントを入口で Txn-Token の tctx に固定し、以降のホップでは書き換えない"
-    owner_issue: "#6"
-    planned_items: [lint:L44, template:profiles/P5_internal_propagation#txn-token]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L44, template:profiles/P5_internal_propagation#txn-token]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-flow-multitenant-saas.R4
     slide: slide:p06-flow-multitenant-saas
     text: "テナントを書ける者を発行時フックと TTS の 2 つに限る"
@@ -3253,10 +3296,11 @@ requirements:
   - id: p06-flow-partner-events.R4
     slide: slide:p06-flow-partner-events
     text: "トピックへは発行者のワークロード ID で発行し、メタデータには利用者の間接参照と txn だけを入れ、AT を入れない"
-    owner_issue: "#6"
-    planned_items: [lint:L47, template:profiles/P5_internal_propagation#async-messaging]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L47, template:profiles/P5_internal_propagation#async-messaging]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-flow-partner-events.R5
     slide: slide:p06-flow-partner-events
     text: "push 配送のトークンは aud と期待する送信元のアカウントかを確かめる"
@@ -3299,17 +3343,19 @@ requirements:
   - id: p06-flow-checklist.R3
     slide: slide:p06-flow-checklist
     text: "外部のトークンは入口で終わらせ、内部専用の形に替える（項目 3）"
-    owner_issue: "#6"
-    planned_items: [lint:L41, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41, review:perspectives#checklist-p06-flow]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-flow-checklist.R4
     slide: slide:p06-flow-checklist
     text: "受け取ったトークンを、別の宛先へそのまま渡さない（項目 4）"
-    owner_issue: "#6"
-    planned_items: [lint:L41, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41, review:perspectives#checklist-p06-flow]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-flow-checklist.R5
     slide: slide:p06-flow-checklist
     text: "下流は aud・scope・寿命で上流を超えない（項目 5）"
@@ -3320,17 +3366,19 @@ requirements:
   - id: p06-flow-checklist.R6
     slide: slide:p06-flow-checklist
     text: "Txn-Token は専用ヘッダーで送り、アクセストークンにしない（項目 6）"
-    owner_issue: "#6"
-    planned_items: [lint:L43, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L43, review:perspectives#checklist-p06-flow]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-flow-checklist.R7
     slide: slide:p06-flow-checklist
     text: "入口でも、各サービスでも検証する（項目 7）"
-    owner_issue: "#6"
-    planned_items: [lint:L46, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L46, review:perspectives#checklist-p06-flow]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p06-flow-checklist.R8
     slide: slide:p06-flow-checklist
     text: "利用者が送った ID 系のヘッダーは、除去してから書き込む（項目 8）"
@@ -3348,10 +3396,11 @@ requirements:
   - id: p06-flow-checklist.R10
     slide: slide:p06-flow-checklist
     text: "sub・act・txn・承認 ID を分けて残し、トークン全文は残さない（項目 10）"
-    owner_issue: "#6"
-    planned_items: [lint:L45, template:modules/M_privacy_minimization#audit-log, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L45, template:modules/M_privacy_minimization#audit-log, review:perspectives#checklist-p06-flow]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 95 slide:p07-three-db-paths
   - id: p07-three-db-paths.R1
     slide: slide:p07-three-db-paths
@@ -3437,10 +3486,11 @@ requirements:
   - id: p07-trust-boundary.R4
     slide: slide:p07-trust-boundary
     text: "DB の権限を選ぶクレームを最高権限として扱い、書ける発行元を限定し、名前空間を付けて製品の設定で対応付ける"
-    owner_issue: "#6"
-    planned_items: [registry:claims#privilege_level, lint:L48]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#privilege_level, lint:L48]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 98 slide:p07-connection-pool
   - id: p07-connection-pool.R1
     slide: slide:p07-connection-pool
@@ -3505,10 +3555,11 @@ requirements:
   - id: p07-lifetime-mismatch.R1
     slide: slide:p07-lifetime-mismatch
     text: "プールの接続の最大寿命を、接続を開いたトークンの寿命以下にする"
-    owner_issue: "#6"
-    planned_items: [registry:hops#connection_max_lifetime, lint:L49, template:00_core#lifecycle-db-connection]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:hops#connection_max_lifetime, lint:L49, template:00_core#lifecycle-db-connection]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p07-lifetime-mismatch.R2
     slide: slide:p07-lifetime-mismatch
     text: "利用者のクレームは接続ではなく取引ごとに注入する"
@@ -3563,10 +3614,11 @@ requirements:
   - id: p07-masking.R1
     slide: slide:p07-masking
     text: "マスキングを解除するロールを選ぶクレーム・scope を最も機微なクレームとし、その発行ポリシーを平文の閲覧権として管理する"
-    owner_issue: "#6"
-    planned_items: [registry:claims#privilege_level, lint:L48]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#privilege_level, lint:L48]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p07-masking.R2
     slide: slide:p07-masking
     text: "DDM と RLS だけで機微データを守らず、最小権限と監査を併用する"
@@ -3637,10 +3689,11 @@ requirements:
   - id: p07-data-layer-checklist.R5
     slide: slide:p07-data-layer-checklist
     text: "DB ロールを選ぶクレームは高権限として発行元を限定する（項目 5）"
-    owner_issue: "#6"
-    planned_items: [lint:L48, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L48, review:perspectives#checklist-p07-data-layer]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p07-data-layer-checklist.R6
     slide: slide:p07-data-layer-checklist
     text: "RLS をすり抜ける主体を、通常の経路から外す（項目 6）"
@@ -3660,10 +3713,11 @@ requirements:
   - id: p07-data-layer-checklist.R8
     slide: slide:p07-data-layer-checklist
     text: "トークンと接続の寿命を分け、プール接続の寿命を決める（項目 8）"
-    owner_issue: "#6"
-    planned_items: [lint:L49, review:perspectives#checklist-p07-data-layer]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L49, review:perspectives#checklist-p07-data-layer]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p07-data-layer-checklist.R9
     slide: slide:p07-data-layer-checklist
     text: "利用者単位の監査が要るなら、ID を DB まで伝える（項目 9）"
@@ -3857,17 +3911,19 @@ requirements:
   - id: p08-reissue-triggers.R3
     slide: slide:p08-reissue-triggers
     text: "資格情報の変更（パスワード・MFA）の後に、ほかの端末のセッションと RT を失効させるかを決める"
-    owner_issue: "#2"
-    planned_items: [catalog:subject_state_matrix]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:subject_state_matrix]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   - id: p08-reissue-triggers.R4
     slide: slide:p08-reissue-triggers
     text: "再発行の契機（切り替え・初回ログイン・リンク・資格情報の変更・サイレント再認証）ごとに、発行時フックが動くかを確かめる"
-    owner_issue: "#2"
-    planned_items: [catalog:issue_events#hook_invoked]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:issue_events#hook_invoked]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   - id: p08-reissue-triggers.R5
     slide: slide:p08-reissue-triggers
     text: "サイレント再認証では auth_time が変わらないことを前提に、認証の新しさは iat でなく auth_time で判断する"
@@ -3956,11 +4012,11 @@ requirements:
   - id: p08-revocation-propagation.R3
     slide: slide:p08-revocation-propagation
     text: "イントロスペクションの応答のキャッシュを、応答の exp を超えて使わない"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#introspection_cache_ttl]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#introspection_cache_ttl]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。応答の exp との比較は実行時の性質で、introspection_cache_ttl の宣言では確かめられない。試験が要る"
+    note: "未着手（trace-3、2026-12-19 に点検）：台帳 v1 の見直しで戻したまま。応答の exp との比較は実行時の性質で、introspection_cache_ttl の宣言では確かめられない。試験が要る。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p08-revocation-propagation.R4
     slide: slide:p08-revocation-propagation
     text: "受け手ごとに、手元で検証する（期限まで通す）か問い合わせるかを宣言する"
@@ -4008,26 +4064,28 @@ requirements:
   - id: p08-logout.R3
     slide: slide:p08-logout
     text: "Front-Channel Logout だけに頼らない（サードパーティのコンテンツを遮るブラウザでは届かない）"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#revocation]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#revocation]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：revocation の手段が front_channel_logout だけの種別を warn にする規則が無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：revocation の手段が front_channel_logout だけの種別を warn にする規則が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p08-logout.R4
     slide: slide:p08-logout
     text: "RP-Initiated Logout の戻り先は事前に登録し、完全一致で照合する"
-    owner_issue: "#2"
-    planned_items: [catalog:use_events]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, catalog:use_events]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #2）"
   # ---- 115 slide:p08-async-processing
   - id: p08-async-processing.R1
     slide: slide:p08-async-processing
     text: "キューやジョブの DB に利用者の AT・RT を入れない"
-    owner_issue: "#6"
-    planned_items: [lint:L47, registry:token_types#stored_at]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L47, registry:token_types#stored_at]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p08-async-processing.R2
     slide: slide:p08-async-processing
     text: "メッセージには主体の間接参照（authid はハッシュ）と txn・承認 ID だけを入れ、authclaims に資格情報を入れない"
@@ -4061,10 +4119,11 @@ requirements:
   - id: p08-downstream-after-expiry.R1
     slide: slide:p08-downstream-after-expiry
     text: "利用者の RT（offline_access）をジョブ側に保持して延命しない"
-    owner_issue: "#6"
-    planned_items: [lint:L47, review:perspectives#q-long-running]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L47, review:perspectives#q-long-running]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p08-downstream-after-expiry.R2
     slide: slide:p08-downstream-after-expiry
     text: "利用者の文脈が要らない処理だけをサービス自身の ID で動かし、利用者の sub を捏造しない"
@@ -4090,27 +4149,27 @@ requirements:
   - id: p08-copies-outlive-token.R1
     slide: slide:p08-copies-outlive-token
     text: "長い接続（WebSocket など）では、開いたときの exp を覚え、期限で切るか再認証させる（筆者の推奨）"
-    owner_issue: "#3"
-    planned_items: [registry:hops#connection_max_lifetime, lint:L49]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:hops#connection_max_lifetime, lint:L49]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：lint:L49（接続の寿命とトークンの exp）が無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L49（接続の寿命とトークンの exp）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p08-copies-outlive-token.R2
     slide: slide:p08-copies-outlive-token
     text: "認可の判断のキャッシュの寿命は、トークンの残りと剥奪の遅れの許容の短いほうにし、キーに主体・テナント・対象・操作・ポリシーの版を入れる（筆者の推奨）"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#introspection_cache_ttl]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#introspection_cache_ttl]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：introspection_cache_ttl はイントロスペクションの応答のキャッシュで、認可の判断のキャッシュ（寿命とキー）を表す列が無い（スキーマの変更）"
+    note: "未着手（trace-3、2026-12-19 に点検）：introspection_cache_ttl はイントロスペクションの応答のキャッシュで、認可の判断のキャッシュ（寿命とキー）を表す列が無い（スキーマの変更）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p08-copies-outlive-token.R3
     slide: slide:p08-copies-outlive-token
     text: "分析基盤にはトークンを複製せず、台帳で許した派生値を仮名化した ID で移し、取り込みの時刻と元の削除の伝達を持たせる（筆者の推奨）"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#log_policy, lint:L51]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#log_policy, lint:L51]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：lint:L51 が無い。分析基盤への派生値・仮名化の ID・削除の伝達を表す列も無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L51 が無い。分析基盤への派生値・仮名化の ID・削除の伝達を表す列も無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p08-copies-outlive-token.R4
     slide: slide:p08-copies-outlive-token
     text: "ブラウザの WebSocket のためにトークンを URL に載せない"
@@ -4158,18 +4217,20 @@ requirements:
   - id: p08-decision-table.R6
     slide: slide:p08-decision-table
     text: "長時間ジョブ・非同期処理は利用者の RT を持たず、分単位で取り直す"
-    owner_issue: "#6"
-    planned_items: [lint:L47, review:decision_tree#lifetime-by-situation]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L47, review:decision_tree#lifetime-by-situation]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 120 slide:p09-jws-is-readable
   - id: p09-jws-is-readable.R1
     slide: slide:p09-jws-is-readable
     text: "クレームを載せる前に、トークンが通るすべての場所（ブラウザ・ゲートウェイ・ログ・トレース）で誰が読めるかを問う"
-    owner_issue: "#6"
-    planned_items: [lint:L50, registry:token_types#transport, registry:token_types#stored_at]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L50, registry:token_types#transport, registry:token_types#stored_at]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-jws-is-readable.R2
     slide: slide:p09-jws-is-readable
     text: "ペイロードを機微データとして分類する"
@@ -4180,10 +4241,11 @@ requirements:
   - id: p09-jws-is-readable.R3
     slide: slide:p09-jws-is-readable
     text: "機微な情報を載せるなら暗号化（JWE）と受け手の認証か TLS のみを選び、最も簡単な対策として含めないことを先に検討する"
-    owner_issue: "#6"
-    planned_items: [lint:L50, registry:token_types#jwe]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L50, registry:token_types#jwe]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-jws-is-readable.R4
     slide: slide:p09-jws-is-readable
     text: "署名は改ざんの検出であり秘匿ではないことを、対比表に書く"
@@ -4195,24 +4257,27 @@ requirements:
   - id: p09-do-not-carry.R1
     slide: slide:p09-do-not-carry
     text: "認証の秘密（パスワード・API キー）をトークンに載せない"
-    owner_issue: "#6"
-    planned_items: [lint:L51, registry:claims#pii_category]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L51, registry:claims#pii_category]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-do-not-carry.R2
     slide: slide:p09-do-not-carry
     text: "氏名・住所・生年月日などの機微な属性は、identity API・UserInfo で必要な受け手だけが取得する"
-    owner_issue: "#6"
-    planned_items: [lint:L50, template:modules/M_privacy_minimization#appi-table]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L50, template:modules/M_privacy_minimization#appi-table]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-do-not-carry.R3
     slide: slide:p09-do-not-carry
     text: "sub に平文の個人情報（メール・社員番号）を入れず、不透明な ID かペアワイズの sub にする"
-    owner_issue: "#6"
-    planned_items: [lint:L52]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L52]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-do-not-carry.R4
     slide: slide:p09-do-not-carry
     text: "変わりうる識別子（email・upn）を認可や保存のキーに使わない"
@@ -4260,11 +4325,11 @@ requirements:
   - id: p09-minimize-derived.R3
     slide: slide:p09-minimize-derived
     text: "機微な属性はアサーションに入れず、送信者制約つきの identity API で期間を限って渡す"
-    owner_issue: "#4"
-    planned_items: [template:modules/M_privacy_minimization#sensitive-via-api, lint:L51]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, template:modules/M_privacy_minimization#sensitive-via-api, lint:L51]
+    status: 後回し
     tier: full
-    note: "trace-4：M_privacy_minimization の 5. の問いと記入欄はある。lint:L51（機微な属性をトークンに載せる検出）が無い"
+    note: "trace-4：M_privacy_minimization の 5. の問いと記入欄はある。lint:L51（機微な属性をトークンに載せる検出）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #4）"
   - id: p09-minimize-derived.R4
     slide: slide:p09-minimize-derived
     text: "機能に必要な最小限のクレームだけを受け手ごとに出す"
@@ -4276,11 +4341,11 @@ requirements:
   - id: p09-pairwise-identifiers.R1
     slide: slide:p09-pairwise-identifiers
     text: "外部の受け手に出す sub をペアワイズにするかを、トークン種別ごとに決める"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#subject_type, review:perspectives#q-pairwise-external]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#subject_type, review:perspectives#q-pairwise-external]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：subject_type は任意の列で、外部の受け手がいる種別で書かなくても出ない。観点書の q-pairwise-external は区分 A で、規則の案 N10 ができるまで書き手の自己点検（design_doc.md）に置く"
+    note: "未着手（trace-3 の独立点検、2026-12-19 に実装済みから戻した）：subject_type は任意の列で、外部の受け手がいる種別で書かなくても出ない。観点書の q-pairwise-external は区分 A で、規則の案 N10 ができるまで書き手の自己点検（design_doc.md）に置く。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p09-pairwise-identifiers.R2
     slide: slide:p09-pairwise-identifiers
     text: "社内で突き合わせる ID と外部に出す ID を分け、突き合わせが要るなら同じセクターか別の ID を設計する"
@@ -4313,41 +4378,44 @@ requirements:
   - id: p09-jwe-sd-jwt.R2
     slide: slide:p09-jwe-sd-jwt
     text: "ネストした JWT では外側と内側の両方の署名・暗号を検証する"
-    owner_issue: "#4"
-    planned_items: [template:modules/M_token_validation#nested-jwt, test:negative_tests#nested-inner-unsigned]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, template:modules/M_token_validation#nested-jwt, test:negative_tests#nested-inner-unsigned]
+    status: 後回し
     tier: full
-    note: "trace-4：M_token_validation の 12. の問いと記入欄はある。test:negative_tests#nested-inner-unsigned が無い（ネストした JWT を受ける受け手が記入例に無い）"
+    note: "trace-4：M_token_validation の 12. の問いと記入欄はある。test:negative_tests#nested-inner-unsigned が無い（ネストした JWT を受ける受け手が記入例に無い）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #4）"
   - id: p09-jwe-sd-jwt.R3
     slide: slide:p09-jwe-sd-jwt
     text: "SD-JWT では iss・aud・exp・cnf を選択的開示にしない"
-    owner_issue: "#6"
-    planned_items: [lint:L53, registry:token_types#selective_disclosure]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L53, registry:token_types#selective_disclosure]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-jwe-sd-jwt.R4
     slide: slide:p09-jwe-sd-jwt
     text: "SD-JWT では鍵束縛を使い、保持者が開示を減らして第三者に転送できないようにする"
-    owner_issue: "#6"
-    planned_items: [lint:L53, registry:token_types#sender_constraint]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L53, registry:token_types#sender_constraint]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 125 slide:p09-logs-traces
   - id: p09-logs-traces.R1
     slide: slide:p09-logs-traces
     text: "ログ・トレースにトークン全文と Authorization ヘッダーを残さない"
-    owner_issue: "#6"
-    planned_items: [lint:L45, registry:token_types#log_policy]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L45, registry:token_types#log_policy]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-logs-traces.R2
     slide: slide:p09-logs-traces
     text: "記録するヘッダー・要素を許可リストで決める（全ヘッダーの記録をしない）"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#log_policy, lint:L45]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#log_policy, lint:L45]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：lint:L45（ログの許可リスト）が無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L45（ログの許可リスト）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p09-logs-traces.R3
     slide: slide:p09-logs-traces
     text: "ログには種別・発行者・宛先・scope・ハッシュ化した主体・イベントまでを残す"
@@ -4374,10 +4442,11 @@ requirements:
   - id: p09-url-browser.R1
     slide: slide:p09-url-browser
     text: "AT を URI のクエリパラメータで渡さず、Authorization ヘッダーで送る"
-    owner_issue: "#6"
-    planned_items: [lint:L54, registry:token_types#transport]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L54, registry:token_types#transport]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p09-url-browser.R2
     slide: slide:p09-url-browser
     text: "認可要求は PAR、認可応答は form_post で URL から外す"
@@ -4404,10 +4473,11 @@ requirements:
   - id: p09-checklist.R1
     slide: slide:p09-checklist
     text: "チェック：認証の秘密・平文の個人情報を載せていないか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-no-secret-or-raw-pii, lint:L51]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-no-secret-or-raw-pii, lint:L51]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p09-checklist.R2
     slide: slide:p09-checklist
     text: "チェック：値ではなく判定（派生値）で足りないか"
@@ -4432,24 +4502,27 @@ requirements:
   - id: p09-checklist.R5
     slide: slide:p09-checklist
     text: "チェック：暗号化するなら、ネストの両方の層を検証するか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-nested-jwt-both-layers, test:negative_tests#nested-inner-unsigned]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-nested-jwt-both-layers, test:negative_tests#nested-inner-unsigned]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p09-checklist.R6
     slide: slide:p09-checklist
     text: "チェック：URL・クエリにトークンを載せていないか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-token-not-in-url, lint:L54]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-token-not-in-url, lint:L54]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p09-checklist.R7
     slide: slide:p09-checklist
     text: "チェック：ログ・トレースにトークン全文を出していないか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-token-logging, lint:L45]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-token-logging, lint:L45]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p09-checklist.R8
     slide: slide:p09-checklist
     text: "チェック：記録するヘッダーを許可リストにしているか"
@@ -4476,18 +4549,19 @@ requirements:
   - id: p10-agent-identity.R2
     slide: slide:p10-agent-identity
     text: "自律・委任・なりすましの型を区別し、委任では sub＝利用者、act・client_id＝エージェントで表す"
-    owner_issue: "#4"
-    planned_items: [template:profiles/P4_ai_agent_delegation#delegation-mode, registry:questions#q-actor, lint:L55]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, template:profiles/P4_ai_agent_delegation#delegation-mode, registry:questions#q-actor, lint:L55]
+    status: 後回し
     tier: full
-    note: "trace-4：P4 の 3. の問いと記入欄はある。registry:questions#q-actor に req: が無く、lint:L55（ホップの呼び出し元がエージェントかの欄と検出）が無い"
+    note: "trace-4：P4 の 3. の問いと記入欄はある。registry:questions#q-actor に req: が無く、lint:L55（ホップの呼び出し元がエージェントかの欄と検出）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #4）"
   - id: p10-agent-identity.R3
     slide: slide:p10-agent-identity
     text: "なりすまし（利用者のトークンをそのまま使う）をしない"
-    owner_issue: "#18"
-    planned_items: [lint:L55, review:perspectives#q-agent-own-identity]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L55, review:perspectives#q-agent-own-identity]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #18）"
   - id: p10-agent-identity.R4
     slide: slide:p10-agent-identity
     text: "エージェント自身の権限と代理の権限を分けて宣言する"
@@ -4530,10 +4604,11 @@ requirements:
   - id: p10-four-questions.R4
     slide: slide:p10-four-questions
     text: "宛先は aud で表し、1 つに絞る（MCP はサーバーの正規の URI）"
-    owner_issue: "#6"
-    planned_items: [lint:L56, registry:hops#aud]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L56, registry:hops#aud]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p10-four-questions.R5
     slide: slide:p10-four-questions
     text: "誰が持つべきかは cnf で表し、DPoP・mTLS の鍵に束縛する"
@@ -4561,10 +4636,11 @@ requirements:
   - id: p10-per-tool-scopes.R1
     slide: slide:p10-per-tool-scopes
     text: "ツールごとの最小スコープで始め、ワイルドカード・包括的なスコープを禁止する"
-    owner_issue: "#6"
-    planned_items: [lint:L57, template:profiles/P4_ai_agent_delegation#tool-scopes]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L57, template:profiles/P4_ai_agent_delegation#tool-scopes]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p10-per-tool-scopes.R2
     slide: slide:p10-per-tool-scopes
     text: "不足時は WWW-Authenticate で必要な scope を示し、段階的に引き上げる"
@@ -4583,19 +4659,19 @@ requirements:
   - id: p10-per-tool-scopes.R4
     slide: slide:p10-per-tool-scopes
     text: "トークンはタスク単位で作り直し、ホップごとに交換して aud を 1 つにする"
-    owner_issue: "#3"
-    planned_items: [registry:hops#aud, registry:hops#exchanger, lint:L56]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:hops#aud, registry:hops#exchanger, lint:L56]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：L56 は aud が 1 つかを見るが、タスク単位で作り直すことは見ない（案 L58）"
+    note: "未着手（trace-3、2026-12-19 に点検）：L56 は aud が 1 つかを見るが、タスク単位で作り直すことは見ない（案 L58）。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p10-per-tool-scopes.R5
     slide: slide:p10-per-tool-scopes
     text: "エージェント用のトークンは分単位の短命とし、RT を出さない"
-    owner_issue: "#6"
-    planned_items: [lint:L58, registry:token_types#max_lifetime, registry:token_types#refresh, template:00_core#token-inventory, calib:errors#rt-unprotected]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L58, registry:token_types#max_lifetime, registry:token_types#refresh, template:00_core#token-inventory, calib:errors#rt-unprotected]
+    status: 後回し
     tier: full
-    note: "計画の calib:errors#rt-unprotected（#12 の A05：エージェントに 30 日の RT）は、p08-rotation.R1 から移した（research/template-design/trace-6.md）。lint:L58 が無いので未着手"
+    note: "計画の calib:errors#rt-unprotected（#12 の A05：エージェントに 30 日の RT）は、p08-rotation.R1 から移した（research/template-design/trace-6.md）。lint:L58 が無いので未着手。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 132 slide:p10-human-approval-evidence
   - id: p10-human-approval-evidence.R1
     slide: slide:p10-human-approval-evidence
@@ -4653,10 +4729,11 @@ requirements:
   - id: p10-mcp-authorization.R3
     slide: slide:p10-mcp-authorization
     text: "受け取ったトークンを上流 API に渡さず、上流には別のトークンを使う（パススルー禁止）"
-    owner_issue: "#6"
-    planned_items: [lint:L41, test:negative_tests#passthrough-rejected, template:profiles/P4_ai_agent_delegation#mcp-checklist]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L41, test:negative_tests#passthrough-rejected, template:profiles/P4_ai_agent_delegation#mcp-checklist]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p10-mcp-authorization.R4
     slide: slide:p10-mcp-authorization
     text: "固定のクライアント ID のプロキシは、クライアントごとに利用者の同意を取る"
@@ -4726,11 +4803,11 @@ requirements:
   - id: p10-delegation-chain-depth.R1
     slide: slide:p10-delegation-chain-depth
     text: "委任の連鎖の深さの上限を組織の規則として決め、宣言する"
-    owner_issue: "#3"
-    planned_items: [registry:token_types#max_delegation_depth, lint:L59]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:token_types#max_delegation_depth, lint:L59]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：lint:L59（max_delegation_depth が無い・超える）が無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L59（max_delegation_depth が無い・超える）が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p10-delegation-chain-depth.R2
     slide: slide:p10-delegation-chain-depth
     text: "各ホップの権限が前のホップの部分集合であることを確かめる"
@@ -4809,10 +4886,11 @@ requirements:
   - id: p10-agent-checklist.R2
     slide: slide:p10-agent-checklist
     text: "チェック：sub＝利用者、act・client_id＝エージェントで分けたか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-agent-delegation-claims, lint:L55]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-agent-delegation-claims, lint:L55]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p10-agent-checklist.R3
     slide: slide:p10-agent-checklist
     text: "チェック：resource で要求し、aud を 1 つに絞ったか"
@@ -4824,24 +4902,27 @@ requirements:
   - id: p10-agent-checklist.R4
     slide: slide:p10-agent-checklist
     text: "チェック：受け取ったトークンを渡さないか。ホップごとの交換と交換の宛先・範囲の絞り込みを組織で決めたか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-no-passthrough, lint:L41, lint:L16]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-no-passthrough, lint:L41, lint:L16]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p10-agent-checklist.R5
     slide: slide:p10-agent-checklist
     text: "チェック：ツールごとの最小スコープで、昇格を記録するか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-scope-elevation-logged, lint:L57]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-scope-elevation-logged, lint:L57]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p10-agent-checklist.R6
     slide: slide:p10-agent-checklist
     text: "チェック：タスク単位の短命トークンで、RT を出さないか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-agent-short-lived-no-rt, lint:L58]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-agent-short-lived-no-rt, lint:L58]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p10-agent-checklist.R7
     slide: slide:p10-agent-checklist
     text: "チェック：機微な操作は CIBA・RAR の承認を照合するか"
@@ -4853,10 +4934,11 @@ requirements:
   - id: p10-agent-checklist.R8
     slide: slide:p10-agent-checklist
     text: "チェック：深さの上限と、根元からの一括失効を決めたか"
-    owner_issue: "#5"
-    planned_items: [review:perspectives#q-delegation-depth-and-revocation, lint:L59]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, review:perspectives#q-delegation-depth-and-revocation, lint:L59]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #5）"
   - id: p10-agent-checklist.R9
     slide: slide:p10-agent-checklist
     text: "チェック：sub・全アクター・txn・承認 ID を相関できるか"
@@ -4876,11 +4958,11 @@ requirements:
   - id: p11-why-govern.R2
     slide: slide:p11-why-govern
     text: "上限の超過や予約名との衝突で黙って欠落・置換されるクレームを把握し、欠落を「所属 0 件」と読まない"
-    owner_issue: "#3"
-    planned_items: [registry:claims#absent_semantics, lint:L33, lint:L34]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, registry:claims#absent_semantics, lint:L33, lint:L34]
+    status: 後回し
     tier: full
-    note: "未着手（trace-3、2026-12-19 に点検）：lint:L33・L34 が無い"
+    note: "未着手（trace-3、2026-12-19 に点検）：lint:L33・L34 が無い。作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #3）"
   - id: p11-why-govern.R3
     slide: slide:p11-why-govern
     text: "クレームの集合を、受け手と事前に合意した契約として台帳と契約テストで管理する"
@@ -5046,10 +5128,11 @@ requirements:
   - id: p11-contract-test-gaps.R2
     slide: slide:p11-contract-test-gaps
     text: "ID は文字列で運び、2^53 を超える数値になる変更を検出する"
-    owner_issue: "#6"
-    planned_items: [lint:L24, test:consumer_contract#format-change-cases]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L24, test:consumer_contract#format-change-cases]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p11-contract-test-gaps.R3
     slide: slide:p11-contract-test-gaps
     text: "受け手に共通の検証・解析部品を使わせる"
@@ -5060,10 +5143,11 @@ requirements:
   - id: p11-contract-test-gaps.R4
     slide: slide:p11-contract-test-gaps
     text: "制限のクレーム（ip_allow など）は、全受け手が対応したことを確かめてから出す"
-    owner_issue: "#18"
-    planned_items: [lint:L60, registry:claims#restrictive]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L60, registry:claims#restrictive]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #18）"
   # ---- 145 slide:p11-change-procedure
   - id: p11-change-procedure.R1
     slide: slide:p11-change-procedure
@@ -5113,10 +5197,11 @@ requirements:
   - id: p11-reserved-names.R1
     slide: slide:p11-reserved-names
     text: "IdP・受け手のプラットフォームの予約名・予約接頭辞と衝突する名前を使わない"
-    owner_issue: "#6"
-    planned_items: [lint:L34, lint:L2]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L34, lint:L2]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   - id: p11-reserved-names.R2
     slide: slide:p11-reserved-names
     text: "組織の名前空間の持ち主を決める"
@@ -5135,10 +5220,11 @@ requirements:
   - id: p11-reserved-names.R4
     slide: slide:p11-reserved-names
     text: "発行の段階で、予約名と台帳に無い名前を拒否する検査を入れる"
-    owner_issue: "#6"
-    planned_items: [lint:L61, lint:L34]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L61, lint:L34]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 147 slide:p11-translation-layer
   - id: p11-translation-layer.R1
     slide: slide:p11-translation-layer
@@ -5512,10 +5598,11 @@ requirements:
   - id: p11-audit-metrics.R8
     slide: slide:p11-audit-metrics
     text: "監査・指標の収集でもトークン全文をログに残さない"
-    owner_issue: "#6"
-    planned_items: [lint:L45]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L45]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
   # ---- 153 slide:p12-antipatterns-1
   - id: p12-antipatterns-1.R1
     slide: slide:p12-antipatterns-1
@@ -5819,10 +5906,11 @@ requirements:
   - id: p12-priorities-deferrals.R6
     slide: slide:p12-priorities-deferrals
     text: "委任の深さは標準を待たず、組織の規則と入口の検査で上限を設ける"
-    owner_issue: "#6"
-    planned_items: [lint:L59, registry:token_types#max_delegation_depth]
-    status: 未着手
+    owner_issue: "#21"
+    planned_items: [deferred:full-tier, lint:L59, registry:token_types#max_delegation_depth]
+    status: 後回し
     tier: full
+    note: "作者の判断（2026-12-19）：full の段は後回し（#21）。着手するときの行き先は元の計画の項目（元の担当 #6）"
 
 # 教材（対比表・用語集・判断の木・観点書）に使うスライド。知識のスライドは全件
 teaching:
