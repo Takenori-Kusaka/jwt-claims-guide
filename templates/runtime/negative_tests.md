@@ -278,7 +278,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#tenant-mismatch`
 - 要件：`p00-incident-signature-valid.R2`（#6・core）、`p01-attack-patterns.R3`（#8・core）、`p02-tenant-org.R3`（#8・core）、`p05-multitenancy.R3`（#6・core）、`p05-multitenancy.R6`（#8・core）、`p06-flow-multitenant-saas.R2`（#8・core）、`p08-reissue-triggers.R1`（#4・full）、`p12-antipatterns-1.R4`（#5・core）
-- claim-lint：`lint:L9`
+- claim-lint：`lint:L9`、`lint:L27`（p00-incident-signature-valid.R2 の内部の代理トークンの `required_claims`。設計書の上の検査で、この試験の拒否とは別。core-6）
 - スライド：`slide:p00-incident-signature-valid`、`slide:p01-attack-patterns`、`slide:p02-tenant-org`、`slide:p05-multitenancy`、`slide:p06-flow-multitenant-saas`、`slide:p08-reissue-triggers`、`slide:p12-antipatterns-1`
 - 題材と環境：シナリオ A。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：t2 のトークンでパス /t1（X-Tenant: t1 を付けるものも）、t2 の管理者が自分のレルムのマッパーで tenant_id=t1 を出させたトークン（ケーススタディ A8）、tenant_id が配列（A12）・空文字・33 バイトのトークン。実物でも同じ 3 つ（t2 のクライアント rogue-web、t1 のクライアント saas-multi）

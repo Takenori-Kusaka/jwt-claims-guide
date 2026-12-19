@@ -10,7 +10,7 @@
   - L16：宛先ごとの絞り込み（読まないサービスに認可のクレームを届ける）、ホップの `max_lifetime` が運ぶ種別より短い（寿命の隠れ）、利用者のトークンを受けたサービスが upstream を書かずに下流を呼ぶ。L27：内部のトークン（`internal_token`・`txn_token`）に `required_claims` が無い。L5：ログインのときだけ計算する値が RT の寿命の間古いまま。L15：公開クライアントの RT にログアウトの失効が無い。L1a：act・authorization_details の別名。L6・L31：組織の名前空間に氏名・連絡先、本人が編集できる値。L4：組織の発行者でない exchanger。L3：外部の受け手に pairwise でない識別子。L10（diff）：必須の確認を外す
   - 誤検知は、記入例 A・B、パイロット B・C、較正の対照 A〜D で 0 件（測って直した後）。誤りを埋めた設計書では 10 件で、すべて埋めた誤り（A09・A14・A15・B11・B14・D12・D15）に当たる。`tools/calibration_check.py` の `LINT_LATER`・`RENDER_DRIFT` に記録した
   - `templates/` では、`registry/claims.schema.json`・`hops.schema.json` の `$comment`、`00_core.md` の 8.、`modules/M_authz_pdp.md` の 2. に `req:` の印を足しただけ（欄・列挙値・説明は変えていない。版の行も変えていない）
-  - 対応表（#22）：#6 の core の 13 件を実装済みにした。21 件は未着手のまま（反例が文にだけある、台帳に列が無い、一次資料の一覧が要る）。理由は要件の `note` と core-6-rules.md
+  - 対応表（#22）：#6 の core の 12 件を実装済みにした。22 件は未着手のまま（反例が文にだけある、台帳に列が無い、一次資料の一覧が要る）。理由は要件の `note` と core-6-rules.md。p02-scope.R5（authorization_details を受け手向けに絞る）は、独立の点検（`research/reviews/core-6-rules-2026-12-19.md`）で、L16 の宛先ごとの部分がクレームの単位しか見ず要件の中心（中身を受け手ごとに絞る）を見ないので、未着手に戻した
 
 - #64 の確かめで残った欠け（#104。`research/template-design/issue-64-walkthrough.md`）。決め方と当てた結果は `research/template-design/issue-104.md`（LLM による判断で、人による検証ではない）。**どれも任意の追加か、猶予つきの行の追加（マイナー）で、既存の設計書は検査を通る**。版の行は 0.3.0 のまま（台帳・カタログは、この未リリースの節で #58・#63 が 0.3.0 にした版。「未リリースの間は、次に付ける版を書く」）
   - **`registry/catalog_answers.schema.json`**（新規）：`catalog_answers.yaml` のキーの名前と型。claim_lint の SCHEMA とエディター（`schemas.js`）が検査し、`new_design.py` の骨組みと記入例 A・B に modeline を置いた。回答の有無・値・理由の長さは今までどおり規則（R2・R4・R6・R9・L13・L73・ACCEPT）が出し、スキーマでは重ねない（同じ欠けを 2 度出さず、Lite の warn を error に変えない）。`registry/README.md` の 1.・13.、`RULES.md` の「網羅の規則の入力」

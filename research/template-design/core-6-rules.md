@@ -16,23 +16,25 @@
 
 | | 未着手 | 実装済み |
 | --- | --- | --- |
-| 全体（前→後） | 228 → 215 | 473 → 486 |
-| core（前→後） | 117 → 104 | 372 → 385 |
-| #6（前→後） | 104 → 91 | 44 → 57 |
-| #6 の core（前→後） | 34 → 21 | 44 → 57 |
+| 全体（前→後） | 228 → 216 | 473 → 485 |
+| core（前→後） | 117 → 105 | 372 → 384 |
+| #6（前→後） | 104 → 92 | 44 → 56 |
+| #6 の core（前→後） | 34 → 22 | 44 → 56 |
 
-実装済みにしたのは 13 件（すべて core）。21 件は未着手のまま。#6 の full の未着手 70 件は扱っていない。
+（独立の点検 `research/reviews/core-6-rules-2026-12-19.md` で p02-scope.R5 を未着手に戻した後の数。全体・core の「後」は、同じ日に main に入った full の段の後回し（PR #116）の前の数え方。後回しの後の数は `templates/trace/README.md`）
+
+実装済みにしたのは 12 件（すべて core）。22 件は未着手のまま（p02-scope.R5 は独立の点検で未着手に戻した。下の表）。#6 の full の未着手 70 件は扱っていない。
 
 ## 1. 要件ごとの判断（34 件）
 
 「部分」は下の 2. の足した部分。反例は trace-6.md と `research/template-design/calibration/*seeded_errors.yaml` の誤り。fixture は `tools/tests/test_claim_lint_core6.py`。
 
-### 実装済みにした 13 件
+### 実装済みにした 12 件（と、点検で戻した 1 件）
 
 | ID | 要件（短く） | 部分 | 反例と fixture | 限界（要件の `note` にも書いた） |
 | --- | --- | --- | --- | --- |
 | p00-incident-signature-valid.R2 | テナントを照合し、内部の代理トークンにも署名と期限 | L27 内部 | 内部のトークンに required_claims が無いと L27 が何も見ない（trace-6）。記入例 B の INT_AT から required_claims を消すと出る | 内部のトークンを access_token で書くと見ない。計画の項目に `lint:L27` を足した |
-| p02-scope.R5 | authorization_details は受け手向けに絞る | L16 宛先ごと | 受け手ごとに絞ったかを見ない（trace-6）。seeded-a の H12・H13（A09）、記入例 A の roles の consumers から saas-api を外すと出る | クレームの単位。authorization_details の要素（type・locations）ごとの絞り込みは見ない |
+| ~~p02-scope.R5~~（点検で未着手に戻した） | authorization_details は受け手向けに絞る | L16 宛先ごと（一部だけ） | 受け手ごとに絞ったかを見ない（trace-6）。seeded-a の H12・H13（A09）、記入例 A の roles の consumers から saas-api を外すと出る | クレームの単位。authorization_details の要素（type・locations）ごとの絞り込み（要件の中心、RFC 9396 §9.1）は見ない。authorization_details の fail の fixture も無い。このため独立の点検で未着手に戻した |
 | p04-carry-or-query.R4 | 一部の受け手しか要らないクレームは宛先ごとに絞るか交換で付ける | L16 宛先ごと | 同上 | consumers の宣言を信じる。Txn-Token は見ない |
 | p04-claim-names.R1 | 意味の足りる登録名を使う | L1a 別名 | act・authorization_details の別名を見ない（trace-6）。actor・on_behalf_of・authz_details・rar で出る | 一覧の綴りだけ |
 | p04-namespace-object-example.R3 | 名前空間には発行者が確かめた値だけ。氏名・メールを載せない | L6・L31 名前空間 | seeded-a の C-customer-contact（A15） | 文書ごとの権限は L69（名前・max_items）だけ |
@@ -45,7 +47,7 @@
 | p08-decision-table.R2 | 公開クライアントの AT 1 時間、RT の保護、ログアウトで RT を失効 | L15 ログアウト（AT は L23、RT の保護は L15） | 記入例 A を公開クライアントにして RT の revocation を exp_only にすると出る | 測った 12 の設計書に機会が無い |
 | p04-reject-missing-required.R1 | 誤拒否を避けるために必須の確認・宛先の確認を外さない | L10 必須の弱め（diff） | L10 は弱めを出さない（trace-6）。on_missing を拒否から既定値に、AT の required_claims から aud を外すと出る | 前の版と比べたときだけ。計画の項目に `lint:L10` を足した |
 
-### 未着手のままの 21 件
+### 未着手のままの 21 件（ほかに、点検で戻した p02-scope.R5）
 
 | ID | 判断の理由 | 何があれば作れるか |
 | --- | --- | --- |

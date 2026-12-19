@@ -4,7 +4,7 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：262 件
+提案の件数：263 件
 
 ## #3（32 件）
 
@@ -296,9 +296,10 @@
 | `lint:L55` | 呼び出し元がエージェントのホップで、act・client_id でエージェントを表していない（なりすまし）（仮称 agent-delegation-without-act） | `p10-agent-identity.R2`, `p10-agent-identity.R3`, `p10-agent-checklist.R2`, `p12-antipatterns-2.R7` |
 | `lint:L60` | 制限のクレームに、全受け手の enforced_at がない（仮称 restrictive-claim-unenforced） | `p11-contract-test-gaps.R4`, `p11-pre-add-questions-2.R7` |
 
-## #21（2 件）
+## #21（3 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
 | `deferred:data-platform-modules` | クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF） | `p07-db-token-auth.R4`, `p07-cloud-attributes.R3` |
 | `deferred:live-environments` | 動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手 | `p04-namespace.R2`, `p06-flow-partner-events.R5`, `p07-connection-pool.R2`, `p08-logout.R1`, `p08-async-processing.R5`, `p11-schema-contract-tests.R2` |
+| `deferred:full-tier` | full の段の未着手の要件（2026-12-19 の作成者の判断で後回し。owner issue #2〜#18 を core の要件で閉じるため）。#21 で需要が出たら着手。着手するときの行き先は、各要件に残した元の計画の項目 | `p00-why-hard.R4`, `p00-incident-signature-valid.R3`, `p01-client-made-jwts.R1`, `p01-client-made-jwts.R4`, `p01-id-token-vs-access-token.R4`, `p02-registered-claims.R2`, `p02-user-identifier.R1`, `p02-user-identifier.R3`, `p02-tenant-org.R2`, `p02-scope.R4`, `p02-delegation-client.R2`, `p02-delegation-client.R4`, `p03-confusing-differences.R1`, `p03-confusing-differences.R3`, `p03-absorb-idp-differences.R4`, `p04-claim-names.R3`, `p04-namespace.R3`, `p04-namespace.R4`, `p04-type.R2`, `p04-type.R3`, `p04-type.R4`, `p04-type.R5`, `p04-type.R6`, `p04-shape.R1`, `p04-shape.R2`, `p04-shape.R3`, `p04-absent-null-false-empty.R3`, `p04-absent-null-false-empty.R4`, `p04-absent-null-false-empty.R5`, `p04-case-and-characters.R1`, `p04-size-budget.R3`, `p04-namespace-object-example.R2`, `p05-three-principals.R2`, `p05-role-explosion.R1`, `p05-system-privileges.R2`, `p05-confused-deputy.R4`, `p06-stage-map.R3`, `p06-stage-map.R4`, `p06-stage-map.R6`, `p06-stage-map.R7`, `p06-issuance-hook.R8`, `p06-grant-types.R2`, `p06-grant-types.R3`, `p06-grant-types.R4`, `p06-edge-exchange.R1`, `p06-transaction-tokens.R5`, `p06-transaction-tokens.R7`, `p06-step-up-approval.R1`, `p06-narrow-downstream.R5`, `p06-validation-split.R1`, `p06-audit-trail.R6`, `p06-flow-multitenant-saas.R3`, `p06-flow-partner-events.R4`, `p06-flow-checklist.R3`, `p06-flow-checklist.R4`, `p06-flow-checklist.R6`, `p06-flow-checklist.R7`, `p06-flow-checklist.R10`, `p07-trust-boundary.R4`, `p07-lifetime-mismatch.R1`, `p07-masking.R1`, `p07-data-layer-checklist.R5`, `p07-data-layer-checklist.R8`, `p08-reissue-triggers.R3`, `p08-reissue-triggers.R4`, `p08-revocation-propagation.R3`, `p08-logout.R3`, `p08-logout.R4`, `p08-async-processing.R1`, `p08-downstream-after-expiry.R1`, `p08-copies-outlive-token.R1`, `p08-copies-outlive-token.R2`, `p08-copies-outlive-token.R3`, `p08-decision-table.R6`, `p09-jws-is-readable.R1`, `p09-jws-is-readable.R3`, `p09-do-not-carry.R1`, `p09-do-not-carry.R2`, `p09-do-not-carry.R3`, `p09-minimize-derived.R3`, `p09-pairwise-identifiers.R1`, `p09-jwe-sd-jwt.R2`, `p09-jwe-sd-jwt.R3`, `p09-jwe-sd-jwt.R4`, `p09-logs-traces.R1`, `p09-logs-traces.R2`, `p09-url-browser.R1`, `p09-checklist.R1`, `p09-checklist.R5`, `p09-checklist.R6`, `p09-checklist.R7`, `p10-agent-identity.R2`, `p10-agent-identity.R3`, `p10-four-questions.R4`, `p10-per-tool-scopes.R1`, `p10-per-tool-scopes.R4`, `p10-per-tool-scopes.R5`, `p10-mcp-authorization.R3`, `p10-delegation-chain-depth.R1`, `p10-agent-checklist.R2`, `p10-agent-checklist.R4`, `p10-agent-checklist.R5`, `p10-agent-checklist.R6`, `p10-agent-checklist.R8`, `p11-why-govern.R2`, `p11-contract-test-gaps.R2`, `p11-contract-test-gaps.R4`, `p11-reserved-names.R1`, `p11-reserved-names.R4`, `p11-audit-metrics.R8`, `p12-priorities-deferrals.R6` |
