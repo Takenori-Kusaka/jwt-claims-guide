@@ -7,9 +7,12 @@
 | 項目 | 値 |
 | --- | --- |
 | 対象 | templates/examples/scenario-b（版 bd1747b）。main の bd1747b の作業ツリーの版（PR #44 の点検を反映した後の版） |
+| 設計書の名前 | 記録なし |
 | Lite／Full | Full。catalog\_answers.yaml の lite\_criteria は crosses\_boundary・delegation\_or\_exchange・new\_issuer の 3 つが true で、README の「1 つでも Yes なら Full」と合う。ただし Full で使うと宣言した P1・P4・P5 とモジュールの欄が設計書に無く、書かない理由も 12. に無い（README の判定がずれるときの規則にも合わない。F01） |
+| 段 0 の判定 | 記録なし |
 | 実施した手順の段 | 0〜7 を実施（0 受け付け・1 範囲と 12. を先に読む・2 判断の木と対比表で 6. の要る問いを照合・3 全 168 問・4 共有クレーム 9 件の 25 問と、指定の却下 3 行の理由の採点（採用の行の抜き取りは指定が無く未実施）・5 カタログ外の場面・6 専門家に回す基準・7 記録と戻す事項）。8 は対応が無いので未実施。引用元（RFC・製品文書）は開いていない（オフライン。q-evidence-attribution は No）。役割の切り替え順：攻撃者→受け手→発行者→運用→個人情報→クライアント |
 | レビュアーと役割 | Claude Opus 5.5（LLM の一次スクリーニング）（LLM：claude-opus-5-5、1 つのセッション。名前は自己申告）。攻撃者 → 受け手 → 発行者 → 運用 → 個人情報 → クライアント（2026-11-23、1 つのセッションの中で切り替えた。日を分ける代わりに No の指摘を別のセッションで読み直すことは未実施） |
+| 人による検証か | いいえ（LLM によるレビュー。人による検証ではない） |
 | 実施日 | 2026-11-23 |
 | 使った教材の版 | templates/review（レビューした時の版：perspectives.md 0.4.0、report\_template.md 0.4.0、問い 168 問）。レビュアーは templates/examples/scenario-b/review-report.md（前のレビュー）、perspectives.md の 9.（較正）、research/reviews/ を読んでいない。レビューに渡した指示の全文は research/reviews/scenario-b-editor-review-prompt-2026-11-23.md。「前のレビューを読んでいない」は自己申告で、24 件のうち約 11 件は主題が前のレビュー（review-report.md）と重なる（PR #52 の独立点検）。その約 11 件は独立に見つかった証拠に数えない |
 | CI の結果 | claim\_lint error 0・warn 6・info 31（profile full）。設計書の 1. と一致。今の版の claim\_lint の結果（error 0・warn 6・info 31、OK）が design.md の 1. の貼り付けと一致。R3b の warn 3 件（I12・I25・I26）は未解決のまま（F18） |
@@ -101,9 +104,9 @@
 
 | 行の ID | 列 | RR1 | RR2 | RR3 | RR4 | RR5 | RR6 | RR7 | 合否 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-rfc-roles | rationale | 満 | 否 | 満 | 満 | 満 | 満 | 満 | 不合格 |
-| C-rctx | rationale | 満 | 満 | 満 | 満 | 満 | 満 | 満 | 合格 |
-| C-upn | rationale | 満 | 満 | 満 | 満 | 満 | 満 | 満 | 合格 |
+| C-rfc-roles | rationale（却下） | 満 | 否 | 満 | 満 | 満 | 満 | 満 | 不合格 |
+| C-rctx | rationale（却下） | 満 | 満 | 満 | 満 | 満 | 満 | 満 | 合格 |
+| C-upn | rationale（却下） | 満 | 満 | 満 | 満 | 満 | 満 | 満 | 合格 |
 
 - C-rfc-roles：RR2：却下の種類が「代替あり」（禁止ではない）なのに revisit\_trigger が無い。RR4 は slide:p03-auth0-namespace の名前と主張（Auth0 の予約名）の対応だけを見た（引用元は開いていない）
 - C-rctx：前提（接続元の条件は入口だけで判断）と崩れる条件があり、要件が無いので問いが要らないと書いた。ただし入口が接続元をどう判断するかは設計書に無い（cf-09 は該当なし）。RR4 は引用の名前だけを見た
@@ -352,3 +355,7 @@
 | token\_types:TXN | 2026-11-23（LLM） | 一致（確認したときのまま）（94e30ff259a7） | 保留：草案のトークン（draft-spec）。log\_policy と required\_claims の jti（F14） |
 
 計 48 行：一致 44・前回の確認から変更あり 4・一覧に無い 0
+
+行ごとの確認（procedure.md の段 3。採用のクレーム・採用のトークン種別・ホップの行は 1 行ずつ確認する）：65 行のうち、1 行ずつ確認して今の行と一致 39 行・残り 26 行。カタログへの回答（段 4 の抜き取り）：抜き取りの記録なし
+
+<!-- 手で書く節：この行から下は review.yaml から生成しない（review_record.py report --check は比べず、report -o は残す） -->
