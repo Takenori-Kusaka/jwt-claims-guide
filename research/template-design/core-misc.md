@@ -106,6 +106,11 @@ core の件数は、未着手 117・実装済み 372 から、未着手 97・実
 - 既存の試験を 2 か所直しました。どちらも、記入例を直したことに合わせたものです。
   - `test_claim_lint_semantic.py` の L15 の落ちる例：記入例 A の RT が yes になったので、反例として unverified を明示しました。
   - `test_review_record.py` の `CHANGED_AFTER_REVIEW`：H15 を足しました（#64 の先例と同じ）。
+- 規則と列が増えたことに合わせて、件数を直した試験：
+  - `test_review_triage.py`：A の内訳、書き手の点検の問いの数・行の数、監査の問いの数（39→42）。T3 の反例は、まだ無い L55 に替えました。
+  - `test_review_check.py`：V6 の反例は、まだ無い L36 に替えました。
+  - `test_build_claims_viewer.py`：台帳の列の数（74→75）。
+- `tools/review_triage_audit.py`：cf-10・ap-2-8（L45）と ap-2-3（L24）について、答えを No にする変え方を足しました。3 問とも規則が指摘を出しました（`triage-audit.md`）。
 - `tools/tests/test_claim_lint_closeout.py`（新規）は、規則ごとに落ちる例（反例）と通る例（正しい設計）を持ちます。
 
 ## 5. 残したこと（後の作業）
