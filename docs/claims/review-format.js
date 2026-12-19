@@ -8,7 +8,7 @@
 'use strict';
 (function () {
   // the build id (tools/build_claims_viewer.py, #53)
-  const BUILD_ID = 'baaa1bca65df';
+  const BUILD_ID = '6d058f1f606f';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review-format.js'] = BUILD_ID;
 
   const FORMAT = 'claims-review/2';
@@ -17,14 +17,15 @@
   // between those of claims-review/1 without changing their order: a v1 record still dumps to the same bytes.
   const KEY_ORDER = ['format', 'design', 'independent', 'reviews', 'reviewer', 'id', 'criterion', 'name', 'to', 'location', 'anchors',
     'column', 'questions', 'content', 'suggestion', 'severity', 'origin', 'kind', 'model', 'confused_question',
-    'verdict', 'verdict_reason', 'summary',
+    'verdict', 'verdict_reason', 'reference', 'summary',
     'response', 'owner', 'due', 'state', 'ref', 'conclusion', 'self_declared', 'started', 'updated', 'submitted',
     'independence', 'mode', 'broken_at', 'viewed_others_at', 'target', 'commit', 'materials', 'perspectives',
-    'report_template', 'context', 'lite_full', 'steps', 'roles_order', 'ci', 'error', 'warn', 'info',
+    'report_template', 'context', 'design_name', 'lite_full', 'step0', 'accepted', 'steps', 'roles_order', 'ci',
+    'error', 'warn', 'info',
     'profile', 'matches_design', 'human_check', 'traits', 'answers', 'answer', 'memo', 'rows', 'viewed', 'decision',
     'reviewer_kind', 'hash', 'comment', 'edited_after_viewing_others', 'bulk', 'at', 'resolved_at', 'snapshot', 'migrated_from',
     'findings', 'comments', 'unresolved', 'migrated', 'submissions', 'sampling', 'seed', 'count', 'picked',
-    'population', 'scores', 'RR1', 'RR2', 'RR3', 'RR4', 'RR5', 'RR6', 'RR7', 'pass', 'reason', 'previous',
+    'adopted_count', 'adopted', 'catalog_count', 'catalog', 'population', 'scores', 'RR1', 'RR2', 'RR3', 'RR4', 'RR5', 'RR6', 'RR7', 'pass', 'reason', 'previous',
     'replaced_at', 'escalations', 'applies', 'not_applicable', 'feedback', 'note'];
   const HEADER_V1 = '# review.yaml: レビューの記録（#50）。設計書のエディター（docs/claims/）のレビューモードが書き出した形。\n' +
     '# レビュアーの名前は自己申告です。本当の承認は GitHub の PR のレビューで行います。\n';
@@ -35,6 +36,12 @@
   const ANSWER_JA = { yes: 'Yes', no: 'No', na: '該当なし' };
   const MISMATCH = '目的と仕組みの不一致';
   const MIGRATED_SUMMARY = 'claims-review/1 の記録から移行した。v1 には全体の判定が無い（行ごとの判定は viewed の migrated_from に残した）';
+  // #62 (tools/review_record.py): the numbers of the draws of procedure.md 段 4, the last line of the generated report
+  // (the reviewer's own sections go below it), the words put before a comment marked 参考
+  const COUNTS = { rejected: 3, adopted: 2, catalog: 3 };
+  const HAND_MARK = '<!-- 手で書く節：この行から下は review.yaml から生成しない（review_record.py report --check は比べず、report -o は残す） -->';
+  const REFERENCE_MARK = '【参考：段 0 で返すべきだった設計書を続けて読んだ指摘】';
+  const HUMAN_TEXT = { llm: 'いいえ（LLM によるレビュー。人による検証ではない）', human: 'はい（レビュアーは人と申告した。名前と人であることは自己申告）' };
   const own = (o, k) => o !== null && o !== undefined && Object.prototype.hasOwnProperty.call(o, k);
   const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
@@ -176,12 +183,31 @@
     if (rv.submitted && rv.updated && String(rv.updated) > String(rv.submitted)) parts.push(`提出（${rv.submitted}）の後に更新した（${rv.updated}）`);
     return parts.join('。');
   }
+  // report 1. 段 0 の判定 (#62, tools/review_record.py step0_text)
+  function step0Text(step0, comments) {
+    if (!step0) return '記録なし';
+    if (step0.accepted) return '受け付けた' + (step0.reason ? `（${step0.reason}）` : '');
+    const n = comments.filter((f) => f.reference).length;
+    return `返すべきだった（${step0.reason || '理由の記録なし'}）。返さずに続けて読んだ。その後の指摘 ${n} 件は参考（2. の内容の頭に「参考」と書いた）`;
+  }
+  // the last line of 9. (#62, tools/review_record.py coverage_text)
+  function coverageText(nReq, nOne, nCat, nCatOk) {
+    return `行ごとの確認（procedure.md の段 3。採用のクレーム・採用のトークン種別・ホップの行は 1 行ずつ確認する）：${nReq} 行のうち、` +
+      `1 行ずつ確認して今の行と一致 ${nOne} 行・残り ${nReq - nOne} 行。カタログへの回答（段 4 の抜き取り）：` +
+      (nCat === null ? '抜き取りの記録なし' : `${nCat} 行のうち、1 行ずつ確認して今の行と一致 ${nCatOk} 行`);
+  }
+  const isFullDraw = (sm) => own(sm, 'adopted') || own(sm, 'catalog');
+  const num = (x) => (x !== null && x !== undefined ? x : null);
   // data: a claims-review/2 record (migrate() a v1 record first); rv: one of its reviews; R: the data of data/review.js;
-  // env: {hashes: {anchor: the hash of the row now}, rejected: the number of rejected rows of claims.yaml, or null};
+  // env: {hashes: {anchor: the hash of the row now}, rejected / adopted: the number of rejected / adopted rows of
+  // claims.yaml, catalog: the number of answers of catalog_answers.yaml (each null when unknown), required: the anchors
+  // of the rows looked at one by one (tools/review_record.py required_rows)};
   // version: the template_version of line 1 of review.yaml (the materials of the review when materials is not recorded)
   function reportText(data, rv, R, env, label, version) {
     const hashes = (env && env.hashes) || {};
-    const cand = env && env.rejected !== null && env.rejected !== undefined ? env.rejected : null;
+    const cand = env ? num(env.rejected) : null;
+    const candA = env ? num(env.adopted) : null;
+    const candC = env ? num(env.catalog) : null;
     const form = R.report;
     const heads = {}; form.sections.forEach((s) => { heads[s.heading.slice(0, 2)] = s; });
     const stageName = new Map(R.stages.map((s) => [s.id, s.name]));
@@ -190,7 +216,7 @@
     const ctx = rv.context || {};
     const who = rv.reviewer;
     const llm = who.kind === 'llm';
-    const lines = [`# レビューレポート：${md(label || data.design)}`, '',
+    const lines = [`# レビューレポート：${md(label || ctx.design_name || data.design)}`, '',
       '> 設計書のエディターが `review.yaml` から生成した。レビュアーの名前は自己申告で、本当の承認は GitHub の PR のレビューで行う。' + (llm ? 'レビュアーは LLM で、人による点検は未実施。' : ''), ''];
     const head = (k) => { lines.push('## ' + heads[k].heading); lines.push(''); };
     const table = (k, rows) => {
@@ -205,6 +231,9 @@
     const scores = (sm && sm.scores) || {};
     const scored = ((sm && sm.picked) || []).filter((a) => own(scores, a));
     const passed = scored.filter((a) => scores[a].pass).length;
+    const adopted = (sm && sm.adopted) || [];
+    const scoredA = adopted.filter((a) => own(scores, a));
+    const passedA = scoredA.filter((a) => scores[a].pass).length;
     const ans = rv.answers || {};
     const tot = { yes: 0, no: 0, na: 0 };
     const per = R.stages.map((s) => {
@@ -220,6 +249,10 @@
       (!own(ci, 'matches_design') ? '' : '。設計書の 1. と' + (ci.matches_design ? '一致' : '一致しない')) + (ci.note ? `。${ci.note}` : '');
     const samp = !sm ? '記録なし' : `乱数の種「${sm.seed}」（claims.yaml の却下の行` + (cand !== null ? ` ${cand} 行` : '') + `から ${sm.count} 行。sha256(種:行) の順）：` + sm.picked.map(short).join('・') +
       `。${scored.length} 件を採点、合格 ${passed}・不合格 ${scored.length - passed}` + (scored.length < sm.picked.length ? `（未採点 ${sm.picked.length - scored.length}）` : '') +
+      (!isFullDraw(sm) ? '' :
+        '。採用の行' + (candA !== null ? ` ${candA} 行` : '') + `から ${sm.adopted_count || 0} 行：` + (adopted.map(short).join('・') || 'なし') +
+        `。${scoredA.length} 件を採点、合格 ${passedA}・不合格 ${scoredA.length - passedA}` + (scoredA.length < adopted.length ? `（未採点 ${adopted.length - scoredA.length}）` : '') +
+        '。カタログへの回答' + (candC !== null ? ` ${candC} 行` : '') + `から ${sm.catalog_count || 0} 行（1 行ずつ確認）：` + ((sm.catalog || []).join('・') || 'なし')) +
       (sm.reason ? `。引き直した（${sm.reason}。前の抜き取り ${(sm.previous || []).length} 件）` : '');
     const versions = R.versions || {};
     const nowP = R.template_version;
@@ -237,16 +270,18 @@
     const ind = independenceText(data, rv);
     if (ind) reviewer += '。' + ind;
     const dt = date(rv.started) + (rv.submitted && date(rv.submitted) !== date(rv.started) ? `〜${date(rv.submitted)}` : '');
+    const fs = rv.comments || [];
     const values = { '対象': `${data.design}` + (tgt.commit ? `（版 ${tgt.commit}）` : '') + (tgt.note ? `。${tgt.note}` : ''),
-      'Lite／Full': ctx.lite_full || '記録なし', '実施した手順の段': ctx.steps || '記録なし', 'レビュアーと役割': reviewer, '実施日': dt, '使った教材の版': mats,
+      '設計書の名前': ctx.design_name || '記録なし',
+      'Lite／Full': ctx.lite_full || '記録なし', '段 0 の判定': step0Text(ctx.step0, fs), '実施した手順の段': ctx.steps || '記録なし',
+      'レビュアーと役割': reviewer, '人による検証か': HUMAN_TEXT[llm ? 'llm' : 'human'], '実施日': dt, '使った教材の版': mats,
       'CI の結果': ciText, '抜き取りの結果': samp,
       '問いの回答': `全 ${qs.length} 問のうち ${answered} 問に回答（未回答 ${qs.length - answered}）。` + per.join('。') + `。合計 Yes ${tot.yes}／No ${tot.no}／該当なし ${tot.na}` +
         (gone.length ? `。今の観点書に無い問いへの回答 ${gone.length} 件` : '') };
     head('1.'); table('1.', heads['1.'].items.map((k) => [k, cell(values[k])]));
     // 2. / 3.: the comments, in the columns of the findings of report_template.md
-    const fs = rv.comments || [];
     head('2.');
-    table('2.', fs.map((f) => [cell(f.id), cell(f.location), cell(f.content + (f.verdict_reason ? `（判定の理由：${f.verdict_reason}）` : '')), cell(f.severity), cell(f.origin), cell(f.kind),
+    table('2.', fs.map((f) => [cell(f.id), cell(f.location), cell((f.reference ? REFERENCE_MARK : '') + f.content + (f.verdict_reason ? `（判定の理由：${f.verdict_reason}）` : '')), cell(f.severity), cell(f.origin), cell(f.kind),
       cell(f.kind === MISMATCH ? f.confused_question : null), cell(f.verdict)]));
     head('3.');
     table('3.', fs.map((f) => { const r = f.response || {}; return [cell(f.id), cell(r.owner), cell(r.due), cell(r.state || '未着手'), cell(r.ref)]; }));
@@ -262,8 +297,9 @@
     table('5.', (rv.feedback || []).map((x) => [cell(x.to), cell(x.content), cell((x.comments || []).join('・')), cell(x.ref)]));
     // 6.
     head('6.');
-    table('6.', scored.map((a) => [cell(short(a)), 'rationale'].concat([1, 2, 3, 4, 5, 6, 7].map((i) => cell(scores[a]['RR' + i] || '対象外')), [scores[a].pass ? '合格' : '不合格'])));
-    const notes = scored.filter((a) => scores[a].note).map((a) => `- ${md(short(a))}：${md(scores[a].note)}`);
+    const rr = (col) => (a) => [cell(short(a)), col].concat([1, 2, 3, 4, 5, 6, 7].map((i) => cell(scores[a]['RR' + i] || '対象外')), [scores[a].pass ? '合格' : '不合格']);
+    table('6.', scored.map(rr('rationale（却下）')).concat(scoredA.map(rr('rationale（採用）'))));
+    const notes = scored.concat(scoredA).filter((a) => scores[a].note).map((a) => `- ${md(short(a))}：${md(scores[a].note)}`);
     if (notes.length) { notes.forEach((x) => lines.push(x)); lines.push(''); }
     // 7. (the fixed sentences are not values of review.yaml: nothing in the file can hide them)
     head('7.');
@@ -319,9 +355,17 @@
     const cnt = (s) => keys.filter((a) => stOf[a] === s).length;
     const nBulk = keys.filter((a) => viewed[a].bulk).length;
     lines.push(`計 ${keys.length} 行：一致 ${cnt('current')}・前回の確認から変更あり ${cnt('stale')}・一覧に無い ${cnt('missing')}` + (nBulk ? `（うち、まとめて確認 ${nBulk} 行・1 行ずつ確認 ${keys.length - nBulk} 行）` : ''));
+    lines.push('');
+    // #62: the rows looked at one by one (procedure.md 段 3, 行ごとの確認) and how many of them are confirmed
+    const oneByOne = (a) => stOf[a] === 'current' && !viewed[a].bulk;
+    const req = (env && env.required) || [];
+    const cat = sm && isFullDraw(sm) ? (sm.catalog || []) : null;
+    lines.push(coverageText(req.length, req.filter(oneByOne).length, cat === null ? null : cat.length, cat === null ? null : cat.filter(oneByOne).length));
+    lines.push('');
+    lines.push(HAND_MARK);
     return lines.join('\n') + '\n';
   }
 
   window.ClaimsReviewFormat = { BUILD_ID, FORMAT, FORMAT_V1, KEY_ORDER, HEADER, HEADER_V1, VERDICT_JA, DECISION_JA, ANSWER_JA, MIGRATED_SUMMARY,
-    dump, versionOf, isV1, migrate, rowStates, staleApproval, reportText, independenceText, md, mdLine };
+    COUNTS, HAND_MARK, REFERENCE_MARK, dump, versionOf, isV1, migrate, rowStates, staleApproval, reportText, independenceText, md, mdLine };
 })();

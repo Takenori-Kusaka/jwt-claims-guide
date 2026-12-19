@@ -444,6 +444,8 @@ ANSWER_WORDS = ('Yes', 'No', '該当なし')
 RR_WORDS = ('満', '否', '対象外')
 PASS_WORDS = ('合格', '不合格')
 EMPTY = ('', '—', '-')
+# the items of 1. added by #62; a report without all three is checked against the form of before (RP3)
+ITEMS_62 = ('設計書の名前', '段 0 の判定', '人による検証か')
 
 
 def report_form(root):
@@ -535,8 +537,10 @@ def check_report(root, text, questions=None):
     if errs:
         return errs
     items = next(s['items'] for s in form['sections'] if s['heading'].startswith('1.'))
-    if [r[0] for r in rows['1.']] != items:
-        errs.append(('RP3', '1.', f'項目が様式と違う（様式：{items}／実際：{[r[0] for r in rows["1."]]}）'))
+    got = [r[0] for r in rows['1.']]
+    # a report of the form before #62 (the pilot #9 reports, kept byte for byte) has the items without ITEMS_62
+    if got != items and got != [i for i in items if i not in ITEMS_62]:
+        errs.append(('RP3', '1.', f'項目が様式と違う（様式：{items}／実際：{got}）'))
     for r in rows['1.']:
         if len(r) < 2 or r[1] in EMPTY:
             errs.append(('RP3', '1.', f'{r[0]} の値が空'))

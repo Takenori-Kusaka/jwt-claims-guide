@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | （なし） | — | 誤り・過大・不一致・曖昧に当たる指摘は無い | — |
 
-反映しなかった指摘は無い。点検の途中で main に PR #105 が入ったので、main を取り込んだ。`tools/claim_lint/RULES.md` の L8・L9 の行は、main が足した要件 ID（req:p12-antipatterns-2.R5・req:p12-antipatterns-1.R4）とこの PR の L9・L15 の文を両方残した。`docs/claims/` は main を取って作り直し、`build_claims_viewer --check` が OK。取り込んだ後もテストと検査を流し直した（上の表）。
+反映しなかった指摘は無い。点検の途中で main に PR #105 が入ったので、main を取り込んだ。`tools/claim_lint/RULES.md` の L8・L9 の行は、main が足した要件 ID（req:p12-antipatterns-2.R5・req:p12-antipatterns-1.R4）とこの PR の L9・L15 の文を両方残した。`docs/claims/` は main を取って作り直し、`build_claims_viewer --check` が OK。取り込んだ後もテストと検査を流し直した（上の表）。その後 PR #106 も入ったので、もう一度取り込んだ。`templates/CHANGELOG.md` は両方の項目を残し、`docs/claims/` は main を取って作り直した（`build_claims_viewer --check`・`render --check`・`review_check`・`template_check`・`trace_check` が OK、#59 のテストと new_design・build_claims_viewer・review_record のテストが通過）。
 
 ## 残ること
 

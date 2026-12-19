@@ -37,13 +37,18 @@ migrate: a claims-review/1 file as claims-review/2 (rows -> viewed with the old 
   when OUT is not the migration of the file (CI: the migrated copies of the pilot reviews).
 merge: the reviews of several files into one (same design); the same reviewer in two files must have the same records.
   The result is claims-review/2.
-sample: the rejected rows of claims.yaml ranked by sha256(seed + ':' + anchor), the first COUNT (2 or 3), the same draw
-  as the editor's. --reseed draws again into a review.yaml with a --reason, keeping the earlier draw in
+sample: three draws with one seed, each ranked by sha256(seed + ':' + anchor), the same draws as the editor's (#62,
+  procedure.md 段 4): the rejected rows of claims.yaml (the first COUNT, 2 or 3; default REJECTED_COUNT) and the
+  adopted rows of claims.yaml (ADOPTED_COUNT), whose rationale is scored with rationale_rubric.md, and the answers of
+  catalog_answers.yaml (CATALOG_COUNT), which are looked at one by one (the other answers are not required: procedure.md
+  段 3, 行ごとの確認). --reseed draws again into a review.yaml with a --reason, keeping the earlier draw in
   sampling.previous (templates/CONTRIBUTING.md 4., レビューの記録がある設計書を変えるとき); a v1 file is written
   back as claims-review/2.
 report: the review report in the form of templates/review/report_template.md, the same text as the editor's
   (ClaimsReviewFormat.reportText of docs/claims/review-format.js; tools/tests/test_review_record.py checks the form
-  with review_check.check_report; the browser test compares the two generators).
+  with review_check.check_report; the browser test compares the two generators). The generated text ends with the
+  line HAND_MARK; what a reviewer writes by hand goes below it (#62): --check compares the text up to that line only,
+  and -o keeps what is below it in the file it writes over.
 diff: the rows whose content hash differs between two versions of a design (added, removed, changed): the rows a
   reviewer has to look at again. claim_lint diff (L10) checks whether a change breaks receivers; this lists every
   changed row, breaking or not.
@@ -76,14 +81,15 @@ FORMAT_V1 = 'claims-review/1'
 # between the keys of claims-review/1 without changing the order of those: a v1 file still dumps to the same bytes.
 KEY_ORDER = ['format', 'design', 'independent', 'reviews', 'reviewer', 'id', 'criterion', 'name', 'to', 'location', 'anchors',
              'column', 'questions', 'content', 'suggestion', 'severity', 'origin', 'kind', 'model', 'confused_question',
-             'verdict', 'verdict_reason', 'summary',
+             'verdict', 'verdict_reason', 'reference', 'summary',
              'response', 'owner', 'due', 'state', 'ref', 'conclusion', 'self_declared', 'started', 'updated', 'submitted',
              'independence', 'mode', 'broken_at', 'viewed_others_at', 'target', 'commit', 'materials', 'perspectives',
-             'report_template', 'context', 'lite_full', 'steps', 'roles_order', 'ci', 'error', 'warn', 'info',
+             'report_template', 'context', 'design_name', 'lite_full', 'step0', 'accepted', 'steps', 'roles_order', 'ci',
+             'error', 'warn', 'info',
              'profile', 'matches_design', 'human_check', 'traits', 'answers', 'answer', 'memo', 'rows', 'viewed', 'decision',
              'reviewer_kind', 'hash', 'comment', 'edited_after_viewing_others', 'bulk', 'at', 'resolved_at', 'snapshot', 'migrated_from',
              'findings', 'comments', 'unresolved', 'migrated', 'submissions', 'sampling', 'seed', 'count', 'picked',
-             'population', 'scores', 'RR1', 'RR2', 'RR3', 'RR4', 'RR5', 'RR6', 'RR7', 'pass', 'reason', 'previous',
+             'adopted_count', 'adopted', 'catalog_count', 'catalog', 'population', 'scores', 'RR1', 'RR2', 'RR3', 'RR4', 'RR5', 'RR6', 'RR7', 'pass', 'reason', 'previous',
              'replaced_at', 'escalations', 'applies', 'not_applicable', 'feedback', 'note']
 HEADER_V1 = ('# review.yaml: レビューの記録（#50）。設計書のエディター（docs/claims/）のレビューモードが書き出した形。\n'
              '# レビュアーの名前は自己申告です。本当の承認は GitHub の PR のレビューで行います。\n')
@@ -96,6 +102,13 @@ DECISION_JA = {'approve': '承認', 'request_changes': '修正を求める', 'ho
 VERDICT_JA = {'approve': '承認', 'request_changes': '変更を依頼', 'comment': 'コメントのみ'}
 ANSWER_JA = {'yes': 'Yes', 'no': 'No', 'na': '該当なし'}
 MIGRATED_SUMMARY = 'claims-review/1 の記録から移行した。v1 には全体の判定が無い（行ごとの判定は viewed の migrated_from に残した）'
+# #62: the numbers of the draws of procedure.md 段 4 (tools/tests/test_review_record.py compares them with procedure.md)
+REJECTED_COUNT = 3
+ADOPTED_COUNT = 2
+CATALOG_COUNT = 3
+# the last line of the generated report; the reviewer's own sections go below it (report_template.md, 手で書く節)
+HAND_MARK = '<!-- 手で書く節：この行から下は review.yaml から生成しない（review_record.py report --check は比べず、report -o は残す） -->'
+REFERENCE_MARK = '【参考：段 0 で返すべきだった設計書を続けて読んだ指摘】'
 
 
 # ------------------------------------------------------------------ reading and writing
@@ -283,20 +296,68 @@ def schema_errors(data):
             for e in sorted(v.iter_errors(data), key=lambda e: list(map(str, e.absolute_path)))]
 
 
-def _rejected(docs):
+def _rows_of(docs, kind, decision=None):
     rows, dup = row_hash.anchors(docs)
-    return sorted(a for a, kind, _, r in rows if kind == 'claims' and a not in dup and isinstance(r, dict)
-                  and r.get('decision') == '却下')
+    return sorted(a for a, k, _, r in rows if k == kind and a not in dup and isinstance(r, dict)
+                  and (decision is None or r.get('decision') == decision))
+
+
+def _rejected(docs):
+    return _rows_of(docs, 'claims', '却下')
+
+
+def _adopted(docs):
+    return _rows_of(docs, 'claims', '採用')
+
+
+def _catalog(docs):
+    return _rows_of(docs, 'catalog_answers')
+
+
+def required_rows(docs):
+    """The rows a reviewer looks at one by one (#62, procedure.md 段 3, 行ごとの確認): the adopted rows of claims.yaml and
+    of token_types.yaml and every row of hops.yaml. The answers of catalog_answers.yaml are drawn (sample_catalog)."""
+    return sorted(_rows_of(docs, 'claims', '採用') + _rows_of(docs, 'token_types', '採用') + _rows_of(docs, 'hops'))
+
+
+def _draw(seed, count, anchors):
+    return sorted(anchors, key=lambda a: hashlib.sha256(f'{seed}:{a}'.encode('utf-8')).hexdigest())[:count]
 
 
 def sample(seed, count, docs):
     """The rejected rows of claims.yaml (anchors) ranked by sha256(seed:anchor), the first count."""
-    return sorted(_rejected(docs), key=lambda a: hashlib.sha256(f'{seed}:{a}'.encode('utf-8')).hexdigest())[:count]
+    return _draw(seed, count, _rejected(docs))
 
 
-def population(docs, hashes):
-    """sha256 of the population of the draw: each rejected row as '<anchor> <row hash>', sorted, one per line."""
-    return hashlib.sha256('\n'.join(f'{a} {hashes.get(a, "")}' for a in _rejected(docs)).encode('utf-8')).hexdigest()
+def sample_adopted(seed, count, docs):
+    """The adopted rows of claims.yaml ranked by sha256(seed:anchor), the first count (their rationale is scored)."""
+    return _draw(seed, count, _adopted(docs))
+
+
+def sample_catalog(seed, count, docs):
+    """The answers of catalog_answers.yaml ranked by sha256(seed:anchor), the first count (looked at one by one)."""
+    return _draw(seed, count, _catalog(docs))
+
+
+def draw_all(seed, docs, count=None):
+    """The three draws of one seed (#62, procedure.md 段 4) as the keys of sampling, with their counts."""
+    count = count or REJECTED_COUNT
+    return {'seed': seed, 'count': count, 'picked': sample(seed, count, docs),
+            'adopted_count': ADOPTED_COUNT, 'adopted': sample_adopted(seed, ADOPTED_COUNT, docs),
+            'catalog_count': CATALOG_COUNT, 'catalog': sample_catalog(seed, CATALOG_COUNT, docs)}
+
+
+def is_full_draw(sm):
+    """A record of the three draws (#62); a record made before has the rejected rows only."""
+    return 'adopted' in sm or 'catalog' in sm
+
+
+def population(docs, hashes, full=False):
+    """sha256 of the population of the draw: each rejected row as '<anchor> <row hash>', sorted, one per line. With full
+    (a record of the three draws, #62) the adopted rows of claims.yaml and the answers of the catalogue follow, each
+    group sorted, in the same form."""
+    rows = _rejected(docs) + (_adopted(docs) + _catalog(docs) if full else [])
+    return hashlib.sha256('\n'.join(f'{a} {hashes.get(a, "")}' for a in rows).encode('utf-8')).hexdigest()
 
 
 def row_states(review, hashes):
@@ -372,6 +433,13 @@ def check(data, design=None):
         for a, m in rv['viewed'].items():
             if 'snapshot' in m and hashlib.sha256(m['snapshot'].encode('utf-8')).hexdigest() != m['hash']:
                 errs.append(f'{who}: viewed {a}: the sha256 of snapshot is not hash')
+        # #62: a comment marked 参考 (reference) was made after the reviewer went on with a design that 段 0 should have
+        # returned; the record says so in context.step0 with the reason
+        step0 = (rv.get('context') or {}).get('step0') or {}
+        refs = [f['id'] for f in rv['comments'] if f.get('reference')]
+        if refs and step0.get('accepted') is not False:
+            errs.append(f'{who}: comments {refs} are marked reference (参考), but context.step0 does not say that the design '
+                        'should have been returned at step 0 (accepted: false with the reason)')
         esc = rv.get('escalations') or {}
         for c in [x['criterion'] for x in esc.get('applies') or []] + list(esc.get('not_applicable') or []):
             if c not in crit:
@@ -384,11 +452,17 @@ def check(data, design=None):
         sm = rv.get('sampling')
         if sm:
             for a in (sm.get('scores') or {}):
-                if a not in sm['picked']:
+                if a not in sm['picked'] and a not in (sm.get('adopted') or []):
                     errs.append(f'{who}: sampling: {a} is scored but not picked')
             if docs is not None:
+                full = is_full_draw(sm)
                 want = sample(sm['seed'], sm['count'], docs)
-                pop = population(docs, hashes)
+                pop = population(docs, hashes, full)
+                if full and not (sm.get('population') and sm['population'] != pop):
+                    for key, w in (('adopted', sample_adopted(sm['seed'], sm.get('adopted_count', 0), docs)),
+                                   ('catalog', sample_catalog(sm['seed'], sm.get('catalog_count', 0), docs))):
+                        if (sm.get(key) or []) != w:
+                            errs.append(f'{who}: sampling: seed {sm["seed"]!r} draws {w} for {key}, the file has {sm.get(key) or []}')
                 if sm.get('population') and sm['population'] != pop:
                     # the registry changed after the draw: the draw was right for the rows of then
                     notes.append(f'{who}: 抜き取りの母集団が変わった（却下の行か、その内容が記録の後に変わった。種 {sm["seed"]!r} は今の台帳では '
@@ -513,7 +587,7 @@ def report_text(data, rv, R, hashes, docs, label=None, version=None):
     ctx = rv.get('context') or {}
     who = rv['reviewer']
     llm = who['kind'] == 'llm'
-    lines = [f'# レビューレポート：{md(label or data["design"])}', '',
+    lines = [f'# レビューレポート：{md(label or ctx.get("design_name") or data["design"])}', '',
              '> 設計書のエディターが `review.yaml` から生成した。レビュアーの名前は自己申告で、'
              '本当の承認は GitHub の PR のレビューで行う。' + ('レビュアーは LLM で、人による点検は未実施。' if llm else ''), '']
 
@@ -534,7 +608,11 @@ def report_text(data, rv, R, hashes, docs, label=None, version=None):
     scores = sm.get('scores') or {}
     scored = [a for a in sm.get('picked') or [] if a in scores]
     passed = sum(1 for a in scored if scores[a].get('pass'))
+    scored_a = [a for a in sm.get('adopted') or [] if a in scores]
+    passed_a = sum(1 for a in scored_a if scores[a].get('pass'))
     cand = len(_rejected(docs)) if docs else None
+    cand_a = len(_adopted(docs)) if docs else None
+    cand_c = len(_catalog(docs)) if docs else None
     ans = rv.get('answers') or {}
     per = []
     tot = {'yes': 0, 'no': 0, 'na': 0}
@@ -559,6 +637,13 @@ def report_text(data, rv, R, hashes, docs, label=None, version=None):
             'sha256(種:行) の順）：' + '・'.join(_short(a) for a in sm['picked'])
             + f'。{len(scored)} 件を採点、合格 {passed}・不合格 {len(scored) - passed}'
             + (f'（未採点 {len(sm["picked"]) - len(scored)}）' if len(scored) < len(sm['picked']) else '')
+            + ('' if not is_full_draw(sm) else
+               '。採用の行' + (f' {cand_a} 行' if cand_a is not None else '') + f'から {sm.get("adopted_count", 0)} 行：'
+               + ('・'.join(_short(a) for a in sm.get('adopted') or []) or 'なし')
+               + f'。{len(scored_a)} 件を採点、合格 {passed_a}・不合格 {len(scored_a) - passed_a}'
+               + (f'（未採点 {len(sm.get("adopted") or []) - len(scored_a)}）' if len(scored_a) < len(sm.get('adopted') or []) else '')
+               + '。カタログへの回答' + (f' {cand_c} 行' if cand_c is not None else '') + f'から {sm.get("catalog_count", 0)} 行（1 行ずつ確認）：'
+               + ('・'.join(sm.get('catalog') or []) or 'なし'))
             + (f'。引き直した（{sm["reason"]}。前の抜き取り {len(sm.get("previous") or [])} 件）' if sm.get('reason') else ''))
     versions = R.get('versions') or {}
     now_p = R['template_version']
@@ -580,18 +665,22 @@ def report_text(data, rv, R, hashes, docs, label=None, version=None):
     if ind:
         reviewer += '。' + ind
     date = _date(rv['started']) + (f'〜{_date(rv["submitted"])}' if rv.get('submitted') and _date(rv['submitted']) != _date(rv['started']) else '')
+    fs = rv.get('comments') or []
     values = {'対象': f'{data["design"]}' + (f'（版 {tgt["commit"]}）' if tgt.get('commit') else '') + (f'。{tgt["note"]}' if tgt.get('note') else ''),
-              'Lite／Full': ctx.get('lite_full') or '記録なし', '実施した手順の段': ctx.get('steps') or '記録なし',
-              'レビュアーと役割': reviewer, '実施日': date, '使った教材の版': mats, 'CI の結果': ci_text, '抜き取りの結果': samp,
+              '設計書の名前': ctx.get('design_name') or '記録なし',
+              'Lite／Full': ctx.get('lite_full') or '記録なし', '段 0 の判定': step0_text(ctx.get('step0'), fs),
+              '実施した手順の段': ctx.get('steps') or '記録なし',
+              'レビュアーと役割': reviewer, '人による検証か': HUMAN_TEXT['llm' if llm else 'human'],
+              '実施日': date, '使った教材の版': mats, 'CI の結果': ci_text, '抜き取りの結果': samp,
               '問いの回答': f'全 {len(qs)} 問のうち {answered} 問に回答（未回答 {len(qs) - answered}）。' + '。'.join(per)
               + f'。合計 Yes {tot["yes"]}／No {tot["no"]}／該当なし {tot["na"]}'
               + (f'。今の観点書に無い問いへの回答 {len(gone)} 件' if gone else '')}
     head('1.')
     table('1.', [[k, _cell(values.get(k))] for k in heads['1.']['items']])
     # 2. / 3.
-    fs = rv.get('comments') or []
     head('2.')
-    table('2.', [[_cell(f['id']), _cell(f['location']), _cell(f['content'] + (f'（判定の理由：{f["verdict_reason"]}）' if f.get('verdict_reason') else '')),
+    table('2.', [[_cell(f['id']), _cell(f['location']), _cell((REFERENCE_MARK if f.get('reference') else '') + f['content']
+                                                               + (f'（判定の理由：{f["verdict_reason"]}）' if f.get('verdict_reason') else '')),
                   _cell(f['severity']), _cell(f['origin']), _cell(f['kind']), _cell(f.get('confused_question') if f['kind'] == '目的と仕組みの不一致' else None),
                   _cell(f['verdict'])] for f in fs])
     head('3.')
@@ -611,9 +700,10 @@ def report_text(data, rv, R, hashes, docs, label=None, version=None):
                  for x in rv.get('feedback') or []])
     # 6.
     head('6.')
-    table('6.', [[_cell(_short(a)), 'rationale'] + [_cell(scores[a].get(f'RR{i}') or '対象外') for i in range(1, 8)]
-                 + ['合格' if scores[a].get('pass') else '不合格'] for a in scored])
-    notes = [f'- {md(_short(a))}：{md(scores[a]["note"])}' for a in scored if scores[a].get('note')]
+    table('6.', [[_cell(_short(a)), col] + [_cell(scores[a].get(f'RR{i}') or '対象外') for i in range(1, 8)]
+                 + ['合格' if scores[a].get('pass') else '不合格']
+                 for col, group in (('rationale（却下）', scored), ('rationale（採用）', scored_a)) for a in group])
+    notes = [f'- {md(_short(a))}：{md(scores[a]["note"])}' for a in scored + scored_a if scores[a].get('note')]
     if notes:
         lines.extend(notes + [''])
     # 7. (the fixed sentences are not values of review.yaml: nothing in the file can hide them)
@@ -681,7 +771,46 @@ def report_text(data, rv, R, hashes, docs, label=None, version=None):
     lines.append(f'計 {len(viewed)} 行：一致 {sum(1 for v in st.values() if v == "current")}'
                  f'・前回の確認から変更あり {sum(1 for v in st.values() if v == "stale")}・一覧に無い {sum(1 for v in st.values() if v == "missing")}'
                  + (f'（うち、まとめて確認 {n_bulk} 行・1 行ずつ確認 {len(viewed) - n_bulk} 行）' if (n_bulk := sum(1 for r in viewed.values() if r.get('bulk'))) else ''))
+    lines.append('')
+    # #62: the rows a reviewer looks at one by one (procedure.md 段 3, 行ごとの確認) and how many of them are confirmed
+    req = required_rows(docs) if docs else []
+    one = [a for a in req if st.get(a) == 'current' and not viewed[a].get('bulk')]
+    cat = sm.get('catalog') if is_full_draw(sm) else None
+    lines.append(coverage_text(len(req), len(one), None if cat is None else len(cat),
+                               None if cat is None else sum(1 for a in cat if st.get(a) == 'current' and not viewed[a].get('bulk'))))
+    lines.append('')
+    lines.append(HAND_MARK)
     return '\n'.join(lines) + '\n'
+
+
+HUMAN_TEXT = {'llm': 'いいえ（LLM によるレビュー。人による検証ではない）',
+              'human': 'はい（レビュアーは人と申告した。名前と人であることは自己申告）'}
+
+
+def step0_text(step0, comments):
+    """report 1. 段 0 の判定 (#62): accepted, or 返すべきだった（理由） with the number of comments marked 参考."""
+    if not step0:
+        return '記録なし'
+    if step0.get('accepted'):
+        return '受け付けた' + (f'（{step0["reason"]}）' if step0.get('reason') else '')
+    n = sum(1 for f in comments if f.get('reference'))
+    return (f'返すべきだった（{step0.get("reason") or "理由の記録なし"}）。返さずに続けて読んだ。その後の指摘 {n} 件は参考'
+            '（2. の内容の頭に「参考」と書いた）')
+
+
+def coverage_text(n_req, n_one, n_cat, n_cat_ok):
+    return (f'行ごとの確認（procedure.md の段 3。採用のクレーム・採用のトークン種別・ホップの行は 1 行ずつ確認する）：{n_req} 行のうち、'
+            f'1 行ずつ確認して今の行と一致 {n_one} 行・残り {n_req - n_one} 行。カタログへの回答（段 4 の抜き取り）：'
+            + ('抜き取りの記録なし' if n_cat is None else f'{n_cat} 行のうち、1 行ずつ確認して今の行と一致 {n_cat_ok} 行'))
+
+
+def split_hand(text):
+    """(generated part up to and including HAND_MARK, the hand-written rest); (text, '') when there is no mark."""
+    k = text.find(HAND_MARK + '\n')
+    if k < 0:
+        return text, ''
+    k += len(HAND_MARK) + 1
+    return text[:k], text[k:]
 
 
 def review_data():
@@ -713,13 +842,15 @@ def reseed(data, design, reviewer, reason, seed=None, count=None, when=None):
     docs = row_hash.load(design)
     hashes = row_hash.row_hashes(design)['hashes']
     when = when or datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    old = {k: sm[k] for k in ('seed', 'count', 'picked', 'population', 'scores') if k in sm}
+    old = {k: sm[k] for k in ('seed', 'count', 'picked', 'adopted_count', 'adopted', 'catalog_count', 'catalog', 'population', 'scores')
+           if k in sm}
     old.update({'replaced_at': when, 'reason': reason})
     seed = seed or sm['seed']
     count = count or sm['count']
-    picked = sample(seed, count, docs)
-    new = {'seed': seed, 'count': count, 'picked': picked, 'population': population(docs, hashes), 'reason': reason,
-           'previous': (sm.get('previous') or []) + [old]}
+    # a draw again is always the three draws of today's procedure (#62), whatever the earlier record had
+    new = dict(draw_all(seed, docs, count), population=population(docs, hashes, True), reason=reason,
+               previous=(sm.get('previous') or []) + [old])
+    picked = new['picked'] + new['adopted']
     kept = {a: v for a, v in (sm.get('scores') or {}).items() if a in picked}
     if kept:
         new['scores'] = kept
@@ -828,8 +959,13 @@ def main(argv=None):
             return 0
         if not a.seed:
             ap.error('sample needs --seed')
-        for x in sample(a.seed, a.count or 3, row_hash.load(a.design)):
-            print(x, file=out)
+        d = draw_all(a.seed, row_hash.load(a.design), a.count)
+        for title, key in ((f'却下の行（理由を採点する。{d["count"]} 件）', 'picked'),
+                           (f'採用の行（理由を採点する。{d["adopted_count"]} 件）', 'adopted'),
+                           (f'カタログへの回答（1 行ずつ確認する。{d["catalog_count"]} 件）', 'catalog')):
+            print(f'# {title}', file=out)
+            for x in d[key]:
+                print(x, file=out)
         return 0
     if a.cmd == 'report':
         with open(a.file, encoding='utf-8') as f:
@@ -838,10 +974,17 @@ def main(argv=None):
         if a.check:
             with open(a.check, encoding='utf-8') as f:
                 cur = f.read().replace('\r\n', '\n')
-            ok = cur == text
-            print(f'review_record report --check {a.check}: ' + ('OK' if ok else 'FAIL (differs from what review.yaml generates; '
-                  f'run: python tools/review_record.py report {a.file} --design {a.design} -o {a.check})'), file=out)
+            gen, hand = split_hand(cur)
+            ok = gen == text
+            print(f'review_record report --check {a.check}: ' + ('OK' + (f' (the {len(hand.splitlines())} lines written by hand below the mark are not compared)' if hand.strip() else '')
+                  if ok else 'FAIL (the generated part differs from what review.yaml generates; '
+                  f'run: python tools/review_record.py report {a.file} --design {a.design} -o {a.check}, which keeps what is written by hand below the mark)'),
+                  file=out)
             return 0 if ok else 1
+        if a.output and os.path.exists(a.output):
+            # the sections written by hand below the mark stay (#62)
+            with open(a.output, encoding='utf-8') as f:
+                text += split_hand(f.read().replace('\r\n', '\n'))[1]
         _write(text, a.output)
         return 0
     if a.cmd == 'diff':
