@@ -202,7 +202,7 @@
        }
       }
      ],
-     "$comment": "public / confidential / FAPI target. Effects (PKCE for public clients, no RT rotation for FAPI confidential clients with sender-constrained RTs) are in issuance_effects.yaml. Trace: req:p06-grant-types.R1"
+     "$comment": "public / confidential / FAPI target. Effects (PKCE for public clients, no RT rotation for FAPI confidential clients with sender-constrained RTs) are in issuance_effects.yaml. Trace: req:p06-grant-types.R1 Trace: req:p08-rotation.R2"
     },
     "client_auth": {
      "allOf": [
@@ -487,7 +487,8 @@
         }
        }
       }
-     ]
+     ],
+     "$comment": "Trace: req:p06-flow-browser-to-db.R3"
     },
     "conformance_profile": {
      "allOf": [
@@ -705,7 +706,7 @@
      ]
     },
     "typ": {
-     "$comment": "Trace: req:p03-confusing-differences.R5 req:p01-validation-order.R7 req:p01-dangerous-header-params.R6 req:p01-jwt-structure.R1 req:p01-client-made-jwts.R3 req:p01-attack-patterns.R4 req:p03-cognito-token-use.R1",
+     "$comment": "Trace: req:p03-confusing-differences.R5 req:p01-validation-order.R7 req:p01-dangerous-header-params.R6 req:p01-jwt-structure.R1 req:p01-client-made-jwts.R3 req:p01-attack-patterns.R4 req:p03-cognito-token-use.R1 req:p01-id-token-vs-access-token.R3",
      "type": "string",
      "minLength": 1,
      "pattern": "\\S"
@@ -813,7 +814,7 @@
      "$comment": "Trace: req:p01-key-rotation-jwks.R1 req:p01-dangerous-header-params.R4 req:p01-dangerous-header-params.R5"
     },
     "required_claims": {
-     "$comment": "Trace: req:p03-keycloak-aud-lightweight.R2 req:p01-validation-order.R8 req:p01-library-defaults.R2 req:p03-confusing-differences.R4 req:p12-antipatterns-1.R3 req:p03-cognito-token-use.R3",
+     "$comment": "Trace: req:p03-keycloak-aud-lightweight.R2 req:p01-validation-order.R8 req:p01-library-defaults.R2 req:p03-confusing-differences.R4 req:p12-antipatterns-1.R3 req:p03-cognito-token-use.R3 req:p02-registered-claims.R6 req:p02-delegation-client.R6 req:p02-keys-events-identity-assurance.R7",
      "type": "array",
      "items": {
       "type": "string",
@@ -834,7 +835,7 @@
      "type": "integer",
      "minimum": 0,
      "description": "Seconds; the absolute upper bound (for sessions and RTs the absolute lifetime)",
-     "$comment": "Trace: req:p06-transaction-tokens.R3 req:p08-token-types-lifetimes.R1 req:p08-choosing-lifetime.R1"
+     "$comment": "Trace: req:p06-transaction-tokens.R3 req:p08-token-types-lifetimes.R1 req:p08-choosing-lifetime.R1 req:p06-return-results.R3"
     },
     "idle_timeout": {
      "type": "integer",
@@ -986,6 +987,14 @@
         "type": "string",
         "minLength": 1,
         "pattern": "\\S"
+       },
+       "correlate_by": {
+        "enum": [
+         "txn",
+         "none"
+        ],
+        "description": "ssf_caep: the claim that correlates the SETs of one cause (txn, RFC 8417 §2.2). R13 asks for txn when the method is ssf_caep (slide:p06-flow-partner-events)",
+        "$comment": "Trace: req:p06-flow-partner-events.R7"
        }
       },
       "required": [
@@ -1070,7 +1079,8 @@
       "publish_before_use_seconds",
       "retire_after_seconds"
      ],
-     "description": "New keys are published before use; old keys leave the JWKS after the longest token signed with them expires"
+     "description": "New keys are published before use; old keys leave the JWKS after the longest token signed with them expires",
+     "$comment": "Trace: req:p01-key-rotation-jwks.R4"
     },
     "unknown_kid": {
      "$comment": "Trace: req:p01-dangerous-header-params.R3",
@@ -1108,7 +1118,8 @@
       "per_tenant",
       "shared",
       "per_client"
-     ]
+     ],
+     "$comment": "Trace: req:p05-multitenancy.R5"
     },
     "stored_at": {
      "$comment": "Trace: req:p09-url-browser.R4 req:p06-flow-browser-to-db.R1",

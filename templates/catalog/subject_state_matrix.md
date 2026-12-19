@@ -62,6 +62,8 @@
 | IdP のセッション | 影響なし | 停止はセッションの終了を標準では伴わない（定めがない） | 同上 | 記載がない（V34） |
 | RP・BFF のセッション | 影響なし | RP は停止を知らない。次のリフレッシュの失敗か、Logout Token・SET の受信で知る（U04・U07・U17） | — | — |
 
+交換（RFC 8693）：停止した利用者の、まだ exp の前の AT を `subject_token` にした交換で、発行者が新しいトークンを出さないこと。7 層のどれにも当たらない（交換は発行イベント I06 の契機）ので、行列のセルではなく実行テスト `test:negative_tests#disabled-subject-exchange`（Keycloak 26.8.0 の実物。期待は 400 番台で、CVE-2025-14559 の型が再現しないこと）で確かめます。交換を受け付ける設計は、この状態の AT の行の結果を書くとき、交換の拒否をどの対策で保つかを `basis` に書きます <!-- req:p03-keycloak-aud-lightweight.R5 -->
+
 <a id="deleted"></a>
 ## 削除（種：`subject-states/deleted`）
 

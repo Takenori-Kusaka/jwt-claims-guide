@@ -280,7 +280,7 @@
     },
     "registered_ref": {
      "$ref": "#/$defs/ref",
-     "$comment": "Trace: req:p02-roles-groups-entitlements.R1 req:p10-four-questions.R7 req:p02-registered-claims.R7 req:p04-design-checklist.R2 req:p11-pre-add-questions-1.R3"
+     "$comment": "Trace: req:p02-roles-groups-entitlements.R1 req:p10-four-questions.R7 req:p02-registered-claims.R7 req:p04-design-checklist.R2 req:p11-pre-add-questions-1.R3 req:p02-name-categories.R3"
     },
     "idp_defined": {
      "type": "object",
@@ -310,7 +310,7 @@
       "object"
      ],
      "description": "JSON type of one value (of each element when shape is array). Exactly one type",
-     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p11-registry-fields.R2 req:p03-keycloak-mappers.R2 req:p12-antipatterns-2.R3 req:p12-review-viewpoints.R2 req:p04-type.R1 req:p11-pre-add-questions-1.R7"
+     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p11-registry-fields.R2 req:p03-keycloak-mappers.R2 req:p12-antipatterns-2.R3 req:p12-review-viewpoints.R2 req:p04-type.R1 req:p11-pre-add-questions-1.R7 req:p04-design-checklist.R5"
     },
     "shape": {
      "enum": [
@@ -391,6 +391,17 @@
       },
       "extensible": {
        "type": "boolean"
+      },
+      "levels": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+       },
+       "minProperties": 1,
+       "description": "The level each value stands for (acr: value -> assurance level, e.g. \"mfa\": \"AAL2\"). R13 asks for every value of an adopted acr (slide:p02-auth-strength-session)",
+       "$comment": "Trace: req:p02-auth-strength-session.R1"
       }
      },
      "required": [
@@ -445,7 +456,7 @@
      },
      "minProperties": 1,
      "description": "Meaning of a missing claim, null, false, an empty array and an empty string. A claim that can disappear at a limit (Entra groups overage) is never read as \"no membership\"",
-     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p12-review-viewpoints.R2 req:p04-design-checklist.R7 req:p11-pre-add-questions-1.R9"
+     "$comment": "Trace: req:p00-claims-are-contracts.R3 req:p00-why-hard.R1 req:p00-why-hard.R5 req:p04-absent-null-false-empty.R1 req:p12-review-viewpoints.R2 req:p04-design-checklist.R7 req:p11-pre-add-questions-1.R9 req:p03-entra-scp-roles-groups.R1"
     },
     "flat_alias": {
      "type": "string",
@@ -572,7 +583,7 @@
       "not_used_because"
      ],
      "description": "Where the author looked before creating the claim (IANA, specs, IdP documents) and why the nearest existing claim is not used",
-     "$comment": "Trace: req:p02-check-before-creating.R3 req:p02-check-before-creating.R1 req:p04-design-checklist.R2"
+     "$comment": "Trace: req:p02-check-before-creating.R3 req:p02-check-before-creating.R1 req:p04-design-checklist.R2 req:p02-check-before-creating.R4"
     },
     "path": {
      "type": "array",
@@ -729,7 +740,7 @@
       "protocol"
      ],
      "description": "identifier: matches a subject or object; authz: decides access; display: shown only; protocol: protocol mechanics (exp, jti, nonce ...). A name is display only; matching uses the paired immutable ID",
-     "$comment": "Trace: req:p04-immutable-identifiers.R2 req:p03-cognito-token-use.R4 req:p04-split-by-writer.R2 req:p04-carry-or-query.R1 req:p05-cross-tenant.R1 req:p04-design-checklist.R1 req:p11-pre-add-questions-1.R1"
+     "$comment": "Trace: req:p04-immutable-identifiers.R2 req:p03-cognito-token-use.R4 req:p04-split-by-writer.R2 req:p04-carry-or-query.R1 req:p05-cross-tenant.R1 req:p04-design-checklist.R1 req:p11-pre-add-questions-1.R1 req:p02-user-identifier.R5"
     },
     "issuers": {
      "type": "array",
@@ -976,7 +987,7 @@
      "minItems": 1,
      "uniqueItems": true,
      "description": "When the issuer recomputes the value. Authentication claims (acr, auth_time) keep the login value on refresh",
-     "$comment": "Trace: req:p02-auth-strength-session.R4 req:p08-stale-claims.R4 req:p03-custom-claim-injection.R4"
+     "$comment": "Trace: req:p02-auth-strength-session.R4 req:p08-stale-claims.R4 req:p03-custom-claim-injection.R4 req:p06-issuance-hook.R7 req:p08-refresh-reevaluation.R1"
     },
     "propagation_delay": {
      "anyOf": [
@@ -1170,7 +1181,8 @@
     },
     "typical_items": {
      "type": "integer",
-     "minimum": 0
+     "minimum": 0,
+     "$comment": "Trace: req:p05-role-explosion.R4"
     },
     "overflow_strategy": {
      "enum": [

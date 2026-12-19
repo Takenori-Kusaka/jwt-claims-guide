@@ -88,6 +88,8 @@ def build(dirpath, profile='full', use=(), with_hops=False):
     files['claims.yaml'] = header(dirpath, 'claims.schema.json', [
         '台帳（templates/registry/README.md の 3.1）。行は 1 つも無い状態から始める。記入例の行を写さない（理由の写し書きを防ぐ。#4 の方針）',
         '組織の名前空間に共有クレームを足すなら、先に claim_request_<名前>.md（templates/claim_request.md）を書く',
+        '組織の名前空間の採用の行には、スライド 61 の答えを列に書く：prior_art_search・consumer_access_path、認可・識別子なら provenance・'
+        'value_normalization・absent_semantics（absent と null）。authz の roles・groups・acr は value_vocabulary（acr は levels も）（R13。#3）',
         '組織の名前空間を使うときだけ、最上位に namespaces を足す（使わないならキーを書かない。templates/registry/README.md の 11.）：',
         '  namespaces:',
         '    - {namespace: "https://claims.example.com/", style: flat_prefix, owner: <持ち主>, change_controller: <変更を決める者>}',
@@ -107,7 +109,9 @@ def build(dirpath, profile='full', use=(), with_hops=False):
     files['token_types.yaml'] = header(dirpath, 'token_types.schema.json', [
         'トークン目録（templates/registry/README.md の 3.2）と発行方式の選択（3.3）。カタログの種類ごとに 1 行を作った',
         '使う種類は decision を 採用 にして列を書く（R1 が要る列を示す）。使わない種類は 却下 のまま、rationale に何ができなくなるかを書く',
-        'ID は大文字の仮の名前。採用する行は、ホップ・台帳の carried_in・カタログへの回答から参照する ID に直してよい']) + _dump(
+        'ID は大文字の仮の名前。採用する行は、ホップ・台帳の carried_in・カタログへの回答から参照する ID に直してよい',
+        'JWT の AT は typ を at+jwt に、required_claims に RFC 9068 §2.2 の必須を書く。key_rotation の retire_after_seconds は '
+        'max_lifetime＋max_clock_skew 以上にする（R11・R12。#3）']) + _dump(
         {'issuance_profile': issuance, 'token_types': rows})
     if profile != 'lite' or with_hops:
         # #60: a Lite design without hops has no hops.yaml (claim_lint reports its absence as info in Lite, as a warning

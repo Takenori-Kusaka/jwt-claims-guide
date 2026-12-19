@@ -90,7 +90,8 @@ def test_fixture_is_what_the_migration_of_the_pilot_makes():
 
 def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     assert errors(migrated) == []
-    warns = sorted((f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn')
+    warns = sorted((f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn'
+                   and f['rule'] not in ('R11', 'R12', 'R13', 'R14'))
     # L11 and L69 are the two warnings the pilot's author left. R3b I26 is new: the pilot named Keycloak only, so nothing
     # compared Auth0's Actions with the claim that Auth0 adds (C-auth0-roles); what its author confirmed is about Keycloak
     # R2 U29・U30 (#63): events added for designs of registry 0.3.0 and later; the fixture is 0.3.0 and the pilot did not
@@ -99,6 +100,13 @@ def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     # R4 subject-states/logout・delegation-revoked (#104): the same for the two rows added to the matrix
     assert warns == [('L11', 'C-sub-unread'), ('L56', 'hop H2'), ('L56', 'hop H3'), ('L69', 'C-groups'), ('R2', 'U29'), ('R2', 'U30'), ('R3b', 'I26'),
                      ('R4', 'subject-states/delegation-revoked'), ('R4', 'subject-states/logout')]
+    # R11-R14 (#3, core-3, warn): the declarations the pilot did not write (slide 61's answers of its organization's
+    # claims, the RFC 9068 shape of KC_AT and OKTA_AT; Entra's typ is fixed, so info), and three values against the guide
+    # (an IANA name under the namespace, groups that vanish at a limit read as "none", two audiences without resource)
+    later = {(f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn' and f['rule'] in ('R11', 'R12', 'R13', 'R14')}
+    assert later == {('R12', 'token_type KC_AT'), ('R12', 'token_type OKTA_AT'), ('R13', 'C-auth0-roles'), ('R13', 'C-department'),
+                     ('R13', 'C-employee-id'), ('R13', 'C-groups'), ('R14', 'C-auth0-roles'), ('R14', 'C-cognito-groups'),
+                     ('R14', 'C-groups'), ('R14', 'token_type ENTRA_AT'), ('R14', 'token_type KC_AT')}
 
 
 def test_the_workarounds_are_gone_from_the_fixture():

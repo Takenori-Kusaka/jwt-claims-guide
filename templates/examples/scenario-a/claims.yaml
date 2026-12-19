@@ -745,6 +745,12 @@ claims:
     log_policy: 記録する
     data_category: [system.operations.tenant]
     identifier_properties: {stable: true, reassignable: false, pairwise: false, id_scheme: opaque}
+    # スライド 61 の答え（R13。25 問の claim_request_tenant_id.md の 3・9・10・11 と同じ）
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "RFC 9068 §2.2", "Keycloak 26.8 の組み込みのマッパー"], nearest: [iss, tid], not_used_because: "テナントを表す登録名は無い（Entra の tid は製品の独自の名前）。iss のレルム名で表せるが、下流のログと DB の文脈にテナントの ID を明示する写しが要る"}
+    provenance: 管理者が設定した値
+    value_normalization: {case: as_is, trim: false, compare: exact, normalized_by: SaaS 基盤チーム（レルム名は小文字の英数字とハイフンで作り、その値をマッパーに書く）}
+    absent_semantics: {absent: 拒否（on_missing）, "null": 拒否（文字列であることの照合で落とす）, empty_string: 拒否}
+    consumer_access_path: [{consumer: saas-api, via: token_library, note: 検証済みの AT のペイロードから読む（ヘッダーに写さない）}]
     confidential_from: []
     status: active
     owner: SaaS 基盤チーム
@@ -790,6 +796,12 @@ claims:
     owner: SaaS 基盤チーム
     change_controller: SaaS 基盤チーム
     evidence: ["jwt-claims-casestudy@080b8da:A3"]
+    # スライド 61 の答え（R13。claim_request_user_id.md の 3・9・10・11 と同じ）
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "OpenID Connect Core 1.0 §5.1"], nearest: [sub], not_used_because: "今は sub と同じ値で表せるが、sub は IdP ごとの値。IdP を替える・持ち込む（BYO IdP）ときに受け手が移れるよう、組織の名前空間の名前を別に置く"}
+    provenance: 発行者が確かめた値
+    value_normalization: {case: as_is, trim: false, compare: exact, normalized_by: Keycloak（小文字の UUID で出す。受け手は変換しない）}
+    absent_semantics: {absent: 拒否（on_missing）, "null": 拒否}
+    consumer_access_path: [{consumer: saas-api, via: token_library, note: 検証済みの AT のペイロードから読む}]
 
   - id: C-roles
     name: roles
@@ -826,6 +838,11 @@ claims:
     max_items: 2
     typical_items: 1
     value_vocabulary: {values: [approver, tenant-admin], owner: SaaS 基盤チーム, extensible: false}
+    # スライド 61 の答え（R13・R14。claim_request_roles.md の 3・9・10・11 と同じ）
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）", "RFC 9068 §2.2.3.1", "Keycloak 26.8 の realm_access"], nearest: [roles, realm_access], not_used_because: "意味は RFC 9068 §2.2.3.1 の roles にそろえた。最上位の roles を Keycloak の realm_access と別の形で出すと受け手が迷うので、組織の名前空間に置く（C-realm-access は却下）"}
+    provenance: 管理者が設定した値
+    value_normalization: {case: as_is, trim: false, compare: exact, normalized_by: SaaS 基盤チーム（語彙の 2 つの値を小文字で決め、API 側の設定と同じ綴りにする）}
+    consumer_access_path: [{consumer: saas-api, via: token_library, note: 検証済みの AT のペイロードから配列として読む}]
     overflow_strategy: 上限で固定（超えない値域）
     pii_category: 該当なし
     log_policy: 記録する
@@ -865,6 +882,8 @@ claims:
     on_missing: 拒否
     enforced_at:
       - {service: saas-api, check: 知っている版（"1"）か}
+    prior_art_search: {searched: ["IANA JSON Web Token Claims（tools/claim_lint/iana_jwt_claims.yaml）"], not_used_because: "名前空間の構造の版を表す登録名は無い（slide:p04-namespace-object-example の v）"}
+    consumer_access_path: [{consumer: saas-api, via: token_library}]
     max_bytes: 4
     overflow_strategy: 上限で固定（超えない値域）
     pii_category: 該当なし

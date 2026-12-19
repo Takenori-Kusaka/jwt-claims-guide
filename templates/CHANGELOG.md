@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 台帳 v1 の値の規則 R11〜R14（#3・#2・#16・#17、core-3。決め方・一次資料の節・測った誤検知は `research/template-design/core-3-registry.md`。判断は LLM によるもので、人の判断ではない（#20））。**どれも warn**（マイナーの追加。error にするかは次のメジャーで決める。#73 の前例）
+  - **R11**（鍵の切り替え）：`retire_after_seconds` が種別の受け入れの上限より短い、`publish_before_use_seconds` が受け手の取り直しの間隔より短い、両方 0（IdP の製品が切り替える種別は除く）、`unknown_kid.refetch_min_interval_seconds` が 0（OpenID Connect Core 1.0 §10.1.1）
+  - **R12**（種別の必須の形）：JWT の AT の typ at+jwt と RFC 9068 §2.2 の必須（IdP が typ を選べないとき・逸脱を却下の行に記録したときは info）、Txn-Token の §9.2 の必須、JARM の iss・aud・exp と 600 秒、SET の exp（RFC 8417 §2.2）
+  - **R13**（スライド 61 の答え）：採用した組織の名前空間のクレームに `prior_art_search`・`consumer_access_path`、認可・識別子なら `provenance`・`value_normalization`・`absent_semantics`。authz の roles・groups・entitlements と acr の語彙、acr の水準。マルチテナントの `signing_key_scope`、配列をヘッダーに写す `encoding`、リフレッシュで出し直すクレームの `recompute_trigger`、SSF/CAEP の `correlate_by`
+  - **R14**：上限に近い件数、email_verified を認可・識別子に、名前空間の下の登録名、数値の ID、上限で消えうるクレームの無視、複数の IdP で組織の ID が無い、aud が複数で resource indicators が無い（RFC 8707 §2）
+  - **列を足した**（任意）：`value_vocabulary.levels`（値ごとの水準）、`revocation[].correlate_by`（txn・none）。`issuance_effects.yaml` に E-fapi-no-rotation.2（FAPI 2.0 §5.3.2.1 の 4.：AT は送信者制約つき）。`tools/claim_lint/idp_claims.yaml` に `at_typ_selectable`
+  - **既存の設計書への影響**：記入例 A・B は答えの列を書き足して R11〜R14 の warn は 0（B の EXT_AT の R12 は `accepted_warnings` に理由）。パイロット B・C は凍結した記録なので R11〜R14 を `rules_not_run` に足した（B は claims.yaml の sha256 も固定）。測定の 8 つは R13 が 2〜15 件、seeded-d に R11 が 1 件（仕込んだ誤り）増える（`calibration_check.py` の LINT_LATER に記録）
+
 - #64 の確かめで残った欠け（#104。`research/template-design/issue-64-walkthrough.md`）。決め方と当てた結果は `research/template-design/issue-104.md`（LLM による判断で、人による検証ではない）。**どれも任意の追加か、猶予つきの行の追加（マイナー）で、既存の設計書は検査を通る**。版の行は 0.3.0 のまま（台帳・カタログは、この未リリースの節で #58・#63 が 0.3.0 にした版。「未リリースの間は、次に付ける版を書く」）
   - **`registry/catalog_answers.schema.json`**（新規）：`catalog_answers.yaml` のキーの名前と型。claim_lint の SCHEMA とエディター（`schemas.js`）が検査し、`new_design.py` の骨組みと記入例 A・B に modeline を置いた。回答の有無・値・理由の長さは今までどおり規則（R2・R4・R6・R9・L13・L73・ACCEPT）が出し、スキーマでは重ねない（同じ欠けを 2 度出さず、Lite の warn を error に変えない）。`registry/README.md` の 1.・13.、`RULES.md` の「網羅の規則の入力」
   - **行列にログアウトと委任の取り消し**（`catalog/subject_state_matrix.md`。9 状態・63 セル）：`seeds.yaml` の `subject-states` に `logout`・`delegation-revoked` を `asked_from: "0.3.0"` で足し、一覧の `_added` に載せた（`catalog_check.py` の ASKED が見る）。R4 は、台帳の版が 0.3.0 の間は未回答を warn、次のマイナーの版から error（R2 のイベントと同じ猶予）。凍結した記録は記録の版より後の状態を問わない（FROZEN の info）。種のひもづけに U06・I09（ログアウト）・U15（委任の取り消し）を足した（種の全 359 項目、対象外 138）。記入例 A・B に、対策の後の結果と対策の ID で答えた。測定の 8 つの設計書は、測った後の規則として `calibration_check.py` の `LINT_LATER`・`RENDER_DRIFT` に載せた（組 2 は design.md だけ）

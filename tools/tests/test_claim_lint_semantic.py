@@ -899,8 +899,11 @@ def test_the_later_rules_of_the_frozen_records_are_these():
     doc = core.load_yaml(core.FROZEN_FILE)
     for e in doc['designs']:
         # #59: claims.yaml is pinned too where L15 runs as recorded (it reads the cnf rows)
-        want = {'hops.yaml', 'token_types.yaml'} | ({'claims.yaml'} if e.get('rules_as_recorded') else set())
-        assert e['rules_not_run'] == ['L46', 'L56'] and set(e['rules_not_run_sha256']) == want
+        # #3 (core-3): R11-R14 found the declarations pilot B did not write; they read claims.yaml, so it is pinned too
+        # (pilot C gives none of them)
+        later = ['L46', 'L56'] + (['R11', 'R12', 'R13', 'R14'] if e['path'] == 'research/pilot/scenario-b' else [])
+        want = {'hops.yaml', 'token_types.yaml'} | ({'claims.yaml'} if e.get('rules_as_recorded') or 'R11' in later else set())
+        assert e['rules_not_run'] == later and set(e['rules_not_run_sha256']) == want
         assert core.frozen_entry(os.path.join(ROOT, *e['path'].split('/')))['rules_match'] is True
 
 

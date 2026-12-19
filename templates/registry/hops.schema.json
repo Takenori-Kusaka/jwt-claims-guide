@@ -282,7 +282,8 @@
        "encoding": {
         "type": "string",
         "minLength": 1,
-        "pattern": "\\S"
+        "pattern": "\\S",
+        "$comment": "Trace: req:p06-header-forwarding.R6"
        }
       },
       "required": [

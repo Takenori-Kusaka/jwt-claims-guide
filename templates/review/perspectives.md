@@ -70,7 +70,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor（探した記録がない）。同じ意味の登録名があったなら Major（`q-registered-synonym`）
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／判断の木 `review:decision_tree#existing-claim-first`／lint `lint:L1a`
 - 根拠：slide:p04-design-checklist、slide:p02-check-before-creating
-- 区分：A 機械。lint の `lint:L1a` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N1）は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L1a`・`lint:R13`・`lint:R14` が確かめる（レビュアーは答えない）
 
 **dc-03**　（名前）名前が組織の名前空間（`namespaces` に宣言した URI）の中にあり、予約名と照合した記録があるか
 - 見る欄：`registry:claims#namespace`、`registry:claims#namespaces`、`template:claim_request#q04`
@@ -84,7 +84,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major。「確かめていない」と書いてあれば、確かめるまで載せない
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／実行 `test:consumer_contract#tool-access-path`（未実装）
 - 根拠：slide:p04-design-checklist、slide:p04-namespace
-- 区分：A 機械。答えを決める規則はまだ無い（案：N1）。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:R13` が確かめる（レビュアーは答えない）
 
 **dc-05**　（型）型が 1 つに決まり、ID・金額は文字列か
 - 見る欄：`registry:claims#type`、`template:claim_request#q07`、`template:claim_request#q08`
@@ -105,14 +105,14 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（欠けたトークンで「全件を許す」受け手が出る）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L37`・`lint:L7`
 - 根拠：slide:p04-design-checklist、slide:p04-absent-null-false-empty
-- 区分：A 機械。lint の `lint:L37`・`lint:L7` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N6）は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L37`・`lint:L7`・`lint:R13`・`lint:R14` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N6）は、規則ができるまで書き手の自己点検で確かめる
 
 **dc-08**　（比較）大文字小文字・空白の扱いが決まり、受け手は完全一致で比べるか
 - 見る欄：`registry:claims#value_normalization`、`template:claim_request#q10`
 - No なら：Minor〜Major（大小だけ違う値を同じとみなす受け手がいれば Major）
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／実行 `test:negative_tests#case-variant`
 - 根拠：slide:p04-design-checklist、slide:p04-case-and-characters
-- 区分：A 機械。答えを決める規則はまだ無い（案：N1）。規則ができるまでは、書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:R13` が確かめる（レビュアーは答えない）
 
 **dc-09**　（識別子）照合に使う値が、表示名ではなく変わらない ID か（名前を出すなら、対になる ID の列があるか）
 - 見る欄：`registry:claims#paired_id`、`registry:claims#identifier_properties`
@@ -126,7 +126,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major（本人が書ける値から権限を作ると昇格になる。`ap-1-7`）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`
 - 根拠：slide:p04-design-checklist、slide:p04-split-by-writer
-- 区分：A 機械。lint の `lint:L31`・`lint:L4` が確かめる（レビュアーは答えない）
+- 区分：A 機械。lint の `lint:L31`・`lint:L4`・`lint:R13` が確かめる（レビュアーは答えない）
 
 **dc-11**　（サイズ）最大の長さ・件数（`max_bytes`・`max_items`）と、超えたときの挙動（`overflow_strategy`）が決まっているか
 - 見る欄：`registry:claims#max_bytes`、`registry:claims#max_items`、`registry:claims#overflow_strategy`、`template:claim_request#q13`
@@ -795,7 +795,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L56`
 - 根拠：slide:p10-agent-checklist、RFC 8707 §2・§3
 <!-- req:p10-agent-checklist.R3 -->
-- 区分：A 機械。lint の `lint:L56` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N29）は、規則ができるまで書き手の自己点検で確かめる
+- 区分：A 機械。lint の `lint:L56`・`lint:R14` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N29）は、規則ができるまで書き手の自己点検で確かめる
 
 ### 3.3 渡し方
 
