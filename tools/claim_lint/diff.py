@@ -114,6 +114,33 @@ def compare_token_types(base, head):
     return out
 
 
+# ------------------------------------------------------------------ core-6: weakening a required check (L10 part, warn)
+# slide:p04-reject-missing-required: a consumer that rejects too much is fixed in the issuer, not by dropping the check.
+# Making a claim required is an error above (it breaks old issuers); taking a required check away is reported here as a
+# warn: a new part of L10 (research/template-design/core-6-rules.md; error in the next major version, RULES.md).
+def compare_weakening(base_claims, head_claims, base_tts, head_tts):
+    out = []
+    h_claims = {c.get('id'): c for c in (head_claims or {}).get('claims') or []}
+    for b in (base_claims or {}).get('claims') or []:
+        h = h_claims.get(b.get('id'))
+        if b.get('decision') not in ADOPTED or h is None or h.get('decision') not in ADOPTED:
+            continue
+        if b.get('on_missing') == '拒否' and h.get('on_missing') != '拒否':
+            out.append(Finding('L10', WARN, b.get('id'), f"{_label(b)} の on_missing を拒否から {h.get('on_missing')!r} に変えた（必須の確認を外す）。"
+                                                         '誤拒否は発行者の側で直し、受け手の確認は外さない'))
+    h_tts = {t.get('id'): t for t in (head_tts or {}).get('token_types') or []}
+    for b in (base_tts or {}).get('token_types') or []:
+        h = h_tts.get(b.get('id'))
+        if b.get('decision') not in ADOPTED or h is None or h.get('decision') not in ADOPTED:
+            continue
+        gone = [n for n in b.get('required_claims') or [] if n not in (h.get('required_claims') or [])]
+        if gone:
+            what = '宛先の確認（aud）を含む' if 'aud' in gone else '必須の確認'
+            out.append(Finding('L10', WARN, f"token_type {b.get('id')}", f"required_claims から {'・'.join(gone)} を外した（{what}を外す）。"
+                                                                          '誤拒否は発行者の側で直し、受け手の確認は外さない'))
+    return out
+
+
 def run(design_dir, ref):
     design_dir = os.path.abspath(design_dir)
     findings = []
@@ -123,6 +150,9 @@ def run(design_dir, ref):
             findings.append(Finding('L10', INFO, name, f'{ref} に {name} がない（新しい設計書。壊す相手がない）'))
             continue
         findings += cmp(base, _load_head(design_dir, name))
+    bc, bt = load_base(design_dir, ref, 'claims.yaml'), load_base(design_dir, ref, 'token_types.yaml')
+    if bc is not None and bt is not None:
+        findings += compare_weakening(bc, _load_head(design_dir, 'claims.yaml'), bt, _load_head(design_dir, 'token_types.yaml'))
     counts = {s: sum(1 for f in findings if f['severity'] == s) for s in SEVERITIES}
     return {'design': design_dir, 'base': ref, 'counts': counts, 'findings': findings}
 

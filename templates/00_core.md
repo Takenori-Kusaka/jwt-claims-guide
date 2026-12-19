@@ -324,7 +324,7 @@ sequenceDiagram
 ## 8. ホップごとの表〔Lite：生成（交換・作り直しのホップがあれば手で書く）〕
 
 項目 ID：`template:00_core#hop-table`
-<!-- req:p12-review-viewpoints.R7 -->
+<!-- req:p12-review-viewpoints.R7 req:p06-narrow-downstream.R1 -->
 
 Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きません（`hops: []` はスキーマに反します。claim_lint は、Lite ではファイルが無いことを info で知らせます）。Full では経路のホップを書きます。Full で `hops.yaml` が無い・空のときは、claim_lint が warn（LOAD）で知らせます。交換・作り直しのホップがある設計は、README の 5 問の 3 が Yes なので Full です。Lite でも、DB・ブローカーの接続などのホップを書くときは `hops.yaml` を置きます（`python tools/new_design.py <設計書> --with-hops`）。
 

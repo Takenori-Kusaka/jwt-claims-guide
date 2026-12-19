@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """claim_lint semantic rules (#6): L1a, L1b, L2-L9, L15-L18, L21-L23, L25, L27, L31, L37, L43, L46, L56,
-L62-L73, and L74 (#58).
+L62-L73, and L74 (#58). The parts added for the core requirements of #6 (core-6, all warn) are at the end of the file.
 
 Each rule reads the declarations of the design (claims.yaml, token_types.yaml, hops.yaml, catalog_answers.yaml and the
 claim_request_*.md files) and reports what contradicts them. The rules see declarations only: whether a consumer really
@@ -1582,9 +1582,229 @@ def rule_l75(x):
                   'IdP の文書で使えると確かめたなら、URL と日付を付けて一覧を直す PR を送る')
 
 
+# ================================================================== core-6: parts added for the core requirements of #6
+# (research/template-design/core-6-rules.md). Each part extends the rule named in its function and reports under that
+# rule's ID, always at warn (new parts start as warn and may become error in the next major version: RULES.md, precedent
+# #73). They read declared columns only; none reads free text. Kept together here so that other work on semantic.py
+# does not touch them.
+CORE6 = WARN
+
+# L1a part: names meaning act or authorization_details (registered names, RFC 8693 §4.1, RFC 9396 §2)
+ACT_SYNONYM = re.compile(r'^(actor|act_?as|acting_?(as|party|user|for)|on_?behalf_?of|obo|delegat(e|or|ed_?by)|impersonator)$', re.I)
+AD_SYNONYM = re.compile(r'^(authz_?details?|authorization_?detail|auth_?details?|rar|rar_?details?|permission_?details?)$', re.I)
+
+
+def rule_l1a_registered_aliases(x):
+    for c in x.adopted_claims():
+        if c.get('decision') != '採用':
+            continue
+        n = c.get('name') or ''
+        x.count('L1a.alias')
+        for rx, reg, ref in ((ACT_SYNONYM, 'act', 'RFC 8693 §4.1'), (AD_SYNONYM, 'authorization_details', 'RFC 9396 §2')):
+            if rx.match(n):
+                x.add('L1a', c.get('id'), f'{n} という名前を作っている。意味の足りる登録名 {reg}（{ref}）がある。登録名を使う'
+                                          '（別の意味なら、その違いを not_meaning と prior_art_search に書く）', CORE6)
+
+
+# L3 part: an identifier given to external recipients is the pairwise value (slide:p06-flow-multitenant-saas)
+def rule_l3_external(x):
+    for c in x.adopted_claims():
+        if c.get('usage') != 'identifier' or not c.get('recipients_external'):
+            continue
+        x.count('L3.external')
+        ip = c.get('identifier_properties') or {}
+        if ip.get('pairwise') is not True and ip.get('id_scheme') != 'pairwise':
+            who = '・'.join(str(r.get('recipient')) for r in c['recipients_external'])
+            x.add('L3', c.get('id'), f'利用者の識別子を外部（{who}）に渡すのに、アプリごとの値（identifier_properties.pairwise: true）でない。'
+                                     '社内の照合の ID をそのまま外に出さず、受け手ごとの値にする', CORE6)
+
+
+# L4 part: a token is minted only by the organization's issuers: an IdP of catalog_answers or the entry (slide:p04-single-issuer)
+def rule_l4_minters(x):
+    names = {_service_name(e.get('name')).lower() for e in x.idps}
+    entries = {_service_name(h.get('to')).lower() for h in x.hops if h.get('kind') == 'entry'}
+    for h in x.hops:
+        if not _minted(h):
+            continue
+        x.count('L4.minter')
+        ex = _service_name(h.get('exchanger')).lower()
+        if ex in names or ex in entries or x.issuers_of(h.get('token_type')):
+            continue
+        x.add('L4', f"hop {h.get('id')}", f"{h.get('exchanger')} がトークン（{h.get('token_type')}）を作り直す・交換するが、組織の発行者"
+                                          '（catalog_answers の idp、入口のホップの行き先）でない。サービスはトークンを再発行せず、クレームを足さない。'
+                                          '組織の発行者なら idp に kind: self_built で書く', CORE6)
+
+
+# L5 part: a value the issuer does not recompute on refresh stays as old as the refresh token (slide:p08-refresh-reevaluation)
+def rule_l5_refresh(x):
+    rts = [t for t in x.adopted_tts() if t.get('kind') == 'refresh_token' and isinstance(t.get('max_lifetime'), int)]
+    if not rts:
+        return
+    for c in x.adopted_claims():
+        v, rt = c.get('volatility'), c.get('recompute_trigger')
+        # computed at login and not again on refresh: the value lives as long as the refresh token. A value recomputed on
+        # exchange or reissue is fresh in each minted token, so only login without refresh is read
+        if not isinstance(v, int) or isinstance(v, bool) or not rt or 'login' not in rt or set(rt) & {'refresh', 'exchange', 'reissue', 'never'}:
+            continue
+        for t in x.carried(c):
+            if t.get('kind') != 'access_token':
+                continue
+            same = [r for r in rts if r.get('issuer') == t.get('issuer')] or (rts if len(rts) == 1 else [])
+            if not same:
+                continue
+            x.count('L5.refresh')
+            w = max(r['max_lifetime'] for r in same)
+            if v >= w:
+                continue
+            ok = [r for r in t.get('revocation') or [] if isinstance(r.get('delay_seconds'), int) and r['delay_seconds'] <= v
+                  and (r.get('method') in TOKEN_WIDE or (r.get('method') == 'db_lookup' and c.get('id') in re.findall(r'C-[a-z0-9-]+', r.get('note') or '')))]
+            ttl = t.get('introspection_cache_ttl')
+            if ok or (isinstance(ttl, int) and ttl <= v):
+                continue
+            x.add('L5', c.get('id'), f"リフレッシュで計算し直さない（recompute_trigger に refresh が無い）ので、{t['id']} の値は RT の寿命"
+                                     f"（{w} 秒）の間古いまま。volatility（{v} 秒）より長い。リフレッシュで計算し直すか、重要な判断は PDP に問い合わせる", CORE6)
+
+
+# L6 / L31 part: the organization's namespace carries values the issuer verified, not names or mail addresses
+# (slide:p04-namespace-object-example)
+NS_PII_NAMES = {'email', 'name', 'given_name', 'family_name', 'middle_name', 'nickname', 'phone_number', 'address', 'birthdate'}
+NS_PII_CATEGORIES = ('user.contact', 'user.name')
+
+
+def rule_namespace_contents(x):
+    for c in x.adopted_claims():
+        if not c.get('namespace'):
+            continue
+        x.count('L6.namespace')
+        cats = [str(d) for d in c.get('data_category') or [] if str(d).startswith(NS_PII_CATEGORIES)]
+        if c.get('name') in NS_PII_NAMES or cats:
+            x.add('L6', c.get('id'), f"組織の名前空間（{c['namespace']}）に氏名・連絡先（{c.get('name')}{'、' + '・'.join(cats) if cats else ''}）を載せている。"
+                                     '名前空間には発行者が確かめた値だけを入れ、氏名・メールは UserInfo や ID トークンで要る受け手だけが取る', CORE6)
+        if c.get('usage') not in ('authz', 'identifier') and c.get('provenance') in ('本人が編集できる値', '呼び出し側の申告'):
+            x.add('L31', c.get('id'), f"組織の名前空間（{c['namespace']}）の値の provenance が「{c['provenance']}」。名前空間には発行者が確かめた値だけを入れる", CORE6)
+
+
+# L15 part: logout revokes the refresh token of a public client (slide:p08-decision-table)
+LOGOUT_REVOCATION = {'rp_initiated_logout', 'back_channel_logout', 'front_channel_logout', 'revocation_endpoint', 'session_delete'}
+
+
+def rule_l15_logout(x):
+    if 'public' not in _profile_values(x, 'client_type'):
+        return
+    for t in x.adopted_tts():
+        if t.get('kind') != 'refresh_token':
+            continue
+        x.count('L15.logout')
+        if not {r.get('method') for r in t.get('revocation') or []} & LOGOUT_REVOCATION:
+            x.add('L15', f"token_type {t['id']}", '公開クライアントの RT に、ログアウトで失効させる手段（revocation の rp_initiated_logout・'
+                                                  'back_channel_logout・revocation_endpoint・session_delete など）がない', CORE6)
+
+
+# L16 parts: narrower per receiver and narrower downstream where the hop declarations used to hide it
+def _l16_claim_for(x, c):
+    """The claims the per-receiver part reads: authorization claims of the organization, and the registered authority
+    claims other than scope (roles, groups, entitlements, authorization_details)."""
+    if c.get('usage') != 'authz':
+        return False
+    return c.get('name') in ('roles', 'groups', 'entitlements', 'authorization_details') or bool(c.get('namespace')) or c.get('name') not in x.iana
+
+
+def rule_l16_receivers(x):
+    """A service hop delivers a token to a service that does not read an authorization claim the token carries. Not
+    reported: Txn-Tokens (one audience for the trust domain by design), and a token the receiving service passes on to a
+    consumer of the claim (a later hop with this hop upstream: an exchange or reissue by a consumer, or the same token
+    delivered to a consumer)."""
+    for h in x.hops:
+        t = x.tt.get(h.get('token_type'))
+        if h.get('kind') != 'service' or not t or t.get('decision') not in ADOPTED or t.get('kind') == 'txn_token':
+            continue
+        to = _service_name(h.get('to'))
+        later = [g for g in x.hops if h.get('id') in upstreams(g)]
+        if any(_minted(g) for g in later):
+            continue  # handed on as the subject token of an exchange or reissue: the issuer reads it and narrows
+        for c in x.claims_in(t['id']):
+            if not _l16_claim_for(x, c):
+                continue
+            x.count('L16.receiver')
+            cons = {_service_name(s) for s in c.get('consumers') or []}
+            if to in cons:
+                continue
+            if any(g.get('token_type') == h.get('token_type') and _service_name(g.get('to')) in cons for g in later):
+                continue
+            x.add('L16', f"hop {h.get('id')}", f"{t['id']} に載る {c.get('name')}（{c.get('id')}）を、読まない {to} に届ける（consumers に無い）。"
+                                               '受け手の一部しか読まないクレームは、宛先ごとに絞るか、交換のときに付ける', CORE6)
+
+
+def rule_l16_hop_lifetime(x):
+    """A hop that declares a shorter max_lifetime than the token it delivers hides the real lifetime from the upstream
+    comparison (#12, D15). A hop that mints the token (reissue, exchange with an exchanger) sets its lifetime and may
+    stay below the type's maximum; a hop that passes a token on carries it as minted. Two signs, both read from
+    declarations: (1) a passing hop declares less than the token type's max_lifetime; (2) a later passing hop carries the
+    same token type from this hop for longer than this hop declares (a token does not live longer downstream)."""
+    for h in x.hops:
+        t = x.tt.get(h.get('token_type'))
+        ml = h.get('max_lifetime')
+        if not t or not isinstance(ml, int):
+            continue
+        x.count('L16.hop_lifetime')
+        hid = f"hop {h.get('id')}"
+        if not _minted(h) and isinstance(t.get('max_lifetime'), int) and ml < t['max_lifetime']:
+            x.add('L16', hid, f"ホップの max_lifetime（{ml} 秒）が、運ぶ {t['id']} の max_lifetime（{t['max_lifetime']} 秒）より短い。"
+                              'そのまま渡すホップの寿命は、運ぶトークンの寿命で書く（上流と比べる値が実際より短くなる）', CORE6)
+        longer = [g for g in x.hops if h.get('id') in upstreams(g) and not _minted(g) and g.get('token_type') == h.get('token_type')
+                  and isinstance(g.get('max_lifetime'), int) and g['max_lifetime'] > ml]
+        if longer:
+            g = max(longer, key=lambda g: g['max_lifetime'])
+            x.add('L16', hid, f"ホップの max_lifetime（{ml} 秒）より、同じ {t['id']} をそのまま運ぶ後のホップ {g.get('id')} の寿命"
+                              f"（{g['max_lifetime']} 秒）が長い。ホップの寿命は、出したトークンが受け入れられる長さで書く（上流と比べる値が実際より短くなる）", CORE6)
+
+
+USER_TOKEN_KINDS = ('access_token', 'internal_token', 'txn_token')
+
+
+def rule_l16_no_upstream(x):
+    """A service that received a user's token calls the next service without naming that hop as upstream, with another
+    token type or none: the downstream permission is not compared with the user's (#12, B11, D12)."""
+    received = {}
+    for g in x.hops:
+        k = (x.tt.get(g.get('token_type')) or {}).get('kind')
+        if k in USER_TOKEN_KINDS and g.get('kind') in ('entry', 'service', 'exchange', 'reissue'):
+            received.setdefault(_service_name(g.get('to')), []).append(g)
+    issuers = {_service_name(e.get('name')).lower() for e in x.idps} | {_service_name(h.get('to')).lower() for h in x.hops if h.get('kind') == 'entry'}
+    for h in x.hops:
+        if h.get('kind') != 'service' or upstreams(h):
+            continue
+        frm = _service_name(h.get('from'))
+        if frm.lower() in issuers:
+            continue  # the entry and the issuers convert tokens: their own calls (to the TTS, to an IdP's API) are not a hop of the chain
+        x.count('L16.no_upstream')
+        got = [g for g in received.get(frm, []) if g.get('token_type') != h.get('token_type')]
+        if not got:
+            continue
+        x.add('L16', f"hop {h.get('id')}", f"{frm} は利用者のトークン（{'・'.join(sorted({str(g.get('token_type')) for g in got}))}、"
+                                           f"{'・'.join(sorted(str(g.get('id')) for g in got))}）を受けるのに、このホップは upstream を書かず"
+                                           f"{'別の種別 ' + str(h.get('token_type')) if h.get('token_type') else 'トークンなし'}で下流を呼ぶ。"
+                                           '下流の権限が前のホップの部分集合かを比べられない。利用者のトークンを交換して渡すか、upstream を書く', CORE6)
+
+
+# L27 part: internal and transaction tokens declare required_claims, so that exp, iss and aud are checked
+def rule_l27_internal(x):
+    for t in x.adopted_tts():
+        if t.get('format') != 'jwt' or t.get('kind') not in ('internal_token', 'txn_token'):
+            continue
+        x.count('L27.internal')
+        if _empty(t.get('required_claims')):
+            x.add('L27', f"token_type {t['id']}", f"組織の内部のトークン（{t['kind']}）に required_claims がない。exp・iss・aud を必須にし、"
+                                                  '内部の代理トークンにも期限と署名を求める', CORE6)
+
+
+CORE6_RULES = [rule_l1a_registered_aliases, rule_l3_external, rule_l4_minters, rule_l5_refresh, rule_namespace_contents,
+               rule_l15_logout, rule_l16_receivers, rule_l16_hop_lifetime, rule_l16_no_upstream, rule_l27_internal]
+
+
 RULES = [rule_l1a, rule_l1b, rule_l2, rule_l3, rule_l4, rule_l5, rule_l6, rule_l7, rule_l8, rule_l9, rule_l15, rule_l16,
          rule_l17, rule_l18, rule_l21, rule_l22, rule_l23, rule_l25, rule_l27, rule_l31, rule_l37, rule_l43, rule_l46, rule_l56, rule_effects,
-         rule_l65, rule_l66, rule_l67, rule_l68_71, rule_l72, rule_l73, rule_l74, rule_l75]
+         rule_l65, rule_l66, rule_l67, rule_l68_71, rule_l72, rule_l73, rule_l74, rule_l75] + CORE6_RULES
 
 
 def run(docs, profile, design_dir, root, catalog_dir, today=None, caps_path=None, as_recorded=()):
