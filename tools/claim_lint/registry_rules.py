@@ -438,8 +438,12 @@ IDENTITY_ATTRS = ('name', 'given_name', 'family_name', 'middle_name', 'birthdate
 # a value taken from the access context (slide:p06-access-context): the moment it was taken must be in the name
 ACCESS_CTX = re.compile(r'(^|_)(ip|ipaddr|ip_address|addr|location|geo|country|network|device|device_id)$', re.I)
 AUTH_TIME_WORD = re.compile(r'auth|login|signin', re.I)
-MAIL_DOMAIN = re.compile(r'メール(アドレス)?の\s*ドメイン|e-?mail\s*domain|mail\s*domain|ドメイン部', re.I)
-NOT_FROM = re.compile(r'ない|not\s|never', re.I)  # a sentence that refuses the domain (では作らない・からは決めない)
+MAIL_DOMAIN = re.compile(r'メール(アドレス)?の?\s*ドメイン|e-?mail\s*domain|mail\s*domain|ドメイン部', re.I)
+# a clause that refuses the domain: the negation follows the domain phrase before the end of its clause (では作らない・からは
+# 決めない・を使わず). A negation elsewhere in the sentence (人事のシステムがないため) does not refuse it (review of #121).
+NOT_FROM_JA = re.compile(r'(ない|ず)')
+NOT_FROM_EN = re.compile(r'\b(not|never)\b', re.I)
+CLAUSE_END = re.compile(r'[（）()「」]')
 MULTI_NAMES = ('roles', 'groups', 'entitlements', 'amr')  # RFC 9068 §2.2.3.1 / RFC 7643 §4.1.2, OpenID Connect Core 1.0 §2
 
 
@@ -775,7 +779,8 @@ def r17_affiliation_source(x):
             continue
         x.count('R17')
         for s in [s for t in texts for s in re.split(r'[。\n]', t)]:
-            if MAIL_DOMAIN.search(s) and not NOT_FROM.search(s):
+            m = MAIL_DOMAIN.search(s)
+            if m and not NOT_FROM_EN.search(s) and not NOT_FROM_JA.search(CLAUSE_END.split(s[m.end():], maxsplit=1)[0]):
                 x.add('R17', c.get('id'), f'値をメールアドレスのドメインから付けている：「{s.strip()[:60]}」。所属は確かな情報源（人事・契約の'
                                           'システム）から付ける（slide:p03-keycloak-aud-lightweight）')
                 break

@@ -413,6 +413,7 @@
          "pattern": "\\S"
         },
         "minItems": 1,
+        "maxItems": 50,
         "uniqueItems": true
        },
        "minProperties": 1,

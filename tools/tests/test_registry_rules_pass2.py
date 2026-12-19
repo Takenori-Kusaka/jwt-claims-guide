@@ -212,6 +212,13 @@ def test_r17_affiliation_not_from_mail_domain(tmp_path):
     assert found(lint(tmp_path, 'b', d), 'R17', 'C-tenant-id', 'ドメイン')
     c['verification_method'] = '契約のシステムのテナントの ID。メールのドメインからは決めない'
     assert not found(lint(tmp_path, 'b', d), 'R17', 'C-tenant-id')
+    # review of #121: 「メールドメイン」 without の, and a negation outside the domain clause, are still found
+    c['verification_method'] = 'メールドメインからテナントを決める'
+    assert found(lint(tmp_path, 'b', d), 'R17', 'C-tenant-id', 'ドメイン')
+    c['verification_method'] = 'メールアドレスのドメインからテナントを決める（契約のシステムがないため）'
+    assert found(lint(tmp_path, 'b', d), 'R17', 'C-tenant-id', 'ドメイン')
+    c['verification_method'] = '契約のシステムから付ける（メールのドメインを使わず）'
+    assert not found(lint(tmp_path, 'b', d), 'R17', 'C-tenant-id')
 
 
 def test_r17_access_context_name(tmp_path):
