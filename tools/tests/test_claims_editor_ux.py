@@ -1369,8 +1369,13 @@ class EditorUX(unittest.TestCase):
     def test_r109_13_the_name_of_the_design_gets_two_lines_at_900(self):
         # 「シナリオ B（社内の業務システムと…」 was cut on one line at 900px
         pg = self._sample('b', 900)
-        r = pg.evaluate('''() => { const e = document.querySelector('#ws-name'); return [e.scrollHeight - e.clientHeight, e.textContent]; }''')
-        self.assertLessEqual(r[0], 1, r)
+        # two lines are shown before it is cut (how much of the name fits depends on the fonts: Linux on CI needs more
+        # than two lines), and the whole name is in the tooltip
+        r = pg.evaluate('''() => { const e = document.querySelector('#ws-name'); const lh = parseFloat(getComputedStyle(e).lineHeight);
+          return [e.clientHeight / lh, e.scrollHeight > e.clientHeight + 1, e.textContent, e.title]; }''')
+        if r[1]:
+            self.assertGreaterEqual(r[0], 1.9, r)
+        self.assertTrue(r[3].startswith(r[2]), r)
         self.assertEqual(pg.problems, [])
 
     def test_r109_the_words_of_the_reread(self):
