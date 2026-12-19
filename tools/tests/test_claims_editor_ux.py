@@ -1029,8 +1029,9 @@ class EditorUX(unittest.TestCase):
         self.assertEqual(pg.problems, [])
 
     def test_d5_109_a_value_word_is_not_bracketed_twice(self):
-        # 「unverified（未確認（実際には確かめていない））」 on the four layers of lifetime
-        pg = self._sample('a')
+        # 「unverified（未確認（実際には確かめていない））」 on the four layers of lifetime. Sample B (the RT of sample A was
+        # measured: reuse_detection "yes" since the merge of #119)
+        pg = self._sample('b')
         self.go(pg, '#/lint')  # loads and runs the design rules (the table is drawn by them)
         self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=180)
         self.go(pg, '#/lifecycle')
@@ -1041,7 +1042,8 @@ class EditorUX(unittest.TestCase):
         # and the note of the table says what checks it (「検査の正は L5（#6）」)
         self.assertNotIn('検査の正', text)
         self.assertIn('検査するのは規則 L5', text)
-        # 5. 「（追跡 #16）」 in a reference of the issuance profile: the issue of this guide where the proposal is followed
+        # 5. 「（追跡 #16）」 in a reference of the issuance profile of sample A: the issue of this guide where the proposal is followed
+        pg = self._sample('a')
         self.go(pg, '#/profile')
         pg.wait_for_timeout(300)
         self.assertNotIn('追跡 #', pg.evaluate('() => document.querySelector("main").textContent'))
