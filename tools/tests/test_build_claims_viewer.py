@@ -284,7 +284,12 @@ class Columns(unittest.TestCase):
         meta = data_of(expected()['data/meta.js'])
         self.assertEqual(len(meta['columns']['claims']), 74)  # 73 + idp_defined (#58)
         aw = [c for c in meta['columns']['claims'] if c['key'] == 'authoritative_writer'][0]
-        self.assertEqual([p['key'] for p in aw['parts']], ['stage', 'configurable_by'])
+        self.assertEqual([p['key'] for p in aw['parts']], ['stage', 'writer', 'configurable_by'])
+        # a field in two columns has its heading in both; a field named like a column takes that column's heading (#53)
+        parts = {c['key']: {p['key']: p['label'] for p in c.get('parts', [])} for c in meta['columns']['claims']}
+        self.assertEqual(parts['modifiers'].get('stage'), '書き手の段')
+        self.assertEqual(parts['consumer_access_path'], {'consumer': '受け手', 'via': '読む部品', 'note': '注記'})
+        self.assertEqual(parts['consumers_migration'].get('consumer'), '受け手')
 
     def test_a_missing_heading_fails_the_build(self):
         with open(os.path.join(ROOT, bcv.README), encoding='utf-8') as f:
@@ -308,13 +313,15 @@ class Columns(unittest.TestCase):
 
     def test_review_questions_are_linked_to_columns(self):
         meta = data_of(expected()['data/meta.js'])
-        usage = meta['review']['claims.usage']
+        self.assertNotIn('review', meta)  # loaded with data/review.js, not with the first screen (#53)
+        links = data_of(expected()['data/review.js'])['column_questions']
+        usage = links['claims.usage']
         self.assertIn('dc-01', [q['id'] for q in usage])
         self.assertTrue(all(q['url'].startswith('https://github.com/Takenori-Kusaka/jwt-claims-guide/blob/main/templates/review/') for q in usage))
         # a question may also name a planned column (`registry:claims#trust_boundary`（未実装）); the detail screen
         # shows the questions of the columns that exist
         cols = {c['key'] for c in meta['columns']['claims']}
-        linked = {k.split('.')[1] for k in meta['review'] if k.startswith('claims.')} & cols
+        linked = {k.split('.')[1] for k in links if k.startswith('claims.')} & cols
         self.assertGreater(len(linked), 30)
 
 

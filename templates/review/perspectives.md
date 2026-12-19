@@ -661,7 +661,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major（理由の不備）。較正で追加（B12。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R8`
 - 根拠：slide:p12-priorities-deferrals、slide:p04-size-budget
-- 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：送信者制約を見送った）
+- 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：送信者制約を見送った種別がある）
 
 <a id="q-outside-catalog"></a>
 
