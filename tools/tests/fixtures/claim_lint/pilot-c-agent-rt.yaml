@@ -1,0 +1,32 @@
+# #59: the AGENT_RT row of the pilot design C (research/pilot/scenario-c/token_types.yaml, lines 133-160), copied
+# verbatim. An opaque refresh token bound to the agent's certificate (mTLS): L15 asked for a cnf row of it (pilot C,
+# 迷い 22, D5), although an opaque token carries no claims. Read by tools/tests/test_claim_lint_issue59.py
+token_types:
+- id: AGENT_RT
+  kind: refresh_token
+  decision: 採用
+  rationale: >-
+    タスクの間、エージェントが利用者に再び同意を求めずに AGENT_AT を取り直す。証明書に束縛し、利用者が委任を取り消すと系列ごと失効する。
+    AT を短くしても取り消しの起点を STS に集められる
+  refs:
+    - {kind: spec, id: "RFC 9700 §4.14.2", url: "https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2"}
+  purpose: エージェントが同じ委任（タスク）の範囲で AGENT_AT を取り直す
+  issuer: STS（https://sts.example.com）
+  aud: ["https://sts.example.com"]
+  holder: エージェント（agent:expense・agent:viewer）。証明書に束縛
+  format: opaque
+  max_lifetime: 28800
+  idle_timeout: 3600
+  lifetime_refs:
+    - {kind: guidance, id: "NIST SP 800-63B-4 §2.2.3"}
+    - {kind: guide-slide, id: p08-token-types-lifetimes}
+  lifetime_set_by: [platform]
+  refresh: 使うたびにローテーションする。委任の最大の期間（8 時間）を超えて延ばさない
+  rt_rotation: {rotation: true, reuse_detection: unverified}
+  sender_constraint: mtls
+  revocation:
+    - {method: revocation_endpoint, delay_seconds: 0, note: "利用者が STS で委任を取り消すと、その委任の RT の系列を STS の DB で失効させる。次の取り直しから拒否"}
+    - {method: refresh_failure, delay_seconds: 0, note: "STS は取り直しのたびに委任の状態を DB で確かめる"}
+  stored_at: service_memory
+  transport: token_response_body
+  visible_to: [client, idp]
