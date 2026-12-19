@@ -86,6 +86,7 @@ class Ctx:
         self.effects = _load(os.path.join(root, 'templates', 'registry', 'issuance_effects.yaml')).get('effects') or []
         self.kinds = [k['id'] for k in (_load(os.path.join(catalog_dir, 'token_kinds.yaml')).get('kinds') or [])]
         self.findings, self.checked = [], {}
+        self.as_recorded = set()  # rules a frozen record runs as they were when it was written (core.run, #59)
 
     # -- helpers
     def add(self, rule, target, message, severity=None):
@@ -509,6 +510,12 @@ def rule_l9(x):
     if not _multitenant(x):
         return
     dbs = x.db_services()
+    lc = (x.answers.get('lite_criteria') or {}).get('multitenant')
+    # #59 (pilot B): a design that answers multitenant No but writes tenant_binding (to pin the tenant of an IdP such as
+    # Entra) is read as multitenant. The message says how to pin an IdP's tenant without it (RULES.md, 「#59 で決めた書き方」)
+    hint = ('（lite_criteria.multitenant は No だが、tenant_binding を書いた種別があるのでマルチテナントとして読んだ。'
+            'IdP のテナント（Entra の tid）を固定するだけなら、tenant_binding ではなく種別の issuers の iss の完全一致で書く）') \
+        if isinstance(lc, dict) and lc.get('answer') is False and any(t.get('tenant_binding') for t in x.tts) else ''
     for t in x.adopted_tts():
         if t.get('kind') not in ('access_token', 'internal_token', 'txn_token') or t.get('format') != 'jwt':
             continue
@@ -516,7 +523,7 @@ def rule_l9(x):
         tid = f"token_type {t['id']}"
         tb = t.get('tenant_binding')
         if not tb:
-            x.add('L9', tid, 'マルチテナントの設計なのに tenant_binding（iss・aud・tid・org_id・claim）がない')
+            x.add('L9', tid, 'マルチテナントの設計なのに tenant_binding（iss・aud・tid・org_id・claim）がない' + hint)
             continue
         by = set(tb.get('by') or [])
         here = x.claims_in(t['id'])
@@ -558,6 +565,11 @@ def rule_l15(x):
                 x.add('L15', f"token_type {t['id']}", '公開クライアントの RT に、ローテーションと再利用の検知（reuse_detection: yes）も送信者制約もない（RFC 9700 §2.2.2・§4.14.2）')
         if t.get('sender_constraint') in ('dpop', 'mtls'):
             x.count('L15')
+            if t.get('kind') == 'refresh_token' and t.get('format') != 'jwt' and 'L15' not in x.as_recorded:
+                # #59 (pilot C, AGENT_RT): an opaque refresh token has no claims. It goes back to its issuer only, which
+                # keeps the key or certificate it is bound to in its own store (RFC 8705 §4, RFC 9449 §5), so there is
+                # no cnf row to ask for. A frozen record keeps the rule as it was recorded (frozen_designs.yaml)
+                continue
             cnf = [c for c in x.claims_in(t['id']) if c.get('name') == 'cnf']
             if not cnf:
                 x.add('L15', f"token_type {t['id']}", f"送信者制約（{t['sender_constraint']}）なのに、台帳に {t['id']} に載る cnf の行がない")
@@ -1540,8 +1552,9 @@ RULES = [rule_l1a, rule_l1b, rule_l2, rule_l3, rule_l4, rule_l5, rule_l6, rule_l
          rule_l65, rule_l66, rule_l67, rule_l68_71, rule_l72, rule_l73, rule_l74]
 
 
-def run(docs, profile, design_dir, root, catalog_dir, today=None, caps_path=None):
+def run(docs, profile, design_dir, root, catalog_dir, today=None, caps_path=None, as_recorded=()):
     x = Ctx(docs, profile, design_dir, root, catalog_dir, today, caps_path)
+    x.as_recorded = set(as_recorded)
     for r in RULES:
         r(x)
     return x.findings, x.checked

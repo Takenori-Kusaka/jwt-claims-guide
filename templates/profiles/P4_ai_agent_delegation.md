@@ -206,12 +206,14 @@ P4 は Full だけなので、この項目と `token_types[].max_delegation_dept
 
 | 記録する項目 | 検討の問い | 出どころの候補 | 根拠 |
 | --- | --- | --- | --- |
-| 誰の権限で | 利用者を `iss`＋`sub` の組で記録するか | トークンの `sub`（ハッシュ化の要否は M_privacy_minimization） | slide:p06-audit-trail |
+| 誰の権限で | 利用者を `iss`＋`sub` の組で記録するか | トークンの `iss`＋`sub` の組を、鍵つきのハッシュで仮名化して記録する（値のままの記録は claim_lint の L6 が error にする）。記録の仕方と、監査で引く方法は下の注 | slide:p06-audit-trail |
 | 誰が実行したか | 連鎖の全アクターを記録するか | `act` の入れ子・`client_id`・mTLS の相手 | slide:p10-agent-identity、RFC 8693 §4.1 |
 | どの取引か | 1 つのタスクの全ホップを同じ ID で結ぶか | Txn-Token の `txn`／組織のタスク ID | draft-ietf-oauth-transaction-tokens-11 §9.2 |
 | 何の承認か | 承認の記録を指す ID を残すか | 組織の承認 ID／`authorization_details` | slide:p10-human-approval-evidence |
 | スコープの引き上げ | 引き上げを相関 ID つきで記録するか | 引き上げの要求の ID | slide:p10-per-tool-scopes |
 | 委任のクレームとの関係 | 共有の独自クレーム（承認 ID など）と `act` の関係を、追加前の問い 21 に答えたか | `template:claim_request#q21` | slide:p11-pre-add-questions-2 |
+
+注（誰の権限で）：利用者の記録の仕方は、`tools/claim_lint/RULES.md` の「#59 で決めた書き方」の 2. の 1 か所に決めてあり、ここでは繰り返しません。要点は、台帳の利用者の識別子の行を `log_policy: ハッシュ化して記録` にし、`iss`＋`sub` の組を鍵つきのハッシュで記録し、監査では同じ鍵で計算した値で引くことです。鍵の持ち主は `template:modules/M_privacy_minimization#audit-log-protection` に書きます。この節がもと「`iss`＋`sub` を記録」とだけ書き、L6 の「値のままの記録は error」と食い違っていたのを、パイロット（#9）の指摘で L6 に合わせました（#59）。
 
 記入欄：
 

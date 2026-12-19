@@ -29,7 +29,7 @@
 
 項目 ID：`template:00_core#ci-results`
 
-決めること：なし（記録の欄）。claim_lint の件数と全部の指摘、R8 のサイズの計算を貼ります。error が 0 件でない設計書は、レビューに回しません。warning の抑止には、行ごとの理由が要ります（`templates/CONTRIBUTING.md` の 2.）。
+決めること：なし（記録の欄）。claim_lint の件数と全部の指摘、R8 のサイズの計算を貼ります。error が 0 件でない設計書は、レビューに回しません。warning の抑止には、行ごとの理由が要ります（`templates/CONTRIBUTING.md` の 2.）。直さずに残す warning の理由は、この節に手で書かず、`catalog_answers.yaml` の `accepted_warnings` に書きます。下の表の内容の末尾に「残す理由」として出ます（`tools/claim_lint/RULES.md` の ACCEPT。#59）。
 
 <!-- render:ci-result:begin -->
 <!-- render:ci-result:end -->
