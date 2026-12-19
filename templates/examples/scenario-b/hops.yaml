@@ -238,6 +238,7 @@ hops:
     from: agent-runtime（エージェント agent:expense）
     to: invoice-mcp
     kind: service
+    caller_kind: agent
     token_type: AGENT_AT
     aud: [invoice-mcp]
     scope: [invoices.read, invoices.pay]

@@ -215,6 +215,7 @@ items:
   - {ref: lint:R3b, issue: "#17", origin: issue, title: hook_invoked が no の発行で独自クレームを運ばない}
   - {ref: lint:R4, issue: "#17", origin: issue, title: 主体状態 × トークン・セッションの行列が埋まっている}
   - {ref: lint:R6, issue: "#17", origin: issue, title: pairwise の組み合わせの検討}
+  - {ref: lint:R6b, issue: "#17", origin: proposed, title: "主体の種類ごとのトークンでの表し方（pairwise.subject_kinds の represented_by）"}
   - {ref: lint:R9, issue: "#17", origin: issue, title: 列挙の外の契機の問いへの回答}
   - {ref: lint:R10, issue: "#17", origin: issue, title: review_by の期限切れ}
   - {ref: lint:R11, issue: "#3", origin: proposed, title: "鍵の切り替えの値（外すまでの時間が受け入れの上限より短い、公開の時間が受け手の取り直しの間隔より短い、知らない kid の取り直しの間隔 0）。core-3（2026-12-19）"}

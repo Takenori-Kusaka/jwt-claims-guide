@@ -295,9 +295,21 @@ Lite での扱い（`research/template-design/gate1.md` の 10.、`tools/claim_l
 | 軽量 AT | マッパーで「Add to lightweight access token」をオンにしたもの以外は落ちる（4.） | 文書・実測（26.8.0） | 同上 | Keycloak Server Administration Guide（26.8.2）「Using lightweight access token」 |
 | 定義していない利用者属性 | 既定（unmanaged attributes が無効）では保存されなかった。有効にすると保存された | 実測（26.8.0） | 属性の書き手（管理者か本人か）を台帳に書く | jwt-claims-casestudy@080b8da:B18（裏付け） |
 | トークンの大きさ | Keycloak の側の上限は文書で見つけていない。グループ 200 個で全量の AT は 8609 バイトになった（実測 26.8.0）。超過は経路の上限（nginx の 8 KiB のヘッダーなど）で 400 などになる | 実測（26.8.0） | R8 の計算と経路の上限（`tools/claim_lint/path_limits.yaml`） | slide:p04-size-budget、slide:p03-keycloak-aud-lightweight |
-| マッパーの失敗 | マッパーはトークンの生成の中で動く（外部の呼び出しのフックではない）。自作の SPI のマッパーの失敗時の挙動は確かめていない | 文書（マッパー）・未確認（SPI） | SPI を使うなら失敗の試験を書く | slide:p03-custom-claim-injection |
+| マッパーの失敗・打ち切り | マッパーはトークンの生成の中で順に動く（外部の呼び出しではなく、打ち切りの時間は無い）。例外を出したときの発行の挙動は文書に無い。26.8.0 のソースでは、マッパーを当てる処理（`TokenManager` の `TokenCollector`）が例外を捕まえていない（要求そのものが失敗すると読めるが、実測していない）。カタログの `hook_on_failure` は unknown | 文書に無い・ソース（26.8.0、未実測） | SPI のマッパーを使うなら、失敗させた試験を自組織の環境で書く。受け手は欠けたら拒否するか、既定値を最小の権限にする（`on_missing`・`absent_semantics`） | slide:p03-custom-claim-injection、catalog:issue_events（`hook_on_failure`） |
+| 予約名との衝突（マッパーの Token Claim Name） | **`sub`・`azp`・`acr`・`auth_time`・`aud` は、マッパーの値で上書きされる**（`aud` は配列ごと置き換わる）。**`jti`・`typ`・`iat`・`exp`・`iss`・`scope`・`nonce`・`session_state` は、ログに警告を出すだけで無視される**（そのクレームはマッパーの値を持たないまま出る。誤りにはならない）。上書き・無視の名前に `.` で下の階層を付けた名前も無視される。ほかの名前は普通のクレームとして足される。どれも誤りにならない | ソース（26.8.0 の `OIDCAttributeMapperHelper`、未実測） | 組織のクレームは組織の名前空間に置き、登録名をマッパーで書かない。`sub`・`aud` をマッパーで書く設計なら、台帳の書き手（`authoritative_writer`）にそのマッパーを書く | slide:p03-custom-claim-injection、slide:p04-namespace |
+| 大小の扱い（利用者の属性名） | User Attribute マッパーは、属性名を**大文字小文字を区別して完全一致で**引く。マッパーの属性名と利用者の属性の名前が大小だけ違うと値が見つからず、マッパーは何も書かない（クレームの無いトークンが出る。誤りにならない）。値の大小は変えない（そのまま写す） | ソース（26.8.0 の JPA の `UserAdapter.getAttributeStream` と `OIDCAttributeMapperHelper.mapClaim`、未実測） | 属性名は利用者のプロファイル（User Profile）の定義の綴りをそのまま写す。発行前の確かめ（12.）で、クレームが出ることを実際のトークンで見る。受け手は欠けたら拒否する | slide:p04-case-and-characters |
 
-大小の扱い（属性名・値の大文字小文字）で値が黙って欠けるかは、Keycloak については確かめていません（slide:p04-case-and-characters の表に Keycloak の行はない）。使う前に、自組織の環境で確かめて 12.（書き手が自信のない点）に書きます。
+<!-- req:p04-case-and-characters.R4 -->
+上の 3 行（失敗・予約名・大小）は、Keycloak 26.8.0 のソース（GitHub のタグ 26.8.0。2026-12-19 に読んだ）を要約したもので、文書には書かれておらず、実測もしていません（`research/template-design/core-misc-pass2.md`）。使う前に、自組織の環境で確かめて 12.（書き手が自信のない点）に書きます。大小の扱いのうち、データベースでの属性の検索（管理の API の検索など）が照合順序（collation）に左右されるかは読んでいません。
+
+ほかの IdP の発行時フックの失敗（参考。それぞれのモジュールは #21）：
+
+| IdP とフック | 失敗・打ち切りのときの発行 | 打ち切りの時間 | 根拠（2026-12-19 に確認） |
+| --- | --- | --- | --- |
+| Amazon Cognito：Pre token generation の Lambda | エラーを返すと認証のイベントが成功しない（トークンは出ない）。打ち切りの後の扱いは明記がない | 5 秒（変えられない）。再試行しうる | Amazon Cognito Developer Guide「Customizing user pool workflows with Lambda triggers」（Things to know about Lambda triggers。https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html） |
+| Okta：token inline hook | 打ち切り・通信の失敗・200 以外の応答では、**フックの変更が無い元のトークンが出る**。外部のサービスがエラーのオブジェクトを返したときだけトークンが出ない | 3 秒。token inline hook は再試行しない | Okta Developer「Inline hooks」（https://developer.okta.com/docs/concepts/inline-hooks/）、Okta API「Create a token inline hook」 |
+| Microsoft Entra ID：カスタム クレーム プロバイダー | API の呼び出しが失敗すると、OIDC のアプリにはエラーで戻り、トークンを発行しない | 2 秒。再試行の後も応答が無ければ認証が失敗する | Microsoft Learn「Troubleshoot your custom authentication extension」（Error behavior。https://learn.microsoft.com/en-us/entra/identity-platform/custom-extension-troubleshoot） |
+| Auth0：Actions（post-login・credentials-exchange） | 20 秒を超えると処理がエラーで終わると書くが、ログイン・発行がどうなるかは書いていない。意図して止めるなら `api.access.deny` でログイン・交換が拒否される | 20 秒 | Auth0 Docs「Actions Limitations」（https://auth0.com/docs/customize/actions/limitations）、post-login・credentials-exchange の API Object |
 
 記入欄：
 
@@ -307,7 +319,7 @@ Lite での扱い（`research/template-design/gate1.md` の 10.、`tools/claim_l
 | サイズの最悪と経路の上限 |  |  | `token_types[].size`、`claims[].max_bytes` |
 | 大小の扱いを確かめた結果 |  |  | `template:00_core#uncertain` |
 
-根拠：slide:p03-keycloak-mappers、slide:p03-custom-claim-injection、slide:p04-size-budget、slide:p06-issuance-hook、Keycloak Server Administration Guide（26.8.2）「Using lightweight access token」、jwt-claims-casestudy@080b8da:B18（裏付け）
+根拠：slide:p03-keycloak-mappers、slide:p03-custom-claim-injection、slide:p04-size-budget、slide:p06-issuance-hook、slide:p04-case-and-characters、Keycloak Server Administration Guide（26.8.2）「Using lightweight access token」、Keycloak 26.8.0 のソース（https://github.com/keycloak/keycloak/blob/26.8.0/services/src/main/java/org/keycloak/protocol/oidc/mappers/OIDCAttributeMapperHelper.java、https://github.com/keycloak/keycloak/blob/26.8.0/services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java、https://github.com/keycloak/keycloak/blob/26.8.0/model/jpa/src/main/java/org/keycloak/models/jpa/UserAdapter.java）、Amazon Cognito Developer Guide「Customizing user pool workflows with Lambda triggers」（2026-12-19 に確認）、Okta Developer「Inline hooks」（2026-12-19 に確認）、Microsoft Entra ID「Troubleshoot your custom authentication extension」（2026-12-19 に確認）、Auth0 Docs「Actions Limitations」（2026-12-19 に確認）、jwt-claims-casestudy@080b8da:B18（裏付け）
 
 <a id="token-preview"></a>
 ## 12. 発行前の確かめ（Evaluate）〔Full：記入／Lite：参照〕

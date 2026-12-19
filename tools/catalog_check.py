@@ -51,6 +51,7 @@ CATALOG = os.path.join(ROOT, 'templates', 'catalog')
 IDPS = ('keycloak', 'auth0')
 HOOK = ('yes', 'no', 'conditional', 'unknown')
 OCCURS = ('yes', 'no', 'conditional', 'unknown')
+HOOK_FAILURE = ('fails', 'issued_without_claims', 'unknown')  # hook_on_failure.result (core-misc-pass2, #2)
 ISSUERS = ('idp', 'gateway', 'tts', 'client', 'workload-platform', 'rp', 'resource-server', 'external-as')
 PHASES = ('伝搬', '検証', '認可', '運用')
 GUIDE_STATUS = ('covered', 'partial', 'gap', 'out-of-scope')
@@ -350,6 +351,16 @@ def check_rows(docs, slides, reg_kinds):
                 elif b['hook_invoked'] == 'unknown':
                     info.append(note('COLUMNS', w, 'hook_invoked unknown（確かめていない）'))
                 _check_refs(w, b.get('source_refs'), out, slides)
+                hf = b.get('hook_on_failure')
+                if kind_name == 'issue_events' and b.get('hook_invoked') in ('yes', 'conditional') and hf is None:
+                    out.append(err('COLUMNS', w, 'フックが呼ばれる発行に hook_on_failure（フックの失敗・打ち切りのときの発行）がない（core-misc-pass2）'))
+                if hf is not None:
+                    if not isinstance(hf, dict) or hf.get('result') not in HOOK_FAILURE or _empty(hf.get('note')):
+                        out.append(err('COLUMNS', w, f"hook_on_failure は result（{'/'.join(HOOK_FAILURE)}）と note を持つ"))
+                    else:
+                        if hf['result'] != 'unknown' and _empty(hf.get('source_refs')):
+                            out.append(err('COLUMNS', w, 'hook_on_failure が unknown でないのに出どころ（source_refs）がない'))
+                        _check_refs(w + ':hook_on_failure', hf.get('source_refs'), out, slides)
                 ss = b.get('stop_setting')
                 if 'lite_inherit' in b and (b['lite_inherit'] is not True or not isinstance(ss, dict) or kind_name != 'issue_events'):
                     out.append(err('COLUMNS', w, 'lite_inherit は true だけ。止める設定（stop_setting）を持つ発行イベントにだけ付ける（#4・#17）'))

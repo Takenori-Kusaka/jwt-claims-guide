@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 対応表の core の未着手の残り 10 件の 2 回目（#2・#4・#5・#16・#17・#18・#22。決め方・一次資料・測った値は `research/template-design/core-misc-pass2.md`。LLM による判断で、人の点検ではない。#20）。8 件を実装済みにし、2 件（p04-design-checklist.R13、p07-trust-boundary.R3）は理由を書いて未着手に残した
+  - **claim_lint**（どれも warn。新しい検査は warn から）：R6b（主体の種類ごとのトークンでの表し方 `represented_by`）、L55（呼び出し元がエージェントのホップで、提示する種別に act が無い）、R3b の Cognito の部分（client credentials に独自クレームを載せるのに、発行前フックのイベントの版が V3_0 でない）、L14 の版の部分（草案に依存する行の版が、datatracker で確かめた最新の版より古い・版が無い。`tools/claim_lint/draft_claims.yaml` の `latest` と確認日）
+  - **台帳・回答の列を足した（任意。版の行は変えていない）**：`registry/hops.schema.json` の `caller_kind`、`registry/catalog_answers.schema.json` の `idp.trigger_event_version` と `pairwise.subject_kinds.<種類>.represented_by`
+  - **カタログ**（`catalog/issue_events.yaml`）：フックが呼ばれる発行（yes・conditional）の `idp.<IdP>` に `hook_on_failure`（fails／issued_without_claims／unknown、note、出どころ）。`catalog_check.py` の COLUMNS が必須にする。Keycloak・Auth0 とも一次資料に書かれておらず unknown
+  - **`modules/M_idp_keycloak.md` の 11.**：マッパーの失敗、予約名との衝突（上書きされる名前・無視される名前）、属性名の大小を、Keycloak 26.8.0 のタグのソースから書いた（実測していない）。Cognito・Okta・Entra・Auth0 のフックの失敗時の発行の表（一次資料の URL、2026-12-19 に確認）
+  - **`review/perspectives.md`**：検証の段の表に `pa-16`、認可の段の表に `pa-11`（どの段の表も 25 問を使う）
+  - **既存の設計書への影響**：記入例 A・B に `represented_by` を書き、B の H14 に `caller_kind: agent` を書いた（新しい指摘 0）。較正の 8 件は R6b が 3 件ずつ増える（列が新しいだけ。`calibration_check.py` の `LINT_LATER` と `RENDER_DRIFT`）。パイロット B・C は凍結の記録なので R6b を `rules_not_run` に足した
+
 - 対応表の core の未着手（#18・#5・#4・#8・#13 の 27 件）の締めくくり（#22・#68。決め方と測った値は `research/template-design/core-misc.md`。LLM による判断で、人の点検ではない。#20）。20 件を実装済みにし、7 件は理由を書いて未着手に残した
   - **claim_lint の締めくくりの規則**（`tools/claim_lint/closeout.py`。すべて warn。新しい規則は warn から）：L12 の文の部分（照合の文が入れ子の act を判断に使う。triage の案 N24）、L13 の両方の ID の部分、L24（識別子・金額を number で運ぶ）、L34（IdP の予約名・予約の名前空間との衝突）、L41（受け取ったトークンを交換せずに渡す）、L45（トークン全体をログに残す）、L60（制限のクレームを全受け手が照合しない）。L61 は drift の D1 が実装していると RULES.md に書いた。記入例 A・B、パイロット B・C、較正の 8 つで測り、正しい設計での誤検知は 0（L41 は最初の版で対照 B に誤検知があり直した）
   - **`registry/claims.schema.json`（0.3.0 のまま）**：任意の列 `restrictive`（制限のクレームか。boolean）。既存の設計書はそのまま通る

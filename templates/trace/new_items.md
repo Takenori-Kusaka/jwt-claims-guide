@@ -4,7 +4,7 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：269 件
+提案の件数：270 件
 
 ## #3（38 件）
 
@@ -293,6 +293,12 @@
 | `test:negative_tests#approval-mismatch` | 拒否されるべき：承認された authorization_details と要求の内容（金額・相手先）が食い違うリクエスト | `p10-human-approval-evidence.R3`, `p10-agent-checklist.R7` |
 | `test:negative_tests#passthrough-rejected` | 拒否されるべき：MCP サーバー宛てのトークンをそのまま上流 API に送ると拒否される | `p10-mcp-authorization.R3` |
 | `test:consumer_contract#format-change-cases` | 契約テストが見逃しやすい変更（区切り文字・大文字化・2^53 超の数値・null／false・真偽値の文字列化・制限のクレームの追加）のケース | `p11-contract-test-gaps.R1`, `p11-contract-test-gaps.R2` |
+
+## #17（1 件）
+
+| 成果物 | 内容 | 使う要件 |
+| --- | --- | --- |
+| `lint:R6b` | 主体の種類ごとのトークンでの表し方（pairwise.subject_kinds の represented_by） | `p05-three-principals.R1` |
 
 ## #18（3 件）
 

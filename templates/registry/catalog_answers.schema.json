@@ -79,7 +79,8 @@
       "properties": {
        "answer": {"type": ["string", "null"]},
        "reason": {"type": ["string", "null"]},
-       "note": {"type": ["string", "null"]}
+       "note": {"type": ["string", "null"]},
+       "represented_by": {"description": "The registry rows (claim IDs) that represent a subject of this kind in the tokens, e.g. C-sub for users, C-client-id for workloads, C-act for an operator acting for a user (slide:p05-three-principals). R6b warns when a kind answered 該当 has none, or names a row that is not adopted", "$comment": "Trace: req:p05-three-principals.R1", "type": "array", "items": {"type": "string", "pattern": "^C-[a-z0-9-]+$"}}
       }
      }
     },
@@ -167,6 +168,7 @@
     "note": {"type": ["string", "null"]},
     "kind": {"description": "self_built for the organization's own issuer (#58)", "type": ["string", "null"]},
     "token_types": {"description": "The token types of the inventory that this IdP issues (#58)", "type": "array", "items": {"type": "string"}},
+    "trigger_event_version": {"description": "Cognito only: the event version of the pre token generation trigger (V1_0, V2_0, V3_0). The trigger is called for client credentials only with V3_0; R3b warns when TokenGeneration_ClientCredentials is mapped to an event whose tokens carry custom claims and this is not V3_0", "$comment": "Trace: req:p03-cognito-pre-token-hook.R2", "enum": ["V1_0", "V2_0", "V3_0", null]},
     "enumerable": {"type": ["boolean", "null"]},
     "enumerable_source": {"type": ["string", "null"]},
     "trigger_list": {

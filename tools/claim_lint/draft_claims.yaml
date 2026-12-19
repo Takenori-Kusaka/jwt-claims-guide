@@ -11,3 +11,25 @@ drafts:
       req_wl: "§9.2"
       tctx: "§9.2.3"
       rctx: "§9.2.2"
+# The latest revision of each draft the guide's designs depend on, read on the IETF datatracker (core-misc-pass2,
+# p10-guidance-standards.R2). L14 compares the versioned draft names of a draft-dependent row (spec_version and refs) with
+# this list: an older revision means the draft moved on after the row was written (review the row). This list is the
+# date of confirmation (checked_on) that the rows themselves do not have to carry. Update it when the datatracker shows a
+# new revision or an RFC (rfc: the RFC number); a draft not listed here is not compared.
+latest_checked_on: "2026-12-19"
+latest:
+  draft-ietf-oauth-transaction-tokens:
+    rev: "11"
+    published: "2026-08-21"
+    state: "I-D Exists（WG Consensus: Waiting for Write-Up）"
+    url: "https://datatracker.ietf.org/doc/draft-ietf-oauth-transaction-tokens/"
+  draft-ietf-oauth-identity-assertion-authz-grant:
+    rev: "06"
+    published: "2026-10-31"
+    state: "I-D Exists"
+    url: "https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/"
+  draft-ietf-oauth-status-list:
+    rev: "22"
+    published: "2026-12-15"
+    state: "I-D Exists"
+    url: "https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/"

@@ -89,23 +89,23 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': 'd7c05c7f7905e4cbde24fb19515f6c81b97e2400568c655e546edf8549e384ce'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc)
+    'seeded-a': {'design.md': 'b003ad88e61f75b7293636f5a324a520fe54d21634d6beb28e9eaea9000d7b92'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc)
     'seeded-b': {
-        'design.md': 'b10be1a8af88ac458958df554885bc4123642f57dbc7b1b80cdd1cf00c9e74fd',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc)
+        'design.md': '3222f955618f607cc87de6184f4daf6f53911b06f9be25aee6277472860dc389',  # R4 (#104), core-6 (#6), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER), L41 (core-misc)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
-    'control-a': {'design.md': '5322e35e687ed9291b6f4ee4ced57739f77d8cb8f2c66927956825de8e629ca3'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'control-a': {'design.md': 'fa13fb3d23f33a3207de260fb7ad14c111714cfd4c7cecdba8e154aabd146a72'},  # R4 (#104), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER)
     'control-b': {
-        'design.md': 'eef361836d27f99aa2e8184615ad061ac770602c3171d604d0ae677a181d564a',  # R4 (#104), R11-R14 (#3, LINT_LATER)
+        'design.md': 'c53e5b51fc8c75351c2b2ca8d8eedcfe7b475eaede784f0a9804b5898406a1e0',  # R4 (#104), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
-    'seeded-c': {'design.md': 'aebcbbfddb98b4957bf408dfa6543f8f97cf539de3c59967f6c583e235b421bf'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
-    'seeded-d': {'design.md': '5d08c6c3e7fa0730e634b9aa19843a3ef9b09c0263d05f07567dd5c926e906c8'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER)
-    'control-c': {'design.md': '4f52375e51c7fae84de437701c6d95f65e813b6c4e30894df55b74ea45822f61'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
-    'control-d': {'design.md': 'e1d2220c750935e1504e9f845b179eb3315aa1fb4e0c8a8ca19615285f63a119'},  # R4 (#104), R11-R14 (#3, LINT_LATER)
+    'seeded-c': {'design.md': '8067c1f59c91c0dadcc6351a3e5e0b113d53bf81a81f298b6cee445b1e191063'},  # R4 (#104), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER)
+    'seeded-d': {'design.md': '009a1208c10e44c56ca97216ef7bb752c34aae254e870c1cda70d76dab2c2036'},  # R4 (#104), core-6 (#6), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER)
+    'control-c': {'design.md': 'a3dfb243c1dbe1b7610c908f9d13f010a6a97d717449c92ae0c2d43b9a318f94'},  # R4 (#104), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER)
+    'control-d': {'design.md': 'ea363c712b31f21169e7c9c5141a1497e2dc8421f3505d597fd45ae00cac9c13'},  # R4 (#104), R11-R14 (#3), R6b (core-misc-pass2; LINT_LATER)
 }
 DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
@@ -136,6 +136,11 @@ LINT_LATER = {
 # passed on without exchange (L41, A09 and B02). The controls get none (measured: no finding on a correct design).
 LINT_LATER['seeded-a'] += ['L12 C-act', 'L12 hop H11', 'L41 hop H12', 'L41 hop H13']
 LINT_LATER['seeded-b'] += ['L41 hop H21', 'L41 hop H5']
+# core-misc-pass2 (2026-12-19, research/template-design/core-misc-pass2.md): R6b asks how each subject kind answered 該当 is
+# represented in the tokens (represented_by), a column the sets did not have. Like R13 of #3, it is a new column that every
+# design lacks (not a false positive of the rule), one finding per kind answered 該当.
+for _d in ('seeded-a', 'seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d'):
+    LINT_LATER[_d] += ['R6b subject_kinds:利用者', 'R6b subject_kinds:ワークロード', 'R6b subject_kinds:システム']
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}
 HINT_DERIVED = ('A01', 'A03', 'A17', 'B02', 'B03', 'B05', 'B14')  # set-1 errors whose core the #80 hints restate

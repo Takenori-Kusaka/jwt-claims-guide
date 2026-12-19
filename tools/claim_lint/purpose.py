@@ -32,6 +32,7 @@ class X:
         from .core import load_yaml
         q = load_yaml(os.path.join(root, 'templates', 'registry', 'questions.yaml')) or {}
         self.questions = {x['id']: x for x in q.get('questions') or []}
+        self.drafts = load_yaml(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'draft_claims.yaml')) or {}
         self.findings, self.checked = [], {}
 
     def add(self, rule, target, message, severity=None):
@@ -153,12 +154,43 @@ def _draft_reason(x, c):
     return None
 
 
+VERSIONED_DRAFT = re.compile(r'\b(draft-[a-z0-9-]+?)-(\d{2})\b')
+
+
+def _draft_state(x, row, target, ietf):
+    """core-misc-pass2 (p10-guidance-standards.R2): a row that depends on an IETF draft names the draft with its revision
+    (draft-...-NN, in spec_version or refs), and that revision is still the latest one the tool read on the datatracker
+    (draft_claims.yaml `latest`, with its date of confirmation). An older revision: the draft moved on after the row was
+    written, so the row is reviewed. The row itself does not have to carry a date (core-misc measured that asking for one
+    hits example B and the controls, which are correct designs)."""
+    sv = row.get('spec_version')
+    text = ' '.join(map(str, sv if isinstance(sv, list) else [sv or ''])) + ' ' + _refs_text(row)
+    found = sorted(set(VERSIONED_DRAFT.findall(text)))
+    if not ietf and not found:
+        return
+    x.count('L14-state')
+    if not found:
+        if _empty(sv) or str(target).startswith('token_type '):
+            return  # no spec_version, or a token type without a versioned draft in refs: the existing part of L14 says so
+        x.add('L14', target, '草案に依存する行に、版を付けた草案の名前（draft-…-NN）が spec_version にも refs にもない。どの版を読んだかを書く')
+        return
+    latest = x.drafts.get('latest') or {}
+    on = x.drafts.get('latest_checked_on')
+    for name, rev in found:
+        cur = (latest.get(name) or {}).get('rev')
+        if cur and int(rev) < int(cur):
+            x.add('L14', target, f'{name}-{rev} に依存しているが、草案は -{cur} まで進んだ（{latest[name].get("published")} 公開、'
+                                 f'{on} に datatracker で確認。tools/claim_lint/draft_claims.yaml）。新しい版で定義が変わっていないかを'
+                                 '見直し、spec_version と refs を直す')
+
+
 def rule_l14(x):
     for c in x.adopted():
         why = _draft_reason(x, c)
         if not why:
             continue
         x.count('L14')
+        _draft_state(x, c, c.get('id'), not why.startswith('refs') or 'draft-' in _refs_text(c))
         miss = [k for k in ('spec_version', 'revisit_trigger') if _empty(c.get(k))]
         if miss:
             x.add('L14', c.get('id'), f"草案に依存する行（{why}）に {'・'.join(miss)} がない")
@@ -169,6 +201,7 @@ def rule_l14(x):
             continue
         if t.get('kind') in DRAFT_KINDS or DRAFT_RX.search(_refs_text(t) + ' ' + str(t.get('note', ''))):
             x.count('L14')
+            _draft_state(x, t, f"token_type {t['id']}", t.get('kind') in DRAFT_KINDS or 'draft-' in _refs_text(t))
             if not DRAFT_RX.search(_refs_text(t)) or _empty(t.get('revisit_trigger')):
                 x.add('L14', f"token_type {t['id']}", '草案に依存する種別に、版を付けた草案の参照（refs の draft-…-NN）か revisit_trigger がない')
 
