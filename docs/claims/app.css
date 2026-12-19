@@ -1,6 +1,6 @@
 /* Design editor (#49; the screens of the viewer of #36). No external fonts or images. */
 /* the build id (tools/build_claims_viewer.py): editor.js compares it with its own, so that a stylesheet of another build is told (#53) */
-:root { --build-id: "b153ea98f5d0"; }
+:root { --build-id: "b3aa8f04d177"; }
 :root {
   --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f24; --muted: #5b616e; --line: #d9dbe0; --soft: #eef0f3;
   --accent: #1f5fbf; --accent-ink: #ffffff; --focus: #b35c00;
@@ -60,6 +60,7 @@ h3 { font-size: 1.02rem; margin: 1.4rem 0 .4rem; }
 .note.warn { border-left-color: var(--warn); }
 .muted { color: var(--muted); }
 .tablewrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: .5rem 0 1rem; }
+.scroll-hint { margin: .5rem 0 -.3rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 caption { text-align: left; padding: .5rem .7rem; font-weight: 600; caption-side: top; }
 th, td { border-top: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
@@ -244,6 +245,8 @@ body.nav-off .pane.right .side { display: none; }
 .side li a.nofile::after { content: " ○"; font-size: .7em; }
 .side li.legend { margin: 1rem .7rem .2rem; font-size: .75rem; color: var(--muted); line-height: 1.5; }
 .side .py { font-size: .7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 .25em; margin-left: .3em; }
+/* on the current item (blue) the mark takes the colour of its text: grey on blue could not be read (the fourth reading of #53) */
+.side li a[aria-current="page"] .py { color: inherit; border-color: currentColor; }
 .nofile-box { max-width: 40rem; }
 .howto { margin-top: 1.2rem; }
 .howto h2 { font-size: 1.05rem; }

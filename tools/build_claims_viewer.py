@@ -230,7 +230,7 @@ def review_links():
 # README and the templates keep theirs (templates/glossary.md has the table)
 UI_TERMS = [('値の出どころ', '値の由来（誰が確かめた値か）'), ('出どころ', 'データ源'), ('台帳の行', 'クレーム'), ('台帳', 'クレーム一覧'), ('ホップ', '経路'),
             ('観点', '確認事項'), ('縮小 Lite', 'Lite'), ('載るトークン', '入るトークン'),
-            ('適合のプロファイル', '準拠するプロファイル')]
+            ('適合のプロファイル', '準拠するプロファイル'), ('（正は L62）', '（正しい判定は規則 L62）')]
 
 
 def ui_terms(text):
@@ -274,6 +274,19 @@ RULE_SUMMARY_FIX = {
 }
 
 
+JP_CHAR = re.compile('[぀-ヺー-ヿ㐀-鿿]')  # kana and kanji (not 「・」)
+JP_AFTER_WORD = re.compile('([A-Za-z0-9_])(?=[぀-ヺー-ヿ㐀-鿿])')
+
+
+def untick(text):
+    """A text without the Markdown code marks, with a space between a code word and Japanese (「`visible_to` に」, not
+    「visible_toに」: the fourth reading of #53)."""
+    def one(m):
+        before, after = m.string[m.start() - 1:m.start()], m.string[m.end():m.end() + 1]
+        return (' ' if JP_CHAR.match(before) else '') + m.group(1) + (' ' if JP_CHAR.match(after) else '')
+    return re.sub(r'`([^`]+)`', one, text)
+
+
 def rule_summaries():
     """review.rules: {rule ID: its first sentence in tools/claim_lint/RULES.md}, the tooltip of a rule ID on the screens
     (#53). The first row of an ID is its definition; links, file names and development numbers are left out."""
@@ -284,16 +297,33 @@ def rule_summaries():
             continue
         t = re.sub(r'<!--.*?-->', '', m.group(2))
         t = re.sub(r'（req:[^（）]*）|req:\S+', '', t)
-        t = t.replace('**', '').replace('`', '').strip()
+        t = untick(t.replace('**', '')).strip()
         # the parenthesised details are left out (never cut inside a parenthesis), then the whole first sentence
         while True:
             u = re.sub(r'（[^（）]*）|\([^()]*\)', '', t)
             if u == t:
                 break
             t = u
+        # a code word that stood before a parenthesis left out keeps its space before the Japanese that follows
+        t = JP_AFTER_WORD.sub(r'\1 ', t)
         first = re.split(r'(?<=。)', t, maxsplit=1)[0].strip()
         out[m.group(1)] = screen_text(RULE_SUMMARY_FIX.get(m.group(1), first))
     # the checks of the editor itself (docs/claims/editor.js), not of claim_lint
+    # the rules that are planned but not written yet (templates/trace/planned_items.yaml lint:L<n>) and the new proposals of
+    # the triage (templates/review/triage.yaml proposed_rules N<n>): the review questions name them (「規則 L24（未実装）・N5」)
+    # and the fourth reading of #53 found their tooltips empty
+    with open(os.path.join(ROOT, 'templates', 'trace', 'planned_items.yaml'), encoding='utf-8') as f:
+        planned = yaml.safe_load(f)['items']
+    for it in planned:
+        m = re.match(r'^lint:([A-Z]+\d+[a-z]?)$', it['ref'])
+        if m and m.group(1) not in out:
+            t = re.sub(r'（仮称 [^（）]*）$', '', untick(it['title'])).strip()
+            out[m.group(1)] = screen_text('（まだ無い規則の案）' + t + ('' if t.endswith('。') else '。'))
+    with open(os.path.join(ROOT, 'templates', 'review', 'triage.yaml'), encoding='utf-8') as f:
+        proposed = yaml.safe_load(f).get('proposed_rules') or {}
+    for k, v in proposed.items():
+        t = re.sub(r'（[^（）]*(?:パイロット|#\d+)[^（）]*）', '', untick(v['rule'])).strip()
+        out[k] = screen_text('（まだ無い規則の案。レビューの問いの振り分けから出たもの）' + t + ('' if t.endswith('。') else '。'))
     out.update({'YAML': 'YAML として読めるか（字下げ・引用符・コロンの書き方）。',
                 'YAML11': 'YAML 1.1 の読み方で値が変わる書き方（yes・no・on・off・先頭が 0 の数など）。設計の規則の検査と同じ読み方で読む。',
                 'ANCHOR': 'レビューの記録が指す行の名前が一意で、行の中身から照合用の値を計算できるか。'})

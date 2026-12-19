@@ -24,8 +24,8 @@
 | マルチテナント | catalog_answers の lite_criteria.multitenant が Yes。この回答が無いときだけ、却下でない種別の tenant_binding の有無で読む | 1 | 1 | 0 |
 | トークンの値を DB の層まで運ぶ | ホップに kind が db_connection の行がある | 1 | 0 | 0 |
 | 認証の強さ・新しさで判断する | 却下でない行（採用・既定どおり）に acr・amr・auth_time がある | 1 | 1 | 0 |
-| 送信者制約を選んだ | 却下でない種別に sender_constraint が dpop・mtls の行がある、または catalog_answers の questions.q-holder が「要る」 | 0 | 0 | 1 |
-| 送信者制約を見送った | 却下でないアクセストークン・内部トークンに、sender_constraint が none か未記入の行がある | 0 | 1 | 0 |
+| 送信者制約を選んだ種別がある | 却下でない種別に sender_constraint が dpop・mtls の行がある、または catalog_answers の questions.q-holder が「要る」 | 0 | 0 | 1 |
+| 送信者制約を見送った種別がある | 却下でないアクセストークン・内部トークンに、sender_constraint が none か未記入の行がある | 0 | 1 | 0 |
 | 長時間・非同期の処理がある | 却下でない種別に long_running がある、ホップに kind が broker_connection の行がある、または catalog_answers の answers で U13（非同期の処理で主体を引き継ぐ。予約・バッチの後の実行を含む）が「該当」（#80） | 0 | 1 | 0 |
 
 - 性質は、**台帳が示すか、書き手が宣言していれば**当たります。読むためのファイルが無い・宣言どうしが食い違う性質は「読めない」として、問いを出します。黙って一覧を短くしません
@@ -89,7 +89,7 @@
 | --- | --- | --- |
 | `pa-01` | **このクレームを読んで、どの受け手が何を決めるかを言えるか**<br>*25 問の問 1 の回答と usage を見る。使い道の無い値、表示用の値での認可が無いか*<br>見る欄：`template:claim_request#q01`、`registry:claims#usage`、`registry:claims#answers` | 組織独自のクレームがある |
 | `q-derived-value` | **個人情報の値そのものを、届く相手のすべてが必要としているか**<br>*pii_category が「該当なし」でない行の consumers と carried_in を見る。判定の結果や参照の ID で足りないか、読まない受け手に届くトークンに載っていないか*<br>見る欄：`registry:claims#usage`、`registry:claims#description`、`template:modules/M_privacy_minimization#derived-values` | 個人情報を載せる |
-| `q-variant-comparison` | **既定から外した選択の理由は、それで開く攻撃と代わりの守りを比べているか**<br>*設計書の 3.（既定から外した点）と issuance_profile の rationale を見る。送信者制約の見送り・寿命の延長など。比べた候補は足りているか*<br>見る欄：`template:00_core#deviations`、`template:00_core#issuance-profile`、`registry:token_types#size` | 送信者制約を見送った |
+| `q-variant-comparison` | **既定から外した選択の理由は、それで開く攻撃と代わりの守りを比べているか**<br>*設計書の 3.（既定から外した点）と issuance_profile の rationale を見る。送信者制約の見送り・寿命の延長など。比べた候補は足りているか*<br>見る欄：`template:00_core#deviations`、`template:00_core#issuance-profile`、`registry:token_types#size` | 送信者制約を見送った種別がある |
 | `q-idp-diff-absorbed` | **内側のサービスが、特定の IdP の独自の値を直接読んでいないか**<br>*upstream_issuer と、入口の作り直しのホップを見る。IdP ごとの差（利用者のキー・ロールの位置・宛先）を入口で吸収しているか。外部の発行者の種別（token_types の issuers）が、作り直されずに内側の受け手に届くホップ（hops の token_type・to）が無いか*<br>見る欄：`template:profiles/P5_internal_propagation#edge-conversion`、`registry:claims#upstream_issuer`、`registry:claims#issuers` | 発行者（IdP）が複数ある |
 | `q-original-principal` | **内部の呼び出しでも、元の利用者の権限で判断しているか**<br>*交換・作り直しの後のトークンの sub と scope を見る。間に入るサービスの広い権限で、下流に頼んでいないか。理由つきの見送りと書いたホップでも、下流に頼む資格情報が誰のものかを確かめる*<br>見る欄：`registry:questions#q-sub`、`registry:hops#token_type`、`template:profiles/P5_internal_propagation#service-to-service` | トークンの交換・作り直しがある・委任がある（代理で動く主体がいる） |
 | `q-step-up-by-rs` | **追加の認証を求めるかどうかを、操作を受ける側が決めているか**<br>*設計書の追加認証の節を見る。クライアントやトークンの値に任せていないか*<br>見る欄：`template:00_core#step-up`、`registry:questions#q-auth-strength` | 認証の強さ・新しさで判断する |
@@ -125,7 +125,7 @@ warn に行ごとの理由が書いてあるか（[../CONTRIBUTING.md](../CONTRI
 | op-requirement-words | **要求の言葉に入る人・場合を全部挙げたとき、それぞれを通す・止める値が設計にあるか**<br>*要求の文から言葉を 2〜3 個選ぶ（例：「利用者」「管理者」「承認」「取り消し」）。その言葉に入る人・場合を挙げる（例：正社員・契約社員・派遣・休職中・退職の手続き中）。要求にあるのに設計に無い区分（2.1 の記入欄）、設計にあるのに要求に無い操作（6. の要求の出どころ）を探す* | どの設計でも | — |
 | op-clock | **時刻を比べている箇所で、比べる 2 つの時刻は同じ時計が書いたものか**<br>*期限、発行時刻とログアウト・失効の時刻、台帳の更新時刻。max_clock_skew、時刻を使う enforced_at、M_token_validation の 6. の記入欄を見る。別の発行者・別のサーバーの時計なら、ずれたときに通すのか止めるのか* | どの設計でも | 発行者（IdP）が複数ある・トークンの交換・作り直しがある |
 | op-key-custody | **署名の鍵ごとに、誰が持ち、漏れたとき誰が何分で何をするかを言えるか**<br>*種別の key_rotation・signing_key_scope と、M_token_validation の 8. の保管・漏えい時の記入欄を見る。新しく置いた発行者（入口・STS）の鍵と、証明書を出す側の鍵も数える。受け手が古い鍵を使い続ける時間はどれだけか。古い鍵を外すまでの時間は、同じ鍵で署名するすべての種別の受け入れの上限より長いか* | どの設計でも | トークンの交換・作り直しがある |
-| op-proof-holder | **「鍵の持ち主を確かめる」箇所で、確かめる側が見ている鍵は、そのトークンを実際に持つ者の鍵か**<br>*cnf の行の enforced_at と、種別の holder・sender_constraint を見る。箇所ごとに「トークンを持つ者」と「鍵を持つ者」を並べる。証明書・鍵を更新したとき、束縛したトークンはどうなるか（M_sender_constraint の 4.）* | 送信者制約を選んだ | （条件に当たれば先に出す） |
+| op-proof-holder | **「鍵の持ち主を確かめる」箇所で、確かめる側が見ている鍵は、そのトークンを実際に持つ者の鍵か**<br>*cnf の行の enforced_at と、種別の holder・sender_constraint を見る。箇所ごとに「トークンを持つ者」と「鍵を持つ者」を並べる。証明書・鍵を更新したとき、束縛したトークンはどうなるか（M_sender_constraint の 4.）* | 送信者制約を選んだ種別がある | （条件に当たれば先に出す） |
 
 これらは、パイロット（#9）で問いの一覧の外から出た Major の指摘を元に作りました。同じ設計で作って同じ設計で確かめた問いなので、別の設計でも効くかは分かっていません（triage-evidence.md の 3.）。
 旧経路・テストの経路は `q-outside-catalog` に、同意と宛先の束縛は `q-approval-from-as` にまとめてあります。

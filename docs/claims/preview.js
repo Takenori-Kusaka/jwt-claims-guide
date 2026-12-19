@@ -10,7 +10,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). editor.js checks it; this module also checks editor.js when the
   // page has read every script, in case editor.js is the one of another build (it would not check anything)
-  const BUILD_ID = 'b153ea98f5d0';
+  const BUILD_ID = 'b3aa8f04d177';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['preview.js'] = BUILD_ID;
   addEventListener('DOMContentLoaded', () => {
     const ce = window.ClaimsEditor;
@@ -44,6 +44,38 @@
   const DECISION = { '採用': ['ok', '●'], '既定どおり': ['neutral', '○'], '却下': ['ng', '✖'] };
   // kinds of rows of templates/registry/README.md 2. (縮小 Lite の印). Not the trace tier (core/full).
   const ROW_KIND = { read: '受け手が読む行', unread: '受け手のない採用の行', idle: '省ける行（既定どおり・受け手なし）', rejected: '却下の行' };
+  // the status of a claim's definition (status of claims.schema.json; the value stays as it is, the screen adds words; #53)
+  const STATUS_WORD = { proposed: '提案中', active: '使用中', deprecated: '廃止予定', sunset: '廃止済み' };
+  // the headings of the fields inside a column that templates/registry/README.md has no row for (the fourth reading of
+  // #53: 「mode local」 「case」 had no words). The key stays beside the heading, as for the columns
+  const SUB_LABEL = { id: 'ID', kind: '種類', tracking: '追跡', url: 'URL', verified_on: '確かめた日', idp: 'IdP', enum: '許す値の一覧', format: '書式',
+    max: '最大', min: '最小', pattern: '形のパターン', extensible: '値を足せるか', values: '値', absent: '無いとき', empty_array: '空の配列のとき',
+    empty_string: '空の文字列のとき', false: 'false のとき', null: 'null のとき', components: '構成要素', escape: 'エスケープの方法', published_at: '公開先',
+    separator: '区切り文字', case: '大文字・小文字', compare: '比べ方', normalized_by: '正規化する者', trim: '前後の空白', unicode: 'Unicode の正規化',
+    nearest: '最も近い既存のクレーム', not_used_because: '使わない理由', searched: '探した範囲', dir: '文字の向き', label: '表示名', locale: '言語・地域',
+    iss: '発行者', source_attribute: '元の属性', normalization: '正規化の方法', basis: '根拠', unit: '単位', value: '値', due: '期日', from: '元',
+    state: '状態', to: '先', outcome: '結果', place: '場所', target: '対象', trust_boundary: '信頼の境界', id_scheme: 'ID の作り方', pairwise: '受け手ごとに違う値か',
+    reassignable: 'ほかの人に付け替わるか', stable: '変わらないか', purpose: '目的', recipient: '受け取る相手', countries: '国・地域', transfers: '国外への移転',
+    claim: 'クレーム', jwks_uri: '公開鍵の URL', header_key_params: 'ヘッダーの鍵の指定', approved_by: '承認した人', approved_on: '承認した日', reason: '理由',
+    reuse_detection: '再利用の検知', rotation: 'ローテーション', max_age_seconds: '受け入れる経過時間（秒）', replay_check: '再利用の確認', unique_scope: '一意の範囲',
+    delay_seconds: '反映までの秒数', method: '手段', by: '結びつけ方', period_days: '周期（日）', publish_before_use_seconds: '使う前に公開しておく秒数',
+    retire_after_seconds: '外すまでの秒数', negative_cache_seconds: '見つからない鍵を覚えておく秒数', on_fetch_failure: '取得に失敗したとき',
+    refetch_min_interval_seconds: '取り直しの最短の間隔（秒）', decryptors: '復号する者', key_ref: '鍵の参照', nesting: '署名と暗号の順', recipients: '受け取る相手',
+    used: '使うか', alg: '署名の方式', applies_to: '上限の対象', bytes: 'バイト数', header: 'ヘッダー', key_bits: '鍵の長さ（ビット）', max_bytes: '最大バイト数',
+    name: '名前', other_headers_bytes: 'ほかのヘッダーのバイト数', params: 'パラメーター', path: '通る経路の上限', review_by: '見直す期日',
+    serializer_extra_basis: '直列化の上乗せの根拠', serializer_extra_bytes: '直列化の上乗せ（バイト）', signing: '署名', type: '型', exceptions: '例外',
+    rationale: '理由', refs: '根拠', strip_inbound: '外から来た同じヘッダーを消すか', written_only_by: '書けるのは', source: 'データ源', system: 'システム',
+    checks: '確かめること', mode: '方式', encoding: '符号化', aud: '宛先', max_lifetime: '寿命の上限', via: '経由', consumer: '受け手', service: 'サービス',
+    stage: '段', writer: '書き手', configurable_by: '設定を変えられる者', against: '照合の相手', with: '照合するクレーム', check: '照合すること' };
+  // what some values of those fields mean (the value stays as the design writes it)
+  const SUB_VALUE = { mode: { local: '受け手が自分で署名を検証する', introspection: '発行者に問い合わせて確かめる', none: '検証しない' } };
+  // a text of the materials for a tooltip: no Markdown code marks, a space between a code word and Japanese (#53)
+  function plain(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/`([^`]+)`/g, (m, x, o, str) => {
+      const jp = /[\u3040-\u30fa\u30fc-\u30ff\u3400-\u9fff]/;
+      return (jp.test(str[o - 1] || '') ? ' ' : '') + x + (jp.test(str[o + m.length] || '') ? ' ' : '');
+    });
+  }
   const own = (o, k) => o !== null && o !== undefined && Object.prototype.hasOwnProperty.call(o, k);
   const lookup = (o, k) => (own(o, k) ? o[k] : undefined);
 
@@ -80,7 +112,7 @@
   function code(t) { return h('code', null, String(t)); }
   // the words of the screens (#67) in the headings that come from the generated tables (tools/claim_lint render keeps the
   // words of the templates; templates/glossary.md 5.1 has the table)
-  const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン'], ['適合のプロファイル', '準拠するプロファイル']];
+  const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点', '確認事項'], ['縮小 Lite', 'Lite'], ['載るトークン', '入るトークン'], ['適合のプロファイル', '準拠するプロファイル'], ['（正は L62）', '（正しい判定は規則 L62）']];
   function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
   function badge(kind, symbol, text, title) {
     return h('span', { class: 'badge ' + kind, title: title || null }, h('span', { 'aria-hidden': 'true' }, symbol), text);
@@ -148,16 +180,24 @@
   }
 
   // inline text: `code`, **bold**, slide:<id>, URLs, C-… / token ids (when they exist in the dataset)
-  const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(slide:p\d{2}-[a-z0-9-]+)|(https?:\/\/[^\s）、。」)"'<>]+)/g;
+  // a file of this repository named in a text (「templates/registry/README.md の 6.」) is a link to it (#53: a reference
+  // that cannot be followed is not shown)
+  const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(slide:p\d{2}-[a-z0-9-]+)|(https?:\/\/[^\s）、。」)"'<>]+)|(?<![\w/.-])((?:templates|tools|docs|research)\/[A-Za-z0-9_./-]+\.(?:md|ya?ml|json|py))(?![\w*<])|(jwt-claims-casestudy@[0-9a-f]{7,40}:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_]+)*)/g;
+  const REPO_FILE = /^(?:templates|tools|docs|research)\/[A-Za-z0-9_./-]+\.(?:md|ya?ml|json|py)$/;
+  function repoFile(path, asCode) {
+    return h('a', { href: REPO + '/blob/main/' + path, rel: 'noreferrer noopener', title: 'このガイドのリポジトリ（GitHub）で開く', 'data-repo-file': path }, asCode ? code(path) : path);
+  }
   function inline(text) {
     const out = []; const s = String(text); let last = 0; let m;
     INLINE.lastIndex = 0;
     while ((m = INLINE.exec(s))) {
       if (m.index > last) out.push(s.slice(last, m.index));
-      if (m[1]) out.push(code(m[1].slice(1, -1)));
+      if (m[1]) out.push(REPO_FILE.test(m[1].slice(1, -1)) ? repoFile(m[1].slice(1, -1), true) : code(m[1].slice(1, -1)));
       else if (m[2]) out.push(h('strong', null, m[2].slice(2, -2)));
       else if (m[3]) out.push(slideLink(m[3].slice(6)));
       else if (m[4]) out.push(ext(m[4], m[4]));
+      else if (m[5]) out.push(repoFile(m[5]));
+      else if (m[6]) out.push(caseRef(m[6]));
       last = INLINE.lastIndex;
     }
     if (last < s.length) out.push(s.slice(last));
@@ -289,7 +329,20 @@
   }
   function caseRef(s) {
     const m = /^jwt-claims-casestudy@([0-9a-f]{7,40}):(.+)$/.exec(s);
-    return m ? h('a', { href: CASESTUDY + m[1], title: 'ケーススタディのコミット ' + m[1] }, s) : text(s);
+    if (!m) return text(s);
+    const what = caseWhat(m[2]);
+    return h('span', { 'data-casestudy': m[2] }, h('a', { href: CASESTUDY + m[1] + what[1], title: `${what[0]}（ケーススタディ jwt-claims-casestudy のコミット ${m[1]} の ${what[1]}）` },
+      'ケーススタディ ' + m[2]), h('span', { class: 'muted small' }, `（${what[2]}）`));
+  }
+  // what an ID of the case study is (templates/casestudy-mapping.md: CLM・ORG・HDR rows of the catalog, the cases of
+  // results/). The content of the record is in the case study, not in this guide: the screen says where it is (#53)
+  function caseWhat(id) {
+    if (/^CLM-\d+$/.test(id)) return [`一覧表の行 ${id}：標準・IdP・プラットフォームが定めるクレームの 1 つ（名前・型・意味・出典）`, '/catalog/catalog.json', 'クレームの一覧表の行'];
+    if (/^ORG-\d+$/.test(id)) return [`一覧表の行 ${id}：ケーススタディで定義した組織のクレーム`, '/catalog/catalog.json', '組織のクレームの行'];
+    if (/^HDR-\d+$/.test(id)) return [`一覧表の行 ${id}：JOSE ヘッダーの項目`, '/catalog/catalog.json', 'ヘッダーの行'];
+    if (/^keycloak\.|^[A-Z]\.keycloak/.test(id)) return [`Keycloak の挙動の実測 ${id}：実験環境の Keycloak で、設定ごとの動きを確かめた記録`, '/results', 'Keycloak の実測の記録'];
+    if (/^[A-Z]\d+$/.test(id)) return [`実測のケース ${id}：攻撃か正規の要求を実際に送り、どの検証が効くかを確かめた記録`, '/results', '実測の記録'];
+    return [`記録 ${id}`, '', 'ケーススタディの記録'];
   }
   function claimLink(id) { return claimById(id) ? h('a', { href: route('claim', id) }, id) : code(id); }
   function tokenLink(id) { return tokenById(id) ? h('a', { href: route('token', id) }, id) : code(id); }
@@ -313,7 +366,7 @@
     if (typeof v === 'number') return h('span', { class: 'num' }, String(v));
     if (typeof v === 'string') return smartString(v);
     if (Array.isArray(v)) {
-      if (!v.length) return h('span', { class: 'muted' }, '[]（空）');
+      if (!v.length) return h('span', { class: 'muted', title: '空の一覧（設計書には [] と書いてある）', 'data-empty-list': '1' }, '—（なし）');
       if (v.every((x) => x && typeof x === 'object' && !Array.isArray(x))) {
         if (v.every((x) => own(x, 'kind') && own(x, 'id') && own(REF_KIND, x.kind))) return refs(v);
         return miniTable(v, col);
@@ -323,13 +376,16 @@
     }
     if (typeof v === 'object') {
       if (own(v, 'kind') && own(v, 'id') && own(REF_KIND, v.kind)) return refItem(v);
-      return h('dl', { class: 'obj' }, Object.keys(v).map((k) => [h('dt', null, partLabel(col, k)), h('dd', null, value(v[k], null, depth + 1))]));
+      return h('dl', { class: 'obj' }, Object.keys(v).map((k) => [h('dt', null, partLabel(col, k)), h('dd', null, value(v[k], null, depth + 1),
+        typeof v[k] === 'string' && lookup(lookup(SUB_VALUE, k), v[k]) ? h('span', { class: 'muted' }, `（${SUB_VALUE[k][v[k]]}）`) : null)]));
     }
     return text(String(v));
   }
   function partLabel(col, k) {
     const p = col && (col.parts || []).find((x) => x.key === k);
-    return p ? h('span', { title: k + '：' + ui(p.meaning) }, p.label, ' ', h('span', { class: 'muted' }, '(' + k + ')')) : k;
+    if (p) return h('span', { title: k + '：' + plain(ui(p.meaning)) }, p.label, ' ', h('span', { class: 'muted' }, '(' + k + ')'));
+    const l = lookup(SUB_LABEL, k);
+    return l ? h('span', { 'data-sub-label': k }, l, ' ', h('span', { class: 'muted' }, '(' + k + ')')) : k;
   }
   function miniTable(rows, col) {
     const keys = [];
@@ -392,7 +448,15 @@
   const LITE_LEGEND = '列の「Lite：」の印：手で書く＝Lite でも書き手が書く列／生成＝手で書かない列（IdP のモジュール・カタログ・既定の組み合わせから作る。既定から外れたときだけ書く）／Full のみ＝Lite では書かない列';
   // the lists the review questions come from (the prefix of their ID; templates/review/perspectives.md)
   const QUESTION_KIND = { dc: '設計のチェックリスト', pa: '追加前の 25 問', ap: 'アンチパターン', cd: 'データ層の規則', cf: '流れの規則', q: '観点の問い', op: '開いた問い' };
+  // 「使用中（active）」: the words and the value of the design (#53)
+  function statusWords(v) { const w = lookup(STATUS_WORD, v); return w ? `${w}（${v}）` : String(v); }
   function questionKind(id) { return lookup(QUESTION_KIND, String(id).split('-')[0]) || '確認事項'; }
+  // the text of a question with its references in words, as on the checklist (review.js; Markdown code marks as code)
+  function questionText(t) {
+    const R = window.ClaimsReview;
+    try { const x = R && R.richText && R.richText(t); if (x) return h('span', null, x); } catch (e) { /* the review data is not loaded yet */ }
+    return h('span', null, inlineRepo(ui(t)));
+  }
   function column(coll, c, obj) {
     const has = Object.prototype.hasOwnProperty.call(obj, c.key);
     const qs = columnQuestions(coll + '.' + c.key);
@@ -401,7 +465,7 @@
         c.lite ? h('span', { class: 'lite', title: LITE_LEGEND }, 'Lite：' + c.lite) : null,
         c.meaning ? h('details', null, h('summary', null, '列の意味'), ruleTips(h('p', null, inline(c.meaning)))) : null,
         qs.length ? h('details', { 'data-review': c.key }, h('summary', null, `確認事項 ${qs.length} 件`),
-          h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url, title: questionKind(q.id) }, q.id), ' ', h('span', { class: 'muted small' }, `（${questionKind(q.id)}）`), ' ', q.text)))) : null),
+          h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url, title: questionKind(q.id) }, q.id), ' ', h('span', { class: 'muted small' }, `（${questionKind(q.id)}）`), ' ', questionText(q.text))))) : null),
       h('div', { class: 'cv' }, has ? columnValue(coll, c.key, obj[c.key], c) : '（未記入）'));
   }
 
@@ -600,7 +664,7 @@
     if (k !== 'token') return x;
     const t = tokenById(x);
     const n = t && lookup(META.names.token_kinds, t.kind);
-    return n ? `${x}（${n}）` : x;
+    return n ? (/（/.test(n) ? `${x}：${n}` : `${x}（${n}）`) : x;
   }
   function viewClaims(query) {
     const cs = claims();
@@ -642,7 +706,7 @@
           h('td', null, arr(c.carried_in).length ? h('span', { class: 'codes' }, arr(c.carried_in).map(tokenLink)) : '—'),
           h('td', null, arr(c.data_category).length ? h('span', { class: 'codes' }, arr(c.data_category).map(code)) : '—'),
           h('td', null, String(c.pii_category || '—')),
-          h('td', null, c.status === 'deprecated' ? badge('warn', '▲', '廃止予定 deprecated') : String(c.status || '—')),
+          h('td', null, c.status === 'deprecated' ? badge('warn', '▲', statusWords(c.status)) : c.status ? statusWords(c.status) : '—'),
           h('td', null, stages(c).join('・') || '—'),
           h('td', null, lintBadges(c.id), rowExtras('claims', c.id, c, 'list'))));
       });
@@ -681,7 +745,7 @@
       h('div', { class: 'ch' }, h('span', { class: 'lbl' }, c.label), h('code', { class: 'key' }, c.key),
         has && c.meaning ? h('details', null, h('summary', null, '列の意味'), h('p', null, inline(c.meaning))) : null,
         qs.length ? h('details', { 'data-review': c.key }, h('summary', null, `確認事項 ${qs.length} 件`),
-          h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url }, q.id), ' ', q.text)))) : null),
+          h('ul', null, qs.map((q) => h('li', null, h('a', { href: q.url }, q.id), ' ', questionText(q.text))))) : null),
       h('div', { class: 'cv' }, has ? columnValue('claims', c.key, obj[c.key], c) : [h('span', null, '（未記入）'), c.meaning ? h('p', { class: 'small' }, inline(c.meaning)) : null]));
   }
   function claimHead(c) {
@@ -695,7 +759,7 @@
       item('type', '型', [own(c, 'type') ? code(String(c.type)) : blank(), own(c, 'shape') && typeof c.shape === 'string' ? h('span', { class: 'muted' }, `（${c.shape}）`) : null]),
       item('issuers', '発行元', col('issuers')),
       item('carried_in', '入るトークン', col('carried_in')),
-      item('status', '状態', [badge(d[0], d[1], String(c.decision || '—')), own(c, 'status') ? [' ', text(String(c.status))] : null]));
+      item('status', '状態', [badge(d[0], d[1], String(c.decision || '—'), '採否（この設計でクレームを使うか）'), own(c, 'status') ? h('span', { 'data-status': String(c.status), title: '定義の状態（status）' }, '・定義は' + statusWords(c.status)) : null]));
   }
   function viewClaim(id, query) {
     const c = claimById(id);
@@ -853,7 +917,7 @@
     const rest = (s.effects || []).filter((e) => !e.holds);
     out.push(h('h2', null, '選択から導かれる要件'),
       h('p', { class: 'muted small' }, '要件の出典：templates/registry/issuance_effects.yaml'),
-      h('div', { class: 'note warn' }, h('p', null, h('strong', null, 'これは検査ではありません。'), '表を作るときの簡易な読み取りです。正しい判定は、問題の規則 L62〜L64 を見てください。', h('span', { class: 'muted small' }, '（tools/claim_lint/RENDER.md の 5.）'))));
+      h('div', { class: 'note warn' }, h('p', null, h('strong', null, 'これは検査ではありません。'), '表を作るときの簡易な読み取りです。正しい判定は、問題の規則 L62〜L64 を見てください。', h('span', { class: 'muted small' }, '（読み取り方：', repoFile('tools/claim_lint/RENDER.md'), ' の 5.）'))));
     const tally = Object.assign(Object.create(null), { satisfied: 0, unsatisfied: 0, unknown: 0 });
     holds.forEach((e) => (e.requires || []).forEach((r) => { tally[r.status] = (tally[r.status] || 0) + 1; }));
     out.push(h('p', null, `成り立つ条件 ${holds.length} 件、要件 `, Object.keys(STATUS).map((k) => [badge(STATUS[k][0], STATUS[k][1], `${STATUS[k][2]} ${tally[k] || 0}`), ' '])));
@@ -986,7 +1050,7 @@
   function viewTables() {
     const ids = ['decision-rows', 'data-sources', 'question-mechanism'];
     const out = [h('h1', { tabindex: '-1' }, '判断の行・データ源・問いと仕組み'), h('p', { class: 'lead' }, '「判断の行」は、クレームの候補ごとに、採ったか却下したか・その理由・前提・見直す条件を 1 行にした表です。「データ源」は値の元の情報源と書き手を、「問いと仕組み」は、受け手が答えたい問いにどのクレームで答えるかを並べます。'),
-      h('p', { class: 'muted small' }, '設計書（design.md）の中で、検査が自動で作る節と同じ表です（tools/claim_lint/RENDER.md の 1.）。')];
+      h('p', { class: 'muted small' }, '設計書（design.md）の中で、検査が自動で作る節と同じ表です。')];
     const ss = ids.map((i) => section(i)).filter(Boolean);
     if (!ss.length) return out.concat(needBundle('判断の行・データ源・問い × 仕組み'));
     out.push(h('nav', { class: 'toc', 'aria-label': '表' }, ss.map((s) => h('a', { href: '#t-' + s.id, onclick: jump }, ui(s.title)))));
@@ -1038,7 +1102,7 @@
         })));
     });
     return [h('h1', { tabindex: '-1' }, 'クレームを 1 件ずつ開く'),
-      h('p', { class: 'lead' }, 'クレームを採否ごとの節にまとめ、行と列のまとまり（templates/registry/README.md の 3.1 の見出し）ごとに開閉できます。開閉の状態は URL に残ります（そのまま共有できます）。'),
+      h('p', { class: 'lead' }, 'クレームを採否ごとの節にまとめ、行と、列のまとまりごとに開閉できます。開閉の状態は URL に残ります（そのまま共有できます）。'),
       foldButtons(() => body), cs.length ? body : h('p', { class: 'muted' }, 'クレームがありません。')];
   }
 
@@ -1085,6 +1149,16 @@
     show(navView, fn || extra || (() => notFound('画面 ' + view)), PYTHON_VIEWS[view]);
     landOnColumn();
   }
+  // a table wider than the screen scrolls in its frame; a reader new to the screen did not see its right columns (the
+  // fourth reading of #53), so a line above such a table says so
+  function scrollHints(root) {
+    root.querySelectorAll('.tablewrap').forEach((w) => {
+      const prev = w.previousElementSibling;
+      if (w.clientWidth && w.scrollWidth > w.clientWidth + 2 && !(prev && prev.classList.contains('scroll-hint'))) {
+        w.before(h('p', { class: 'scroll-hint muted small' }, '→ この表は横に長いので、表の中を右へスクロールすると残りの列が見えます。'));
+      }
+    });
+  }
   function show(navView, fn, python) {
     nav(navView);
     const main = $('#main');
@@ -1092,6 +1166,7 @@
     main.textContent = '';
     if (python) add(main, staleNote());
     add(main, fn());
+    scrollHints(main);
     const h1 = main.querySelector('h1');
     document.title = (h1 ? h1.textContent + ' ― ' : '') + '設計書のエディター';
     if (render.focus && h1 && !render.keepScroll) h1.focus();
@@ -1126,7 +1201,7 @@
     registerView(name, view) { state.views[name] = view; },
     // the renderers of the preview, for the screens of #50 (text only)
     helpers: { value: (v, col) => value(v, col), columnValue: (coll, key, v) => columnValue(coll, key, v, (META.columns[coll] || []).find((c) => c.key === key)),
-      inline, inlineRepo, fullName, badge, lintBadges, foldable, foldKey, slideLink, revealLink, claimLink, tokenLink, hopLink, columns: (coll) => META.columns[coll] || [],
+      inline, inlineRepo, plain, fullName, badge, lintBadges, foldable, foldKey, slideLink, revealLink, claimLink, tokenLink, hopLink, columns: (coll) => META.columns[coll] || [],
       registry: () => reg(), keepScroll: () => { render.keepScroll = true; render.focus = false; } },
     // focusColumn(kind, id, column) -> bool: go to the detail screen of the row and land on the column (#67)
     focusColumn,

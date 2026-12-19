@@ -12,7 +12,7 @@
   // hash of each file into its URL (?v=). Files of two builds read together (an index.html still in the browser's
   // cache, a newer file from the server) are found here: a banner asks for a reload, and the editor does not start on
   // the mixed files (no exception, nothing half working).
-  const BUILD_ID = 'b153ea98f5d0';
+  const BUILD_ID = 'b3aa8f04d177';
   const BUILDS = (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {});
   BUILDS['editor.js'] = BUILD_ID;
   const BUILD_INFO = window.CLAIMS_BUILD_INFO || { id: null, files: {} };
@@ -258,7 +258,8 @@
     $('#ws-menu').open = false;
     document.body.classList.add('ws-open');
     $('#ws-name').textContent = ws.label;
-    $('#ws-name').title = `${ws.designRel}（${entries.length} ファイル）`;
+    // the whole name, also where the bar cuts it (900px; the fourth reading of #53)
+    $('#ws-name').title = `${ws.label}\n${ws.designRel}（${entries.length} ファイル）`;
     ensureView();
     ws.files.forEach((f) => { f.state = makeState(f); });
     view.setState(ws.active ? ws.files.get(ws.active).state : L.EditorState.create({ doc: '' }));
@@ -545,11 +546,11 @@
           h('span', null, '設計書のファイルと、前のレビューの記録（あれば）を選ぶ。開くと「レビューを開始」に進む')), rvFiles,
           h('button', { type: 'button', class: 'link small', id: 'btn-review-folder', onclick: () => rvFolder.click() }, 'フォルダで選ぶ'), rvFolder),
         card('btn-paste', '貼り付け', 'YAML を貼り付けて開く', () => { paste.hidden = false; pasteArea.focus(); }),
-        card('btn-skeleton', '空の雛形から始める', 'tools/new_design.py と同じ骨組み（記入例の理由は写さない）', () => startFrom(openSkeleton())),
+        card('btn-skeleton', '空の雛形から始める', 'テンプレートと同じ空の骨組み（見出しと記入欄だけ。記入例の値と理由は入れない）', () => startFrom(openSkeleton())),
         card('btn-sample-a', 'サンプルを開く：シナリオ A', 'マルチテナント SaaS（Lite：小さな設計向けの、省ける列がある書き方）。templates/examples/scenario-a', () => startFrom(openSample('a'))),
         card('btn-sample-b', 'サンプルを開く：シナリオ B', '社内の業務システムと AI エージェント（Full：全部の列を書く書き方）、レビューの記録つき。templates/examples/scenario-b', () => startFrom(openSample('b')))),
       paste,
-      h('div', { class: 'note', id: 'start-note' }, h('p', null, h('strong', null, '開いたファイルはどこにも送りません。'), '読み込みも検査（JSON Schema と claim_lint）もブラウザの中で行います。'),
+      h('div', { class: 'note', id: 'start-note' }, h('p', null, h('strong', null, '開いたファイルはどこにも送りません。'), '読み込みも、2 つの検査（書式の検査（JSON Schema）と、設計の規則の検査（claim_lint））も、ブラウザの中で行います。'),
         h('details', { id: 'start-more' }, h('summary', null, '詳しく'),
           h('ul', null,
             h('li', null, '1 つのファイルを開くとその画面、いくつか開くとダッシュボード（件数・問題・次にやること）が出ます。左のエディターで直すと、右の画面と、下の「問題」がすぐ変わります。'),
@@ -888,6 +889,7 @@
   // frozen records are rendered from them); only the list of the editor says them in the words of the screens.
   const SCREEN_MESSAGE = [
     [/^(\S+(?:・\S+){2,}) の両方に載る/, '$1 のすべてに載る'],
+    [/^最悪 (\d+) バイト（ヘッダーの行で (\d+)）／上限/, '最悪 $1 バイト（トークンだけの長さ）。上限と比べる長さは $2 バイト（トークンを運ぶヘッダーの 1 行の長さ。Authorization で運ぶならヘッダーの名前と「Bearer 」も数える。上限が全ヘッダーの合計なら、ほかのヘッダーの分も足す）／上限'],
     [/#4 の定義では Full/g, 'テンプレートの「Lite と Full の判定」では Full'],
     [/IdP モジュール #4 で/g, 'IdP のモジュール（テンプレート）で'],
     [/#4 の改訂：/g, 'Lite の決まり：'],
@@ -1048,7 +1050,7 @@
     if (tg) {
       tg.textContent = '';
       const n = c.error + c.warn + c.info;
-      add(tg, [h('span', { 'aria-hidden': 'true' }, problems.open ? '▼ ' : '▲ '), h('span', { id: 'problems-count', 'data-counts': `${c.error}/${c.warn}/${c.info}` },
+      add(tg, [h('span', { 'aria-hidden': 'true', class: 'disclosure' }, problems.open ? '∨ ' : '∧ '), h('span', { id: 'problems-count', 'data-counts': `${c.error}/${c.warn}/${c.info}` },
         n ? `問題：エラー ${c.error}・警告 ${c.warn}・情報 ${c.info}` : lint.state === 'fresh' ? '問題はありません' : '書式の問題はありません（設計の規則は、まだ検査していない）'), h('span', { class: 'vh' }, problems.open ? '（一覧を閉じる）' : '（一覧を開く）')]);
       tg.dataset.errors = String(c.error);
     }

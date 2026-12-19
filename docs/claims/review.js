@@ -9,7 +9,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). An editor.js of another build (an old one kept in the browser's
   // cache) may not have what this module calls: then nothing is registered, and the banner asks for a reload
-  const BUILD_ID = 'b153ea98f5d0';
+  const BUILD_ID = 'b3aa8f04d177';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['review.js'] = BUILD_ID;
   const CE = window.ClaimsEditor;
   const P = window.ClaimsPreview;
@@ -110,28 +110,34 @@
     const kind = m[1]; const path = m[2] || ''; const anchor = m[3] || '';
     if (kind === 'lint') {
       const rules = (R && R.rules) || {};
-      return h('abbr', { class: 'rule', 'data-ref': ref, title: own(rules, path) ? `${path}：${rules[path]}` : ref }, '規則 ' + path);
+      return h('abbr', { class: 'rule', 'data-ref': ref, title: own(rules, path) ? `${path}：${rules[path]}` : `${path}：設計の規則の検査（claim_lint）の規則` }, '規則 ' + path);
     }
     if (kind === 'review' && /^contrasts\//.test(path)) {
       const c = (R.contrasts || []).find((x) => x.name === path.slice(10));
       const sec = c && (c.sections || []).find((x) => x.id === anchor);
-      return h('a', { href: gh('templates/review/' + path + '.md', anchor), 'data-ref': ref, title: '参照の ID：' + ref },
+      return h('a', { href: gh('templates/review/' + path + '.md', anchor), 'data-ref': ref, title: 'GitHub で、この教材の節を開く（教材の中での参照の名前：' + ref + '）' },
         '対比表「' + (c ? ui(c.title).replace(/`/g, '') : path.slice(10)) + '」' + (sec ? 'の「' + sec.title + '」' : ''));
     }
     if (kind === 'review' && path === 'decision_tree') {
       const sec = ((R.decision_tree || {}).sections || []).find((x) => x.id === anchor);
-      return h('a', { href: gh('templates/review/decision_tree.md', anchor), 'data-ref': ref, title: '参照の ID：' + ref }, '判断の木' + (sec ? `「${sec.number} ${sec.title}」` : ''));
+      return h('a', { href: gh('templates/review/decision_tree.md', anchor), 'data-ref': ref, title: 'GitHub で、この教材の節を開く（教材の中での参照の名前：' + ref + '）' }, '判断の木' + (sec ? `「${sec.number} ${treeTitle(sec.title)}」` : ''));
     }
     if (kind === 'review') return h('a', { href: gh('templates/review/' + path + '.md', anchor), 'data-ref': ref, title: '参照の ID：' + ref }, 'レビューの教材' + (anchor ? `（${path} の ${anchor}）` : `（${path}）`));
     if (kind === 'test') return h('span', { 'data-ref': ref, title: '参照の ID：' + ref }, '実行で確かめるテスト（' + path.replace(/_/g, ' ') + (anchor ? '：' + anchor : '') + '）');
     return seeLink({ ref, kind, path, anchor });
   }
+  // the title of a section of the decision tree as words: no code marks, without the ID of the leaf at its end (#53)
+  function treeTitle(t) { return H.plain(String(t || '')).replace(/（[a-z0-9]+(?:-[a-z0-9]+)+）$/, ''); }
   function richText(text) {
     const s = String(text === null || text === undefined ? '' : text);
     const out = []; let last = 0; let m;
     REF_RE.lastIndex = 0;
     while ((m = REF_RE.exec(s))) {
-      if (m.index > last) out.push(sevWords(s.slice(last, m.index)));
+      // 「対比表 `review:contrasts/…`」: the link says 対比表「…」, so the word before it is not said twice (the fourth reading)
+      let pre = s.slice(last, m.index);
+      if (m[1] && /^review:contrasts\//.test(m[1])) pre = pre.replace(/対比表\s*$/, '');
+      if (m[1] && /^review:decision_tree\b/.test(m[1])) pre = pre.replace(/判断の木\s*$/, '');
+      if (pre) out.push(sevWords(pre));
       if (m[1]) out.push(refNode(m[1]));
       else out.push(/^https?:/.test(m[3]) ? h('a', { href: m[3] }, m[2]) : h('a', { href: gh('templates/review/' + m[3].replace(/^\.\//, '')) }, m[2]));
       last = REF_RE.lastIndex;
@@ -141,7 +147,11 @@
   }
   // Blocker・Major・Minor in the text of a question say what they mean (the tooltip of the comments; #53)
   function sevWords(t) {
-    return String(t).split(/\b(Blocker|Major|Minor)\b/).map((x, i) => (i % 2 ? h('abbr', { title: SEV_HELP[x] }, x) : H.inlineRepo(ui(x))));
+    const rules = (R && R.rules) || {};
+    // N5: a proposal of a rule from the triage of the questions (data/review.js rules; the fourth reading of #53)
+    return String(t).split(/\b(Blocker|Major|Minor|N\d+)\b/).map((x, i) => (!(i % 2) ? H.inlineRepo(ui(x))
+      : own(SEV_HELP, x) ? h('abbr', { title: SEV_HELP[x] }, x)
+        : own(rules, x) ? h('abbr', { class: 'rule', title: `${x}：${rules[x]}` }, '規則の案 ' + x) : x));
   }
 
   function dump(data, version) { return F.dump(data, version || st.version || (R && R.template_version) || '0.0.0'); }
@@ -527,7 +537,7 @@
   // answer kept in review.yaml (traits).
   // the words of the screens (#67) in texts that come from the templates (the templates keep their own words)
   const UI_TERMS = [['値の出どころ', '値の由来（誰が確かめた値か）'], ['出どころ', 'データ源'], ['台帳の行', 'クレーム'], ['台帳', 'クレーム一覧'], ['ホップ', '経路'], ['観点書', '確認事項の一覧'], ['観点', '確認事項'],
-    ['縮小 Lite', 'Lite'], ['lint の', '自動の検査の'], ['lint', '自動の検査'], ['適合のプロファイル', '準拠するプロファイル']];
+    ['縮小 Lite', 'Lite'], ['lint の', '自動の検査の'], ['lint', '自動の検査'], ['適合のプロファイル', '準拠するプロファイル'], ['（正は L62）', '（正しい判定は規則 L62）']];
   function ui(s) { let t = String(s === null || s === undefined ? '' : s); UI_TERMS.forEach(([a, b]) => { t = t.split(a).join(b); }); return t; }
   // The traits of the open design that the conditions of templates/review/triage.yaml name (#56): {condition: 'on' |
   // 'off' | 'unknown'}. The same reading as read_traits() of tools/review_triage.py (tools/tests/test_claims_editor_ux.py
@@ -1703,6 +1713,10 @@
       h('li', null, '段 0〜8：レビューの手順の段（templates/review/procedure.md）。0 受け付け・1 範囲を読む・2 判断の木・3 問いに答える・4 理由の抜き取り・5 開いた問い・6 専門家に回す・7 記録・8 閉じる。'),
       rr ? h('li', null, '理由の採点の観点（RR1〜RR7）：' + rr + '。') : null,
       h('li', null, '下の枠は書き出す Markdown のファイルそのままです。', code('\\_'), ' などの「\\」は Markdown の書き方です。'))));
+    // the escapes of the file stay (it must be the same as tools/review_record.py makes); the screen says how to read them
+    // above the frame, not only in the fold (the fourth reading of #53 read 「G-&gt;&gt;P」 as a fault)
+    out.push(h('p', { class: 'note', id: 'rv-report-escapes' }, '下の枠は、書き出すファイルの文字のままです。Markdown の書き方のため、',
+      code('&gt;'), ' は「>」、', code('&lt;'), ' は「<」、', code('&amp;'), ' は「&」、', code('\\_'), ' は「_」と読みます（Markdown として表示すると、その字になります）。'));
     out.push(h('p', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', id: 'rv-report-download', onclick: () => CE.download(`review-report-${date(rv.started) || 'draft'}.md`, new Blob([text], { type: 'text/markdown' })) }, 'レポートを書き出す（.md）')),
       h('pre', { id: 'rv-report', class: 'rv-report', tabindex: '0', 'aria-label': '生成したレポート', 'data-file-preview': 'review-report.md' }, text));
     return out;
@@ -1838,6 +1852,8 @@
     visibleNames: () => visible().map((r) => r.reviewer.name),
     // #56: the traits read from the open design and the questions of its short list (compared with tools/review_triage.py by the tests)
     traits: () => readTraits(), shortList,
+    // the text of a question with its references in words (the questions of a column on the detail screens; #53)
+    richText: (t) => (R ? richText(t) : null),
     importTexts: (list) => importFiles(list.map((x) => ({ name: x.name, text: () => Promise.resolve(x.text) }))),
     openStart,
     start: startAs,

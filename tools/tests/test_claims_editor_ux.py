@@ -725,6 +725,211 @@ class EditorUX(unittest.TestCase):
         self.assertLessEqual(pg.evaluate(wide), 0)
         self.assertEqual(pg.problems, [])
 
+    # ------------------------------------------------------------------ 5b. the fourth reading of #53: one test per display bug
+    def _sample(self, letter, width=1280):
+        pg = self.open(width=width)
+        pg.click('#btn-sample-' + letter)
+        self.poll(pg, '() => ClaimsEditor.state().open && ClaimsReview.ready()')
+        return pg
+
+    def test_d1_a_reference_does_not_repeat_its_kind(self):
+        # 「対比表 対比表「…」」 on every question, 「判断の木 判断の木「…」」 on 20: the word before the link is the link's own
+        pg = self._sample('a')
+        self.go(pg, '#/review/checklist', '確認事項')
+        pg.click('#rv-q-all')
+        pg.wait_for_timeout(300)
+        text = pg.evaluate('() => document.querySelector("main").textContent')
+        self.assertIsNone(re.search(r'(対比表|判断の木)\s*\1', text))
+        self.assertGreater(text.count('対比表「'), 100)
+        self.assertGreater(text.count('判断の木「'), 10)
+        # the section titles of the decision tree are words (no code marks, no ID of the leaf at the end)
+        trees = pg.eval_on_selector_all('main a[data-ref^="review:decision_tree"]', 'els => els.map((e) => e.textContent)')
+        self.assertTrue(trees)
+        for t in trees:
+            self.assertNotIn('`', t)
+            self.assertIsNone(re.search(r'（[a-z0-9]+(?:-[a-z0-9]+)+）」$', t), t)
+        self.assertEqual(pg.problems, [])
+
+    def test_d2_no_markdown_code_marks_in_texts_and_tooltips(self):
+        # the questions of a column on the detail screens and the tooltips of the fields showed `sub` with its backquotes
+        pg = self._sample('b')
+        for hsh in ('#/claim/C-iss', '#/claim/C-sub', '#/token/KC_AT', '#/hop/H1'):
+            self.go(pg, hsh)
+            pg.wait_for_timeout(300)
+            for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)') or [None]:
+                if tab:
+                    pg.click('#' + tab)
+                    pg.wait_for_timeout(80)
+                bad = pg.evaluate('''() => {
+                  const out = [];
+                  const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+                  let n;
+                  while ((n = w.nextNode())) if (n.textContent.includes('`')) out.push(n.textContent.slice(0, 80));
+                  document.querySelectorAll('main [title]').forEach((e) => { if (e.title.includes('`')) out.push('title: ' + e.title.slice(0, 80)); });
+                  return out; }''')
+                self.assertEqual(bad, [], f'{hsh} {tab}')
+        # the questions keep their code words as code
+        self.go(pg, '#/claim/C-sub')
+        self.assertTrue(pg.evaluate('() => Array.from(document.querySelectorAll("main [data-review] li code")).some((e) => e.textContent === "sub")'))
+        self.assertEqual(pg.problems, [])
+
+    def test_d3_the_escapes_of_the_report_file_are_explained(self):
+        # 「G-&gt;&gt;P」: the file keeps the escapes of Markdown (it must equal tools/review_record.py's report); the screen
+        # says above the frame how to read them, and the text is escaped once only
+        pg = self._sample('b')
+        self.go(pg, '#/review/report', 'レビューレポート')
+        report = pg.text_content('#rv-report')
+        self.assertIn('G-&gt;&gt;P', report)
+        self.assertNotIn('&amp;gt;', report)
+        self.assertTrue(pg.is_visible('#rv-report-escapes'))
+        note = pg.inner_text('#rv-report-escapes')
+        for x in ('&gt;', '「>」', '&amp;', '「&」'):
+            self.assertIn(x, note)
+        self.assertEqual(pg.problems, [])
+
+    def test_d4_the_py_mark_of_the_current_item_can_be_read(self):
+        pg = self._sample('a')
+        contrast = '''() => {
+          const m = document.querySelector('#nav a[aria-current="page"] .py');
+          if (!m) return null;
+          const rgb = (s) => s.match(/\\d+(\\.\\d+)?/g).slice(0, 3).map(Number);
+          const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+          const a = lum(rgb(getComputedStyle(m).color)); const b = lum(rgb(getComputedStyle(m.closest('a')).backgroundColor));
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }'''
+        for hsh in ('#/lint', '#/profile'):
+            self.go(pg, hsh)
+            pg.wait_for_timeout(200)
+            self.assertGreaterEqual(pg.evaluate(contrast), 4.5, hsh)
+        self.assertEqual(pg.problems, [])
+
+    def test_d5_no_warning_mark_when_there_is_no_problem(self):
+        # the arrow that opens the list of problems was ▲, the mark of a warning, beside 「書式の問題はありません」
+        pg = self._sample('a')
+        self.poll(pg, '() => (document.querySelector("#problems-count") || {}).textContent')
+        text = pg.inner_text('#problems-toggle')
+        self.assertIn('問題はありません', text)
+        for mark in ('▲', '⚠', '✖', '!'):
+            self.assertNotIn(mark, text)
+        self.assertEqual(pg.problems, [])
+
+    def test_d6_the_whole_name_of_the_design_is_in_its_tooltip(self):
+        pg = self._sample('b', width=900)
+        label = pg.evaluate('() => ClaimsEditor.state().label || CLAIMS_VIEWER_DATA["sample-b"].label')
+        self.assertTrue(label.startswith('シナリオ B'))
+        self.assertIn(label, pg.get_attribute('#ws-name', 'title'))
+        self.assertEqual(pg.problems, [])
+
+    def test_d7_rule_tooltips_keep_the_space_after_a_code_word(self):
+        # 「visible_toにいる」 「volatilityが」: the code marks were taken out with the space of the original
+        pg = self._sample('a')
+        rules = pg.evaluate('() => CLAIMS_VIEWER_DATA.review.rules')
+        self.assertTrue(rules)
+        jp = r'[぀-ヺー-ヿ㐀-鿿]'
+        for k, v in rules.items():
+            self.assertIsNone(re.search(r'[A-Za-z_]' + jp, v), f'{k}: {v}')
+            self.assertNotIn('`', v)
+        self.assertIn('visible_to にいる', rules['L65'])
+        self.assertTrue(rules['L5'].startswith('volatility が'))
+        self.assertEqual(pg.problems, [])
+
+    def test_d8_an_empty_list_is_said_as_the_other_empty_values(self):
+        pg = self._sample('b')
+        for hsh in ('#/hop/H1', '#/claim/C-iss', '#/claim/C-roles', '#/profile', '#/token/KC_AT'):
+            self.go(pg, hsh)
+            pg.wait_for_timeout(250)
+            text = pg.evaluate('() => document.querySelector("main").textContent')
+            self.assertNotIn('[]（空）', text, hsh)
+        self.go(pg, '#/claim/C-iss')
+        pg.wait_for_timeout(250)
+        for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)'):
+            pg.click('#' + tab)
+        empties = pg.eval_on_selector_all('main [data-empty-list]', 'els => els.map((e) => e.textContent)')
+        for t in empties:
+            self.assertEqual(t, '—（なし）')
+        self.assertEqual(pg.problems, [])
+
+    def test_the_words_of_the_fourth_reading(self):
+        # the 11 terms that a reader of the screen alone could not read (research/claims-editor/ux-2026-11-24/ui-terms.md 8.)
+        pg = self.open()
+        start = pg.inner_text('#start')
+        self.assertIn('書式の検査（JSON Schema）', start)
+        self.assertIn('設計の規則の検査（claim_lint）', start)
+        self.assertNotIn('new_design.py', start)
+        pg.click('#btn-sample-b')
+        self.poll(pg, '() => ClaimsEditor.state().open && ClaimsReview.ready()')
+        # a reference to the case study says what kind of record it is
+        self.go(pg, '#/claim/C-iss')
+        pg.wait_for_timeout(300)
+        for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)'):
+            pg.click('#' + tab)
+        refs = pg.eval_on_selector_all('main [data-casestudy]', 'els => els.map((e) => [e.dataset.casestudy, e.textContent, e.querySelector("a").title])')
+        self.assertTrue(refs)
+        for rid, text, title in refs:
+            self.assertNotIn('jwt-claims-casestudy@', text)
+            self.assertIn(rid, text)
+            self.assertRegex(title, r'一覧表の行|実測')
+        # 「● 採用 active」: the status of the definition in words
+        self.assertIn('使用中（active）', pg.inner_text('[data-head="status"]'))
+        # nested fields have headings, and local says what it means
+        self.go(pg, '#/hop/H1')
+        pg.wait_for_timeout(300)
+        v = pg.inner_text('[data-col="validates"]')
+        self.assertIn('方式 (mode)', v)
+        self.assertIn('確かめること (checks)', v)
+        self.assertIn('受け手が自分で署名を検証する', v)
+        for hsh in ['#/claim/C-iss', '#/claim/C-sub', '#/claim/C-roles', '#/token/KC_AT', '#/token/INT_AT', '#/hop/H1', '#/hop/H2']:
+            self.go(pg, hsh)
+            pg.wait_for_timeout(200)
+            for tab in pg.eval_on_selector_all('#claim-tabs [role="tab"]', 'els => els.map((e) => e.id)'):
+                pg.click('#' + tab)
+            bare = pg.eval_on_selector_all('main dl.obj > dt, main table.mini th', 'els => els.filter((e) => !e.querySelector("span")).map((e) => e.textContent)')
+            self.assertEqual(bare, [], hsh)
+        # a table wider than its frame says that it scrolls (its right columns were missed)
+        self.go(pg, '#/claims')
+        pg.wait_for_timeout(300)
+        wide = pg.evaluate('() => Array.from(document.querySelectorAll("main .tablewrap")).filter((w) => w.scrollWidth > w.clientWidth + 2).length')
+        self.assertGreater(wide, 0)
+        self.assertGreaterEqual(pg.evaluate('() => document.querySelectorAll("main .scroll-hint").length'), wide)
+        # the rules that do not exist yet and the proposals N<n> have a tooltip that says what they would check
+        self.go(pg, '#/review/checklist', '確認事項')
+        pg.click('#rv-q-all')
+        pg.wait_for_timeout(300)
+        tips = pg.eval_on_selector_all('main abbr.rule', 'els => els.map((e) => [e.textContent, e.title])')
+        self.assertTrue(tips)
+        for text, title in tips:
+            self.assertNotRegex(title, r'^lint:')
+            self.assertRegex(title, r'^[A-Z]+\d+[a-z]?：.{8,}')
+        self.assertTrue(any(t == '規則の案 N5' and 'まだ無い規則の案' in title for t, title in tips))
+        self.assertTrue(any(t == '規則 L24' and 'まだ無い規則の案' in title for t, title in tips))
+        # the two traits of the sender constraint do not read as a contradiction
+        traits = pg.eval_on_selector_all('[data-trait^="sender_"]', 'els => els.map((e) => e.textContent)')
+        self.assertEqual(len(traits), 2)
+        for t in traits:
+            self.assertIn('種別がある', t)
+        self.assertEqual(pg.problems, [])
+
+    def test_the_words_of_the_screens_drawn_by_the_checks(self):
+        # R8 「最悪 1072 バイト（ヘッダーの行で 4166）」: the screen says what the second number is; the files named in the
+        # notes of the generated sections are links (the fourth reading)
+        pg = self._sample('b')
+        self.go(pg, '#/lint')
+        self.poll(pg, '() => ClaimsEditor.state().lint === "fresh"', timeout=120)
+        msgs = [m for m in pg.evaluate('() => ClaimsEditor.diagnostics().map((d) => d.message)') if m.startswith('最悪 ')]
+        self.assertTrue(msgs)
+        for m in msgs:
+            self.assertNotIn('ヘッダーの行で', m)
+            self.assertIn('トークンだけの長さ', m)
+            self.assertIn('上限と比べる長さ', m)
+        # a file of the guide named in a text is a link to it
+        self.go(pg, '#/lifecycle')
+        pg.wait_for_timeout(400)
+        files = pg.eval_on_selector_all('main a[data-repo-file]', 'els => els.map((e) => [e.dataset.repoFile, e.href])')
+        self.assertTrue(any(f == 'templates/registry/README.md' and h.endswith('/blob/main/templates/registry/README.md') for f, h in files), files)
+        self.go(pg, '#/profile')
+        pg.wait_for_timeout(400)
+        self.assertTrue(pg.locator('main a[data-repo-file="tools/claim_lint/RENDER.md"]').count())
+        self.assertEqual(pg.problems, [])
+
     def test_the_py_mark_is_explained(self):
         pg = self.open()
         pg.click('#btn-sample-a')

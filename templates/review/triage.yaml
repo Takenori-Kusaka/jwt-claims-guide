@@ -56,8 +56,8 @@ conditions:
   multitenant: {label: マルチテナント, read: "catalog_answers の lite_criteria.multitenant が Yes。この回答が無いときだけ、却下でない種別の tenant_binding の有無で読む"}
   data_layer: {label: トークンの値を DB の層まで運ぶ, read: "ホップに kind が db_connection の行がある"}
   auth_context: {label: 認証の強さ・新しさで判断する, read: "却下でない行（採用・既定どおり）に acr・amr・auth_time がある"}
-  sender_constrained: {label: 送信者制約を選んだ, read: "却下でない種別に sender_constraint が dpop・mtls の行がある、または catalog_answers の questions.q-holder が「要る」"}
-  sender_declined: {label: 送信者制約を見送った, read: "却下でないアクセストークン・内部トークンに、sender_constraint が none か未記入の行がある"}
+  sender_constrained: {label: 送信者制約を選んだ種別がある, read: "却下でない種別に sender_constraint が dpop・mtls の行がある、または catalog_answers の questions.q-holder が「要る」"}
+  sender_declined: {label: 送信者制約を見送った種別がある, read: "却下でないアクセストークン・内部トークンに、sender_constraint が none か未記入の行がある"}
   long_running: {label: 長時間・非同期の処理がある, read: "却下でない種別に long_running がある、ホップに kind が broker_connection の行がある、または catalog_answers の answers で U13（非同期の処理で主体を引き継ぐ。予約・バッチの後の実行を含む）が「該当」（#80）"}
 
 # 書き手の自己点検で、1 行にまとめる問い（group）。規則の案が同じ問いは、道具が自動で 1 行にまとめる
