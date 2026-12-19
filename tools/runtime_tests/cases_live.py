@@ -300,7 +300,7 @@ def live_rt_reuse(ctx, r):
     except RuntimeError as e:
         fam = f'RT2 も失効（{e}）'
     r.add('再提示の後の、系列の新しい RT2', 'RT2 も失効する（p08-rotation.R3）', fam, fam.startswith('RT2 も失効'))
-    r.note('シナリオ A の token_types.yaml は RT の reuse_detection を unverified としている。この観測（Keycloak 26.8.0、refreshTokenMaxReuse 0）で失効を確かめた')
+    r.note('シナリオ A の token_types.yaml の RT の reuse_detection（yes。2026-12-19 に unverified から直した）は、この観測（Keycloak 26.8.0、refreshTokenMaxReuse 0）を根拠にする')
 
 
 # ================================================================ Postgres: context per transaction, RLS bypass actors

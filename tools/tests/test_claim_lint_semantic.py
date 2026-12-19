@@ -316,6 +316,8 @@ def test_l9_claim_not_checked_against_iss_nor_data_layer_fails(tmp_path):
 def test_l15_public_client_rt_without_rotation_fails(tmp_path):
     d = base()
     d['token_types']['issuance_profile']['client_type']['value'] = 'public'
+    # scenario A's RT has reuse_detection yes since 2026-12-19 (Keycloak measured, core-misc.md): the counterexample says unverified
+    tt(d, 'RT')['rt_rotation'] = {'rotation': True, 'reuse_detection': 'unverified'}
     assert 'token_type RT' in [f['target'] for f in bad(lint(tmp_path, d), 'L15')]
 
 

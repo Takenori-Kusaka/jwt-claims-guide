@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 77
-  実装済み: 513
+  未着手: 57
+  実装済み: 533
   後回し: 159
   扱わない: 1
-  core_未着手: 77
-  core_実装済み: 412
+  core_未着手: 57
+  core_実装済み: 432
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 0
@@ -993,9 +993,9 @@ requirements:
     text: "認可に使うのは最上位のクレームと最も外側の act だけにする"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, review:contrasts/act-txn-workload#misuse]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
+    note: "core-misc（2026-12-19）：L12 に文の部分（warn）を足した。enforced_at の check とホップの validates.checks の文が入れ子の act（act.act・内側の act・入れ子の act・その内側が）を書き、同じ文に拒否・「記録だけ」などの語が無ければ出す（triage.yaml の案 N24）。12 の設計書で機会 1085・誤検知 0、較正の A01（seeded-a の C-act・H11）を検出。記入例 B の H15 は「内側の act は監査の記録だけで、認可に使わない」に直した（レビューの記録の H15 の印は「前回の確認から変更あり」になり、見直しが要る）。限界：文を読むので言い換えはすり抜け、拒否の語が同じ文にあれば黙る。受け手が実際に最も外側の act だけで認可するかは test:negative_tests#nested-act（参照の受け手）で確かめる。research/template-design/core-misc.md"
   - id: p02-delegation-client.R2
     slide: slide:p02-delegation-client
     text: "act の中には識別のクレームだけを入れ、権限・exp・aud を入れない"
@@ -1536,7 +1536,7 @@ requirements:
     planned_items: [template:modules/M_idp_keycloak#limits, review:perspectives#role-operations]
     status: 未着手
     tier: core
-    note: "trace-4：M_idp_keycloak の 11. は、マッパーが無いときの欠落と軽量 AT を書くが、予約名との衝突は書かず、SPI のマッパーの失敗は「確かめていない」のまま。Keycloak で確かめる環境が要る。ほかの IdP のモジュールは #21"
+    note: "trace-4：M_idp_keycloak の 11. は、マッパーが無いときの欠落と軽量 AT を書くが、予約名との衝突は書かず、SPI のマッパーの失敗は「確かめていない」のまま。Keycloak で確かめる環境が要る。ほかの IdP のモジュールは #21 core-misc（2026-12-19）でも未着手：Keycloak の SPI のマッパーの失敗と予約名の衝突を確かめる環境の試験が要る（#4・#8）。research/template-design/core-misc.md"
   - id: p03-custom-claim-injection.R3
     slide: slide:p03-custom-claim-injection
     text: "IdP の独自クレームの上限（合計バイト・件数）を、クレームのサイズの予算に入れる"
@@ -1905,7 +1905,7 @@ requirements:
     planned_items: [template:modules/M_idp_keycloak#limits]
     status: 未着手
     tier: core
-    note: "trace-4：M_idp_keycloak の 11. は Keycloak の大小の扱いを「確かめていない」と書くだけ。Keycloak で確かめる環境が要る"
+    note: "trace-4：M_idp_keycloak の 11. は Keycloak の大小の扱いを「確かめていない」と書くだけ。Keycloak で確かめる環境が要る core-misc（2026-12-19）でも未着手：Keycloak の大小の扱いを実物で確かめていない。research/template-design/core-misc.md"
   # ---- 56 slide:p04-immutable-identifiers
   - id: p04-immutable-identifiers.R1
     slide: slide:p04-immutable-identifiers
@@ -2062,8 +2062,9 @@ requirements:
     text: "IdP ごとの形の正規の要求が受理され、必須の欠落・別の宛先の攻撃が拒否されることを、両方のテストで確かめる"
     owner_issue: "#8"
     planned_items: [test:negative_tests#legit-idp-variants-accepted, test:negative_tests#missing-required-claim, test:negative_tests#aud-wrong]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：test:negative_tests#legit-idp-variants-accepted を作った。シナリオ B の入口の参照の受け手（scenario_b.Edge）で、Entra（groups の超過を含む）・Okta・Cognito（aud の代わりの client_id）・Auth0 の正規の形を受理し、欠落・別の宛先・別のクライアントを拒否する（オフライン、15 の確認）。限界：各社の文書の形を写した模擬のトークンで、実物の IdP の発行は確かめていない。research/template-design/core-misc.md"
   # ---- 61 slide:p04-single-issuer
   - id: p04-single-issuer.R1
     slide: slide:p04-single-issuer
@@ -2239,7 +2240,7 @@ requirements:
     planned_items: [template:00_core#principals, catalog:subject_state_matrix]
     status: 未着手
     tier: core
-    note: "trace-4：00_core の 2.1 の問いと記入欄はある。計画の項目の catalog:subject_state_matrix は利用者の状態の行列で、ワークロード・システムの主体を扱わない（印を足すとこじつけになる）。行列に主体の種類を足すか（#2）、計画の項目を見直すかの判断が要る"
+    note: "trace-4：00_core の 2.1 の問いと記入欄はある。計画の項目の catalog:subject_state_matrix は利用者の状態の行列で、ワークロード・システムの主体を扱わない（印を足すとこじつけになる）。行列に主体の種類を足すか（#2）、計画の項目を見直すかの判断が要る core-misc（2026-12-19）でも未着手：計画の項目を lint:R6（主体の種類ごとの回答）に替える案はあるが、#2 の行列との分担の判断なので替えなかった。research/template-design/core-misc.md"
   - id: p05-three-principals.R2
     slide: slide:p05-three-principals
     text: "sub が利用者にもクライアントにもなり、名前空間が重なりうるなら、受け手が区別できる手段を用意する（RFC 9700 §4.15.1）"
@@ -2283,8 +2284,9 @@ requirements:
     text: "呼び出し元のサービスとエンドユーザーの、それぞれの ID を認可に使う（SP 800-228 REC-API-12）"
     owner_issue: "#18"
     planned_items: [lint:L13, registry:claims#enforced_at]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：L13 に両方の ID の部分（warn）を足した。q-sub と q-agent の両方を要ると答えたのに、片方に答える採用のクレームのどれにも enforced_at が無ければ出す。registry:claims#enforced_at に req: を付けた。12 の設計書で機会 12・指摘 0。限界：呼び出し元を mTLS（クレームでない仕組み）で確かめる設計の channel の中身と、enforced_at の check の中身は読まない。research/template-design/core-misc.md"
   - id: p05-one-request-carries.R5
     slide: slide:p05-one-request-carries
     text: "利用者の文脈ごと運ぶなら、入口で完全性を保護した短命の内部の切符として発行する"
@@ -2646,9 +2648,9 @@ requirements:
     text: "アクセス制御に使うのはトップレベルのクレームと今の実行者までとし、ネストした過去の act は情報としてだけ扱う"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。calib:errors#nested-act-authz は #12 の正解 A01 に解決する"
+    note: "core-misc（2026-12-19）：L12 に文の部分（warn）を足した。enforced_at の check とホップの validates.checks の文が入れ子の act（act.act・内側の act・入れ子の act・その内側が）を書き、同じ文に拒否・「記録だけ」などの語が無ければ出す（triage.yaml の案 N24）。12 の設計書で機会 1085・誤検知 0、較正の A01（seeded-a の C-act・H11）を検出。記入例 B の H15 は「内側の act は監査の記録だけで、認可に使わない」に直した（レビューの記録の H15 の印は「前回の確認から変更あり」になり、見直しが要る）。限界：文を読むので言い換えはすり抜け、拒否の語が同じ文にあれば黙る。受け手が実際に最も外側の act だけで認可するかは test:negative_tests#nested-act（参照の受け手）で確かめる。research/template-design/core-misc.md"
   - id: p05-confused-deputy.R3
     slide: slide:p05-confused-deputy
     text: "仲介するサービスは、呼び出し元のための処理を自分の広い権限で下流に依頼しない（自分のための代理かを確かめる）"
@@ -3017,9 +3019,9 @@ requirements:
     text: "各サービスは mTLS の相手の ID と req_wl を照合する"
     owner_issue: "#8"
     planned_items: [registry:questions#q-peer, registry:questions#q-req-wl, test:negative_tests#req-wl-changed]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "#8 の test:negative_tests#req-wl-changed は ledger の 1 か所だけで確かめた（期待値は台帳の H9・H10 から引く）。各サービスでの照合ではないので未着手のまま（PR #48 の点検）"
+    note: "core-misc（2026-12-19）：記入例 B で Txn-Token を受ける 2 つのサービス（orders＝H9、ledger＝H10）の両方で、mTLS の相手と req_wl を照合するようにした（H9 の checks に足し、参照の受け手 scenario_b.Orders を作って test:negative_tests#req-wl-changed を広げた）。限界：参照の受け手での確認で、実際のサービスメッシュの設定ではない。research/template-design/core-misc.md"
   - id: p06-validation-split.R4
     slide: slide:p06-validation-split
     text: "独自クレームの意味を、各サービスでその操作に当てはめて照合する場所を宣言する"
@@ -3145,9 +3147,9 @@ requirements:
     text: "ネストした act（過去の実行者）は監査用とし、認可に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act, calib:errors#nested-act-authz]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）。calib:errors#nested-act-authz は #12 の正解 A01 に解決する"
+    note: "core-misc（2026-12-19）：L12 に文の部分（warn）を足した。enforced_at の check とホップの validates.checks の文が入れ子の act（act.act・内側の act・入れ子の act・その内側が）を書き、同じ文に拒否・「記録だけ」などの語が無ければ出す（triage.yaml の案 N24）。12 の設計書で機会 1085・誤検知 0、較正の A01（seeded-a の C-act・H11）を検出。記入例 B の H15 は「内側の act は監査の記録だけで、認可に使わない」に直した（レビューの記録の H15 の印は「前回の確認から変更あり」になり、見直しが要る）。限界：文を読むので言い換えはすり抜け、拒否の語が同じ文にあれば黙る。受け手が実際に最も外側の act だけで認可するかは test:negative_tests#nested-act（参照の受け手）で確かめる。research/template-design/core-misc.md"
   - id: p06-audit-trail.R3
     slide: slide:p06-audit-trail
     text: "承認の記録を指す ID（authorization_details・同意 ID）を残す"
@@ -3510,7 +3512,7 @@ requirements:
     planned_items: [template:modules/M_data_layer#pool-context, test:negative_tests#db-context-override]
     status: 未着手
     tier: core
-    note: "trace-4：M_data_layer の 2. の SQL Server の行はある。計画の項目の test:negative_tests#db-context-override は Postgres だけで、SQL Server の @read_only と接続主体の確認を試していない（その試験に req: の印はあるが、中身は SQL Server を見ない）"
+    note: "trace-4：M_data_layer の 2. の SQL Server の行はある。計画の項目の test:negative_tests#db-context-override は Postgres だけで、SQL Server の @read_only と接続主体の確認を試していない（その試験に req: の印はあるが、中身は SQL Server を見ない） core-misc（2026-12-19）でも未着手：SQL Server の環境が要る（CI では動かさない）。research/template-design/core-misc.md"
   - id: p07-trust-boundary.R4
     slide: slide:p07-trust-boundary
     text: "DB の権限を選ぶクレームを最高権限として扱い、書ける発行元を限定し、名前空間を付けて製品の設定で対応付ける"
@@ -3859,8 +3861,9 @@ requirements:
     text: "根拠のない目安（書籍の「まず 30 分」）を規範の根拠として引かない"
     owner_issue: "#13"
     planned_items: [template:CONTRIBUTING#evidence-types]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：CONTRIBUTING の 1.「書き方の決まり」に「根拠の無い目安を規範の根拠にしない」を足した。限界：決まりで、機械では見ない（観点書の確認と点検で見る）。research/template-design/core-misc.md"
   # ---- 109 slide:p08-stale-claims
   - id: p08-stale-claims.R1
     slide: slide:p08-stale-claims
@@ -3984,9 +3987,9 @@ requirements:
     text: "無効にした RT が提示されたら、系列の有効な RT も失効させることを試験で確かめる"
     owner_issue: "#8"
     planned_items: [test:negative_tests#rt-reuse]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "Keycloak 26.8.0（revokeRefreshToken true・refreshTokenMaxReuse 0）で系列の RT の失効を観測した（research/runtime/keycloak-observations-2026-11-23.md の 2.）。シナリオ A の台帳の reuse_detection は unverified のままなので、記入例の担当（#16・#3）が値を直すまで未着手（PR #48 の点検）"
+    note: "core-misc（2026-12-19）：Keycloak 26.8.0（revokeRefreshToken true・refreshTokenMaxReuse 0）で系列の RT の失効を観測した記録（research/runtime/keycloak-observations-2026-11-23.md の 2.、test:negative_tests#rt-reuse の live）を根拠に、シナリオ A の RT の reuse_detection を unverified から yes に直した。限界：試験は live だけで CI では動かさない。消えるのはクライアントのセッションで、SSO のセッションは残る。設定を変えたら測り直す。research/template-design/core-misc.md"
   - id: p08-rotation.R4
     slide: slide:p08-rotation
     text: "長く使われない RT を失効させる期間を決める"
@@ -4174,8 +4177,9 @@ requirements:
     text: "この作り直しの組み立てを、単一の仕様の手順でなく筆者の提案（author-proposal）として表示する"
     owner_issue: "#13"
     planned_items: [template:CONTRIBUTING#evidence-types]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：CONTRIBUTING の 1. に「いくつかの仕様を組み合わせた手順は author-proposal として表示する」をこの組み立てを例に足し、P5 の「下流の呼び出し」の行に筆者の提案と書いた。限界：決まりで、機械では見ない。research/template-design/core-misc.md"
   # ---- 117 slide:p08-copies-outlive-token
   - id: p08-copies-outlive-token.R1
     slide: slide:p08-copies-outlive-token
@@ -4654,9 +4658,9 @@ requirements:
     text: "入れ子の act を アクセス制御の判断に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
+    note: "core-misc（2026-12-19）：L12 に文の部分（warn）を足した。enforced_at の check とホップの validates.checks の文が入れ子の act（act.act・内側の act・入れ子の act・その内側が）を書き、同じ文に拒否・「記録だけ」などの語が無ければ出す（triage.yaml の案 N24）。12 の設計書で機会 1085・誤検知 0、較正の A01（seeded-a の C-act・H11）を検出。記入例 B の H15 は「内側の act は監査の記録だけで、認可に使わない」に直した（レビューの記録の H15 の印は「前回の確認から変更あり」になり、見直しが要る）。限界：文を読むので言い換えはすり抜け、拒否の語が同じ文にあれば黙る。受け手が実際に最も外側の act だけで認可するかは test:negative_tests#nested-act（参照の受け手）で確かめる。research/template-design/core-misc.md"
   - id: p10-four-questions.R7
     slide: slide:p10-four-questions
     text: "新しい独自クレームを作る前に、これらの既存クレームで足りないかを確かめる"
@@ -4860,9 +4864,9 @@ requirements:
     text: "内側の act は記録として扱い、判断に使わない"
     owner_issue: "#18"
     planned_items: [lint:L12, test:negative_tests#nested-act]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "未着手に戻した（PR #101 の点検）。L12 は入れ子の act を別の行にした書き方だけを見て、その書き方は L1b にも当たる。実際に起きる形は enforced_at の check やホップの checks の文の入れ子の act（#12 の正解 A01、記入例 B の H15 の「その内側が agent:expense」）で、L12 は読まない。足りないもの：文の検査（templates/review/triage.yaml の案 N24、担当 #68）と、記入例 B の H15 の直し（レビューの記録が H15 の行のハッシュで承認しているので、レビューのし直しが要る）。参照の受け手は最も外側の act だけで認可する（test:negative_tests#nested-act）"
+    note: "core-misc（2026-12-19）：L12 に文の部分（warn）を足した。enforced_at の check とホップの validates.checks の文が入れ子の act（act.act・内側の act・入れ子の act・その内側が）を書き、同じ文に拒否・「記録だけ」などの語が無ければ出す（triage.yaml の案 N24）。12 の設計書で機会 1085・誤検知 0、較正の A01（seeded-a の C-act・H11）を検出。記入例 B の H15 は「内側の act は監査の記録だけで、認可に使わない」に直した（レビューの記録の H15 の印は「前回の確認から変更あり」になり、見直しが要る）。限界：文を読むので言い換えはすり抜け、拒否の語が同じ文にあれば黙る。受け手が実際に最も外側の act だけで認可するかは test:negative_tests#nested-act（参照の受け手）で確かめる。research/template-design/core-misc.md。深さの上限は組織の規則で、L12 は数えない（TASK_AT の max_delegation_depth と nested-act の delegation-too-deep が見る）"
   - id: p10-delegation-chain-depth.R5
     slide: slide:p10-delegation-chain-depth
     text: "委任トークンは署名し、テナントを検証し、失効でき、ログを残す（CVE-2025-55241 の逆）"
@@ -4908,6 +4912,7 @@ requirements:
     planned_items: [lint:L14, registry:claims#spec_version, registry:claims#revisit_trigger]
     status: 未着手
     tier: core
+    note: "core-misc（2026-12-19）：草案に依存する行に verified_on（確認日）を求める部分を測り、捨てた。正しい設計書（記入例 B の C-txn・C-req-wl・C-tctx・TXN、凍結の対照 B・D の多くの行）で出るため（誤検知）。refs の確認日を必須にするなら台帳の様式の変更（#3）で、L14 は版（spec_version）と revisit_trigger だけを見る。research/template-design/core-misc.md"
   # ---- 138 slide:p10-agent-checklist
   - id: p10-agent-checklist.R1
     slide: slide:p10-agent-checklist
@@ -5388,9 +5393,9 @@ requirements:
     text: "追加前の問い 4：自組織の名前空間か。予約名と衝突しないか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q04, lint:L1b, lint:L34, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：lint:L1b、lint:L34。trace-4：claim_request の問 4 と L72（回答の欄）はある。lint:L34（予約名との衝突）が無い"
+    note: "core-misc（2026-12-19）：L34（warn）を作った。設計が定めるクレームの名前・名前空間を、IdP の予約の一覧（idp_reserved.yaml。Cognito は idps、Auth0 は l34_only。出典と確認日つき）と比べる。12 の設計書で機会 4・指摘 0。限界：一次資料の一覧がある IdP（Cognito・Auth0）だけ。Keycloak・Entra・Okta と受け手の基盤の予約名は見ない。research/template-design/core-misc.md"
   - id: p11-pre-add-questions-1.R5
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 5：「.」「/」入りの名前を全ての受け手のツールで参照できるか"
@@ -5420,9 +5425,9 @@ requirements:
     text: "追加前の問い 8：ID・金額は文字列で運ぶか"
     owner_issue: "#4"
     planned_items: [template:claim_request#q08, lint:L24, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：lint:L24。trace-4：claim_request の問 8 と L72（回答の欄）はある。lint:L24（ID・金額の数値）が無い"
+    note: "core-misc（2026-12-19）：L24（warn）を作った。識別子（usage identifier・identifier_properties）か金額・口座（data_category user.financial）の採用のクレームが number・integer なら出す。12 の設計書で機会 48・指摘 0。限界：オブジェクトの中の項目は見ない（較正の A07 は見逃す）。research/template-design/core-misc.md"
   - id: p11-pre-add-questions-1.R9
     slide: slide:p11-pre-add-questions-1
     text: "追加前の問い 9：無い・null・false・空配列の意味は"
@@ -5517,9 +5522,9 @@ requirements:
     text: "追加前の問い 19：知らない受け手が無視しても安全か"
     owner_issue: "#4"
     planned_items: [template:claim_request#q19, registry:claims#restrictive, lint:L60, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：registry:claims#restrictive、lint:L60。trace-4：claim_request の問 19 と L72（回答の欄）はある。registry:claims#restrictive（#3 の新しい列）と lint:L60 が無い"
+    note: "core-misc（2026-12-19）：台帳に任意の列 restrictive（boolean）を足し、L60（warn）を作った：restrictive: true のクレームに受け手がいない、受け手の enforced_at が無い、on_missing が拒否でないと出す。限界：まだどの設計書も列を使わず機会 0 で、誤検知は測れていない（落ちる例・通る例のテストだけ）。research/template-design/core-misc.md"
   - id: p11-pre-add-questions-2.R8
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 20：ログに残すか。値かハッシュか。個人情報か"
@@ -5564,10 +5569,10 @@ requirements:
     slide: slide:p11-pre-add-questions-2
     text: "追加前の問い 25：発行前の確認手段と、受け手の条件のテストは"
     owner_issue: "#4"
-    planned_items: [template:claim_request#q25, template:modules/M_idp_keycloak#token-preview, test:consumer_contract, review:perspectives#pre-add-questions, lint:L72]
-    status: 未着手
+    planned_items: [template:claim_request#q25, template:modules/M_idp_keycloak#token-preview, test:consumer_contract#declared-reads, test:consumer_contract#issued-claims-present, review:perspectives#pre-add-questions, lint:L72]
+    status: 実装済み
     tier: core
-    note: "問いの回答欄は core。次の成果物は full のままでよい（関門 1、2026-11-22）：template:modules/M_idp_keycloak#token-preview、test:consumer_contract。trace-4：claim_request の問 25 と L72（回答の欄）はある。test:consumer_contract がアンカーを持たない（実装済みにはアンカーが要る）。M_idp_keycloak#token-preview に req: も無い。どの契約テストを指すかを決めて計画の項目を直す判断が要る"
+    note: "core-misc（2026-12-19）：計画の項目の test:consumer_contract（アンカー無し）を、発行前・発行後の確認に当たる 2 つ（declared-reads・issued-claims-present）に直し、M_idp_keycloak#token-preview と両方の節に req: を付けた。限界：契約テストは参照の受け手と Keycloak の実物（issued-claims-present は live）で、自組織の受け手のテストは設計者が書く。research/template-design/core-misc.md"
   - id: p11-pre-add-questions-2.R14
     slide: slide:p11-pre-add-questions-2
     text: "25 問の回答を、判断の行（ADR）と台帳の 1 件に残す"
@@ -5741,8 +5746,9 @@ requirements:
     text: "アンチパターン：受け取ったトークンを上流へそのまま渡さず、宛先ごとに交換する"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-2-6, review:perspectives#q-no-passthrough, lint:L41, calib:errors#external-at-inside]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：L41（warn）を作った。service・entry のホップが上流と同じ種別（Txn-Token を除く）を、交換・作り直しをせずに次へ渡すと出す。calib:errors#external-at-inside に req: を付けた。12 の設計書で機会 21・指摘 4（較正の A09・B02）・誤検知 0（最初の版は STS へ subject_token として渡すホップで出たので直した）。限界：ホップの aud を比べないので、同じ受け手の中の転送と宛先の違う転送を区別しない。research/template-design/core-misc.md"
   - id: p12-antipatterns-2.R7
     slide: slide:p12-antipatterns-2
     text: "アンチパターン：エージェントが利用者のトークンを借りず、act で委任を表す"
@@ -5750,13 +5756,15 @@ requirements:
     planned_items: [review:perspectives#ap-2-7, review:perspectives#q-agent-own-identity, lint:L55]
     status: 未着手
     tier: core
+    note: "core-misc（2026-12-19）：L55 は作らなかった。ホップの呼び出し元がエージェントかを表す列が台帳に無く、from の名前や文を読まないと判定できない（列を足しても使う設計書が無く機会 0）。観点書の ap-2-7・q-agent-own-identity は人が見る。research/template-design/core-misc.md"
   - id: p12-antipatterns-2.R8
     slide: slide:p12-antipatterns-2
     text: "アンチパターン：トークン全文をログに出さず、種別・発行者・ハッシュだけを残す"
     owner_issue: "#5"
     planned_items: [review:perspectives#ap-2-8, review:perspectives#q-token-logging, lint:L45]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：L45（warn）を作った。採用の種別の log_policy が「記録する」なら出す。12 の設計書で機会 144・指摘 0。限界：宣言だけで、ログの出力設定（Authorization ヘッダーを出していないか）は読まない。research/template-design/core-misc.md"
   - id: p12-antipatterns-2.R9
     slide: slide:p12-antipatterns-2
     text: "アンチパターン：署名がなく、取り消せず、ログも残らない内部の代理トークンを作らない"
@@ -5784,8 +5792,9 @@ requirements:
     text: "レビューの観点 定義：台帳に登録したか"
     owner_issue: "#5"
     planned_items: [review:perspectives#stage-definition, lint:L61, lint:R1]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：L61 は claim_lint drift の D1（発行の設定が出すクレームが台帳でその種別に載らない・却下した）が実装している。RULES.md に L61 の行を置き、R1 の行に req: を付けた。限界：Keycloak だけで、読めないマッパー（スクリプト・拡張）は D12 の warn。research/template-design/core-misc.md"
   - id: p12-review-viewpoints.R4
     slide: slide:p12-review-viewpoints
     text: "レビューの観点 発行：書けるのは 1 つの発行者だけか"
@@ -5819,8 +5828,9 @@ requirements:
     text: "レビューの観点 伝搬：受け取ったトークンを渡していないか"
     owner_issue: "#5"
     planned_items: [review:perspectives#stage-propagation, lint:L41]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：L41（warn）。p12-antipatterns-2.R6 の note と同じ限界。research/template-design/core-misc.md"
   - id: p12-review-viewpoints.R9
     slide: slide:p12-review-viewpoints
     text: "レビューの観点 伝搬：ヘッダーに移すとき同名ヘッダーを除去するか"
@@ -5883,8 +5893,9 @@ requirements:
     text: "レビューの観点 運用：トークン全文をログに残さないか"
     owner_issue: "#5"
     planned_items: [review:perspectives#stage-operations, lint:L45]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "core-misc（2026-12-19）：L45（warn）。p12-antipatterns-2.R8 の note と同じ限界。research/template-design/core-misc.md"
   - id: p12-review-viewpoints.R18
     slide: slide:p12-review-viewpoints
     text: "レビューの観点 運用：失効の伝え方を決めたか"
@@ -5899,7 +5910,7 @@ requirements:
     planned_items: [template:claim_request#form, review:perspectives#stage-definition]
     status: 未着手
     tier: core
-    note: "trace-4：claim_request の 2. は 25 問の様式。観点書の段の表で 25 問（pa-*）を使うのは定義・発行・伝搬・運用の 4 段で、検証（pa-16 に当たる）と認可（pa-11 に当たる）の段の表には無い（#5）"
+    note: "trace-4：claim_request の 2. は 25 問の様式。観点書の段の表で 25 問（pa-*）を使うのは定義・発行・伝搬・運用の 4 段で、検証（pa-16 に当たる）と認可（pa-11 に当たる）の段の表には無い（#5） core-misc（2026-12-19）でも未着手：観点書の検証・認可の段の表に pa-16・pa-11 を足すのは観点書（#5）の変更で、較正の教材（perspectives.md）にも当たるので、この PR では変えなかった。research/template-design/core-misc.md"
   # ---- 156 slide:p12-priorities-deferrals
   - id: p12-priorities-deferrals.R1
     slide: slide:p12-priorities-deferrals

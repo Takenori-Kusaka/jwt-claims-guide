@@ -84,7 +84,7 @@ CLAIM_TABS = [
     ('lifetime', '有効期間と更新', ['volatility', 'recompute_trigger', 'propagation_delay', 'on_revoke', 'status', 'sunset_on']),
     ('protect', '保護', ['confidential_from', 'confidentiality_measure', 'integrity_until', 'pii_category', 'data_category',
                         'identifier_properties', 'recipients_external', 'cross_border', 'log_policy']),
-    ('consume', '使う側', ['consumers', 'consumer_access_path', 'consumers_migration', 'on_missing', 'enforced_at']),
+    ('consume', '使う側', ['consumers', 'consumer_access_path', 'consumers_migration', 'on_missing', 'restrictive', 'enforced_at']),
     ('history', '経緯', ['decision', 'rejection_kind', 'alt', 'rationale', 'assumption', 'revisit_trigger', 'refs',
                         'prior_art_search', 'owner', 'change_controller', 'evidence', 'asvs_ids', 'spec_version', 'note']),
     ('other', 'そのほか', []),

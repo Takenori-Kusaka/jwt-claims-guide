@@ -127,7 +127,7 @@
 | メッセージの中身 | メッセージに何を入れるか | 主体の間接参照（ハッシュ）・`txn`・承認 ID・テナント／利用者のトークン（入れない） | slide:p08-async-processing、CloudEvents Auth Context（1.0） |
 | 資格情報 | `authclaims` などに資格情報を入れていないか | 入れない | slide:p08-async-processing |
 | ワーカーの認証 | ワーカーは何で自分を証明するか | 自分のワークロード ID（mTLS・ワークロードの ID のトークン） | slide:p08-async-processing、templates/registry/questions.yaml の q-peer |
-| 下流の呼び出し | ワーカーが下流を呼ぶとき、どのトークンを使うか | 交換で作り直す（`sub`＝利用者、`act`＝ワーカー、分単位）／自分の ID で Txn-Token を取る | slide:p08-async-processing、slide:p08-downstream-after-expiry |
+| 下流の呼び出し | ワーカーが下流を呼ぶとき、どのトークンを使うか | 交換で作り直す（`sub`＝利用者、`act`＝ワーカー、分単位）／自分の ID で Txn-Token を取る。交換で作り直し、可否を毎回 AS が決める組み立ては **筆者の提案** で、単一の仕様の手順ではない（RFC 8693 は交換の形だけを定める。`CONTRIBUTING.md` の 1.） | slide:p08-async-processing、slide:p08-downstream-after-expiry |
 | 有効性の判断 | 利用者と承認がまだ有効かを、誰が判断するか | TTS・AS が作り直しのときに判断する／ワーカーが自分で判断する | slide:p06-flow-partner-events |
 | 配送の認証 | ブローカーからワーカーへの配送を認証するか（push の場合） | 配送に OIDC のトークンを付け、受け手が `aud` などを確かめる | slide:p08-async-processing |
 

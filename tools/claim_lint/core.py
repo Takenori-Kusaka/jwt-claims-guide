@@ -20,7 +20,7 @@ import sys
 
 import yaml
 
-from . import coverage, purpose, r8, registry_rules, semantic
+from . import closeout, coverage, purpose, r8, registry_rules, semantic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -675,7 +675,12 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     reg_findings, reg_checked = registry_rules.run(docs, profile, design_dir, root, catalog_dir, today, caps_path)  # #3: R11-R14
     sem_findings += reg_findings
     checked.update(reg_checked)
-    sem_findings, left_out = without_later_rules(sem_findings, frozen)
+    # rules added to close core requirements of the trace (closeout.py, all warn): like the semantic rules, a frozen record
+    # does not get the warnings of rules added after it was written (rules_not_run)
+    co_findings, co_checked = closeout.run(docs, profile, design_dir, root, catalog_dir, today)
+    sem_findings, left_out = without_later_rules(sem_findings + co_findings, frozen)
+    for k, v in co_checked.items():
+        checked[k] = checked.get(k, 0) + v
     findings += sem_findings
     findings[at:at] = frozen_findings(frozen, not_asked, left_out, as_recorded, states_not_asked)
     pur_findings, pur_checked = purpose.run(docs, root)  # #18: declaration consistency only

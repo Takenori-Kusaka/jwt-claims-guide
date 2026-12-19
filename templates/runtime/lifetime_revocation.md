@@ -12,7 +12,7 @@
 | ロールの剥奪（`C-roles`） | `volatility: 330`、`propagation_delay: 330`。AT の失効の手段は `exp_only`（delay 330） | 330 秒（寿命 300 秒＋受け手の時計のずれ 30 秒） |
 | IdP 側のセッションの終了・利用者の無効化 | AT の `refresh_failure`（delay 330）、BFFSESSION の `refresh_failure`（delay 330） | 330 秒（BFF の次のリフレッシュの失敗で BFF のセッションを終える） |
 | テナントの停止（`C-tenant-id`） | AT の `db_lookup`（delay 0）。API がすべての要求で tenants.status を引く | 0 秒（次の要求） |
-| ローテーション済みの RT の再提示 | RT の `rt_rotation: {rotation: true, reuse_detection: unverified}` | 再提示した RT は拒否。系列の RT の扱いは確かめていなかった（下の 5.） |
+| ローテーション済みの RT の再提示 | RT の `rt_rotation: {rotation: true, reuse_detection: yes}`（2026-12-19 に unverified から直した。下の 6.） | 再提示した RT は拒否し、系列の新しい RT も失効する（クライアントのセッション。SSO のセッションは残る） |
 
 <a id="scaling"></a>
 
@@ -67,7 +67,7 @@
 
 - 手順：リフレッシュで RT1 を RT2 に替えた後、RT1 を再提示し、続けて RT2 でリフレッシュする（Keycloak 26.8.0、Revoke Refresh Token ON、refreshTokenMaxReuse 0）
 - 記録（2026-11-23、`research/runtime/keycloak-observations-2026-11-23.md` の 2.）：RT1 は `invalid_grant: Maximum allowed refresh token reuse exceeded` で拒否された。続く RT2 も `invalid_grant: Session doesn't have required client` で拒否された。独立点検（PR #48）の再現では、順番を逆にしても（攻撃者が先に RT1 を使い、正規の利用者が RT1 を再提示する）攻撃者の RT2 が失効した。ただし、消えたのは **クライアントのセッション** で、利用者の SSO のセッションは残った
-- 読み方：観測は Keycloak 26.8.0 のこの設定（`revokeRefreshToken: true`・`refreshTokenMaxReuse: 0`。`tools/runtime_tests/kc.py`）に依存する。BFF のセッションは終わるが、SSO のセッションは続く。また refreshTokenMaxReuse 0 では、BFF が同じ RT で並行してリフレッシュするだけで正規の利用者がログアウトする（BFF のリフレッシュは直列にする。`筆者の提案：Keycloak の RT のローテーションでは BFF のリフレッシュを利用者ごとに直列にする（追跡 #8）`、`template:modules/M_idp_keycloak#refresh-token-settings`）。シナリオ A の台帳は `reuse_detection: unverified` のままで、要件 `p08-rotation.R3` は未着手のまま。値を直すかは記入例の担当（#16・#3）が決める
+- 読み方：観測は Keycloak 26.8.0 のこの設定（`revokeRefreshToken: true`・`refreshTokenMaxReuse: 0`。`tools/runtime_tests/kc.py`）に依存する。BFF のセッションは終わるが、SSO のセッションは続く。また refreshTokenMaxReuse 0 では、BFF が同じ RT で並行してリフレッシュするだけで正規の利用者がログアウトする（BFF のリフレッシュは直列にする。`筆者の提案：Keycloak の RT のローテーションでは BFF のリフレッシュを利用者ごとに直列にする（追跡 #8）`、`template:modules/M_idp_keycloak#refresh-token-settings`）。シナリオ A の台帳の `reuse_detection` は、この観測を根拠に 2026-12-19 に `unverified` から `yes` に直した（RT の note に設定と観測の出どころを書いた。`research/template-design/core-misc.md`）。設定を変えたら測り直す
 
 <a id="exchange-lifetime"></a>
 
