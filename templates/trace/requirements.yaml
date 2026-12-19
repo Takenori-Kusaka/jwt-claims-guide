@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 307
-  実装済み: 394
+  未着手: 289
+  実装済み: 412
   後回し: 48
   扱わない: 1
-  core_未着手: 187
-  core_実装済み: 302
+  core_未着手: 169
+  core_実装済み: 320
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 120
@@ -461,15 +461,17 @@ requirements:
     text: "jku・x5u をたどらない（たどるなら許可リストで限る）"
     owner_issue: "#6"
     planned_items: [lint:L25, registry:token_types#key_source, test:negative_tests#jku-x5u]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L25 が採用の JWT の種別に key_source を求め、スキーマが header_key_params を reject に固定する（たどる選択肢が無いので、許可リストより厳しい）。試験 jku-x5u が、jku・x5u を付けたトークンを URL を 1 回も取得せずに拒否することを確かめる"
   - id: p01-dangerous-header-params.R5
     slide: slide:p01-dangerous-header-params
     text: "ヘッダーに埋め込まれた鍵（jwk・x5c）を信頼しない"
     owner_issue: "#6"
     planned_items: [lint:L25, registry:token_types#key_source, test:negative_tests#embedded-jwk]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L25 と key_source（header_key_params は reject に固定）。試験 embedded-jwk が、ヘッダーの jwk・x5c の鍵で署名したトークンを拒否することを確かめる"
   - id: p01-dangerous-header-params.R6
     slide: slide:p01-dangerous-header-params
     text: "typ を期待する種類と照合し、別の目的のトークンを持ち込ませない"
@@ -593,8 +595,9 @@ requirements:
     text: "自己完結型のトークンには、短い寿命で安定した属性だけを運ぶ"
     owner_issue: "#6"
     planned_items: [lint:L5, registry:claims#volatility]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L5 が、volatility（鮮度の許容）が受け入れの上限（max_lifetime＋max_clock_skew）より短いクレームに、その秒数以内に効く失効の手段（トークン全体を終わらせる手段か、note にクレームの ID を書いた db_lookup）を求める。限界：L5 は宣言した volatility を信じる（#12 の A04 は、要求が即時なのに volatility を寿命と同じ値に書いて通った）。寿命の上限は L23"
   - id: p01-self-contained-vs-reference.R3
     slide: slide:p01-self-contained-vs-reference
     text: "すぐ取り消す必要がある重要な操作は、参照型か問い合わせで判断する"
@@ -1287,8 +1290,9 @@ requirements:
     text: "トークン交換で元に無いスコープ・宛先が出ないよう設定し、検査する"
     owner_issue: "#6"
     planned_items: [lint:L16, test:negative_tests#exchange-narrowing]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L16 が交換・作り直しのホップで aud・scope・authorization_details が上流の部分集合でないことを warn にする。試験 exchange-narrowing が Keycloak 26.8.0 の実物で、元に無い orders 宛てが出る交換を再現して指摘する。限界：upstream を書かないホップは比べない（#12 の B11・D12 のように、受けたトークンでなく自分の資格情報で下流を呼ぶホップは見えない）"
   - id: p03-keycloak-aud-lightweight.R5
     slide: slide:p03-keycloak-aud-lightweight
     text: "無効にした利用者に交換でトークンが出ないことを確かめる"
@@ -1603,8 +1607,9 @@ requirements:
     text: "入口で、必須のクレームが無いトークンは拒否する"
     owner_issue: "#6"
     planned_items: [lint:L7, test:negative_tests#missing-required-claim]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L7 が required_claims と on_missing: 拒否 を両向きに突き合わせる。試験 missing-required-claim が、必須の独自クレームを欠くトークンを拒否することを確かめる（実物は軽量アクセストークン）。必須にしていない認可のクレーム（roles など）の欠落の扱いは見ない（L37 の effect、未実装）"
   # ---- 48 slide:p04-token-is-snapshot
   - id: p04-token-is-snapshot.R1
     slide: slide:p04-token-is-snapshot
@@ -1641,8 +1646,9 @@ requirements:
     text: "トークンの寿命の間に変わりうる値は載せず、都度 PDP・DB で判定する"
     owner_issue: "#6"
     planned_items: [lint:L5, registry:claims#volatility]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L5 が、volatility（鮮度の許容）が受け入れの上限（max_lifetime＋max_clock_skew）より短いクレームに、その秒数以内に効く失効の手段（トークン全体を終わらせる手段か、note にクレームの ID を書いた db_lookup）を求める。限界：L5 は宣言した volatility を信じる（#12 の A04 は、要求が即時なのに volatility を寿命と同じ値に書いて通った）"
   - id: p04-carry-or-query.R3
     slide: slide:p04-carry-or-query
     text: "小さく上限に収まらない一覧は ID などの参照だけを載せ、中身は API で引く"
@@ -2266,8 +2272,9 @@ requirements:
     text: "ABAC でトークンに載せるのは、主体の安定した属性だけにする"
     owner_issue: "#6"
     planned_items: [registry:claims#volatility, lint:L5]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L5 が、volatility（鮮度の許容）が受け入れの上限（max_lifetime＋max_clock_skew）より短いクレームに、その秒数以内に効く失効の手段（トークン全体を終わらせる手段か、note にクレームの ID を書いた db_lookup）を求める。限界：L5 は宣言した volatility を信じる（#12 の A04 は、要求が即時なのに volatility を寿命と同じ値に書いて通った）"
   - id: p05-authz-models.R4
     slide: slide:p05-authz-models
     text: "関係ベースでは、トークンに sub だけを載せ、関係は PDP に持たせる"
@@ -2458,8 +2465,9 @@ requirements:
     text: "テナントのクレーム（tid など）が、iss の中のテナントと一致することを確かめる"
     owner_issue: "#6"
     planned_items: [lint:L9, test:negative_tests#tenant-mismatch]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L9 が、束縛のクレームを iss（か aud）と照合する宣言（enforced_at の against）と、全受け手の照合を求める。試験 tenant-mismatch が tenant-iss-mismatch で拒否する（実物の Keycloak でも）。限界：L9 は宣言を見る。テナントをメールのドメインで決める書き方（#12 の B08）は文にだけあり、L9 は見ない"
   - id: p05-multitenancy.R4
     slide: slide:p05-multitenancy
     text: "保存データのテナントがトークンのテナントと一致することを、データの側で確かめる"
@@ -2780,8 +2788,9 @@ requirements:
     text: "Txn-Token の寿命を分以下に宣言する"
     owner_issue: "#6"
     planned_items: [registry:token_types#max_lifetime, lint:L23, template:00_core#token-inventory]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "R1 が max_lifetime を必須にし、L23 が txn_token の上限 600 秒（lifetime_caps.yaml。分の単位。筆者の提案）を超える宣言を、lifetime_exception が無ければ error にする"
   - id: p06-transaction-tokens.R4
     slide: slide:p06-transaction-tokens
     text: "Txn-Token の必須クレーム（txn・sub・scope・req_wl・aud）を token_types に宣言し、必須の欠落は拒否する。推奨（tctx・rctx）は宣言するだけで、無くても拒否しない"
@@ -3250,9 +3259,10 @@ requirements:
     slide: slide:p06-flow-checklist
     text: "段階ごとに書き手を決め、フックには安定した属性だけを入れる（項目 1）"
     owner_issue: "#6"
-    planned_items: [lint:L4, review:perspectives#checklist-p06-flow]
-    status: 未着手
+    planned_items: [lint:L4, lint:L5, review:perspectives#checklist-p06-flow]
+    status: 実装済み
     tier: core
+    note: "L4（段階ごとに書き手は 1 つ、書き手と modifiers の重複）と L5（安定＝volatility と寿命の比較。限界は p04-carry-or-query.R2 と同じ）。観点書の cf-01 も L4・L5 に任せている。そのため計画の項目に lint:L5 を足した"
   - id: p06-flow-checklist.R2
     slide: slide:p06-flow-checklist
     text: "フックの失敗でクレームが欠けたら、受け手は拒否する（項目 2）"
@@ -3351,8 +3361,9 @@ requirements:
     text: "製品が DB ロールとして解釈するクレーム名（PostgREST の role など）と、組織の汎用名を衝突させない"
     owner_issue: "#6"
     planned_items: [lint:L1b, registry:claims#namespace]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L1b が名前空間なしの未登録名を error にする（role は IANA の登録名に無い）。組織の汎用名は名前空間の下に置かれるので、PostgREST が DB ロールとして読む最上位の role と衝突しない"
   - id: p07-row-level-security.R2
     slide: slide:p07-row-level-security
     text: "本人が書ける属性（Supabase の user_metadata など）を認可に使わない"
@@ -3662,9 +3673,10 @@ requirements:
     slide: slide:p08-token-types-lifetimes
     text: "AT・ID トークン・RT・セッション・認可コード・Txn-Token の寿命を種類ごとに別々に宣言する"
     owner_issue: "#6"
-    planned_items: [registry:token_types#max_lifetime, lint:L17, template:00_core#lifecycle, template:00_core#token-inventory, registry:token_types#kind, lint:L23, render:token-inventory]
-    status: 未着手
+    planned_items: [registry:token_types#max_lifetime, lint:R1, template:00_core#lifecycle, template:00_core#token-inventory, registry:token_types#kind, lint:L23, render:token-inventory]
+    status: 実装済み
     tier: core
+    note: "R1 が採用の種別ごとに max_lifetime を必須にし（RT・セッションは idle_timeout も）、L22 がカタログの全種類に目録の行を求め、L23 が 3 種類以上の同じ寿命を warn にする。render の目録が種別ごとの寿命を出す。計画の lint:L17（kid・alg・typ）は寿命を見ないので、lint:R1 に替えた"
   - id: p08-token-types-lifetimes.R2
     slide: slide:p08-token-types-lifetimes
     text: "ID トークン（アサーション）の有効期間を、セッションの長さと混同しない"
@@ -3677,8 +3689,9 @@ requirements:
     text: "対話用の RT の寿命を、再認証の期間（AAL2 で 24 時間）より長くしない"
     owner_issue: "#6"
     planned_items: [lint:L23, template:00_core#lifecycle, template:00_core#token-inventory]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L23 が refresh_token の上限 86400 秒（AAL2 の再認証、lifetime_caps.yaml）を超える RT を、lifetime_exception が無ければ error にし、idle_timeout も求める"
   - id: p08-token-types-lifetimes.R4
     slide: slide:p08-token-types-lifetimes
     text: "種類ごとの寿命の上限を、組織の規則として文書化する"
@@ -3691,16 +3704,18 @@ requirements:
     text: "寿命を決める前に、使うトークンの種類（AT・ID・RT・セッション・認可コード・Txn-Token など）を目録に挙げ、カタログの各種類に採否を書く"
     owner_issue: "#6"
     planned_items: [template:00_core#token-inventory, catalog:token_kinds, registry:token_types#decision, lint:L21, lint:L22]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L22 がカタログの 17 種類すべてに目録の行（採用か、却下＋理由）を求め、L21 が却下した種別の参照を error、どこからも参照されない採用の種別を warn にする"
   # ---- 108 slide:p08-choosing-lifetime
   - id: p08-choosing-lifetime.R1
     slide: slide:p08-choosing-lifetime
     text: "AT・ID トークンは 1 時間以内（IR 8587）など、種類ごとの上限を決め、宣言がそれを超えたら検出する"
     owner_issue: "#6"
     planned_items: [lint:L23, template:00_core#lifetime-policy, template:00_core#token-inventory, registry:token_types#max_lifetime]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L23 が lifetime_caps.yaml の種類ごとの上限（AT・ID トークン 3600 秒など）を超える宣言を、lifetime_exception が無ければ error にする。--lifetime-caps で組織の上限に替えられる"
   - id: p08-choosing-lifetime.R2
     slide: slide:p08-choosing-lifetime
     text: "上限の例外を認める手順を決める"
@@ -3742,8 +3757,9 @@ requirements:
     text: "寿命が許容時間を超えるクレームには、短命化・都度判定・イベント（CAEP）のどれかの対策を書く"
     owner_issue: "#6"
     planned_items: [lint:L5, registry:claims#on_revoke, review:perspectives#q-freshness-mitigation]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L5 が、寿命が volatility を超えるクレームに、短命化（volatility ≥ 受け入れの上限）・都度判定（note にクレームの ID を書いた db_lookup）・イベント（ssf_caep など）のどれかを求める。on_revoke の文そのものは L5 は読まない。限界：宣言した volatility を信じる（#12 の A04）"
   - id: p08-stale-claims.R3
     slide: slide:p08-stale-claims
     text: "剥奪後、宣言した許容時間以内に拒否されることを実行で確かめる"
@@ -3829,9 +3845,10 @@ requirements:
     slide: slide:p08-rotation
     text: "公開クライアントの RT は、ローテーション＋再利用の検知か送信者制約にする"
     owner_issue: "#6"
-    planned_items: [lint:L15, registry:token_types#rt_rotation, calib:errors#rt-unprotected, template:modules/M_sender_constraint#rt-rotation]
-    status: 未着手
+    planned_items: [lint:L15, registry:token_types#rt_rotation, template:modules/M_sender_constraint#rt-rotation]
+    status: 実装済み
     tier: core
+    note: "L15 が公開クライアント（client_type: public。IdP ごとの例外の値も）の RT に、ローテーション＋reuse_detection: yes か送信者制約を求める。計画の calib:errors#rt-unprotected（A05）は、機密クライアント（seeded-a の client_type: confidential）のエージェントの RT で、この要件の例ではないので外し、p10-per-tool-scopes.R5 に移した"
   - id: p08-rotation.R2
     slide: slide:p08-rotation
     text: "クライアントの種類（公開／機密／FAPI 対象）を宣言し、FAPI 対象の機密クライアントは送信者制約付きでローテーションしない"
@@ -4531,9 +4548,10 @@ requirements:
     slide: slide:p10-per-tool-scopes
     text: "エージェント用のトークンは分単位の短命とし、RT を出さない"
     owner_issue: "#6"
-    planned_items: [lint:L58, registry:token_types#max_lifetime, registry:token_types#refresh, template:00_core#token-inventory]
+    planned_items: [lint:L58, registry:token_types#max_lifetime, registry:token_types#refresh, template:00_core#token-inventory, calib:errors#rt-unprotected]
     status: 未着手
     tier: full
+    note: "計画の calib:errors#rt-unprotected（#12 の A05：エージェントに 30 日の RT）は、p08-rotation.R1 から移した（research/template-design/trace-6.md）。lint:L58 が無いので未着手"
   # ---- 132 slide:p10-human-approval-evidence
   - id: p10-human-approval-evidence.R1
     slide: slide:p10-human-approval-evidence
@@ -4648,8 +4666,9 @@ requirements:
     text: "交換のサービスか受け手で、下流が上流を超えていないかを確かめる"
     owner_issue: "#6"
     planned_items: [lint:L16, test:negative_tests#exchange-narrowing]
-    status: 未着手
+    status: 実装済み
     tier: core
+    note: "L16 が交換・作り直しのホップで aud・scope・authorization_details が上流の部分集合でないことを warn にする。試験 exchange-narrowing が Keycloak 26.8.0 の実物で、元に無い orders 宛てが出る交換を再現して指摘する。限界：upstream を書かないホップは比べない（#12 の B11・D12 のように、受けたトークンでなく自分の資格情報で下流を呼ぶホップは見えない）"
   - id: p10-token-exchange-not-narrowing.R5
     slide: slide:p10-token-exchange-not-narrowing
     text: "交換で出たトークンに act が付くかを確かめ、委任を表すなら設定する"
