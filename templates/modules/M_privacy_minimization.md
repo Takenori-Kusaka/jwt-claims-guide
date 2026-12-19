@@ -175,7 +175,7 @@
 
 | 問い | 残す項目 | 残し方の候補 | 根拠 |
 | --- | --- | --- | --- |
-| 誰の権限で | 最上位の `sub` | ハッシュなどで難読化／値のまま | slide:p06-audit-trail、NIST IR 8587 §5.3.1.7 |
+| 誰の権限で | 最上位の `sub`（`iss` との組） | 鍵つきのハッシュで仮名化／値のまま（個人情報の識別子を値のまま記録すると claim_lint の L6 が error。書き方と引き方は `tools/claim_lint/RULES.md` の「#59 で決めた書き方」の 2.） | slide:p06-audit-trail、NIST IR 8587 §5.3.1.7 |
 | 誰が実行したか | 現在の実行者（最も外側の `act.sub`）・`req_wl`・mTLS の相手の ID | 値のまま／ハッシュ | slide:p06-audit-trail、RFC 8693 §4.1 |
 | どこを経由したか | 入れ子の `act`（過去の実行者。認可には使わない） | 値のまま | slide:p06-audit-trail |
 | 何の承認で | `authorization_details` の識別子・同意 ID・承認 ID | ID だけ | slide:p06-audit-trail |

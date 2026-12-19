@@ -592,7 +592,7 @@ SD-JWT VC の Type Metadata のクレームのメタデータ（draft-ietf-oauth
 
 パイロット（#9）で、書き手が「該当」と「対象外」の線引き、`subject_states` の結果、`pairwise` の主体の数え方に迷いました（`research/template-design/pilot.md` の 6.）。どの欄も、機械（claim_lint の R2・R4・R6）は形と理由の長さだけを見て、中身はレビューで見ます。ここで、書き手とレビュアーが同じ物差しを使うための決まりを書きます。**この節の決まりは筆者の提案です（追跡 #64）。**
 
-`catalog_answers.yaml` のキーと値の形（`answers`・`subject_states`・`pairwise`・`idp`・`questions`・`outside_enumeration`）は、`tools/claim_lint/RULES.md` の「網羅の規則の入力」の見本と、`python tools/new_design.py` が作る骨組み（キーが入り、値だけが空）にあります。このファイルには JSON Schema がありません（台帳・目録・ホップと違う。残っている課題）。
+`catalog_answers.yaml` のキーと値の形（`answers`・`subject_states`・`pairwise`・`idp`・`questions`・`outside_enumeration`、直さずに残す warn の理由の `accepted_warnings`（#59。`[{rule, target, reason}]`。claim_lint の ACCEPT））は、`tools/claim_lint/RULES.md` の「網羅の規則の入力」の見本と、`python tools/new_design.py` が作る骨組み（キーが入り、値だけが空）にあります。このファイルには JSON Schema がありません（台帳・目録・ホップと違う。残っている課題）。
 
 ### 13.1 「該当」と「対象外」の線引き
 

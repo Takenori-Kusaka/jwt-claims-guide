@@ -7,7 +7,8 @@ Writes DIR/design.md (a copy of templates/00_core.md), and the registry files wi
 claims.yaml (no rows), token_types.yaml (one row per kind of templates/catalog/token_kinds.yaml, decision 却下 with an empty
 rationale that the writer must fill or change to 採用), hops.yaml (no rows; not written with --profile lite, because a
 design without hops has no hops.yaml), catalog_answers.yaml (one row per event of the catalogue with an empty answer,
-and the coverage sections `questions`, `subject_states` and `pairwise` with their key names).
+and the coverage sections `questions`, `subject_states` and `pairwise` with their key names, and an empty
+`accepted_warnings`, the list of the warnings kept on purpose with their reasons, #59).
 Nothing is copied from a worked example, so no sample rationale reaches the new design (#4 方針): claim_lint fails until
 the writer answers every row, and its errors are the to-do list. A blank value is reported as TODO (a field not written
 yet), never as SCHEMA: the skeleton has no SCHEMA finding (tools/tests/test_new_design.py).
@@ -130,7 +131,10 @@ def build(dirpath, profile='full', use=(), with_hops=False):
         'pairwise（R6）：subject_kinds の answer は 該当 か 対象外（対象外なら reason）。トークンの主体（sub・act）として'
         '現れる種類を数える（13.3）。combinations に検討した組み合わせを足す：',
         '  - {subject: 利用者, event: I01, stage: <カタログのそのイベントの stage の 1 文字>, note: <検討の記録>}',
-        'outside_enumeration（R9）：カタログの外の場面を探した範囲（searched）と、その答え']) + _dump(
+        'outside_enumeration（R9）：カタログの外の場面を探した範囲（searched）と、その答え',
+        'accepted_warnings（#59）：直さずに残す warn と理由を 1 行ずつ書く。warn は消えず、出力に理由が付く。error は書けない。'
+        '今の warn に当たらない行は ACCEPT の warn になる（tools/claim_lint/RULES.md の ACCEPT）：',
+        '  - {rule: L69, target: C-groups, reason: <この設計で受け入れる根拠>}']) + _dump(
         {'lite_criteria': {k: _Flow(answer=None, reason='') for k in LITE_CRITERIA},
          'idp': {'name': None, 'version': None},
          'questions': {q: _Flow(needed=None, reason='') for q in questions},
@@ -139,6 +143,7 @@ def build(dirpath, profile='full', use=(), with_hops=False):
                                        for s in states}},
          'pairwise': {'subject_kinds': {k: _Flow(answer=None, reason='') for k in SUBJECT_KINDS}, 'combinations': []},
          'outside_enumeration': {'answer': '', 'respondent': '', 'date': '', 'searched': []},
+         'accepted_warnings': [],
          'answers': [{'event': e['id'], 'answer': None} for e in events]})
     with open(os.path.join(ROOT, 'templates', '00_core.md'), encoding='utf-8') as f:
         files['design.md'] = add_fill_ins(f.read(), profile, use)

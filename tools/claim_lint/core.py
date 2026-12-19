@@ -242,7 +242,15 @@ def without_later_rules(findings, frozen):
     return [f for f in findings if f not in out], out
 
 
-def frozen_findings(frozen, not_asked, left_out=()):
+def rules_as_recorded(frozen):
+    """The rules a frozen record runs as they were when it was written (`rules_as_recorded`, #59): a rule fixed later
+    would change the lint result that its design.md embeds. Only while the files the rules read have the recorded sha256."""
+    if (frozen or {}).get('matches') and frozen.get('rules_match'):
+        return sorted(frozen.get('rules_as_recorded') or [])
+    return []
+
+
+def frozen_findings(frozen, not_asked, left_out=(), as_recorded=()):
     if frozen and not frozen.get('matches'):
         return [Finding('FROZEN', WARN, 'catalog_answers', 'tools/claim_lint/frozen_designs.yaml に載る記録だが、'
                         'catalog_answers.yaml の sha256 が記録と合わない。凍結した記録として扱わず、カタログの全イベントを問う')]
@@ -251,6 +259,8 @@ def frozen_findings(frozen, not_asked, left_out=()):
         parts.append(f"台帳の版 {frozen.get('version')} より後に足したイベント {'・'.join(e['id'] for e in not_asked)} を問わない")
     if left_out:
         parts.append('後に足した規則の指摘を出さない（' + '・'.join(f"{f['rule']} {f['target']}" for f in left_out) + '）')
+    if as_recorded:
+        parts.append(f"後に直した規則 {'・'.join(as_recorded)} を、記録した時の形で当てる")
     if parts:
         return [Finding('FROZEN', INFO, 'catalog_answers', f"凍結した記録（tools/claim_lint/frozen_designs.yaml：{frozen.get('reason')}）"
                         'なので、' + '。'.join(parts))]
@@ -548,6 +558,54 @@ def rule_slides(docs, files, root):
     return out
 
 
+# ------------------------------------------------------------------ warnings kept on purpose (#59)
+ACCEPT_KEY = 'accepted_warnings'
+
+
+def accepted_warnings(findings, answers_doc):
+    """Attach the reasons of `accepted_warnings` (catalog_answers.yaml: [{rule, target, reason}]) to the warnings they
+    name. Nothing is dropped and no severity changes: the warning stays a warning and its message ends with the reason
+    (the table, the JSON, render and the editor show it). An entry that names no current warning (the rule was fixed or
+    the row changed), an error or an info, a second entry for the same warning, or an entry without a reason is itself a
+    warning (ACCEPT), so that stale reasons do not pile up. Errors are never accepted (templates/CONTRIBUTING.md 2.)."""
+    entries = (answers_doc or {}).get(ACCEPT_KEY)
+    if entries is None:
+        return []
+    out = []
+    if not isinstance(entries, list):
+        return [Finding('ACCEPT', WARN, ACCEPT_KEY, f'{ACCEPT_KEY} は {{rule, target, reason}} の並び（あるのは {type(entries).__name__}）')]
+    seen = set()
+    for i, e in enumerate(entries):
+        if not isinstance(e, dict) or _empty(e.get('rule')) or _empty(e.get('target')):
+            out.append(Finding('ACCEPT', WARN, f'{ACCEPT_KEY}[{i}]', 'rule と target（claim_lint の出力の規則と対象をそのまま）を書く'))
+            continue
+        rule, target = str(e['rule']).strip(), str(e['target']).strip()
+        where = f'{ACCEPT_KEY} {rule} {target}'
+        if (rule, target) in seen:
+            out.append(Finding('ACCEPT', WARN, where, '同じ warn の行が 2 つある。理由は 1 行にまとめる'))
+            continue
+        seen.add((rule, target))
+        hits = [f for f in findings if f['rule'] == rule and str(f['target']) == target]
+        warns = [f for f in hits if f['severity'] == WARN]
+        if not warns:
+            if any(f['severity'] == ERROR for f in hits):
+                msg = 'error には理由を付けて残せない（error の規則は抑止できない。templates/CONTRIBUTING.md の 2.）。台帳を直す'
+            elif hits:
+                msg = 'info には理由が要らない。この行を消す'
+            else:
+                msg = '今の warn のどれにも当たらない（規則が直った、行が変わった、ID の書き違い）。この行を消すか、rule・target を今の出力に合わせる'
+            out.append(Finding('ACCEPT', WARN, where, msg))
+            continue
+        reason = e.get('reason')
+        if not isinstance(reason, str) or _empty(reason) or len(reason.strip()) < MIN_REASON:
+            out.append(Finding('ACCEPT', WARN, where, f'reason がない、または {MIN_REASON} 字未満。warn を残す理由（この設計で受け入れる根拠）を書く'))
+            continue
+        for f in warns:
+            f['accepted_reason'] = reason.strip()
+            f['message'] = f"{f['message']}（残す理由：{reason.strip()}）"
+    return out
+
+
 # ------------------------------------------------------------------ driver
 # no hops.yaml, or an empty one. Index: [Full, Lite]
 NO_HOPS = ('hops.yaml {}。Full では経路のホップを書く（templates/README.md の「記入の順序」の 7.）。ホップを読む規則'
@@ -605,15 +663,17 @@ def run(design_dir, catalog_dir=None, limits_path=None, profile='full', root=ROO
     r8_findings, reports = rule_r8(claims, tts, load_limits(limits_path))
     findings += r8_findings
     findings += coverage.rule_r10(catalog_dir, limits_path, tts, today)
-    sem_findings, checked = semantic.run(docs, profile, design_dir, root, catalog_dir, today, caps_path)  # #6
+    as_recorded = rules_as_recorded(frozen)
+    sem_findings, checked = semantic.run(docs, profile, design_dir, root, catalog_dir, today, caps_path, as_recorded)  # #6
     sem_findings, left_out = without_later_rules(sem_findings, frozen)
     findings += sem_findings
-    findings[at:at] = frozen_findings(frozen, not_asked, left_out)
+    findings[at:at] = frozen_findings(frozen, not_asked, left_out, as_recorded)
     pur_findings, pur_checked = purpose.run(docs, root)  # #18: declaration consistency only
     findings += pur_findings
     checked.update(pur_checked)
     files = [p for p in paths.values() if os.path.isfile(p)] + list(extra_files)
     findings += rule_slides({k: docs[k] for k in docs}, files, root)
+    findings += accepted_warnings(findings, docs['catalog_answers'])  # #59: last, so that it sees every warning
     counts = {s: sum(1 for f in findings if f['severity'] == s) for s in SEVERITIES}
     return {'design': _rel(design_dir, root), 'profile': profile,
             'counts': counts, 'findings': findings, 'r8': reports, 'checked': checked,
