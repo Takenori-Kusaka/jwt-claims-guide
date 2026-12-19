@@ -120,9 +120,9 @@
 
 記入欄：
 
-| 受け手 | 自分を表す値（書き手が書く） | 理由（書き手が書く） | 台帳・目録の ID |
-| --- | --- | --- | --- |
-|  |  |  | `token_types[].aud`、`hops[].aud`、`claims[].enforced_at`（aud の行） |
+| 受け手 | 自分を表す値（書き手が書く） | 文字列と配列の受け方と、自分が含まれないときの扱い（書き手が書く） | 理由（書き手が書く） | 台帳・目録の ID |
+| --- | --- | --- | --- | --- |
+|  |  |  |  | `token_types[].aud`、`hops[].aud`、`claims[].enforced_at`（aud の行） |
 
 根拠：RFC 7519 §4.1.3、RFC 8725 §3.9、slide:p02-registered-claims
 
@@ -272,6 +272,7 @@
 | --- | --- | --- | --- |
 | 配るか・部品の名前と版 |  |  | `claims[].consumer_access_path` |
 | 固定する項目 |  |  |  |
+| 読ませ方（部品だけを通してクレームを読ませるか。生の JSON を自分で解析する受け手が残るなら、その受け手） |  |  | `claims[].consumers` |
 
 根拠：slide:p01-library-defaults、slide:p11-translation-layer、slide:p11-contract-test-gaps、CSRB 報告書（Storm-0558）勧告 6
 

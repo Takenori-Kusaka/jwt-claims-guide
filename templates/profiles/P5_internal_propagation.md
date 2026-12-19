@@ -52,6 +52,7 @@
 | --- | --- | --- | --- |
 | 交換するか |  |  | `issuance_profile.at_format`、`hops[].kind`（exchange・reissue）・`exchanger`・`upstream`・`added_claims` |
 | グループの超過 |  |  | `claims[].overflow_strategy`（ロールの行） |
+| 製品の独自クレーム（`xms_*` など。標準のクレームにそろえるか、内部トークンに載せないか） |  |  | `claims[].idp_defined`（入口だけが読む行）、`hops[].added_claims` |
 | 内部トークンの形 |  |  | `token_types[]`（kind: internal_token の行） |
 | 作り直しで消える値 |  |  | `hops[].added_claims`、`catalog_answers.yaml` の `questions.q-via` |
 

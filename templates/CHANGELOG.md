@@ -109,6 +109,13 @@
 - `python -m tools.claim_lint import keycloak`・`drift`（#30。`tools/claim_lint/keycloak.py`・`drift.py`・`DRIFT.md`）：Keycloak のレルムの書き出しを正規化し（内部 ID・秘密を捨て、配列を名前で並べ、クライアントごとに静的に読めるトークンのクレームを計算する）、台帳と比べる（規則 D0〜D14。マッパーが台帳に無いクレームを出す、台帳のクレームが出ない、寿命の違い、却下したトークンの種類が有効、Full Scope Allowed が ON など）。発行したトークンを発行側の検査用スキーマで照合する（`--token`）。シナリオ A の Keycloak 26.8.0 の書き出しとトークンを `tools/tests/fixtures/claim_lint/keycloak/` に保存し、CI で比べる
 - `examples/scenario-a/`（design.md 0.2.4）：drift で、ID トークンに台帳に無い jti・at_hash が出ることが分かったので、`C-jti` の `carried_in` に IDT を足し、`C-at-hash`（既定どおり）を足した。`casestudy-deviations.yaml` に carry を 1 件（CLM-0701）足した。設計書の 3. に任意のスコープの行を足し、SSO セッションの最大・認可コードの寿命・ID トークンのヘッダーの typ を実測の値で書き直した
 - `catalog/issue_events.yaml` の I04・I06・I08 と `modules/M_idp_keycloak.md` の既定の列：Keycloak 26.8.0 の実測（#30。#4 の点検の材料の K2・K10）を書き足した。I04 はソースの要約の「REST で項目を省くと ON」が実測と食い違った
+- 対応表（#22）：#4 の未着手の要件 76 件を 1 件ずつ点検し、61 件を実装済みにした（記録：`research/template-design/trace-4.md`）。15 件は未着手のまま（lint の L24・L30・L32・L34・L51・L55・L60、試験の insufficient-acr・nested-inner-unsigned、台帳の列 `restrictive`、Keycloak で確かめていない挙動、計画の項目の食い違い）。記入欄だけを足した（検討の問いと根拠は既存の行。既存の設計書の検査の結果は変わらない）：
+  - `modules/M_token_validation.md`：5.（aud）の記入欄に「文字列と配列の受け方と、自分が含まれないときの扱い」の列、11.（共通の検証部品）の記入欄に「読ませ方」の行
+  - `profiles/P4_ai_agent_delegation.md`：8.（監査の相関）の記入欄に「スコープの引き上げ（相関 ID）」の行
+  - `profiles/P5_internal_propagation.md`：1.（入口での変換）の記入欄に「製品の独自クレーム」の行
+  - `claim_request.md`：1.（判定の規則）の「`status` を `proposed` のままにして」を、L72 の動き（`proposed` の採用の行にも 25 問を求める）に合わせて「共有クレームの行にしない」に直した（文言の修正）
+  - 台帳のスキーマ（`claims.schema.json`・`hops.schema.json`）・`questions.yaml` の q-actor・`RULES.md`（L72・L5・L1a・L3・R8・L4・L8）・`catalog/issue_events.yaml`（I02・I05）には `req:` の印だけを足した（中身は変えていない）。`docs/claims/` を作り直した（build id だけが変わる）
+  - 版の行：どのファイルも上げていない。`M_token_validation.md`（0.4.0）・`P4_ai_agent_delegation.md`（0.7.0）・`P5_internal_propagation.md`（0.4.0）は同じ未リリースの節で #63 が上げた版のまま、`claim_request.md`（0.3.0）は同じ未リリースの節の MVP の版のまま（「未リリースの間は、次に付ける版を書く」）
 
 ### 変更
 

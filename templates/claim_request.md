@@ -16,7 +16,7 @@
 項目 ID：`template:claim_request#gate`
 <!-- req:p11-pre-add-questions-1.R13 req:p09-do-not-carry.R7 -->
 
-決めること：25 問のすべてに答えられたか。**答えられない問いが残るなら、まだ共有クレームにしません。** サービスの中のローカルな属性にとどめるか、台帳の `status` を `proposed` のままにして、答えられるようになってから `active` にします。
+決めること：25 問のすべてに答えられたか。**答えられない問いが残るなら、まだ共有クレームにしません。** サービスの中のローカルな属性にとどめ、台帳の共有クレームの行（組織の名前空間の採用の行）にはしません。L72 は `status` が `proposed` の行も見るので、`proposed` にして答えを後回しにすることはできません。答えられるようになってから、共有クレームの行にします。
 
 - 「答えた」とは、回答の欄が空でなく、「未定」「TBD」「-」でないこと（#6 の L72 が、組織の名前空間で `status` が proposed 以上の採用の行について確かめる。`status` を書かない行は active とみなし、warn で知らせる。#73）
 - 「該当しない」と答えるときは、なぜ該当しないかを書く（例：委任が無いなら問 21 に「委任は無い」と、その前提）
@@ -34,7 +34,7 @@
 ## 2. 記入の様式（この表を写して使う）〔Lite・Full：記入〕
 
 項目 ID：`template:claim_request#form`
-<!-- req:p00-claims-are-contracts.R8 req:p02-check-before-creating.R1 req:p09-do-not-carry.R7 req:p12-review-viewpoints.R19 -->
+<!-- req:p00-claims-are-contracts.R8 req:p02-check-before-creating.R1 req:p09-do-not-carry.R7 req:p12-review-viewpoints.R19 req:p11-pre-add-questions-2.R14 -->
 
 ファイルの冒頭に次の 3 行を書き、その下に 25 行の表を写します。`- 対象：` の行には台帳の行の ID を `` ` `` で囲んで書きます（#6 の L72 が、この行で台帳の行と結びつけます）。
 
