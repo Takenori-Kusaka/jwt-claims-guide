@@ -1,6 +1,6 @@
 /* Design editor (#49; the screens of the viewer of #36). No external fonts or images. */
 /* the build id (tools/build_claims_viewer.py): editor.js compares it with its own, so that a stylesheet of another build is told (#53) */
-:root { --build-id: "3597c79ca488"; }
+:root { --build-id: "8b896afcb496"; }
 :root {
   --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f24; --muted: #5b616e; --line: #d9dbe0; --soft: #eef0f3;
   --accent: #1f5fbf; --accent-ink: #ffffff; --focus: #b35c00;
@@ -52,7 +52,7 @@ button.primary, .btn.primary { background: var(--accent); color: var(--accent-in
 .side li.sep { margin: .6rem .7rem .2rem; font-size: .78rem; color: var(--muted); }
 main { padding: 1rem 1.5rem 3rem; min-width: 0; }
 main:focus { outline: none; }
-h1 { font-size: 1.45rem; margin: .2rem 0 .6rem; line-height: 1.35; }
+h1 { font-size: 1.45rem; margin: .2rem 0 .6rem; line-height: 1.35; overflow-wrap: anywhere; }  /* a long claim name wraps (#109) */
 h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; padding-bottom: .2rem; border-bottom: 1px solid var(--line); }
 h3 { font-size: 1.02rem; margin: 1.4rem 0 .4rem; }
 .lead { color: var(--muted); margin-top: 0; }
@@ -85,23 +85,36 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; }
 .card .k { font-size: .8rem; color: var(--muted); }
 .card .v { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.cols { display: grid; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: .4rem 0 1rem; }
+.cols { display: grid; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: .4rem 0 1rem; container-type: inline-size; }
 .col { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr); border-top: 1px solid var(--line); }
 .col:first-child { border-top: 0; }
 .col > .ch { padding: .5rem .7rem; background: var(--soft); }
 .col > .ch .lbl { font-weight: 600; display: block; }
 .col > .ch .key { font-size: .8rem; }
 .col > .ch .lite { display: block; font-size: .75rem; color: var(--muted); }
-.col > .cv { padding: .5rem .7rem; min-width: 0; overflow-wrap: anywhere; }
+.col > .cv { padding: .5rem .7rem; min-width: 0; overflow-wrap: break-word; }
 .col.empty > .cv { color: var(--muted); }
 .col details { margin-top: .3rem; font-size: .8rem; }
 .col details summary { cursor: pointer; color: var(--accent); }
 .col details ul { padding-left: 1rem; margin: .2rem 0; }
-dl.obj { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .1rem .8rem; }
-dl.obj dt { color: var(--muted); font-size: .85rem; }
+dl.obj { margin: 0; display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: .1rem .8rem; }
+dl.obj dt { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 dl.obj dd { margin: 0; }
 table.mini { font-size: .85rem; }
 table.mini th { background: transparent; position: static; color: var(--muted); font-weight: 500; }
+/* #109 (D1, D2 of the fifth reading of #53): with the editor and the menu open, a column of a row is a few hundred
+   pixels wide. The heading of a column then goes above its value (not beside it), a cell of a nested table keeps room
+   for a few characters (not one character a line), and a long key in a nested list wraps instead of pushing the value
+   out of the frame */
+table.mini td, table.mini th { min-width: 5.5em; overflow-wrap: anywhere; }
+@container (max-width: 40rem) {
+  .col { grid-template-columns: minmax(0, 1fr); }
+  .col > .ch { padding-bottom: .2rem; }
+  dl.obj dl.obj { grid-template-columns: minmax(0, 1fr); }
+  dl.obj dl.obj > dd { padding-left: .8rem; margin-bottom: .2rem; }
+}
+.ident { overflow-wrap: break-word; }
+td.date, .nowrap { white-space: nowrap; }
 .effect { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem; margin: .6rem 0; }
 .effect h3 { margin-top: .2rem; }
 .bar { display: inline-block; height: .7rem; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; width: 8rem; vertical-align: middle; margin-right: .4rem; overflow: hidden; }
@@ -289,7 +302,9 @@ details.note > summary { cursor: pointer; color: var(--accent); }
 .chead { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: .4rem 0 .8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .chead .chi { padding: .5rem .8rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: -1px 0 0 -1px; min-width: 0; }
 .chead dt { font-size: .78rem; color: var(--muted); }
-.chead dd { margin: .1rem 0 0; overflow-wrap: anywhere; max-height: 9rem; overflow-y: auto; }
+.chead dd { margin: .1rem 0 0; overflow-wrap: anywhere; }  /* no inner scroll: the reread of #109 missed the 7th token behind it */
+.chead dd code { white-space: normal; overflow-wrap: anywhere; }  /* a long URL or ID wraps inside its cell at 900px (#109) */
+.chead .codes code { white-space: normal; }
 .chead dd ul { margin: 0; padding-left: 1.1rem; }
 .ctabs { position: relative; display: flex; flex-wrap: wrap; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: .8rem 0 0; padding: 3px 3px 0; scrollbar-width: thin; }
 .ctabs [role="tab"] { flex: 0 0 auto; border-radius: 6px 6px 0 0; border-bottom: 0; padding: .3rem .7rem; white-space: nowrap; }
@@ -307,7 +322,7 @@ details.fold.unfilled > summary { color: var(--accent); cursor: pointer; }
 .top { flex-wrap: nowrap; gap: .5rem .8rem; padding: .45rem .8rem; }
 .brand { flex: 0 0 auto; }
 .ws { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
-#ws-name { flex: 1 1 4rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ws-name { flex: 1 1 4rem; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.25; overflow-wrap: anywhere; }  /* two lines before it is cut (#109: the name was cut at 900px) */
 .top .toggle, #btn-start-review, .net { flex: 0 0 auto; white-space: nowrap; }
 #btn-start-review { font-weight: 700; }
 .net { margin-left: 0; }
@@ -376,3 +391,6 @@ dialog.rv-start, dialog.rv-submit { width: min(40rem, 94vw); max-width: 40rem; }
 .rv-verdict { border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; margin: .5rem 0; display: flex; flex-direction: column; gap: .2rem; }
 .rv-verdict legend { font-size: .85rem; color: var(--muted); padding: 0 .3rem; }
 #rv-next-steps:focus { outline: 2px dashed var(--focus); outline-offset: 3px; }
+
+/* the questions left in the submit dialog, each with the start of its text (#109) */
+.rv-left-qs { margin: .2rem 0 .4rem; padding-left: 1.2rem; }

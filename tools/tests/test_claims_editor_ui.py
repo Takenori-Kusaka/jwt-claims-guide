@@ -21,6 +21,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import socketserver
 import subprocess
 import sys
@@ -261,6 +262,8 @@ class ClaimsEditor(unittest.TestCase):
         self.assertTrue([d for d in fresh if d['source'] == 'claim_lint' and d['rule'] == 'TODO'])
         self.assertEqual([d for d in fresh if d['source'] == 'schema'], [])
         self.assertEqual([d for d in fresh if d['rule'] == 'SCHEMA'], [])  # the skeleton has no SCHEMA finding
+        # the screen does not show the English message of jsonschema in a blank field (the reread of #109)
+        self.assertEqual([d['message'] for d in fresh if d['rule'] == 'TODO' and re.search(r'None is|should be non-empty', d['message'])], [])
         # one edit: claim_lint is stale (or running) until it has checked the new text. The diagnostics are published
         # again a moment after the edit, so the page records what it shows while claim_lint is not fresh
         self.assertTrue(pg.evaluate("""() => {
