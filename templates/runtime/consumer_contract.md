@@ -115,6 +115,6 @@
 
 | 計画の項目 | 要件 | 作っていない理由 |
 | --- | --- | --- |
-| `test:consumer_contract#tool-access-path` | `p04-namespace.R2`（#8・full） | 受け手のツール（ゲートウェイ・メッシュ・CEL・JSONPath）の参照式で名前空間のクレームを読む試験が要る。参照の受け手は Python だけ |
+| `test:consumer_contract#tool-access-path` | `p04-namespace.R2`（#21・full。2026-12-19 に後回し） | 受け手のツール（ゲートウェイ・メッシュ・CEL・JSONPath）の参照式で名前空間のクレームを読む試験が要る。参照の受け手は Python だけ |
 
 ファイル全体を指す `test:consumer_contract`（#3・#4・#6 が担当の要件の成果物）は、このファイルそのものに解決します。

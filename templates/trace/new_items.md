@@ -4,7 +4,7 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：260 件
+提案の件数：261 件
 
 ## #3（32 件）
 
@@ -295,8 +295,9 @@
 | `lint:L55` | 呼び出し元がエージェントのホップで、act・client_id でエージェントを表していない（なりすまし）（仮称 agent-delegation-without-act） | `p10-agent-identity.R2`, `p10-agent-identity.R3`, `p10-agent-checklist.R2`, `p12-antipatterns-2.R7` |
 | `lint:L60` | 制限のクレームに、全受け手の enforced_at がない（仮称 restrictive-claim-unenforced） | `p11-contract-test-gaps.R4`, `p11-pre-add-questions-2.R7` |
 
-## #21（1 件）
+## #21（2 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
 | `deferred:data-platform-modules` | クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF） | `p07-db-token-auth.R4`, `p07-cloud-attributes.R3` |
+| `deferred:live-environments` | 動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手 | `p04-namespace.R2`, `p06-flow-partner-events.R5`, `p07-connection-pool.R2`, `p08-logout.R1`, `p08-async-processing.R5`, `p11-schema-contract-tests.R2` |
