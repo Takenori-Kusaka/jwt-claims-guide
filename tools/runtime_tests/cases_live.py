@@ -1,19 +1,23 @@
 # -*- coding: utf-8 -*-
 """Live cases: real Keycloak 26.8.0 tokens and a real Postgres 16, checked by the same reference receivers.
 
-Run locally (not in CI): `python tools/runtime_tests/run.py --env live` (needs WSL Ubuntu-24.04 with Docker; see
-templates/runtime/README.md). The containers run under the compose project jcg-issue8-runtime and are removed at the end.
+Run locally (not in CI): `python tools/runtime_tests/run.py --env live` (needs WSL Ubuntu-24.04 with Docker, or Docker
+Desktop with JCG_DOCKER set to the docker executable; see templates/runtime/README.md). The containers run under the compose project jcg-issue8-runtime and are removed at the end.
 Raw tokens are never written to the log; decoded claims of test users are.
 """
+import json
 import time
 
 import psycopg
+import requests
 
 import contract
 import db
 import narrowing
+import scenario_b as B
+from golden import A_ISS, NS, Keys, changed, mint_sts, mint_txn, task_payload, txn_payload
 from harness import case
-from jose import decode_unverified
+from jose import b64e, decode_unverified, encode
 from kc import KC, Env
 from scenario_a import DESIGN, Bff, PgStore, SaasApi, load_design
 from validator import Reject
@@ -25,6 +29,7 @@ SHORT = {'lifetime': 20, 'skew': 2}    # 300 s and 30 s scaled by 1/15 (lifetime
 class LiveCtx:
     def __init__(self):
         self.env = Env()
+        self.keys = Keys()   # test keys made in memory, for the variants re-signed from real tokens (never written)
         self.boot_s = self.env.up()
         self.issuer_map = {d: f'{KC}/realms/{t}' for t, d in DESIGN_ISS.items()}
         self.jwks = {f'{KC}/realms/{t}': self.env.jwks(t) for t in DESIGN_ISS}
@@ -106,7 +111,7 @@ def live_keys(ctx, r):
     r.add('t1 と t2 の JWKS の共通の kid', '0 件', sorted(k1 & k2), not (k1 & k2))
 
 
-@case('negative_tests#bola-other-owner', env='live', expected='Postgres で持ち主（owner_sub = sub）を照合し、同じテナントの他人の請求書は not-found', title='実物の BOLA')
+@case('negative_tests#bola-other-owner', env='live', lint=['L3'], expected='Postgres で持ち主（owner_sub = sub）を照合し、同じテナントの他人の請求書は not-found', title='実物の BOLA')
 def live_bola(ctx, r):
     api, now = ctx.pg_api(), time.time()
     t = ctx.at('t1', 'saas-web', 'alice')['access_token']
@@ -126,7 +131,7 @@ def live_present(ctx, r):
     r.add('saas-light（軽量アクセストークン）の AT', '欠落を検出', m, bool(m))
 
 
-@case('consumer_contract#type-shape-match', env='live', expected='実物の AT が issuer 適合のスキーマに合う', title='実物の型と形')
+@case('consumer_contract#type-shape-match', env='live', lint=['L61'], expected='実物の AT が issuer 適合のスキーマに合う', title='実物の型と形')
 def live_shape(ctx, r):
     import os
     c = claims_of(ctx.at('t1', 'saas-web', 'alice')['access_token'])
@@ -184,6 +189,184 @@ def live_disabled_exchange(ctx, r):
               400 <= st < 500 and 'access_token' not in j)
     finally:
         ctx.env.set_user('corp', 'dave', enabled=True)
+
+
+# ================================================================ attacks derived from real Keycloak tokens (#8 GAPS (1))
+# Each case starts from a token Keycloak 26.8.0 issued in this run and changes ONE thing:
+#  - unsigned variants (alg=none) keep the real header members and the real payload bytes and go to the receiver that
+#    trusts the realm's real JWKS;
+#  - re-signed variants take the real payload, set iss to the design's issuer (https://idp.example.com/realms/t1, which
+#    contains `example`) and are signed with a test key made in memory (golden.Keys, kid t1-rs256), and go to a receiver
+#    that trusts only that test key (and the same Postgres): the unchanged re-signed token is accepted, so a rejection can
+#    only come from the one change (golden_tokens.md 1.);
+#  - the time checks use the real token unchanged and move the receiver's clock (`now`), except the lifetime case,
+#    where the realm's own setting is changed.
+# Scenario B: Keycloak issues neither Txn-Tokens nor act (standard token exchange V2, observed below); the TXN and
+# TASK_AT are minted by the reference TTS / STS from the subject of a real corp token, signed with test keys
+# (tts-es256, sts-es256) under https://tts.corp.example.com / https://sts.corp.example.com.
+def _test_api(ctx):
+    return SaasApi(ctx.keys.jwks_a(), store=PgStore(ctx.pool))
+
+
+def _resign(ctx, token, change=None):
+    h, p = decode_unverified(token)
+    p = dict(p, iss=A_ISS['t1'])
+    if change:
+        p = change(p)
+    return encode({'alg': 'RS256', 'typ': h.get('typ'), 'kid': ctx.keys.t1.kid}, p, key=ctx.keys.t1)
+
+
+def _unsigned(token, header):
+    _, payload_seg, _ = token.split('.')
+    return b64e(json.dumps(header, separators=(',', ':')).encode()) + '.' + payload_seg + '.'
+
+
+@case('negative_tests#alg-none', env='live', expected='実物の AT のヘッダーを alg=none（大小の変種・alg の欠落）にし、署名を外したものを alg-not-allowed で拒否',
+      title='alg=none（実物の AT から）')
+def live_alg_none(ctx, r):
+    api, now = ctx.pg_api(), time.time()
+    tok = ctx.at('t1', 'saas-web', 'alice')['access_token']
+    h, _ = decode_unverified(tok)
+    r.accept('元の AT（Keycloak の署名、RS256）', lambda: api.list_invoices(tok, 't1', now))
+    for alg in ('none', 'None', 'NONE'):
+        t = _unsigned(tok, dict(h, alg=alg))
+        r.reject(f'alg={alg}、署名なし（ペイロードは Keycloak が出したバイト列のまま、kid も実物）', lambda t=t: api.list_invoices(t, 't1', now), 'alg-not-allowed')
+    hh = {k: v for k, v in h.items() if k != 'alg'}
+    _, p_seg, sig = tok.split('.')
+    t = b64e(json.dumps(hh, separators=(',', ':')).encode()) + '.' + p_seg + '.' + sig
+    r.reject('alg を消した（署名は Keycloak のまま）', lambda: api.list_invoices(t, 't1', now), 'alg-not-allowed')
+    t = encode(dict(h, alg='none', kid=ctx.keys.t1.kid), dict(decode_unverified(tok)[1], iss=A_ISS['t1']))
+    r.reject('iss を台帳の発行者（example）にし、alg=none で試験用の鍵の受け手に送る', lambda: _test_api(ctx).list_invoices(t, 't1', now), 'alg-not-allowed')
+
+
+@case('negative_tests#aud-wrong', env='live', expected='Keycloak が別の API（report-api）宛てに出した AT と、実物の AT の aud だけを変えて試験用の鍵で署名し直したものを aud-mismatch で拒否',
+      title='aud の誤り（実物の AT から）')
+def live_aud(ctx, r):
+    api, now = ctx.pg_api(), time.time()
+    other = ctx.at('t1', 'report-web', 'alice')['access_token']
+    r.add('report-web の AT の aud（記録）', 'report-api', claims_of(other).get('aud'), claims_of(other).get('aud') == 'report-api')
+    r.reject('同じレルム t1 で Keycloak が report-api 宛てに出した AT（署名は正しい）を saas-api に送る', lambda: api.list_invoices(other, 't1', now), 'aud-mismatch')
+    tok = ctx.at('t1', 'saas-web', 'alice')['access_token']
+    test_api = _test_api(ctx)
+    good = _resign(ctx, tok)
+    r.add('署名し直した AT の iss', 'example を含む', claims_of(good)['iss'], 'example' in claims_of(good)['iss'])
+    r.accept('実物の AT を試験用の鍵で署名し直しただけ（aud は saas-api のまま）', lambda: test_api.list_invoices(good, 't1', now))
+    for aud in ('saas-web', 'account', ['other-api'], ['saas-web', 'account'], 'SAAS-API', 'saas-api-admin'):
+        t = _resign(ctx, tok, lambda p, aud=aud: dict(p, aud=aud))
+        r.reject(f'aud={aud!r} だけを変えた', lambda t=t: test_api.list_invoices(t, 't1', now), 'aud-mismatch')
+    t = _resign(ctx, tok, lambda p: dict(p, aud=['saas-api', 'account']))
+    r.accept('aud=["saas-api","account"]（配列に saas-api を含む。正規）', lambda: test_api.list_invoices(t, 't1', now))
+
+
+@case('negative_tests#expired', env='live', expected='実物の AT を exp＋ずれ 30 秒を過ぎた時刻に expired で拒否（境界までは受理）。レルムの寿命を 400 秒にした AT を lifetime-too-long で拒否',
+      title='期限切れ（実物の AT）')
+def live_expired(ctx, r):
+    api = ctx.pg_api()
+    tok = ctx.at('t1', 'saas-web', 'alice')['access_token']
+    c = claims_of(tok)
+    r.add('実物の AT の exp − iat（記録）', '300 秒', c['exp'] - c['iat'], c['exp'] - c['iat'] == 300)
+    r.accept('受け手の時計を exp＋30 秒に進める（受け入れの上限の境界）', lambda: api.list_invoices(tok, 't1', c['exp'] + 30))
+    r.reject('受け手の時計を exp＋31 秒に進める', lambda: api.list_invoices(tok, 't1', c['exp'] + 31), 'expired')
+    old = ctx.env.set_realm('t1', accessTokenLifespan=400)
+    try:
+        long = ctx.at('t1', 'saas-web', 'alice')['access_token']
+    finally:
+        ctx.env.set_realm('t1', accessTokenLifespan=old['accessTokenLifespan'])
+    lc = claims_of(long)
+    r.add('レルム t1 の Access Token Lifespan を 400 秒にした後の AT の exp − iat（ケーススタディ A14）', '400 秒', lc['exp'] - lc['iat'], lc['exp'] - lc['iat'] == 400)
+    r.reject('その AT を発行の直後に使う（台帳の寿命の上限は 300 秒）', lambda: api.list_invoices(long, 't1', lc['iat'] + 1), 'lifetime-too-long')
+    t = _resign(ctx, tok, lambda p: dict(p, exp=str(p['exp'])))
+    r.reject('実物の AT の exp だけを文字列にし、試験用の鍵で署名し直した', lambda: _test_api(ctx).list_invoices(t, 't1', c['iat'] + 1), 'claim-type')
+
+
+def _corp_subject(ctx):
+    """A real Keycloak token of the corp realm (portal, carol) and its decoded claims: the subject the TTS / STS start from."""
+    tok = ctx.env.token('corp', 'portal', 'carol', 'openid aud-mcp')['access_token']
+    return tok, claims_of(tok)
+
+
+def _txn_from(c, now):
+    p = txn_payload(now=int(now))
+    p.update(sub=c['sub'], txn='txn-' + c['jti'].rsplit(':', 1)[-1][:8])
+    return p
+
+
+@case('negative_tests#nested-act', env='live', expected='Keycloak 26.8 の交換は act を出さない（記録）。実物の交換の結果から作った TASK_AT で、入れ子の act に特権の主体を入れても権限は増えず、入れ子の act があること自体では拒否しない',
+      lint=['L12'], title='入れ子の act（実物の交換から）')
+def live_nested_act(ctx, r):
+    sub_tok, _ = _corp_subject(ctx)
+    st, j = ctx.env.exchange('corp', 'mcp-tools', sub_tok, audience='invoices', scope='aud-invoices')
+    xc = claims_of(j['access_token']) if st == 200 else {}
+    r.add('mcp-tools が invoices 宛てに交換（標準の交換 V2）', '200、act なし（記録）', {'status': st, 'aud': xc.get('aud'), 'has_act': 'act' in xc}, st == 200 and 'act' not in xc)
+    svc = requests.post(f'{KC}/realms/corp/protocol/openid-connect/token', data={
+        'grant_type': 'client_credentials', 'client_id': 'mcp-tools', 'client_secret': ctx.env.secret['mcp-tools']}, timeout=10).json()['access_token']
+    resp = requests.post(f'{KC}/realms/corp/protocol/openid-connect/token', data={
+        'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange', 'client_id': 'mcp-tools', 'client_secret': ctx.env.secret['mcp-tools'],
+        'subject_token': sub_tok, 'subject_token_type': 'urn:ietf:params:oauth:token-type:access_token',
+        'actor_token': svc, 'actor_token_type': 'urn:ietf:params:oauth:token-type:access_token', 'audience': 'invoices',
+        'scope': 'aud-invoices'}, timeout=10)
+    body = resp.json()
+    obs = {'status': resp.status_code, 'error': body.get('error'), 'description': body.get('error_description'),
+           'has_act': 'act' in claims_of(body['access_token']) if 'access_token' in body else None}
+    r.add('actor_token（mcp-tools のサービスアカウントの AT）を付けた交換（記録）', '記録（act が出るか）', obs, True)
+    now = time.time()
+    base = dict(task_payload(now=int(now)), sub=xc['sub'], jti=xc['jti'])
+    base[NS] = dict(base[NS], user_id=xc['sub'])
+    inv = B.Invoices(ctx.keys.jwks_b(), approvals={'appr-1': 'active'})
+    inv.owners = {'inv-1': xc['sub']}
+    body = {'invoice': 'inv-1', 'amount': 120000, 'creditor': 'JP00-1234-5678'}
+    r.add('STS が作った TASK_AT の iss・sub', 'iss に example、sub は Keycloak の carol', {'iss': base['iss'], 'sub_from_keycloak': base['sub'] == xc['sub']},
+          'example' in base['iss'] and base['sub'] == xc['sub'])
+    r.accept('正規の連鎖（invoice-mcp ← agent:expense）', lambda: inv.pay(mint_sts(ctx.keys, base), body, B.D.mcp, now))
+    adm = changed(changed(base, ['act', 'act', 'sub'], 'admin-console'), ['scope'], 'invoices.pay invoices.refund')
+    r.reject('入れ子の act.act.sub を admin-console にし、scope に invoices.refund を足して返金', lambda: inv.refund(mint_sts(ctx.keys, adm), body, B.D.mcp, now), 'actor-not-allowed')
+    out = r.accept('同じトークンで支払い（入れ子の act は判断に使わないので、拒否もしない）', lambda: inv.pay(mint_sts(ctx.keys, adm), body, B.D.mcp, now))
+    r.add('その支払いの今の代理者', '最も外側の act.sub（invoice-mcp）', (out or {}).get('actor'), (out or {}).get('actor') == B.D.mcp)
+    p = changed(base, ['act'], {'sub': 'admin-console', 'act': {'sub': 'invoice-mcp', 'act': {'sub': 'agent:expense'}}})
+    r.reject('最も外側を admin-console にし、invoice-mcp を内側に入れた', lambda: inv.pay(mint_sts(ctx.keys, p), body, B.D.mcp, now), 'actor-mismatch')
+    p = changed(base, ['act', 'act', 'act'], {'sub': 'x', 'act': {'sub': 'y'}})
+    r.reject('委任の連鎖の深さ 4（max_delegation_depth 3）', lambda: inv.pay(mint_sts(ctx.keys, p), body, B.D.mcp, now), 'delegation-too-deep')
+
+
+@case('negative_tests#req-wl-changed', env='live', expected='実物の corp の利用者から TTS が作った Txn-Token の req_wl だけを変えたものを拒否（署名そのままの改ざんは bad-signature、TTS が別の要求者で発行したものは req-wl-not-allowed）',
+      title='req_wl だけを変えた（実物の利用者から）')
+def live_req_wl(ctx, r):
+    _, c = _corp_subject(ctx)
+    now = time.time()
+    p = _txn_from(c, now)
+    led = B.Ledger(ctx.keys.jwks_b())
+    led.record_start(p)
+    good = mint_txn(ctx.keys, p)
+    r.add('TXN の sub・iss', 'sub は Keycloak の carol、iss に example', {'sub_from_keycloak': p['sub'] == c['sub'], 'iss': p['iss']},
+          p['sub'] == c['sub'] and 'example' in p['iss'])
+    r.accept('正規の TXN を ledger に', lambda: led.accept({'Txn-Token': good}, {'operation': 'ledger.read'}, B.D.ledger_peer, now))
+    h, _, s = good.split('.')
+    tampered = h + '.' + b64e(json.dumps(changed(p, ['req_wl'], 'spiffe://corp.example.com/orders'), separators=(',', ':')).encode()) + '.' + s
+    r.reject('req_wl だけを書き換えた（署名はそのまま）', lambda: led.accept({'Txn-Token': tampered}, {'operation': 'ledger.read'}, B.D.ledger_peer, now), 'bad-signature')
+    q = changed(p, ['req_wl'], 'spiffe://corp.example.com/orders')
+    r.reject('TTS が req_wl=orders で発行した', lambda: led.accept({'Txn-Token': mint_txn(ctx.keys, q)}, {'operation': 'ledger.read'}, B.D.ledger_peer, now), 'req-wl-not-allowed')
+    orders = B.Orders(ctx.keys.jwks_b())
+    r.accept('orders（H9）：正規の TXN', lambda: orders.accept({'Txn-Token': good}, orders.peer, now))
+    r.reject('orders（H9）：req_wl だけを書き換えた', lambda: orders.accept({'Txn-Token': tampered}, orders.peer, now), 'bad-signature')
+
+
+@case('negative_tests#tctx-mismatch', env='live', expected='実物の corp の利用者から TTS が作った Txn-Token で、本文の操作が tctx と食い違う要求を拒否', lint=['L11'],
+      title='本文と tctx の食い違い（実物の利用者から）')
+def live_tctx(ctx, r):
+    _, c = _corp_subject(ctx)
+    now = time.time()
+    p = _txn_from(c, now)
+    led = B.Ledger(ctx.keys.jwks_b())
+    led.record_start(p)
+    t = mint_txn(ctx.keys, p)
+    r.accept('本文の operation=ledger.read、tctx も ledger.read（正規）', lambda: led.accept({'Txn-Token': t}, {'operation': 'ledger.read'}, B.D.ledger_peer, now))
+    r.reject('本文の operation=ledger.post、tctx は ledger.read', lambda: led.accept({'Txn-Token': t}, {'operation': 'ledger.post'}, B.D.ledger_peer, now), 'tctx-body-mismatch')
+    q = dict(p, tctx={'operation': 'ledger.post'})
+    led.record_start(q)
+    r.reject('tctx.operation=ledger.post（scope は ledger.read）', lambda: led.accept({'Txn-Token': mint_txn(ctx.keys, q)}, {'operation': 'ledger.post'}, B.D.ledger_peer, now), 'tctx-scope-mismatch')
+    q = dict(p, tctx={'operation': 'ledger.read', 'amount': 1})
+    led.record_start(q)
+    r.reject('tctx に語彙に無い項目（amount）', lambda: led.accept({'Txn-Token': mint_txn(ctx.keys, q)}, {'operation': 'ledger.read'}, B.D.ledger_peer, now), 'tctx-shape')
 
 
 # ================================================================ lifetime and revocation (shortened lifetime, lifetime_revocation.md)
@@ -304,7 +487,7 @@ def live_rt_reuse(ctx, r):
 
 
 # ================================================================ Postgres: context per transaction, RLS bypass actors
-@case('negative_tests#pool-context-leak', env='live', expected='文脈はトランザクションごとに set_config(…, true) で設定し、コミットで消える。SET LOCAL はパラメータにできない。文脈なしは 0 行。セッション単位の設定は漏れる（検出できる）',
+@case('negative_tests#pool-context-leak', env='live', lint=['L9'], expected='文脈はトランザクションごとに set_config(…, true) で設定し、コミットで消える。SET LOCAL はパラメータにできない。文脈なしは 0 行。セッション単位の設定は漏れる（検出できる）',
       title='接続プールの文脈の残り（A12・A13）')
 def live_pool(ctx, r):
     with db.connect(ctx.env, 'app_rls', ctx.pg_pw['app_rls']) as c:
@@ -340,7 +523,7 @@ def live_pool(ctx, r):
     r.note('PgBouncer の transaction pooling は試していない（接続は psycopg の 1 本を使い回した）')
 
 
-@case('negative_tests#db-context-override', env='live', expected='アプリのロールで RLS をすり抜ける主体（SET ROLE で移れるロールを含む）が 0 件。弱い設定では各項目を検出する。SET ROLE で所有者になれない', title='DB の文脈の上書き・すり抜け（A04）')
+@case('negative_tests#db-context-override', env='live', lint=['L9'], expected='アプリのロールで RLS をすり抜ける主体（SET ROLE で移れるロールを含む）が 0 件。弱い設定では各項目を検出する。SET ROLE で所有者になれない', title='DB の文脈の上書き・すり抜け（A04）')
 def live_override(ctx, r):
     with db.connect(ctx.env, 'app_rls', ctx.pg_pw['app_rls'], autocommit=True) as c:
         hits = db.bypass_actors(c, 'app')
