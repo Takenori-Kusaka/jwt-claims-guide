@@ -10,7 +10,7 @@
 (function () {
   // the build id (tools/build_claims_viewer.py, #53). editor.js checks it; this module also checks editor.js when the
   // page has read every script, in case editor.js is the one of another build (it would not check anything)
-  const BUILD_ID = '2a62eacda9bc';
+  const BUILD_ID = 'e6c4e89fa44d';
   (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {})['preview.js'] = BUILD_ID;
   addEventListener('DOMContentLoaded', () => {
     const ce = window.ClaimsEditor;
@@ -66,7 +66,9 @@
     serializer_extra_basis: '直列化の上乗せの根拠', serializer_extra_bytes: '直列化の上乗せ（バイト）', signing: '署名', type: '型', exceptions: '例外',
     rationale: '理由', refs: '根拠', strip_inbound: '外から来た同じヘッダーを消すか', written_only_by: '書けるのは', source: 'データ源', system: 'システム',
     checks: '確かめること', mode: '方式', encoding: '符号化', aud: '宛先', max_lifetime: '寿命の上限', via: '経由', consumer: '受け手', service: 'サービス',
-    stage: '段', writer: '書き手', configurable_by: '設定を変えられる者', against: '照合の相手', with: '照合するクレーム', check: '照合すること' };
+    stage: '段', writer: '書き手', configurable_by: '設定を変えられる者', against: '照合の相手', with: '照合するクレーム', check: '照合すること',
+    action: '扱い', fallback_hops: '縮退の経路のホップ', token_type: 'トークンの種別', bypass_rls: 'RLS をすり抜けるロールか', accepts: '受け入れる種別',
+    key: '引くキー', writer_ref: 'どの発行者か' };
   // what some values of those fields mean (the value stays as the design writes it)
   const SUB_VALUE = { mode: { local: '受け手が自分で署名を検証する', introspection: '発行者に問い合わせて確かめる', none: '検証しない' } };
   // a text of the materials for a tooltip: no Markdown code marks, a space between a code word and Japanese (#53)

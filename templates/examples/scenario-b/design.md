@@ -13,7 +13,7 @@
 ## 1. CI の結果
 
 <!-- render:ci-result:begin -->
-`python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md`（profile full）：**error 0、warn 9、info 31**（claims 46・token_types 24・catalog_events 64）。OK
+`python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md`（profile full）：**error 0、warn 9、info 33**（claims 46・token_types 24・catalog_events 64）。OK
 
 | 規則 | 重大度 | 対象 | 内容 |
 | --- | --- | --- | --- |
@@ -57,6 +57,8 @@
 | `L56` | warn | `hop H2` | 1 つの KC_AT の宛先（aud）が 4 つ（orders・ledger・docs・payroll）。どの宛先でも通るので、漏れたときの範囲が広がる。宛先ごとに発行する（RFC 8707 の resource）か、できない理由と、宛先を絞る場所をホップの note に書く |
 | `R12` | warn | `token_type EXT_AT` | JWT のアクセストークンの typ が at+jwt でない（IdP ごと（Entra は JWT、Auth0 は RFC 9068 のプロファイルを選んだときだけ at+jwt（既定は JWT）、Cognito はヘッダーに無く token_use で見分ける、Okta の値は公式文書で確かめられない（模擬の値。design.md の 12.）））。RFC 9068 §2.1・§4：at+jwt で ID トークンと区別し、受け手は他の typ を拒否する（残す理由：外部の IdP の AT は IdP が typ と必須のクレームを決める（Entra は typ が JWT に固定、Cognito はヘッダーに typ が無く aud の代わりに client_id、Okta は typ を文書で確かめられない）。入口が IdP ごとに検証して INT_AT に作り直し、内側のサービスは EXT_AT を受けない。受け手の契約は INT_AT の typ と required_claims に置く） |
 | `R12` | warn | `token_type EXT_AT` | required_claims がない。RFC 9068 §2.2 の REQUIRED（iss・exp・aud・sub・client_id・iat・jti）を、受け手が欠けたら拒否するクレームとして書く（残す理由：外部の IdP の AT は IdP が typ と必須のクレームを決める（Entra は typ が JWT に固定、Cognito はヘッダーに typ が無く aud の代わりに client_id、Okta は typ を文書で確かめられない）。入口が IdP ごとに検証して INT_AT に作り直し、内側のサービスは EXT_AT を受けない。受け手の契約は INT_AT の typ と required_claims に置く） |
+| `L18` | info | `consumer gateway` | 受け手 gateway が読む廃止予定・廃止のクレーム 1 件：C-employee-id。数は台帳の consumers から数える。consumers が受け手の実際の読み方と合うことは契約テスト（test:consumer_contract#declared-reads）が確かめる |
+| `L18` | info | `consumer payroll` | 受け手 payroll が読む廃止予定・廃止のクレーム 1 件：C-employee-id。数は台帳の consumers から数える。consumers が受け手の実際の読み方と合うことは契約テスト（test:consumer_contract#declared-reads）が確かめる |
 
 R8 KC_AT：ヘッダー 86・ペイロード 828・署名 256 バイト（ceil(4/3*86) + ceil(4/3*828) + ceil(4/3*256) + 2 = 115 + 1104 + 342 + 2 = 1563; + 7 (Bearer) = 1570）。nginx-large-client-header-buffers 1585／8192 バイト
 
@@ -272,7 +274,7 @@ flowchart LR
 | U26 | breaks_when | （なし） | 送信者制約を DPoP か mTLS にするとき |
 | q-holder | questions.needed | True | False |
 
-**claim_lint**：記入例 error 0・warn 9・info 31、変種 error 0・warn 9・info 28（どちらも profile full。この表は、いまのリポジトリの規則での結果）
+**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 9・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
 
 | 規則 | 重大度 | 対象 | 出る側 | 内容 |
 | --- | --- | --- | --- | --- |
@@ -283,7 +285,7 @@ flowchart LR
 | R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
 | R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
 
-規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 135 → 125、L15 3 → 0、L17 13 → 12、L1a 38 → 33、L1a.alias 34 → 29、L1b 38 → 33、L21 177 → 168、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L4 38 → 33、L45 17 → 16、L6 148 → 140、L62 10 → 5、L68 38 → 33、L7 220 → 216、R17 30 → 28
+規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 135 → 125、L15 3 → 0、L17 13 → 12、L1a 38 → 33、L1a.alias 34 → 29、L1b 38 → 33、L21 177 → 168、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L37.db_only 14 → 13、L4 38 → 33、L45 17 → 16、L6 148 → 140、L62 10 → 5、L68 38 → 33、L7 220 → 216、R17 30 → 28
 <!-- variant:sender-none:end -->
 
 読み方：DPoP をやめると、台帳では `C-cnf` と DPoP の proof の 4 行（`C-dpop-htm`・`C-dpop-htu`・`C-dpop-ath`・`C-dpop-nonce`）が却下に変わり、目録では DPOP の行が却下、AGENT_AT・TASK_AT の運び方が Bearer になり、`required_claims` から `cnf` が外れます。カタログへの回答では、送信者制約のイベント（I29・I30・U26）が対象外になり、問い「誰が持つべきか」（q-holder）が不要になります。lint では、DPoP の proof の R8 の行と `cnf` の重複の候補が消えます。サイズは、AT そのものは約 80 バイト（`cnf`）しか減りませんが、要求から DPoP のヘッダー（最悪 841 バイト）が無くなるので、R8 のヘッダーの行は約 1.1 KB 減ります（変種は `other_headers_bytes` を 3072 から 2048 にした）。

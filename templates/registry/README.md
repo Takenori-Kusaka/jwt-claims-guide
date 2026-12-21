@@ -90,6 +90,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `mandatory` | 必須（SD-JWT VC） | 同 `mandatory`（既定 false） | なし | draft-ietf-oauth-sd-jwt-vc-27 §5.6 | Full のみ |
 | `sd` | 選択的開示（SD-JWT VC） | 同 `sd`（always・allowed・never。既定 allowed） | なし | draft-ietf-oauth-sd-jwt-vc-27 §5.6 | Full のみ |
 | `display` | 表示ラベル（SD-JWT VC） | 同 `display`（locale・label・description・dir。dir は ltr・rtl・auto で、省略時は auto） | なし | draft-ietf-oauth-sd-jwt-vc-27 §5.6.2・§5.5 | Full のみ |
+| `embedded_token` | 中に入れたトークン | クレームの値がトークンそのもの（入れ子）なら、そのトークン目録の ID。Txn-Token に外部のアクセストークンを入れるのを L43.embedded が warn にする（draft-ietf-oauth-transaction-tokens-11 §13.4）。2026-12-19 に足した任意の列（core-6 の 2 回目） | なし | slide:p06-transaction-tokens | 手で書く |
 
 #### 判断
 
@@ -123,6 +124,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `stage` | 書き手の段 | クレームを書く段：① 認証時（IdP）・② 発行時のフック・③ 入口・④ サービス間・⑤ 追加認証・⑥ 承認・同意（`authoritative_writer`・`modifiers` の中。対応表の段階（core・full）とは別） | なし | slide:p06-stage-map | 手で書く |
 | `writer` | 書き手 | その段で値を書く部品・サービス（IdP・発行時のフック・入口など。`authoritative_writer`・`modifiers` の中） | `writer`（一部） | slide:p06-stage-map | 手で書く |
 | `configurable_by` | 設定を変えられる者 | platform・tenant_admin・end_user・client・caller（`authoritative_writer`・`modifiers` の中。トークン目録の `lifetime_set_by` も同じ値） | `writer`（一部） | gate1.md の 5.（A01、L31 の拡張） | 手で書く |
+| `writer_ref` | 書き手の発行者 | 書き手がどの発行者か（`authoritative_writer`・`modifiers` の中）。catalog_answers の idp の名前、交換・作り直しの exchanger、入口のホップの行き先のどれか。組織のクレームを発行者でないサービスが書くのを L4.writer_ref が warn にする。2026-12-19 に足した任意の列（core-6 の 2 回目） | `writer`（一部） | slide:p04-single-issuer、slide:p06-flow-multitenant-saas | 手で書く |
 | `modifiers` | 追加・抑止・上書きをする者 | 書き手の後に値を足す・消す・上書きする者（フック・入口） | `writer`（一部） | #3 の本文、v0-columns.md の 2. | Full のみ |
 | `action` | すること | 追加・抑止・上書きのどれか（`modifiers` の中） | `writer`（一部） | #3 の本文、v0-columns.md の 2. | Full のみ |
 | `provenance` | 値の出どころ | 発行者が確かめた値・管理者が設定した値・本人が編集できる値・呼び出し側の申告 | `writer`（一部） | slide:p04-split-by-writer、slide:p11-registry-fields（「書ける者」） | Full のみ |
@@ -159,6 +161,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `consumers_migration` | 受け手の移行状況 | 新しい形への移行の、受け手ごとの状態 | なし | slide:p11-change-procedure | Full のみ |
 | `on_missing` | 欠落時の挙動 | 拒否・既定値・無視（意味は `absent_semantics`） | なし | slide:p04-reject-missing-required、slide:p04-absent-null-false-empty | 手で書く |
 | `restrictive` | 制限のクレームか | true なら、トークンが許すことを狭めるクレーム（`ip_allow`・上限など）。知らない受け手は無視するので（RFC 7519 §4）、無視されると権限が広がる。全受け手の `enforced_at` と `on_missing: 拒否` を求める（claim_lint の L60、warn）。2026-12-19 に足した任意の列 | なし | slide:p11-pre-add-questions-2（問 19）、RFC 7519 §4 | 手で書く |
+| `absent_effect` | 無いときに許すこと | 認可のクレームが無いときに拒否しない（`on_missing` が拒否でない）とき、何を許すか：grants_nothing（このクレームの分は何も許さない）・grants_default（既定の権限）・grants_all（すべて）。grants_default・grants_all は fail-open で、L37.absent_effect が warn にする。自由記述の `absent_semantics` を判定できる形にした列。2026-12-19 に足した任意の列（core-6 の 2 回目） | なし | slide:p04-absent-null-false-empty、slide:p03-custom-claim-injection、slide:p07-data-layer-checklist | 手で書く |
 | `enforced_at` | 照合する場所 | どのサービスが何と何を照合するか。任意の `against`（何と照合するか：iss・aud・api_config（受け手の側で固定した値）・data_layer（保存データ）・other_claim（`with` に台帳の ID）・format（型と長さだけ））は #6 で足した。L9・L31 は、テナントの管理者などが書ける値を、その人が書けないもの（iss・API の設定・データ層）と照合しているかをこれで見る | `checks`（一部。ケースの ID は `evidence`） | #3 の本文、#18 の L11、#6 の L9・L31（author-proposal、tracking #6） | 手で書く |
 | `service` | サービス | 照合するサービスの名前（`enforced_at` の中） | `checks`（一部） | #3 の本文 | 手で書く |
 | `check` | 確かめること | そのサービスが何と何を照合するか（文。`enforced_at` の中） | `checks`（一部） | #3 の本文 | 手で書く |
@@ -181,6 +184,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `confidential_from` | 読まれてはいけない相手 | browser・client・gateway・`hop:<サービス>`・logs・analytics・external_rp など。`[]` なら改ざん防止だけで足りる | なし | slide:p09-jws-is-readable、RFC 7519 §11.2 | 手で書く |
 | `confidentiality_measure` | 秘匿の手段 | 載せない・派生値・参照・JWE のどれかと理由（`confidential_from` が空でなければスキーマで必須、空なら書けない） | なし | slide:p09-jwe-sd-jwt、slide:p09-minimize-derived | 手で書く |
 | `integrity_until` | 署名の保護が外れる場所 | ヘッダー・DB のセッションの文脈・キュー・ログ・キャッシュに写した場所と、写した先の信頼境界 | なし | slide:p07-trust-boundary、slide:p06-header-forwarding、v0-columns.md の 1. #4 | 手で書く |
+| `place` | 写した場所 | header・db_session・queue・log・cache・trace（`integrity_until` の中）。trace は W3C Trace Context の traceparent・tracestate とトレースの属性で、個人を識別するクレームを写すのを L6.trace が warn にする（W3C Trace Context §6.2）。trace は 2026-12-19 に足した値 | なし | slide:p06-audit-trail | 手で書く |
 
 #### 個人情報と「何のデータか」
 
@@ -262,6 +266,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `signing_key_scope` | 署名鍵のスコープ | テナントごと・共有・クライアントごと。マルチテナントの設計の AT・内部トークン・Txn-Token には R13 が求める | slide:p05-multitenancy | 手で書く |
 | `stored_at` | 保存場所 | browser・bff_server・idp・rp_server・service_memory・none | #3 の本文、slide:p06-flow-browser-to-db | 手で書く |
 | `transport` | 運搬経路 | Authorization（Bearer・DPoP）・Cookie・応答の本文など。認可コードと JARM の応答のほかは URL（`redirect_query`）で運べない（スキーマで拒む） | slide:p09-url-browser、slide:p08-copies-outlive-token | 手で書く |
+| `on_issuer_unavailable` | 発行者が止まったとき | 内部で作るトークン（internal_token・txn_token）の発行者が止まったときに、要求を拒むか（`action: reject`）、縮退の経路（`action: fallback` と `fallback_hops`）で通すか。縮退の経路が署名の無いヘッダーで利用者を運ぶのを L8.issuer_down が warn にする。2026-12-19 に足した任意の列（core-6 の 2 回目） | slide:p06-header-forwarding、slide:p06-flow-checklist | 手で書く |
 | `visible_to` | 読める相手 | そのトークンを手にする・読める相手。`confidential_from` と突き合わせる（L65） | slide:p09-jws-is-readable、v0-columns.md の 1. #6 | 手で書く |
 | `jwe` | JWE | 使うか。使うなら署名してから暗号化、宛先ごとの鍵、復号できる相手（スキーマで必須） | slide:p09-jwe-sd-jwt、RFC 7519 §11.2 | 手で書く |
 | `log_policy` | トークンのログの方針 | 記録しない・jti だけ・ハッシュ・記録する | slide:p09-logs-traces | Full のみ |
@@ -307,7 +312,10 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `exchanger` | 交換を担うサービス | 交換・作り直しを担うサービス（そのまま渡すなら null） | slide:p06-narrow-downstream、slide:p06-edge-exchange | 生成（交換・作り直しのホップは手で書く） |
 | `on_behalf` | 代理の交換か | 交換のホップで、エージェント・別のサービス・運用者が利用者のために動くトークンなら true、利用者自身のクライアントの交換なら false（任意）。作る種別に act が無い交換のホップでは R15 が求め、true なら act を求める（warn） | slide:p02-delegation-client、RFC 8693 §4.1 | 手で書く |
 | `validates` | 受け手の検証 | 手元で検証するか問い合わせるかと、確かめること | slide:p08-revocation-propagation、slide:p06-validation-split | 生成 |
+| `accepts` | 受け入れる種類 | その検証で受け入れるトークン目録の ID（`validates` の中）。種類（kind）の違うトークンを 1 つの検証で受けるのを L17.accepts が warn にする（RFC 9068 §4、RFC 9701 §8.1）。2026-12-19 に足した任意の列（core-6 の 2 回目） | slide:p06-return-results、slide:p06-transaction-tokens | 手で書く |
 | `connection_max_lifetime` | 接続の寿命 | DB・ブローカーの接続の寿命（トークンより長く生きる） | slide:p07-lifetime-mismatch、v0-columns.md の 1. #13 | 手で書く |
+| `tenant_filter` | 行を絞るテナントの出どころ | DB の接続で行を絞るテナントの値をどこから取るか（`source`：token_claim・request_parameter・none）、どのトークン（`token_type`）のどのクレーム（`claim`）か、接続のロールが BYPASSRLS か（`bypass_rls`）。claim_lint の L9.tenant_filter が、要求の引数・BYPASSRLS・テナントの束縛でないクレーム・受け取らないトークンを warn にする。2026-12-19 に足した任意の列（core-6 の 2 回目） | slide:p03-entra-oid-tid、slide:p06-flow-browser-to-db、PostgreSQL 19 の CREATE ROLE（BYPASSRLS） | 手で書く |
+| `transport` | 運搬経路（ホップ） | このホップでトークンを運ぶ経路。値はトークン目録の `transport` と同じ。Txn-Token を Authorization で運ぶホップを L43.hop_transport が warn にする（draft-ietf-oauth-transaction-tokens-11 §12）。2026-12-19 に足した任意の列（core-6 の 2 回目） | slide:p06-transaction-tokens | 手で書く |
 | `forwarded_headers` | 転記するヘッダー | ヘッダーに写すクレームと、入口で同名を捨てるか、書ける者、符号化（L8。配列・オブジェクトのクレームを写すときの `encoding` は R13 が求める） | slide:p06-header-forwarding | 手で書く |
 | `narrowing_exception` | 絞り込みの例外 | 上流より長くする・aud を置き換える理由（10 字以上）。文字列は Txn-Token の寿命の理由。オブジェクトは `aud`（`aud_replacement` と組で）と `max_lifetime`（Txn-Token だけ）。scope・authorization_details・独自クレームは広げられず、例外も書けない | draft-ietf-oauth-transaction-tokens-11 §6、slide:p06-narrow-downstream | 手で書く |
 | `aud_mapping` | 上流の宛先との対応 | 作り直しのホップで、発行者が変わって宛先の名前が上流と違うとき、このホップの aud の値を、上流のどの値が認めているか。`{upstream, aud, via, value}`：`via: aud` は上流の aud の値（Entra の `api://orders` など）、`via: scope` は上流の scope の値（aud が全 API で共通の IdP、aud の無い IdP）。L16 は `value` がその上流のホップの aud・scope にあることを確かめる | slide:p06-narrow-downstream、author-proposal（#58） | 手で書く（作り直しのホップ） |

@@ -50,4 +50,5 @@ hops:
       mode: none
       checks: ["RLS（ENABLE と FORCE）のポリシー tenant_id = current_setting('app.tenant', true)", app.tenant が未設定なら 0 行]
     connection_max_lifetime: null
+    tenant_filter: {source: token_claim, claim: C-tenant-id, token_type: AT, bypass_rls: false}
     note: 接続はプールの設定によりトークンより長く生きる（slide:p07-lifetime-mismatch）。接続の寿命は決めていない（null）。テナントの文脈はトランザクションごとに set_config（第 3 引数 true）で設定し直し、コミットで消える（ケーススタディ A7）。H2 の部分集合（テナントだけ）で、上流を超えていない

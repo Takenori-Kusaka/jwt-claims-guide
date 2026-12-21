@@ -1022,6 +1022,7 @@ claims:
     carried_in: [KC_AT, IDT, EXT_AT, INT_AT_LEDGER]
     consumers: [gateway, ledger, portal]
     on_missing: 既定値
+    absent_effect: grants_nothing
     absent_semantics: {absent: "pwd とみなす（mfa を求める操作は追加認証を求める）"}
     value_vocabulary: {values: [pwd, mfa], levels: {pwd: 水準 1（パスワードだけ。支払いの操作には足りない）, mfa: 水準 2（多要素。ledger の支払いの操作に要る）}, owner: 社内 ID 基盤チーム, extensible: false}
     enforced_at:
@@ -1069,6 +1070,7 @@ claims:
     carried_in: [KC_AT, IDT, INT_AT_LEDGER]
     consumers: [gateway, ledger, portal]
     on_missing: 既定値
+    absent_effect: grants_nothing
     absent_semantics: {absent: 認証の時刻が分からない（max_age を求める操作は追加認証を求める）}
     enforced_at:
       - {service: gateway, check: KC_AT の値を INT_AT に写す}
@@ -1406,7 +1408,7 @@ claims:
     consumers: []
     usage: protocol
     issuers: ["https://idp.example.com/realms/corp"]
-    authoritative_writer: [{stage: "②", writer: Keycloak, configurable_by: [platform]}]
+    authoritative_writer: [{stage: "②", writer: Keycloak, writer_ref: keycloak, configurable_by: [platform]}]
     issue_events: [I01, I02]
     on_missing: 無視
     overflow_strategy: 上限で固定（超えない値域）
@@ -1438,8 +1440,8 @@ claims:
     usage: authz
     issuers: ["https://idp.example.com/realms/corp", "https://sts.corp.example.com"]
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（Hardcoded claim マッパー）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（Hardcoded claim マッパー）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS, writer_ref: gateway, configurable_by: [platform]}
     provenance: 管理者が設定した値
     issue_events: [I01, I02, I06, I13, I21]
     source_system: 台帳（このファイル）と STS の設定
@@ -1497,8 +1499,8 @@ claims:
       source_attribute: "Keycloak は sub（User Attribute マッパーで user_id を出す）、Entra は tid と oid、Okta は uid、Cognito・Auth0 は sub（ケーススタディ CLM-0043・CLM-0051・CLM-0360）"
       normalization: 入口の対応表で組織の利用者 ID に写す。ログイン名・メール・upn からは引かない。対応表に無ければ拒否
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（User Attribute マッパー）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS（対応表）, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（User Attribute マッパー）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS（対応表）, writer_ref: gateway, configurable_by: [platform]}
     provenance: 発行者が確かめた値
     verification_method: 人事の社員の台帳の ID を、IdP の不変の ID と組で登録する（入社時の手続き）
     issue_events: [I01, I02, I06, I13, I21]
@@ -1563,8 +1565,8 @@ claims:
       source_attribute: "Keycloak はレルムロール（User Realm Role マッパーで名前空間に出す）、Entra・Okta は groups（超過なら _claim_names・hasgroups）、Cognito は cognito:groups、Auth0 は名前空間つきの roles（ケーススタディ CLM-0273・CLM-0274・CLM-0276・CLM-0280・CLM-0683〜0686）"
       normalization: 入口の対応表で 4 つの語彙に写し、対応表にない値は捨てる。Entra の超過はディレクトリを引いて解決し、引けなければ拒否する。Cognito の custom:role（本人が書ける）は読まない
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（User Realm Role マッパー。Full scope allowed はオフ）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS（対応表）, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（User Realm Role マッパー。Full scope allowed はオフ）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS（対応表）, writer_ref: gateway, configurable_by: [platform]}
     provenance: 管理者が設定した値
     issue_events: [I01, I02, I21]
     source_system: Keycloak のレルムロールと、外部の IdP のグループ（ディレクトリ）
@@ -1617,8 +1619,8 @@ claims:
     usage: authz
     issuers: ["https://idp.example.com/realms/corp", "https://sts.corp.example.com"]
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（User Attribute マッパー）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS（KC_AT の値を写す。外部の IdP の利用者は人事の台帳から引く）, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（User Attribute マッパー）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS（KC_AT の値を写す。外部の IdP の利用者は人事の台帳から引く）, writer_ref: gateway, configurable_by: [platform]}
     provenance: 管理者が設定した値
     verification_method: 人事の台帳の所属を Keycloak の利用者の属性に同期する（メールのドメインからは付けない）
     issue_events: [I01, I02, I21]
@@ -1671,8 +1673,8 @@ claims:
     usage: identifier
     issuers: ["https://idp.example.com/realms/corp", "https://sts.corp.example.com"]
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（User Attribute マッパー。JSON の型は String に固定）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS（payroll 宛てだけに写す）, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（User Attribute マッパー。JSON の型は String に固定）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS（payroll 宛てだけに写す）, writer_ref: gateway, configurable_by: [platform]}
     provenance: 管理者が設定した値
     issue_events: [I01, I02, I21]
     source_system: 人事の社員の台帳
@@ -1730,8 +1732,8 @@ claims:
     usage: display
     issuers: ["https://idp.example.com/realms/corp", "https://sts.corp.example.com"]
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（Hardcoded claim マッパー。値 keycloak）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS（iss から決める）, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（Hardcoded claim マッパー。値 keycloak）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS（iss から決める）, writer_ref: gateway, configurable_by: [platform]}
     provenance: 発行者が確かめた値
     issue_events: [I01, I02, I21]
     source_system: 入口の IdP の許可リスト
@@ -1777,8 +1779,8 @@ claims:
     usage: protocol
     issuers: ["https://idp.example.com/realms/corp", "https://sts.corp.example.com"]
     authoritative_writer:
-      - {stage: "②", writer: Keycloak（Hardcoded claim マッパー）, configurable_by: [platform]}
-      - {stage: "③", writer: 入口の STS, configurable_by: [platform]}
+      - {stage: "②", writer: Keycloak（Hardcoded claim マッパー）, writer_ref: keycloak, configurable_by: [platform]}
+      - {stage: "③", writer: 入口の STS, writer_ref: gateway, configurable_by: [platform]}
     issue_events: [I01, I02, I06, I13, I21]
     source_system: 台帳（このファイル）
     volatility: never
@@ -1827,7 +1829,7 @@ claims:
     revisit_trigger: 複数の利用者が 1 つのタスクを共有するとき
     usage: identifier
     issuers: ["https://sts.corp.example.com"]
-    authoritative_writer: [{stage: "⑥", writer: 入口の STS（CIBA の委任のとき）, configurable_by: [platform]}]
+    authoritative_writer: [{stage: "⑥", writer: 入口の STS（CIBA の委任のとき）, writer_ref: gateway, configurable_by: [platform]}]
     provenance: 発行者が確かめた値
     issue_events: [I06, I13]
     source_system: STS の委任の記録
@@ -1876,7 +1878,7 @@ claims:
     usage: identifier
     answers: [q-authorized]
     issuers: ["https://sts.corp.example.com"]
-    authoritative_writer: [{stage: "⑥", writer: 入口の STS（承認の記録から）, configurable_by: [platform]}]
+    authoritative_writer: [{stage: "⑥", writer: 入口の STS（承認の記録から）, writer_ref: gateway, configurable_by: [platform]}]
     provenance: 発行者が確かめた値
     issue_events: [I13, I06, I14]
     source_system: 承認の記録（STS の承認の DB）

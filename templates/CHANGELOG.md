@@ -6,6 +6,12 @@
 
 ### 追加
 
+- #6 の core の未着手 22 件の 2 回目（core-6 の 2 回目。#22。決め方と測った値は `research/template-design/core-6-pass2.md`。LLM による判断で、人の点検ではない。#20）。反例が自由記述にしか書けなかった要件を、任意の列で判定できる形にし、その列を読む規則の部分を足した。21 件を実装済みにし、1 件（p02-check-before-creating.R6。IdP の予約名と衝突したときの挙動は一次資料に無く、実テナントで測るしかない）は理由を書いて未着手に残した
+  - **台帳の任意の列（0.3.0 のまま。既存の設計書はそのまま通る）**：`claims.schema.json` に `absent_effect`（認可のクレームが無いときに何を許すか）・`embedded_token`・`authoritative_writer[]`／`modifiers[]` の `writer_ref`・`enforced_at[]` の `key`、`integrity_until[].place` の値 `trace`。`hops.schema.json` に `transport`・`tenant_filter`・`validates.accepts`。`token_types.schema.json` に `on_issuer_unavailable`
+  - **claim_lint の部分**（`tools/claim_lint/pass2.py`。すべて warn）：L37.absent_effect・L37.db_only・L9.tenant_filter・L3.match_key・L4.writer_ref・L43.hop_transport・L43.embedded・L17.accepts・L8.issuer_down・L6.trace、info の L18.by_consumer。列が要る行に無ければ書くよう求める（#73・#104 の先例）。指摘に `part` を入れ、`frozen_designs.yaml` の `rules_not_run` は部分の名前も受け付ける
+  - **drift の D15**（`tools/claim_lint/drift.py`・`keycloak.py`）：Keycloak のユーザープロファイルで本人が編集できる属性を、マッパーが authz・identifier のクレームに写す（warn）。`import keycloak` はエクスポートにユーザープロファイルがあるときだけ `realm.user_profile` を書く
+  - 記入例 A・B に新しい列を書いた（指摘 0 件）。パイロット B は凍結の記録なので、`rules_not_run` に 3 つの部分を足した。較正の 8 つの設計書の「列が無い」の警告は `calibration_check.py` の `PASS2` に記録した（正しい設計への指摘・誤検知は 0 件）
+  - PR #123 の点検（`research/reviews/core-6-pass2-2026-12-21.md`）：core-3 の 2 回目（#121）が同じ目的で足した `value_vocabulary.used_by` と R16 に寄せ、`consumers_by_value` と L16.ad_receivers は外した（p02-scope.R5 は R16 で実装済み）。エディターに新しい列の入れ子の見出しを足した
 - 台帳 v1 の値の規則の 2 回目 R15〜R17（#3・#22、core-3 の 2 回目。決め方・一次資料の節・測った誤検知は `research/template-design/core-3-pass2.md`。判断は LLM によるもので、人の判断ではない（#20））。#3 の core の未着手 25 件のうち 24 件を実装済みにし、1 件（p11-ownership.R3。発行の設定の権限は設計書の宣言に表れない）は理由を書いて未着手に残した。**どれも warn**（マイナーの追加）
   - **R15**（誰が誰のために動くか）：Txn-Token の設計の q-req-wl・q-peer（channel つき）、交換で作る種別の act と `on_behalf`・q-actor、act を載せる種別の `max_delegation_depth`（委任の連鎖を入れ子の act に残す）、複数の発行者の sub の `questions.q-user.key`（RFC 8693 §4.1、draft-ietf-oauth-transaction-tokens-11 §9.2）
   - **R16**（種別とホップ）：`on_fetch_failure: reject` の理由、Txn-Token の tctx・rctx の宣言、client credentials の種別の寿命と scope（NIST IR 8587 §5.3.1.6）、内部トークンの主体 ID・aud・acr、RT をローテーションしない種別のクライアントの対応（FAPI 2.0 §5.3.3.1）、authorization_details の宛先ごとの絞り込み（RFC 9396 §9.1）、名前空間の名前の登録、IdP の独自クレームの上限（新規 `tools/claim_lint/idp_limits.yaml`：Entra 3KB・Auth0 100KB、出典と確認日つき）

@@ -418,7 +418,7 @@
        },
        "minProperties": 1,
        "description": "For authorization_details: value (type) -> the receivers that read it, named as in the hops' to (the service name, or a part of the URL). R16 asks for it when a hop carries authorization_details, and reports a type carried to a receiver that does not read it (RFC 9396 §9.1, filtered to the specific audience)",
-       "$comment": "Trace: req:p05-coarse-fine-layers.R2 req:p10-four-questions.R3 req:p10-human-approval-evidence.R2"
+       "$comment": "Trace: req:p05-coarse-fine-layers.R2 req:p10-four-questions.R3 req:p10-human-approval-evidence.R2 req:p02-scope.R5"
       }
      },
      "required": [
@@ -828,6 +828,13 @@
         "minLength": 1,
         "pattern": "\\S"
        },
+       "writer_ref": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "description": "The issuer this writer belongs to, by name: an idp name of catalog_answers.yaml (a hook of that IdP too), the exchanger of an exchange / reissue hop or the destination of an entry hop. L4 (warn; core-6 pass 2) asks it on the writers of the organization's claims and reports a name that is none of them: only the organization's issuers write claims (slide:p04-single-issuer)",
+        "$comment": "Trace: req:p04-single-issuer.R1 req:p06-flow-multitenant-saas.R4"
+       },
        "configurable_by": {
         "type": "array",
         "minItems": 1,
@@ -875,6 +882,13 @@
         "type": "string",
         "minLength": 1,
         "pattern": "\\S"
+       },
+       "writer_ref": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "description": "The issuer this writer belongs to, by name: an idp name of catalog_answers.yaml (a hook of that IdP too), the exchanger of an exchange / reissue hop or the destination of an entry hop. L4 (warn; core-6 pass 2) asks it on the writers of the organization's claims and reports a name that is none of them: only the organization's issuers write claims (slide:p04-single-issuer)",
+        "$comment": "Trace: req:p04-single-issuer.R1 req:p06-flow-multitenant-saas.R4"
        },
        "action": {
         "enum": [
@@ -1148,6 +1162,21 @@
      "description": "true: a restrictive claim, one that narrows what the token allows (ip_allow, a limit). A receiver that does not know it ignores it (RFC 7519 section 4) and access widens, so every consumer must enforce it (enforced_at) and a missing value must be rejected (on_missing). Checked by L60 of claim_lint",
      "$comment": "Trace: req:p11-pre-add-questions-2.R7"
     },
+    "absent_effect": {
+     "enum": [
+      "grants_nothing",
+      "grants_default",
+      "grants_all"
+     ],
+     "description": "What a consumer allows when the claim is missing and on_missing is not 拒否: grants_nothing (this claim grants nothing: no role, no row; what the token allows without it is decided by other claims), grants_default (a default permission set, a default role or tenant), grants_all (no filter: every row, every tenant). The structured form of absent_semantics.absent. L37 (warn; core-6 pass 2) asks it on adopted authz claims that are not rejected when missing and reports grants_default and grants_all (fail-open)",
+     "$comment": "Trace: req:p03-custom-claim-injection.R1 req:p04-absent-null-false-empty.R2 req:p04-forward-compatibility.R2 req:p06-issuance-hook.R1 req:p06-flow-checklist.R2 req:p07-data-layer-checklist.R10"
+    },
+    "embedded_token": {
+     "type": "string",
+     "pattern": "^[A-Z][A-Za-z0-9_-]*$",
+     "description": "The value of the claim is a whole token of this token type of token_types.yaml (a subject token copied into a Txn-Token, for instance). L43 (warn; core-6 pass 2) reports an access token inside a Txn-Token (draft-ietf-oauth-transaction-tokens-11 §13.4: the Txn-Token MUST NOT contain the access token presented to the external endpoint)",
+     "$comment": "Trace: req:p06-transaction-tokens.R2"
+    },
     "enforced_at": {
      "type": "array",
      "items": {
@@ -1185,6 +1214,12 @@
         "type": "string",
         "pattern": "^C-[a-z0-9-]+$",
         "description": "For against other_claim: the registry row compared with (REF checks it exists)"
+       },
+       "key": {
+        "type": "string",
+        "pattern": "^C-[a-z0-9-]+$",
+        "description": "The registry row whose value the service uses to look up the stored data or the policy decision (the subject, the tenant, the object), when it is not this claim itself. L3 (warn; core-6 pass 2) reports a key that has no row, or a row whose value can change or be reassigned (a login name, an e-mail address): a condition is written with an immutable ID (slide:p04-immutable-identifiers)",
+        "$comment": "Trace: req:p04-immutable-identifiers.R1 req:p06-flow-multitenant-saas.R1"
        }
       },
       "required": [
@@ -1294,8 +1329,11 @@
          "queue_message",
          "log",
          "cache",
+         "trace",
          "other"
-        ]
+        ],
+        "description": "trace: the value is copied into the trace context (tracestate, baggage). W3C Trace Context §6.2: no personally identifiable information in tracestate (L6, warn; core-6 pass 2)",
+        "$comment": "Trace: req:p06-audit-trail.R5"
        },
        "target": {
         "type": "string",
