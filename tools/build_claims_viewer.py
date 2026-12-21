@@ -416,7 +416,10 @@ def review_bundle():
         links = [_ref(m) for m in REF_TICK.findall(q['fields'].get('つながり', ''))]
         for r in see:
             head_of(r)
+        # who: the line 誰が確かめるか of every question (#5; slide 148's roles of the stage heads), next to the
+        # viewpoints of the index 7. (roles), which name only some of the questions
         qs.append(dict({'id': q['id'], 'stage': q['stage'], 'text': q['text'], 'roles': role_of.get(q['id'], []),
+                        'who': review_check.who_of(q),
                         'see': q['fields'].get('見る欄', ''), 'no': q['fields'].get('No なら', ''),
                         'links': q['fields'].get('つながり', ''), 'evidence': q['fields'].get('根拠', ''),
                         'see_refs': see, 'link_refs': links,
