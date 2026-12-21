@@ -19,16 +19,12 @@
   },
   "aud": {
    "description": "トークンの宛先。INT_AT・AGENT_AT・TASK_AT は宛先を 1 つに絞る。KC_AT は入口が交換する 4 つのサービス、TXN は信頼ドメイン",
-   "$comment": "C-aud",
-   "type": "array",
-   "items": {
-    "type": "string",
-    "maxLength": 26,
-    "enum": [
-     "portal"
-    ]
-   },
-   "maxItems": 4
+   "$comment": "C-aud-idt",
+   "type": "string",
+   "maxLength": 6,
+   "enum": [
+    "portal"
+   ]
   },
   "exp": {
    "description": "有効期限（UNIX 時刻の秒）",
@@ -75,6 +71,18 @@
    "type": "string",
    "maxLength": 64
   },
+  "at_hash": {
+   "description": "同じ応答で出た AT のハッシュ（左半分の base64url）",
+   "$comment": "C-at-hash",
+   "type": "string",
+   "maxLength": 43
+  },
+  "jti": {
+   "description": "トークンごとに一意の ID。DPoP の proof では proof ごとの一意の ID",
+   "$comment": "C-jti-idt",
+   "type": "string",
+   "maxLength": 43
+  },
   "name": {
    "description": "社員の表示名",
    "$comment": "C-name",
@@ -91,6 +99,12 @@
    "description": "メールアドレスを IdP が確かめたか",
    "$comment": "C-email-verified",
    "type": "boolean"
+  },
+  "typ": {
+   "description": "Keycloak がペイロードに出す typ（KC_AT では Bearer、IDT では ID）。ヘッダーの typ（at+jwt・JWT）とは別",
+   "$comment": "C-typ-claim",
+   "type": "string",
+   "maxLength": 6
   }
  },
  "required": [

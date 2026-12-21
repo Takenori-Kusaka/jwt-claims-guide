@@ -434,7 +434,7 @@ def _edit_doc(tmp_path, old, new, count=1):
 
 def test_l21_sequence_reads_every_arrow_of_scenario_b():
     res = core.run(EX_B, today=TODAY)
-    assert res['checked'].get('L21.sequence') == 23 and not p2(res, 'L21.sequence')
+    assert res['checked'].get('L21.sequence') == 25 and not p2(res, 'L21.sequence')  # 23 + the 【DPOP】【CLIENTASSERTION】 of the exchange arrow (retro-pr44)
 
 
 def test_l21_sequence_token_not_in_the_inventory(tmp_path):

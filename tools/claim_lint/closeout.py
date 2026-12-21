@@ -84,7 +84,7 @@ def rule_l13_both_identities(x):
         if rows and not any(c.get('enforced_at') for c in rows):
             x.add('L13', q, f"{label}の問い {q} に答える採用のクレーム（{'・'.join(c.get('id') for c in rows)}）のどれにも、"
                             '認可の判断に使う宣言（enforced_at）がない。呼び出し元のサービスと利用者は、それぞれの ID で認可する'
-                            '（NIST SP 800-228 REC-API-12）', WARN)
+                            '（NIST SP 800-228 upd1 REC-API-12）', WARN)
 
 
 # ------------------------------------------------------------------ L24: identifiers and amounts are strings

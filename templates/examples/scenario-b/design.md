@@ -13,7 +13,7 @@
 ## 1. CI の結果
 
 <!-- render:ci-result:begin -->
-`python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md`（profile full）：**error 0、warn 9、info 33**（claims 46・token_types 24・catalog_events 64）。OK
+`python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md`（profile full）：**error 0、warn 9、info 33**（claims 49・token_types 24・catalog_events 64）。OK
 
 | 規則 | 重大度 | 対象 | 内容 |
 | --- | --- | --- | --- |
@@ -274,20 +274,21 @@ flowchart LR
 | U26 | breaks_when | （なし） | 送信者制約を DPoP か mTLS にするとき |
 | q-holder | questions.needed | True | False |
 
-**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 11・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
+**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 12・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
 
 | 規則 | 重大度 | 対象 | 出る側 | 内容 |
 | --- | --- | --- | --- | --- |
 | R3b | info | I29 | 記入例だけ | hook_invoked unknown：書き手が確かめた（束縛するのは sts で、Keycloak のマッパーは関与しない。KC_AT に cnf が付かないことは、port… |
 | R8 | info | C-cnf | 記入例だけ | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
 | R8 | info | DPOP | 記入例だけ | 最悪 850 バイト（ヘッダーの行で 2913）／上限 16384（nodejs-max-http-header-size）= 18% |
-| L21 | warn | design.md:460 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
 | L21 | warn | design.md:463 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
+| L21 | warn | design.md:464 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
+| L21 | warn | design.md:466 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
 | R6 | info | pairwise | 両方（中身が変わった） | 2 因子の組 60 個をすべて検討した（主体 2・発行イベント 14） → 2 因子の組 54 個をすべて検討した（主体 2・発行イベント 12） |
 | R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-s… → 最悪 1644 バイト（ヘッダーの行で 3714）／上限 16384（nodejs-max-http-header-s… |
 | R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-s… → 最悪 1644 バイト（ヘッダーの行で 3714）／上限 16384（nodejs-max-http-header-s… |
 
-規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 135 → 125、L15 3 → 0、L17 13 → 12、L1a 38 → 33、L1a.alias 34 → 29、L1b 38 → 33、L21 177 → 168、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L37.db_only 14 → 13、L4 38 → 33、L45 17 → 16、L6 148 → 140、L62 10 → 5、L68 38 → 33、L7 220 → 216、R17 30 → 28
+規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 136 → 126、L15 3 → 0、L17 13 → 12、L1a 41 → 36、L1a.alias 34 → 29、L1b 41 → 36、L21 180 → 171、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L37.db_only 14 → 13、L4 41 → 36、L45 17 → 16、L6 151 → 143、L62 10 → 5、L68 41 → 36、L7 220 → 216、R17 30 → 28
 <!-- variant:sender-none:end -->
 
 読み方：DPoP をやめると、台帳では `C-cnf` と DPoP の proof の 4 行（`C-dpop-htm`・`C-dpop-htu`・`C-dpop-ath`・`C-dpop-nonce`）が却下に変わり、目録では DPOP の行が却下、AGENT_AT・TASK_AT の運び方が Bearer になり、`required_claims` から `cnf` が外れます。カタログへの回答では、送信者制約のイベント（I29・I30・U26）が対象外になり、問い「誰が持つべきか」（q-holder）が不要になります。lint では、DPoP の proof の R8 の行と `cnf` の重複の候補が消えます。変種では L21 の warn が 2 件増えます。変種は台帳と目録だけを差し替え、7. のシーケンス図は書き換えないので、図に残った【DPOP】が目録で却下の種別として出ます（DPoP を本当にやめる設計では、図からも DPOP を消す）。サイズは、AT そのものは約 80 バイト（`cnf`）しか減りませんが、要求から DPoP のヘッダー（最悪 841 バイト）が無くなるので、R8 のヘッダーの行は約 1.1 KB 減ります（変種は `other_headers_bytes` を 3072 から 2048 にした）。
@@ -305,7 +306,7 @@ flowchart LR
 | クライアント認証 | `private_key_jwt` | portal・agent-runtime・invoice-mcp は、登録した公開鍵（jwks_uri）で署名した assertion でクライアント認証する。共有の秘密を 配らないので、エージェントの実行基盤のような数の増えるワークロードでも、秘密の配布と漏れの面を持たない（目録の CLIENTASSERTION） | [RFC 7523 §2.2](https://www.rfc-editor.org/rfc/rfc7523#section-2.2)<br>[OpenID Connect Core 1.0 §9](https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication) |
 | grant | 認可コード＋PKCE（`authorization_code_pkce`）、リフレッシュ（`refresh_token`）、トークン交換（`token_exchange`）、`ciba` | 社員のログインは認可コード＋PKCE（Keycloak corp）。エージェントへの委任は、エージェントの実行基盤が組織のトークン発行サービス（sts）に CIBA で求め、社員がポータルで承認してから AGENT_AT が出る（エージェントに承認を判断させない）。ツールサーバー invoice-mcp は、受け取った AGENT_AT を上流に渡さず、トークン交換（RFC 8693）で invoices 宛ての TASK_AT を得る。ROPC・implicit は使わない | [RFC 9700 §2.1.1](https://www.rfc-editor.org/rfc/rfc9700#section-2.1.1)<br>[RFC 8693 §2.1](https://www.rfc-editor.org/rfc/rfc8693#section-2.1)<br>[OpenID Connect Client-Initiated Backchannel Authentication Flow - Core 1.0 §7](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)<br>`slide:p10-human-approval-evidence`<br>`slide:p10-mcp-authorization` |
 | 送信者制約 | DPoP（`dpop`） | エージェントの実行基盤とツールサーバーに渡るトークン（AGENT_AT・TASK_AT）は、組織の外のモデルの出力に応じて動く部品が持つので、 漏れたトークンの再送（ケーススタディ B23 の型）を鍵の所持で止める。ケーススタディ C の判定（CLM-0429・CLM-0431：タスク単位のトークンを 実行基盤の DPoP の鍵で束縛）に合わせた。ポータルの KC_AT と内部の INT_AT は BFF とサービスの間だけを通るので Bearer のまま （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 3.3 | [RFC 9449 §1](https://www.rfc-editor.org/rfc/rfc9449#section-1)<br>`slide:p08-rotation` |
-| AT の形式 | JWT（`jwt`） | 受け手（orders・ledger・docs・payroll・invoice-mcp・invoices）がローカルで検証する。剥奪をすぐ効かせたい経理・管理の操作だけ、ledger が Keycloak のセッションを引き直す（INT_AT_LEDGER の revocation の db_lookup） | [RFC 9068 §2.1](https://www.rfc-editor.org/rfc/rfc9068#section-2.1)<br>`slide:p01-self-contained-vs-reference` |
+| AT の形式 | JWT（`jwt`） | 受け手（orders・ledger・docs・payroll・invoice-mcp・invoices）がローカルで検証する。剥奪をすぐ効かせたい経理・管理の操作だけ、ledger が Keycloak のセッションを引き直す（INT_AT_LEDGER の revocation の db_lookup） | [RFC 9068 §4](https://www.rfc-editor.org/rfc/rfc9068#section-4)<br>`slide:p01-self-contained-vs-reference` |
 | RT の方式 | ローテーション（`rotation`） | RT は portal の BFF だけが持つ。レルム corp の Revoke Refresh Token を有効にしてローテーションする（ケーススタディのレルムの設定）。 古い RT の再利用で系列を失効させるか（再利用の検知）は確かめていない（レルムの設定は、ケーススタディの実験環境 jwt-claims-casestudy@080b8da の kc/import/corp.json の revokeRefreshToken: true と同じ）。エージェントには RT を出さない（タスクごとに CIBA で取り直す） | [RFC 9700 §4.14.2](https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2) |
 | 要求の保護 | `par`、`rar`、`resource_indicators` | ポータルの認可要求は PAR で URL から外す。エージェントへの委任の要求（CIBA）では、支払いの承認の内容を RAR の authorization_details で運ぶ。resource indicators を使うのは組織の sts だけ（エージェントは invoice-mcp だけ、交換は invoices だけ）。Keycloak は RFC 8707 の resource パラメータに対応していないので、KC_AT の宛先は Audience マッパーで固定する（PR #44 のレビュー B07） | [RFC 9126 §1](https://www.rfc-editor.org/rfc/rfc9126#section-1)<br>[RFC 9396 §2](https://www.rfc-editor.org/rfc/rfc9396#section-2)<br>[RFC 8707 §2](https://www.rfc-editor.org/rfc/rfc8707#section-2)<br>`slide:p09-url-browser` |
 | 適合のプロファイル | なし（`none`） | 社内の業務システムで、FAPI などの規制の対象ではない。支払いは社内の請求書の API までで、外部の金融機関の API を呼ばない | — |
@@ -452,13 +453,14 @@ sequenceDiagram
   P->>K: リフレッシュ【RT】（U04・I02）
   K-->>P: 新しい【KC_AT】【RT】（I02）
   U->>P: エージェントに支払いを任せる
+  P->>A: 支払いのタスクを渡す（社員の指示）
   A->>G: CIBA の要求（authorization_details に支払いの内容。I13）
   G->>P: 社員への承認の依頼（binding_message）
   U->>P: 承認
   P-->>G: 承認の結果
   G-->>A: 【AGENT_AT】（承認の ID と内容つき。I13・I14）
   A->>M: ツールの呼び出し【AGENT_AT】【DPOP】（I30・U25・U26）
-  M->>G: 交換【AGENT_AT】（U10・I06）
+  M->>G: 交換【AGENT_AT】【DPOP】【CLIENTASSERTION】（invoice-mcp の鍵に束縛。U10・I06）
   G-->>M: 【TASK_AT】（AGENT_AT の部分集合。I06・I29）
   M->>V: 支払い【TASK_AT】【DPOP】（U26）
   K-->>P: ログアウトの通知【LOGOUT】（I09・U07）
@@ -498,7 +500,7 @@ sequenceDiagram
 | H12 ledger → events（メッセージブローカー） | `broker_connection` | — | — | — | — | — | — | `none` | 接続は ledger のワークロードの ID（mTLS の X.509-SVID）で認証する<br>メッセージには主体の間接参照（ハッシュした user_id）と txn と approval の ID だけを入れ、トークンを入れない |
 | H13 events（メッセージブローカー） → payment-worker | `broker_connection` | — | — | — | — | — | — | `none` | payment-worker は自分のワークロードの ID（mTLS）で受ける<br>処理の前に approval の ID の記録が有効かを引く（利用者のトークンは持たない） |
 | H14 agent-runtime（エージェント agent:expense） → invoice-mcp | `service` | `AGENT_AT` | `invoice-mcp` | `invoices.read`・`invoices.pay` | 300 秒 | `tenant_id`・`user_id`・`task_id`・`approval_id`・`v` | — | `local` | 署名（sts の JWKS、ES256 だけ）<br>aud が invoice-mcp だけ（受け取ったトークンを上流に渡さない）<br>DPoP の proof の htm・htu・iat・jti・ath と、cnf.jkt と proof の鍵の拇印<br>最も外側の act.sub が呼び出し元のエージェント（client_id と一致）<br>act の深さが 3 以下 |
-| H15 invoice-mcp → invoices（請求書の API） | `exchange` | `TASK_AT` | `invoices` | `invoices.pay` | 300 秒 | `tenant_id`・`user_id`・`task_id`・`approval_id`・`v` | sts | `local` | 署名（sts の JWKS）<br>aud が invoices だけ<br>DPoP の proof と cnf.jkt（invoice-mcp の鍵）<br>最も外側の act.sub が invoice-mcp（今の代理者）。内側の act（agent:expense）は監査の記録だけで、認可に使わない<br>authorization_details の金額・相手先・対象（identifier）と要求の本文が一致<br>approval の ID の記録が有効<br>sub と請求書の持ち主が一致（ケーススタディ C3・C15） |
+| H15 invoice-mcp → invoices（請求書の API） | `exchange` | `TASK_AT` | `invoices` | `invoices.pay` | 300 秒 | `tenant_id`・`user_id`・`task_id`・`approval_id`・`v` | sts | `local` | 署名（sts の JWKS）<br>aud が invoices だけ<br>DPoP の proof と cnf.jkt（invoice-mcp の鍵）<br>最も外側の act.sub が invoice-mcp（今の代理者）。内側の act（agent:expense）は監査の記録だけで、認可に使わない<br>authorization_details の金額・相手先・対象（identifier）と要求の本文が一致<br>approval の ID の記録が有効で未使用（支払いと同じトランザクションで使用済みにする）<br>sub と請求書の持ち主が一致（ケーススタディ C3・C15） |
 <!-- render:hop-table:end -->
 
 矢印ごとの表：
@@ -639,12 +641,12 @@ sequenceDiagram
 | `H15` | `TASK_AT` | `scope` | ② Keycloak（クライアントスコープ）<br>③ 入口の STS（作り直しで呼び出し先の操作だけに絞る）<br>④ TTS（取引の最も狭い目的）<br>⑥ 入口の STS（CIBA の同意・交換で絞る） | 操作（read・pay・refund）に要る scope が TASK_AT にあること（ケーススタディ C14） | `invoices` | 300 秒 |
 | `H15` | `TASK_AT` | `act` | ⑥ 入口の STS（CIBA の委任・トークン交換） | 最も外側の act.sub が invoice-mcp で、直接の通信相手と一致する。委任の連鎖の深さが 3 以下（組織の規則。ケーススタディ C10）。act の方針表で、その代理者に許した操作だけ（C4） | `invoices` | 300 秒 |
 | `H15` | `TASK_AT` | `cnf` | ⑥ 入口の STS（トークンの要求に付いた DPoP の proof の鍵） | Authorization が DPoP で、DPoP の proof の公開鍵の拇印が cnf.jkt と一致する。proof の htm・htu・iat・ath を照合し、jti を受け入れる期間の間覚えて再送を拒否する（RFC 9449 §4.3・§11.1） | `invoices` | 300 秒 |
-| `H15` | `TASK_AT` | `authorization_details` | ⑥ 入口の STS（承認の記録から） | type が https://claims.example.com/rar/payment で、identifier・instructedAmount・creditorAccount が要求の本文と一致する（C5・C6）。C-approval-id の記録が有効か、支払いの前に承認の DB を引く（C7） | `invoices` | 300 秒 |
+| `H15` | `TASK_AT` | `authorization_details` | ⑥ 入口の STS（承認の記録から） | type が https://claims.example.com/rar/payment で、identifier・instructedAmount・creditorAccount が要求の本文と一致する（C5・C6）。C-approval-id の記録が有効で未使用か、支払いの前に承認の DB を引く（C7） | `invoices` | 300 秒 |
 | `H15` | `TASK_AT` | `https://claims.example.com/.tenant_id` | ② Keycloak（Hardcoded claim マッパー）<br>③ 入口の STS | corp であること | `invoices` | 300 秒 |
 | `H15` | `TASK_AT` | `https://claims.example.com/.user_id` | ② Keycloak（User Attribute マッパー）<br>③ 入口の STS（対応表） | 文字列であること。請求書の持ち主と照合する | `invoices` | 300 秒 |
 | `H15` | `TASK_AT` | `https://claims.example.com/.v` | ② Keycloak（Hardcoded claim マッパー）<br>③ 入口の STS | 知っている版か | `invoices` | 300 秒 |
 | `H15` | `TASK_AT` | `https://claims.example.com/.task_id` | ⑥ 入口の STS（CIBA の委任のとき） | 文字列であること。監査に記録する | `invoices` | 300 秒 |
-| `H15` | `TASK_AT` | `https://claims.example.com/.approval_id` | ⑥ 入口の STS（承認の記録から） | 承認の DB に記録があり、持ち主が sub、内容が authorization_details と一致すること（C5・C6・C7） | `invoices` | 300 秒 |
+| `H15` | `TASK_AT` | `https://claims.example.com/.approval_id` | ⑥ 入口の STS（承認の記録から） | 承認の DB に未使用の記録があり、持ち主が sub、内容が authorization_details と一致すること（C5・C6・C7）。支払いを受け付けるのと同じトランザクションで記録を使用済みにし、使用済みの承認での支払いを拒否する（1 つの承認で 1 回だけ払う。CIBA の auth_req_id は 1 回限りだが〔CIBA Core 1.0 §10.1.1〕、出た AGENT_AT は寿命の間なら何度でも交換に出せ、RFC 8693 は subject_token の使用の回数を限らない） | `invoices` | 300 秒 |
 <!-- render:arrow-table:end -->
 
 ## 9. ライフサイクル表
@@ -704,7 +706,8 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `iss` | `KC_AT`・`IDT`・`LOGOUT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 値は変わらない。発行者をやめたら、受け手の許可リストから外す |
 | `sub` | `KC_AT`・`IDT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 利用者を無効にしたら、新しい発行は止まる。発行済みのトークンは寿命まで残る（ライフサイクル表） |
-| `aud` | `KC_AT`・`IDT`・`LOGOUT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 値は変わらない |
+| `aud` | `KC_AT`・`LOGOUT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 値は変わらない |
+| `aud` | `IDT` | 330 秒 | `never` | 0 秒 | `login`・`refresh` | 寿命の間に変わらない（never） | — | 値は変わらない |
 | `exp` | `KC_AT`・`IDT`・`LOGOUT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 該当なし |
 | `iat` | `KC_AT`・`IDT`・`LOGOUT`・`EXT_AT`・`INT_AT`・`INT_AT_LEDGER`・`INT_AT_DOCS`・`INT_AT_PAYROLL`・`TXN`・`AGENT_AT`・`TASK_AT`・`DPOP` | 5430 秒 | `never` | 0 秒 | `login`・`refresh`・`exchange`・`reissue` | 寿命の間に変わらない（never） | — | 該当なし |
 | `nbf` | `EXT_AT` | 5430 秒 | `never` | 0 秒 | `login`・`refresh` | 寿命の間に変わらない（never） | — | 該当なし |
@@ -758,6 +761,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `iss` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
 | `sub` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
 | `aud` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
+| `aud` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
 | `exp` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
 | `iat` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
 | `nbf` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
@@ -778,6 +782,8 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `auth_time` | `active` | — | 社内 ID 基盤チーム | OpenID Foundation（OpenID Connect Core 1.0） |
 | `sid` | `active` | — | 社内 ID 基盤チーム | OpenID Foundation（OpenID Connect Front-Channel Logout 1.0） |
 | `nonce` | `active` | — | 社内 ID 基盤チーム | OpenID Foundation（OpenID Connect Core 1.0） |
+| `at_hash` | `active` | — | 社内 ID 基盤チーム | OpenID Foundation（OpenID Connect Core 1.0） |
+| `jti` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 7519） |
 | `nonce` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 9449） |
 | `events` | `active` | — | 社内 ID 基盤チーム | IETF（RFC 8417） |
 | `name` | `active` | — | 人事部 | OpenID Foundation（OpenID Connect Core 1.0） |
@@ -803,7 +809,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 
 | クレーム（台帳の ID） | 反映までに許す秒数 | 載る種別と受け入れの上限（秒） | 対策 | 対策を書いた台帳・目録の列 |
 | --- | --- | --- | --- | --- |
-| `C-approval-id` | 0（承認の取り消しは即時） | AGENT_AT・TASK_AT、330 | 問い合わせに切り替える：invoice-mcp は AGENT_AT を受けるたびに（H14）、invoices は支払いの前に（H15）、承認の DB で記録の状態を引き、取り消された承認を拒否する | `C-approval-id` の `on_revoke`・`enforced_at`、AGENT_AT・TASK_AT の `revocation`（db_lookup、遅れ 0） |
+| `C-approval-id` | 0（承認の取り消しは即時） | AGENT_AT・TASK_AT、330 | 問い合わせに切り替える：invoice-mcp は AGENT_AT を受けるたびに（H14）、invoices は支払いの前に（H15）、承認の DB で記録の状態を引き、取り消された承認を拒否する。invoices は支払いと同じトランザクションで記録を使用済みにし、使用済みの承認を拒否する（AGENT_AT の 300 秒の間に TASK_AT を取り直しても、1 つの承認で払えるのは 1 回） | `C-approval-id` の `on_revoke`・`enforced_at`、AGENT_AT・TASK_AT の `revocation`（db_lookup、遅れ 0） |
 | `C-roles` | 390 | INT_AT、330（ただしグループ会社の社員は値の出どころの EXT_AT が最大 5430 秒） | 社員は許容の中。管理の操作だけは orders が Keycloak のロールを引き直す。グループ会社の社員は、EXT_AT の groups を写すと最悪 5760 秒古くなり、Keycloak の引き直しも効かないので、入口が INT_AT を作るたびに各社のディレクトリで今の所属を引き（60 秒まで再利用。最悪 390 秒）、さらに viewer・staff だけを写して管理・編集を受けない（B03） | `C-roles` の `on_revoke`・`propagation_delay`・`enforced_at` |
 | `C-department` | 330 | INT_AT_DOCS、330 | 超えない（docs は 330 秒の遅れを許す）。ledger は部署をトークンから読まず、操作のたびに引き直す（B11） | `C-department` の `on_revoke`、INT_AT_LEDGER の `revocation` |
 | `C-sid` | never（値は変わらない。変わるのはセッションの有無） | INT_AT_LEDGER、330 | ledger は重要な操作のたびにセッションの有無を引き直す（B12） | `C-sid` の `on_revoke` |
@@ -822,13 +828,14 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 ## 10. 判断の行
 
 <!-- render:decision-rows:begin -->
-`claims.yaml` の 46 行（採用 34・既定どおり 4・却下 8）。根拠 ID は `refs`、裏付けは `evidence`（ケーススタディの実測など）。
+`claims.yaml` の 49 行（採用 34・既定どおり 7・却下 8）。根拠 ID は `refs`、裏付けは `evidence`（ケーススタディの実測など）。
 
 | ID | 候補 | 採否 | 代わりの行 | 理由 | 前提 | 根拠 ID | 裏付け | 見直しの条件 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `C-iss` | `iss` | 採用 | — | 受け手ごとに受け入れる iss を 1 つに固定する。内側のサービスは STS の iss だけ、入口は Keycloak と外部の IdP の iss だけを受ける。iss と鍵の組で検証し、別の発行者の鍵で署名した偽の iss を拒否する | 外部の IdP の発行者は、入口の許可リストにある 4 つ（Entra は 1 つの顧客テナントに固定）だけ | [RFC 9068 §4](https://www.rfc-editor.org/rfc/rfc9068#section-4)<br>`slide:p00-incident-signature-valid`<br>`slide:p03-absorb-idp-differences` | jwt-claims-casestudy@080b8da:B7<br>jwt-claims-casestudy@080b8da:B10<br>jwt-claims-casestudy@080b8da:G9<br>jwt-claims-casestudy@080b8da:G10 | 新しい IdP か、Entra の別のテナントを受け入れるとき |
 | `C-sub` | `sub` | 採用 | — | 委任のトークン（AGENT_AT・TASK_AT）でも sub は利用者のまま保ち、エージェントは act に書く。受け手は sub で請求書の持ち主と照合し、交換で sub を差し替えたトークンを拒否する（ケーススタディ C15） | 入口が IdP ごとの不変の ID（Keycloak の sub、Entra の tid と oid、Okta の uid、Cognito・Auth0 の sub）から組織の利用者 ID を引く対応表を持つ | [RFC 8693 §4.1](https://www.rfc-editor.org/rfc/rfc8693#section-4.1)<br>`slide:p05-one-request-carries`<br>`slide:p04-immutable-identifiers` | jwt-claims-casestudy@080b8da:B13<br>jwt-claims-casestudy@080b8da:B14<br>jwt-claims-casestudy@080b8da:C3<br>jwt-claims-casestudy@080b8da:C15 | 同じ人が 2 つの IdP で別の利用者として現れ、名寄せの規則が要るとき |
 | `C-aud` | `aud` | 採用 | — | ホップごとに宛先を 1 つに絞り、受け取ったトークンを別の宛先へ転送させない（ケーススタディ B3・C2・C13）。外部の IdP の宛先の表し方の違い（Cognito は aud がない）は入口で吸収する | KC_AT の aud は Keycloak の Audience マッパーで固定する（Keycloak は RFC 8707 の resource パラメータに対応していない）。組織の sts は resource indicator の値を 1 つだけ受け、その値を aud に書く | [RFC 8707 §2](https://www.rfc-editor.org/rfc/rfc8707#section-2)<br>`slide:p06-narrow-downstream`<br>`slide:p10-mcp-authorization` | jwt-claims-casestudy@080b8da:B3<br>jwt-claims-casestudy@080b8da:B16<br>jwt-claims-casestudy@080b8da:C2<br>jwt-claims-casestudy@080b8da:C13 | 1 つのトークンで 2 つ以上のサービスを呼ぶ設計にするとき |
+| `C-aud-idt` | `aud` | 既定どおり | — | IDT の aud は portal の client_id。宛先が 1 つのとき、aud は 1 つの文字列でもよい（OpenID Connect Core 1.0 §2）。Keycloak 26.8.0 はレルム corp の IDT で 1 つの文字列 "portal" を出した（2026-12-21 の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。KC_AT の aud（配列）と形が違うので行を分けた（description は C-aud と同じ。L1b） | — | [OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken)<br>[OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation) | — | — |
 | `C-exp` | `exp` | 採用 | — | 種別ごとの寿命（どれも 300 秒以下）を強制する。剥奪が反映されるまでの上限がこの値で決まる | 受け手の時計は NTP で合わせ、ずれは 30 秒まで | [RFC 9068 §2.2](https://www.rfc-editor.org/rfc/rfc9068#section-2.2)<br>`slide:p08-token-types-lifetimes` | jwt-claims-casestudy@080b8da:G6<br>jwt-claims-casestudy@080b8da:G7 | 種別の寿命を変えるとき |
 | `C-iat` | `iat` | 採用 | — | 寿命の検査（exp − iat）と、DPoP の proof の受け入れる期間（作ってから 60 秒まで）を決める | 時計のずれは 30 秒まで | [RFC 9068 §2.2](https://www.rfc-editor.org/rfc/rfc9068#section-2.2)<br>[RFC 9449 §4.3](https://www.rfc-editor.org/rfc/rfc9449#section-4.3) | jwt-claims-casestudy@080b8da:G7 | DPoP の proof の受け入れる期間を変えるとき |
 | `C-nbf` | `nbf` | 既定どおり | — | 外部の IdP が出すものを入口で検証する。組織のトークンには載せない（入口の作り直しで落とす） | — | [RFC 7519 §4.1.5](https://www.rfc-editor.org/rfc/rfc7519#section-4.1.5) | — | — |
@@ -849,6 +856,8 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-auth-time` | `auth_time` | 採用 | — | 経理の台帳の操作は、認証から 900 秒以内を求める（max_age） | リフレッシュでは認証の時刻を変えない（Keycloak の挙動） | [RFC 9470 §3](https://www.rfc-editor.org/rfc/rfc9470#section-3)<br>`slide:p02-auth-strength-session` | — | 経理の操作の max_age を変えるとき |
 | `C-sid` | `sid` | 採用 | — | 経理・管理の操作で、ログアウトの後に残った INT_AT を拒否するため、ledger が Keycloak のセッションの有無をこの値で引く（ケーススタディ B12）。portal はログアウトトークンの sid で自分のセッションを終える | ledger は Keycloak の管理 API（セッションの一覧）を、読み取り専用のサービスアカウントで引ける | [OpenID Connect Back-Channel Logout 1.0 §2.4](https://openid.net/specs/openid-connect-backchannel-1_0.html#LogoutToken)<br>`slide:p08-logout` | jwt-claims-casestudy@080b8da:B12<br>jwt-claims-casestudy@080b8da:keycloak.logout_introspection | Keycloak のセッションの引き直しが遅すぎる（p95 が 100 ms を超える）とき。SSF・CAEP の受信に替えるとき |
 | `C-nonce` | `nonce` | 採用 | — | IDT の再送（別のログインの応答の流用）を拒否する。ログアウトトークンには nonce があってはならない（あれば拒否）。DPoP の proof の nonce は別の行（C-dpop-nonce） | portal は認可要求ごとに新しい nonce を作り、セッションに保つ | [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)<br>[OpenID Connect Back-Channel Logout 1.0 §2.4](https://openid.net/specs/openid-connect-backchannel-1_0.html#LogoutToken) | — | portal の認可要求の作り方を変えるとき |
+| `C-at-hash` | `at_hash` | 既定どおり | — | Keycloak 26.8.0 は、AT と一緒に出す IDT に必ず載せる（マッパーではない。2026-12-21 のレルム corp の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。portal は AT をトークンエンドポイントから直接受け取るので、IDT との結び付けを検証しない（認可コードのフローでは at_hash は任意。OpenID Connect Core 1.0 §3.1.3.6・§3.1.3.8） | — | [OpenID Connect Core 1.0 §3.1.3.8](https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowTokenValidation) | — | — |
+| `C-jti-idt` | `jti` | 既定どおり | — | Keycloak 26.8.0 は IDT に jti を必ず出す（マッパーではない。2026-12-21 のレルム corp の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。OpenID Connect Core 1.0 §2 は IDT に jti を定めず、ほかのクレームを載せてよいとする。portal は IDT の jti を読まず、無くても拒否しない（ほかの OP は出さないことがある）。C-jti は無ければ拒否するので行を分けた（L7） | — | [OpenID Connect Core 1.0 §2](https://openid.net/specs/openid-connect-core-1_0.html#IDToken) | — | — |
 | `C-dpop-nonce` | `nonce` | 採用 | — | サーバーが決めた値で、proof の作り置き（先に作って後で使う）を拒否する | invoice-mcp・invoices は DPoP-Nonce を返す。最初の要求の proof には nonce が無く、サーバーが use_dpop_nonce で求める | [RFC 9449 §8](https://www.rfc-editor.org/rfc/rfc9449#section-8) | — | DPoP-Nonce を使わないことにしたとき |
 | `C-events` | `events` | 採用 | — | ログアウトトークンを、ほかの用途の JWT と取り違えずに受ける | Keycloak がクライアント portal に Back-Channel Logout を送る設定にする | [OpenID Connect Back-Channel Logout 1.0 §2.6](https://openid.net/specs/openid-connect-backchannel-1_0.html#Validation) | — | — |
 | `C-name` | `name` | 採用 | — | ポータルのログイン後の画面に表示する。AT・INT_AT には載せない | 表示名は社員本人にだけ見せる | `slide:p09-do-not-carry` | — | — |
@@ -882,6 +891,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-iss` | `iss` | 各発行者の設定（Keycloak のレルムの Frontend URL、STS・TTS の設定） | ② Keycloak（レルム corp）と外部の IdP（設定できる主体：platform）<br>③ 入口の STS（gateway）（設定できる主体：platform）<br>④ TTS（設定できる主体：platform） | `I01`・`I02`・`I06`・`I09`・`I13`・`I21`・`I22` | `login`・`refresh`・`exchange`・`reissue` | `never` | 0 秒 |
 | `C-sub` | `sub` | Keycloak のユーザー（レルム corp）と、入口の利用者の対応表（人事の社員の台帳から作る） | ② Keycloak（basic スコープの sub マッパー）と外部の IdP（設定できる主体：platform）<br>③ 入口の STS（対応表で組織の利用者 ID に置き換える）（設定できる主体：platform） | `I01`・`I02`・`I06`・`I13`・`I21`・`I22` | `login`・`refresh`・`exchange`・`reissue` | `never` | 0 秒 |
 | `C-aud` | `aud` | Keycloak のクライアントのマッパーの設定、STS の宛先の表 | ② Keycloak（Audience マッパー）と外部の IdP（設定できる主体：platform）<br>③ 入口の STS（resource indicator の値）（設定できる主体：platform）<br>④ TTS（信頼ドメイン）（設定できる主体：platform） | `I01`・`I02`・`I06`・`I09`・`I13`・`I21`・`I22` | `login`・`refresh`・`exchange`・`reissue` | `never` | 0 秒 |
+| `C-aud-idt` | `aud` | Keycloak のクライアントの client_id | ② Keycloak（クライアントの client_id）（設定できる主体：platform） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
 | `C-exp` | `exp` | 各発行者の寿命の設定 | ② Keycloak（レルムの寿命の設定）と外部の IdP（設定できる主体：platform）<br>③ 入口の STS（設定できる主体：platform）<br>④ TTS（設定できる主体：platform） | `I01`・`I02`・`I06`・`I09`・`I13`・`I21`・`I22` | `login`・`refresh`・`exchange`・`reissue` | `never` | 0 秒 |
 | `C-iat` | `iat` | 発行者・クライアントの時計 | ② Keycloak と外部の IdP（設定できる主体：platform）<br>③ 入口の STS（設定できる主体：platform）<br>④ TTS（設定できる主体：platform）<br>⑥ DPoP の proof を作るクライアント（設定できる主体：client） | `I01`・`I02`・`I06`・`I09`・`I13`・`I21`・`I22`・`I30` | `login`・`refresh`・`exchange`・`reissue` | `never` | 0 秒 |
 | `C-nbf` | `nbf` | 外部の IdP の発行の処理 | ② 外部の IdP（設定できる主体：platform） | `I01` | `login`・`refresh` | `never` | 0 秒 |
@@ -902,6 +912,8 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-auth-time` | `auth_time` | Keycloak の認証のセッション | ① Keycloak（basic スコープ）（設定できる主体：platform）<br>③ 入口の STS（KC_AT の値を写す）（設定できる主体：platform） | `I01`・`I02`・`I21` | `login` | `never` | 0 秒 |
 | `C-sid` | `sid` | Keycloak のセッション | ① Keycloak（セッション）（設定できる主体：platform）<br>③ 入口の STS（KC_AT の値を写す）（設定できる主体：platform） | `I01`・`I02`・`I09`・`I21` | `login` | `never` | 0 秒 |
 | `C-nonce` | `nonce` | portal が作った認可要求の nonce | ① Keycloak（要求の nonce を写す）（設定できる主体：platform） | `I01` | `login` | `never` | 0 秒 |
+| `C-at-hash` | `at_hash` | Keycloak（同じ応答の KC_AT） | ② Keycloak（設定できる主体：platform） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
+| `C-jti-idt` | `jti` | Keycloak の乱数 | ② Keycloak（設定できる主体：platform） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
 | `C-dpop-nonce` | `nonce` | 資源サーバーが返した DPoP-Nonce | ⑥ DPoP の proof を作るクライアント（サーバーが渡した値を写す）（設定できる主体：client） | `I30` | `never` | `never` | 0 秒 |
 | `C-events` | `events` | Keycloak のログアウトの処理 | ① Keycloak（設定できる主体：platform） | `I09` | `never` | `never` | 0 秒 |
 | `C-name` | `name` | 人事の社員の台帳（Keycloak のユーザーに同期） | ② Keycloak（profile スコープの full name マッパー）（設定できる主体：platform） | `I01`・`I02` | `login`・`refresh` | 86400 秒 | 36000 秒 |
@@ -922,13 +934,14 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 保護の要件表（列の定義は `templates/modules/M_privacy_minimization.md#protection-table`）：
 
 <!-- render:protection-table:begin -->
-載せる行（採用・既定どおり）38 行のうち、流出防止も要る行 5。列は `templates/modules/M_privacy_minimization.md#protection-table` の定義のとおり、台帳の `confidential_from`・`confidentiality_measure`・`integrity_until` と、目録の `jwe`・`visible_to` から引いた。読まれてはいけない相手が載るトークンを読めるかの判定は L65、JWE の形は L66、写し先の境界は L67（#6）で、この表は検査ではない。
+載せる行（採用・既定どおり）41 行のうち、流出防止も要る行 5。列は `templates/modules/M_privacy_minimization.md#protection-table` の定義のとおり、台帳の `confidential_from`・`confidentiality_measure`・`integrity_until` と、目録の `jwe`・`visible_to` から引いた。読まれてはいけない相手が載るトークンを読めるかの判定は L65、JWE の形は L66、写し先の境界は L67（#6）で、この表は検査ではない。
 
 | ID | クレーム | 改ざん防止で足りるか、流出防止も要るか | 読まれてはいけない相手 | 落ち着いた手段 | 手段の理由 | 署名の保護が外れる場所 | 載るトークンの JWE と読める相手（目録） |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `C-iss` | `iss` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
 | `C-sub` | `sub` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
-| `C-aud` | `aud` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-aud` | `aud` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-aud-idt` | `aud` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff・idp |
 | `C-exp` | `exp` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
 | `C-iat` | `iat` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api<br>DPOP：JWE なし、読める相手 client・api・idp |
 | `C-nbf` | `nbf` | 改ざん防止（署名）で足りる | — | — | — | — | EXT_AT：JWE なし、読める相手 client・gateway |
@@ -949,12 +962,14 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-auth-time` | `auth_time` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api |
 | `C-sid` | `sid` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api |
 | `C-nonce` | `nonce` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff・idp |
+| `C-at-hash` | `at_hash` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff・idp |
+| `C-jti-idt` | `jti` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff・idp |
 | `C-dpop-nonce` | `nonce` | 改ざん防止（署名）で足りる | — | — | — | — | DPOP：JWE なし、読める相手 client・api・idp |
 | `C-events` | `events` | 改ざん防止（署名）で足りる | — | — | — | — | LOGOUT：JWE なし、読める相手 idp・bff |
 | `C-name` | `name` | 流出防止も要る | `browser` | 載せない | ブラウザに届くもの（BFFSESSION の Cookie）には載せない。IDT は portal のサーバーに留める（IDT の visible_to に browser がない）。画面には portal がサーバー側で描いた表示だけを出す | — | IDT：JWE なし、読める相手 bff・idp |
 | `C-email` | `email` | 流出防止も要る | `browser` | 載せない | C-name と同じ（IDT は portal のサーバーに留める） | — | IDT：JWE なし、読める相手 bff・idp |
 | `C-email-verified` | `email_verified` | 流出防止も要る | `browser` | 載せない | C-name と同じ | — | IDT：JWE なし、読める相手 bff・idp |
-| `C-typ-claim` | `typ` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway |
+| `C-typ-claim` | `typ` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp |
 | `C-tenant-id` | `https://claims.example.com/.tenant_id` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
 | `C-user-id` | `https://claims.example.com/.user_id` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
 | `C-roles` | `https://claims.example.com/.roles` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api |
@@ -1059,6 +1074,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | RT の再利用の検知 | Keycloak で古い RT を使ったときに系列を失効させるかを確かめていない | 実行テスト（#8） | RT の `rt_rotation` |
 | CIBA の流れ | AGENT_AT を出すまでの CIBA の承認（binding_message・結果の受け取り方）を実測していない（ケーススタディ C は模擬の発行サービス） | P4 の `human-approval` の欄を埋めて実装で確かめる | AGENT_AT、I13 |
 | ASVS の項目 | 台帳に書いた ASVS 5.0.0 の項目（9.2.1・9.2.4・10.3.1・10.3.2）のうち、10.3.2 のほかは一次資料で確かめていない | ASVS 5.0.0 の本文で確かめる | 台帳の `asvs_ids` |
+| H9 だけで scope を広げる形 | H9（gateway → orders の TXN）は上流を置かない起点なので、H9 の scope に `ledger.post` を足しても、下流が上流を超えないかの検査（L16）は何も言わない。今の H9 の scope は orders.read・ledger.read で、書き込み（ledger.post）は含まない | L16 で起点のホップの scope を、入口が受けたトークン（KC_AT・EXT_AT）の scope と比べられるかを #6 で検討する | H9、L16 |
 | ledger の引き直しの遅れ | ledger の Keycloak のセッションの引き直しの p95 は目標で、測っていない | 負荷の試験 | INT_AT_LEDGER |
 
 ## 13. 前の版との差分

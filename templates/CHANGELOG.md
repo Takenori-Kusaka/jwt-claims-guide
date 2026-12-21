@@ -6,6 +6,14 @@
 
 ### 追加
 
+- 事後点検の記録（`research/reviews/retro-pr39/41/44/48-2026-12-21.md`）の「直さない」の指摘と、シナリオ B の ID トークンの検証（#4・#8・#18・#19。各記録の「対応」の行。LLM による作業で、人の点検ではない。#20）
+  - **記入例 B の IDT**（#19）：Keycloak 26.8.0 がレルム corp で出した IDT（`tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json`）が発行側の Schema で落ちていたので、OpenID Connect Core 1.0 §2・§3.1.3.6 に沿って台帳を直した。IDT の aud を 1 つの文字列とする `C-aud-idt`（C-aud から IDT を外した）、IDT の jti を読まず無くても拒否しない `C-jti-idt`（C-jti は無ければ拒否する。L7）、`C-at-hash` を足し、`C-typ-claim` の `carried_in` に IDT を足した。CI で IDT を検証し、手で汚した IDT（`scenario-b-corp-polluted.idt.json`。発行したものではない）が落ちることを確かめる。`casestudy-deviations.yaml` に B の CLM-0701（at_hash）の carry を足した。lint は error 0・warn 9・info 33 のまま。変種 sender-none は warn 11 → 12（図の交換の矢印に足した【DPOP】）。design.md の生成の区間・schemas・3.3・レビューの報告の生成部分（C-aud が「前回の確認から変更あり」）・エディタのデータを作り直した
+  - **記入例 B の設計**（#4）：承認を 1 回限りにした（invoices が支払いと同じトランザクションで `C-approval-id` の記録を使用済みにする。CIBA Core 1.0 §10.1.1 は auth_req_id を 1 回限りにするが、出た AGENT_AT は寿命の間何度でも交換に出せ、RFC 8693 は subject_token の使用の回数を限らない）。シーケンス図に portal → agent-runtime の矢印と、交換の【DPOP】【CLIENTASSERTION】を足した。`at_format` の根拠を RFC 9068 §2.1 から §4（受け手の検証）にした。12. に「H9 だけで scope を広げる形」を足した
+  - **claim_lint**：L11 の tctx の項目の照合を、文字列の部分一致から語の単位にした（`amount_max` は `amount` を名指さない。記入例 B・対照 B・D・誤りを入れた B・D の 29 項目で新しい指摘 0）。L14 のメッセージを「草案の旧名 purp を使っている（-11 で scope に改名）」にした。`draft_claims.yaml` の transaction-tokens -11 の公開日を 2026-07-30 に直した。L13 の両方の ID の部分の根拠を NIST SP 800-228 upd1 にした
+  - **`tools/review_check.py` の V6**：`templates/runtime/*.md` の `lint:` の参照も見る（規則を作った後に残った「（未実装）」を見つける）
+  - **対応表**：p10-guidance-standards.R2 の文を、確認日を一覧に持つ実装に合わせた。p05-one-request-carries.R4 の根拠を SP 800-228 upd1 にした
+  - **`templates/runtime/`**：寿命と失効・契約の記録の参照を 2026-12-21 の実行の記録（`research/runtime/run-*-2026-12-21.md`）にした
+
 - 対応表の core の未着手の最後の 3 件（#3・#6・#16・#22。決め方・測った値は `research/template-design/core-pass3.md`。LLM による判断で、人の点検ではない。#20）。p11-ownership.R3・p02-check-before-creating.R6・p04-design-checklist.R13 を実装済みにし、core の未着手は 0 件になった
   - **claim_lint**（どちらも warn。新しい検査は warn から）：R18（独自クレームを載せる IdP に、発行の設定を変えられる者 `config_writers` が無い・`roles` か `codeowners_path` が空・誰でも変えられる）、R19（設計が足すクレームの名前が、カタログに名前ごとの挙動を記録した IdP の予約名と衝突する。今は Keycloak 26.8.0：sub・azp・aud は上書き、jti・typ・exp・iss・scope は無視）
   - **回答の列を足した（任意。版の行は変えていない）**：`registry/catalog_answers.schema.json` の `idp.config_writers`（`roles`・`codeowners_path`・`codeowners`・`note`。配列は `maxItems` 20）。書き方は `registry/README.md` の 13.4

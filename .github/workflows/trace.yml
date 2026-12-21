@@ -13,9 +13,17 @@ permissions:
 jobs:
   trace:
     runs-on: ubuntu-latest
-    # the whole job took 10-20 minutes on the runner in December 2026 (19 min 34 s on PR #96, and the push run of the same
-    # commit was cancelled at 20 minutes); 35 minutes leaves room for a slow runner without hiding a hang
-    timeout-minutes: 35
+    # The tests took 21-36 minutes in one job in December 2026 (pytest alone was 23 min 29 s of the 25 min of the main run
+    # 50748649946; the checks before it were 1 min 30 s, of which calibration_check 72 s) and the job timed out at 35
+    # minutes. The tests are split into 4 shards by file (tools/tests/conftest.py, TEST_SHARD): each collected file goes to
+    # exactly one shard, so no test is dropped. The checks run once, in shard 1. 60 minutes leaves room for a slow runner
+    # without hiding a hang.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: trace (shard ${{ matrix.shard }}/4)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,19 +34,27 @@ jobs:
       - name: Install dependencies (pinned by hash)
         run: python -m pip install --require-hashes --no-deps -r tools/requirements-ci.txt
       - name: Slide IDs and slide:<id> references
+        if: matrix.shard == 1
         run: python tools/check_slide_refs.py templates
       - name: Design-doc templates (#4) - item IDs, evidence forms, blank fill-in columns
+        if: matrix.shard == 1
         run: python tools/template_check.py
       - name: Review materials (#5) - question IDs, fields, evidence, links, trace markers
+        if: matrix.shard == 1
         run: python tools/review_check.py
       - name: Trace table
+        if: matrix.shard == 1
         run: python tools/trace_check.py
       - name: Trace table, core tier counts
+        if: matrix.shard == 1
         run: python tools/trace_check.py --tier core
       # #12: the calibration set (seeded designs and their clean twins). Each design is staged at designs/target with its
       # markers removed, linted (counts against expected_lint.yaml), render-checked, its traits compared with its twin, the
       # answer key's locations resolved, and the sha256 recorded before measuring compared (research/template-design/calibration/)
       - name: Calibration set (#12) - markers, lint and render of the four designs, twins' traits, answer key, commitments
+        if: matrix.shard == 1
         run: python tools/calibration_check.py check
-      - name: Tests (node / playwright tests are skipped here)
+      - name: Tests, shard ${{ matrix.shard }} of 4 (node / playwright tests are skipped here)
+        env:
+          TEST_SHARD: ${{ matrix.shard }}/4
         run: python -m pytest -q -rs tools/tests

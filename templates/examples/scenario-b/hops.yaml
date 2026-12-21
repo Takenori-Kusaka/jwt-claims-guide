@@ -275,7 +275,7 @@ hops:
     exchanger: sts
     validates:
       mode: local
-      checks: ["署名（sts の JWKS）", aud が invoices だけ, DPoP の proof と cnf.jkt（invoice-mcp の鍵）, 最も外側の act.sub が invoice-mcp（今の代理者）。内側の act（agent:expense）は監査の記録だけで、認可に使わない, "authorization_details の金額・相手先・対象（identifier）と要求の本文が一致", approval の ID の記録が有効, sub と請求書の持ち主が一致（ケーススタディ C3・C15）]
+      checks: ["署名（sts の JWKS）", aud が invoices だけ, DPoP の proof と cnf.jkt（invoice-mcp の鍵）, 最も外側の act.sub が invoice-mcp（今の代理者）。内側の act（agent:expense）は監査の記録だけで、認可に使わない, "authorization_details の金額・相手先・対象（identifier）と要求の本文が一致", approval の ID の記録が有効で未使用（支払いと同じトランザクションで使用済みにする）, sub と請求書の持ち主が一致（ケーススタディ C3・C15）]
     note: >-
       invoice-mcp が AGENT_AT を subject_token にして sts で交換する（I06・U10）。sts は、scope を AGENT_AT の scope（invoices.read・invoices.pay）と
       タスクの範囲の積に絞り（ケーススタディ C14）、寿命を 300 秒以下にし、sub を差し替えさせない（C15）、委任の取り消しと深さ（3）を確かめる。

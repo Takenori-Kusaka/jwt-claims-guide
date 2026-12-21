@@ -85,7 +85,7 @@
    "maxLength": 36
   },
   "typ": {
-   "description": "Keycloak がペイロードに出す typ（値は Bearer）。ヘッダーの typ（at+jwt）とは別",
+   "description": "Keycloak がペイロードに出す typ（KC_AT では Bearer、IDT では ID）。ヘッダーの typ（at+jwt・JWT）とは別",
    "$comment": "C-typ-claim",
    "type": "string",
    "maxLength": 6

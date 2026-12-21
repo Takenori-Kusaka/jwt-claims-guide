@@ -14,7 +14,7 @@
 #   - kind: not_in_example は、ケーススタディが「載せる」と判定したのに、記入例のどの行も参照しない一覧表の行（reason が必須）
 # シナリオ A：比べた参照 42 件（#16 の 32 件に、同じクレームの RFC 7519 などの行 9 件と、#30 の at_hash の 1 件を足した）、carry 9 件、condition 1 件、
 # not_in_example 20 件（ケーススタディが載せるとした 54 件のうち、記入例が参照しないもの）（casestudy_commit: 080b8da）
-# シナリオ B（B＋C の組み合わせ。scenario_premises の B）：carry 21 件、not_in_example 30 件（ケーススタディが B で載せるとした 109 件のうち、記入例が参照しないもの）。比べた参照の数は casestudy_check の refs
+# シナリオ B（B＋C の組み合わせ。scenario_premises の B）：carry 22 件（#19 の at_hash の 1 件を足した）、not_in_example 30 件（ケーススタディが B で載せるとした 109 件のうち、記入例が参照しないもの）。比べた参照の数は casestudy_check の refs
 casestudy_commit: 080b8da
 scenario_premises:
   - scenario: A
@@ -86,6 +86,7 @@ deviations:
   - {scenario: B, id: CLM-0421, example_row: C-req-wl, kind: carry, casestudy: 不採用・不要, example: 採用, reason: "P5 の Txn-Token（#4 の要件）。ケーススタディの C の判定は不採用・代替あり（Txn-Token を使わないため）"}
   - {scenario: B, id: CLM-0510, example_row: C-tctx, kind: carry, casestudy: 不採用・不要, example: 採用, reason: "CLM-0421 と同じ"}
   # Keycloak の構成の違い
+  - {scenario: B, id: CLM-0701, example_row: C-at-hash, kind: carry, casestudy: 不採用・不要, example: 既定どおり, reason: "Keycloak 26.8.0 がレルム corp の IDT に必ず載せ、マッパーでは外せない（2026-12-21 の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json。シナリオ A の CLM-0701 と同じ）。portal は読まない点はケーススタディの判定と同じ"}
   - {scenario: B, id: CLM-0198, example_row: C-typ-claim, kind: carry, casestudy: 不採用・不要, example: 既定どおり, reason: "Keycloak Server Administration Guide（26.8.2）「Using lightweight access token」で外せないクレームとされている（シナリオ A の CLM-0198 と同じ）。誰も読まない"}
   - {scenario: B, id: CLM-0291, example_row: C-realm-access, kind: carry, casestudy: 条件付き採用（入口の正規化でのみ読む）, example: 却下, reason: "Keycloak の User Realm Role マッパーで組織の名前空間の roles に出し、入口もそれを読む（ロールの位置の違いを 1 つ減らす）。内部トークンに載せない点は一致している"}
   # 入口の正規化の入力（外部の IdP の独自のクレーム）：台帳の行にせず、正規化した行の upstream_issuer.source_attribute に書いた

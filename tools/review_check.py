@@ -27,7 +27,8 @@ Checks (all errors):
       `catalog:`; `lint:<id>` is a rule of tools/claim_lint/RULES.md, or a planned item of templates/trace/planned_items.yaml
       marked `（未実装）` right after it; `test:` is a planned item marked `（未実装）` until templates/runtime/ exists;
       after that (#8) it resolves to an anchor of templates/runtime/<file>.md, or it is a planned item not made yet and
-      marked `（未実装）` (a test that resolves must not be marked)
+      marked `（未実装）` (a test that resolves must not be marked). The `lint:` part also runs over templates/runtime/*.md
+      (retro-pr48: the （未実装） marks of L24 / L41 stayed there after the rules were made, because V6 did not look there)
   V7  every question ID quoted in backticks in a review file (`q-…`, `ap-…`, `pa-…`, `dc-…`, `cf-…`, `cd-…`) is a question
       of perspectives.md, or a question of templates/registry/questions.yaml (`q-sub`, `q-actor` ...); a perspectives
       question ID must not equal a questions.yaml ID
@@ -175,6 +176,31 @@ def resolve(root, ref, planned):
         return f'{ref}：種類 {kind} は解決できない'
     problem, _ = resolver(root, path, anchor)
     return problem
+
+
+def check_runtime_lint_refs(root, planned):
+    """V6 over templates/runtime/*.md, `lint:` refs only (retro-pr48). These files are not review files (no
+    template_version line, no question IDs), so only the part of V6 that goes stale when a rule is made runs here:
+    a rule that exists must not be marked （未実装）, and a rule that does not exist must be a planned item marked so."""
+    errors = []
+    rdir = os.path.join(root, 'templates', 'runtime')
+    if not os.path.isdir(rdir):
+        return errors
+    for name in sorted(os.listdir(rdir)):
+        if not name.endswith('.md'):
+            continue
+        rel = f'templates/runtime/{name}'
+        for k, line in enumerate(trace_check._read(os.path.join(rdir, name)).splitlines(), 1):
+            for m in REF_IN_TICKS.finditer(line):
+                ref, unimpl = m.group(1), bool(m.group(2))
+                if not ref.startswith('lint:'):
+                    continue
+                problem = resolve(root, ref, planned)
+                if problem and not (ref in planned and unimpl):
+                    errors.append(('V6', f'{rel}:{k}', f'{ref} は RULES.md に無い' + ('（計画にあるなら「（未実装）」と書く）' if ref in planned else '（計画にも無い）')))
+                elif not problem and unimpl:
+                    errors.append(('V6', f'{rel}:{k}', f'{ref} は実装済みなのに「（未実装）」と書いている'))
+    return errors
 
 
 def check(root):
@@ -335,6 +361,7 @@ def check(root):
             _, scope = trace_check._md_part(root, dt, a)
             if '根拠：' not in (scope or ''):
                 errors.append(('V11', 'decision_tree.md', f'節 {a} に根拠が無い'))
+    errors += check_runtime_lint_refs(root, planned)
     errors += check_links_and_forms(root, files)
     # V14 the triage of the questions (#56): templates/review/triage.yaml classifies every question, the lint rules it
     # cites exist, and the files generated from it (the 区分 lines here, short_list.md, the PR template) match

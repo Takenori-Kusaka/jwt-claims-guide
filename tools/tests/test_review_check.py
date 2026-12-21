@@ -233,3 +233,18 @@ def test_v5_pre_add_question_lint_and_tree_or_none(root):
     edit(root, PERSP, '／lint：関係する規則なし（共通の検証部品を使うかを宣言する台帳の列が無い）', '')
     r, errors = rules(root)
     assert r == ['V5'] and any('pa-16' in e[1] and 'lint' in e[2] for e in errors)
+
+
+def test_v6_runtime_files_stale_unimplemented_mark(tmp_path):
+    """retro-pr48: V6 did not look at templates/runtime/, so `lint:L24`（未実装） stayed after L24 was made."""
+    (tmp_path / 'templates' / 'runtime').mkdir(parents=True)
+    (tmp_path / 'tools' / 'claim_lint').mkdir(parents=True)
+    shutil.copy(os.path.join(ROOT, 'tools', 'claim_lint', 'RULES.md'), tmp_path / 'tools' / 'claim_lint' / 'RULES.md')
+    md = tmp_path / 'templates' / 'runtime' / 'negative_tests.md'
+    planned = {'lint:L999': {}}
+    md.write_text('- 規則：`lint:L24`、`lint:L999`（未実装）\n', encoding='utf-8')
+    assert rc.check_runtime_lint_refs(str(tmp_path), planned) == []
+    md.write_text('- 規則：`lint:L24`（未実装）、`lint:L999`、`lint:L998`\n', encoding='utf-8')
+    got = rc.check_runtime_lint_refs(str(tmp_path), planned)
+    assert [e[0] for e in got] == ['V6'] * 3
+    assert '実装済み' in got[0][2] and '計画にあるなら' in got[1][2] and '計画にも無い' in got[2][2]

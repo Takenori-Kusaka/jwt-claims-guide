@@ -36,7 +36,7 @@
   3. 読むクレームの型を、台帳から生成した今の版の consumer のスキーマ（`templates/examples/scenario-a/schemas/AT.consumer.schema.json`）で確かめる。台帳を変えて `tools/claim_lint render` でスキーマを作り直すと、次の実行はその版で回る
   4. 台帳の写しで、`C-roles`・`C-tenant-id`・`C-azp` の `consumers` から `saas-api` を 1 つずつ外し、2. をやり直す
 - 期待する結果：1.〜3. は違反 0 件。4. はどれも違反になり、契約テストが失敗する。あわせて、受け手が AT に載せない宣言の `email`（台帳の `carried_in` に AT が無い）を読まないことも確かめる
-- 記録の例（2026-11-23）：saas-api が読むのは iss・sub・aud・exp・iat・jti・azp と、名前空間の tenant_id・user_id・v・roles。どれも台帳の `consumers` に saas-api がある
+- 記録の例（2026-11-23。2026-12-21 の `research/runtime/run-offline-2026-12-21.md` も違反 0）：saas-api が読むのは iss・sub・aud・exp・iat・jti・azp と、名前空間の tenant_id・user_id・v・roles。どれも台帳の `consumers` に saas-api がある
 - 注：読んだかどうかは、トークンにあるメンバーを `[]`・`get`・`in` で触ったかで数える。トークンに無いメンバーを探しただけ（nbf が無いかの確認など）は数えない
 
 <a id="unknown-claim-ignored"></a>
