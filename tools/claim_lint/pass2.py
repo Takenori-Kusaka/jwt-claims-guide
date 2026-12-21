@@ -28,9 +28,14 @@ list a part in `rules_not_run`: core.without_later_rules leaves out the warnings
   L6.trace            a personal or user-related value is copied into the trace context (integrity_until place trace)
   L18.by_consumer     (info) per consumer, the deprecated claims it reads, from the consumers that the contract test
                       test:consumer_contract#declared-reads holds to the receiver's real reads
+  L21.sequence        (#4) a token written on an arrow of the sequence diagram of design.md (`【<ID>】` inside a Mermaid
+                      sequenceDiagram) is not a row of the token inventory, or is a rejected row
 Like every claim_lint rule, they read declarations only: whether a receiver really does what its declaration says is the
 runtime question of #8.
 """
+import os
+import re
+
 from .semantic import (ADOPTED, INFO, MUTABLE_NAMES, WARN, _F, _empty, _minted, _multitenant, _service_name)
 
 USER_DATA = ('個人情報', '要配慮個人情報', '個人関連情報', '仮名加工情報')
@@ -361,9 +366,51 @@ def rule_l18_by_consumer(x):
                                                          '契約テスト（test:consumer_contract#declared-reads）が確かめる', INFO)
 
 
+# ------------------------------------------------------------------ L21: the sequence diagram names inventory tokens only
+FENCE_RE = re.compile(r'^```mermaid[ \t]*\n(?P<body>.*?)^```', re.S | re.M)
+TEMPLATE_PLACEHOLDER = '目録の ID'  # 00_core.md 7. writes 【目録の ID】 on its example arrows
+TOKEN_REF_RE = re.compile(r'【([^】\n]+)】')
+
+
+def sequence_refs(text):
+    """[(line number in the file, token ID)] of the `【<ID>】` references in the Mermaid sequenceDiagram blocks of a design
+    document (00_core.md 7.: an arrow names its tokens by their inventory ID in 【】). Other diagrams are not read."""
+    text = text.replace('\r\n', '\n')
+    out = []
+    for m in FENCE_RE.finditer(text):
+        body = m['body']
+        first = next((ln.strip() for ln in body.split('\n') if ln.strip() and not ln.strip().startswith('%%')), '')
+        if not first.startswith('sequenceDiagram'):
+            continue
+        start = text.count('\n', 0, m.start('body')) + 1
+        for i, ln in enumerate(body.split('\n')):
+            if ln.strip().startswith('%%'):
+                continue
+            out += [(start + i, r.strip()) for r in TOKEN_REF_RE.findall(ln)]
+    return out
+
+
+def rule_l21_sequence(x):
+    path = os.path.join(x.s.design_dir, 'design.md')
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding='utf-8') as f:
+        refs = sequence_refs(f.read())
+    for line, tid in refs:
+        if tid == TEMPLATE_PLACEHOLDER:
+            continue  # the example arrows of 00_core.md 7. left as they are (a Lite design does not fill the Full-only diagram)
+        x.count('L21.sequence')
+        t = x.tt.get(tid)
+        if t is None:
+            x.add('L21', 'L21.sequence', f'design.md:{line}', f'シーケンス図の【{tid}】が、トークン目録（token_types.yaml）の ID にない。'
+                                                             '目録に無いトークンを図に書かない（目録に行を足すか、図の ID を目録の ID に直す）')
+        elif t.get('decision') not in ADOPTED:
+            x.add('L21', 'L21.sequence', f'design.md:{line}', f"シーケンス図の【{tid}】は、目録で{t.get('decision')}の種別")
+
+
 RULES = [rule_l37_absent_effect, rule_l37_db_only, rule_l9_tenant_filter, rule_l3_match_key, rule_l4_writer_ref,
          rule_l43_hop_transport, rule_l43_embedded, rule_l17_accepts, rule_l8_issuer_down, rule_l6_trace,
-         rule_l18_by_consumer]
+         rule_l18_by_consumer, rule_l21_sequence]
 
 
 class _X:

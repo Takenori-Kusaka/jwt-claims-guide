@@ -613,6 +613,45 @@ def sec_lifecycle(d):
             'after': ns}
 
 
+def sec_protection_table(d):
+    """Protection requirements per carried claim (modules/M_privacy_minimization.md#protection-table): integrity only or
+    confidentiality too, who must not read it, where it ended in the order of slide:p09-jwe-sd-jwt, where the signature
+    stops protecting a copy, and who can read each carrying token type. Display only: the checks are L65-L67 (#6)."""
+    by_id = {t.get('id'): t for t in _tts(d)}
+    rows = []
+    for c in _claims(d):
+        if not _carried(c):
+            continue
+        cf = c.get('confidential_from')
+        need = None if cf is None else ('改ざん防止（署名）で足りる' if not cf else '流出防止も要る')
+        cm = c.get('confidentiality_measure') or {}
+        copies = [f"{i.get('place')} → {i.get('target')}（守る境界：{i.get('trust_boundary')}）"
+                  for i in c.get('integrity_until') or []]
+        tokens = []
+        for x in c.get('carried_in') or []:
+            t = by_id.get(x) or {}
+            jwe = t.get('jwe')
+            jwe_s = NONE if not isinstance(jwe, dict) else ('JWE あり' if jwe.get('used') else 'JWE なし')
+            tokens.append(f"{x}：{jwe_s}、読める相手 {'・'.join(map(str, t.get('visible_to') or [])) or NONE}")
+        rows.append({'id': c.get('id'), 'claim': _full_name(c, d), 'need': need, 'confidential_from': cf or [],
+                     'outcome': cm.get('outcome'), 'measure_rationale': cm.get('rationale'), 'integrity_until': copies,
+                     'tokens': tokens})
+    cols = [('id', 'ID', 'code'), ('claim', 'クレーム', 'code'), ('need', '改ざん防止で足りるか、流出防止も要るか', 'text'),
+            ('confidential_from', '読まれてはいけない相手', 'codes'), ('outcome', '落ち着いた手段', 'text'),
+            ('measure_rationale', '手段の理由', 'text'), ('integrity_until', '署名の保護が外れる場所', 'list'),
+            ('tokens', '載るトークンの JWE と読める相手（目録）', 'list')]
+    n_conf = sum(1 for r in rows if r['need'] == '流出防止も要る')
+    n_missing = sum(1 for r in rows if r['need'] is None)
+    return {'id': 'protection-table', 'title': '保護の要件表',
+            'notes': [f"載せる行（採用・既定どおり）{len(rows)} 行のうち、流出防止も要る行 {n_conf}"
+                      + (f"、`confidential_from` が無い行 {n_missing}" if n_missing else '') + '。'
+                      '列は `templates/modules/M_privacy_minimization.md#protection-table` の定義のとおり、台帳の '
+                      '`confidential_from`・`confidentiality_measure`・`integrity_until` と、目録の `jwe`・`visible_to` から引いた。'
+                      '読まれてはいけない相手が載るトークンを読めるかの判定は L65、JWE の形は L66、写し先の境界は L67（#6）で、'
+                      'この表は検査ではない。'],
+            'tables': [_table('protection-table', cols, rows)]}
+
+
 def sec_catalog_summary(d):
     events = {e.get('id'): e for e in d['events']}
     answers = d['catalog_answers'].get('answers') or []
@@ -678,7 +717,7 @@ SECTIONS = [
     ('ci-result', None), ('issuance-profile', sec_issuance_profile), ('token-inventory', sec_token_inventory),
     ('question-mechanism', sec_question_mechanism), ('hop-table', sec_hop_table), ('arrow-table', sec_arrow_table),
     ('lifecycle', sec_lifecycle), ('decision-rows', sec_decision_rows), ('data-sources', sec_data_sources),
-    ('catalog-summary', sec_catalog_summary),
+    ('protection-table', sec_protection_table), ('catalog-summary', sec_catalog_summary),
 ]
 SECTION_IDS = [s for s, _ in SECTIONS]
 

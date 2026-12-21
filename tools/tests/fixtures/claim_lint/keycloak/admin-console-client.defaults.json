@@ -1,0 +1,133 @@
+{
+ "_note": "K2 (#4): Keycloak 26.8.0 (quay.io/keycloak/keycloak@sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741, start-dev), measured 2026-12-21. The admin console's Create client wizard (keycloak.v2 admin UI) was driven in a headless browser with only the Client ID filled in (and, for client_authentication_on, Client authentication switched ON); request_body is the POST it sent to /admin/realms/master/clients, created_attributes the client read back. The exchange rows replayed the same body into a realm 'wiz' with Direct Access Grants ON (and a secret for the confidential client) to get a subject token, then sent an RFC 8693 standard token exchange; the control set the attribute to \"true\". Source of the default: js/apps/admin-ui/src/clients/add/CapabilityConfig.tsx at tag 26.8.0 (attributes.standard.token.exchange.enabled, defaultValue false, shown when the StandardTokenExchangeV2 feature is on). The disposable container was removed.",
+ "verified_on": "2026-12-21",
+ "keycloak": "26.8.0",
+ "wizard": {
+  "public_default": {
+   "request_body": {
+    "protocol": "openid-connect",
+    "clientId": "wizpublic",
+    "name": "",
+    "description": "",
+    "publicClient": true,
+    "authorizationServicesEnabled": false,
+    "serviceAccountsEnabled": false,
+    "implicitFlowEnabled": false,
+    "directAccessGrantsEnabled": false,
+    "standardFlowEnabled": true,
+    "frontchannelLogout": true,
+    "attributes": {
+     "saml_idp_initiated_sso_url_name": "",
+     "standard.token.exchange.enabled": false,
+     "oauth2.jwt.authorization.grant.enabled": false,
+     "oauth2.device.authorization.grant.enabled": false,
+     "oidc.ciba.grant.enabled": false,
+     "dpop.bound.access.tokens": "false",
+     "post.logout.redirect.uris": ""
+    },
+    "alwaysDisplayInConsole": false,
+    "rootUrl": "",
+    "baseUrl": "",
+    "redirectUris": [
+     ""
+    ],
+    "webOrigins": [
+     ""
+    ]
+   },
+   "created_attributes": {
+    "publicClient": true,
+    "directAccessGrantsEnabled": false,
+    "attributes": {
+     "realm_client": "false",
+     "oidc.ciba.grant.enabled": "false",
+     "backchannel.logout.session.required": "true",
+     "standard.token.exchange.enabled": "false",
+     "oauth2.jwt.authorization.grant.enabled": "false",
+     "oauth2.device.authorization.grant.enabled": "false",
+     "backchannel.logout.revoke.offline.tokens": "false",
+     "dpop.bound.access.tokens": "false"
+    }
+   }
+  },
+  "client_authentication_on": {
+   "request_body": {
+    "protocol": "openid-connect",
+    "clientId": "wizconf",
+    "name": "",
+    "description": "",
+    "publicClient": false,
+    "authorizationServicesEnabled": false,
+    "serviceAccountsEnabled": false,
+    "implicitFlowEnabled": false,
+    "directAccessGrantsEnabled": false,
+    "standardFlowEnabled": true,
+    "frontchannelLogout": true,
+    "attributes": {
+     "saml_idp_initiated_sso_url_name": "",
+     "standard.token.exchange.enabled": false,
+     "oauth2.jwt.authorization.grant.enabled": false,
+     "oauth2.device.authorization.grant.enabled": false,
+     "oidc.ciba.grant.enabled": false,
+     "dpop.bound.access.tokens": "false",
+     "post.logout.redirect.uris": ""
+    },
+    "alwaysDisplayInConsole": false,
+    "rootUrl": "",
+    "baseUrl": "",
+    "redirectUris": [
+     ""
+    ],
+    "webOrigins": [
+     ""
+    ]
+   },
+   "created_attributes": {
+    "publicClient": false,
+    "directAccessGrantsEnabled": false,
+    "attributes": {
+     "realm_client": "false",
+     "oidc.ciba.grant.enabled": "false",
+     "client.secret.creation.time": "1797826496",
+     "backchannel.logout.session.required": "true",
+     "standard.token.exchange.enabled": "false",
+     "oauth2.jwt.authorization.grant.enabled": "false",
+     "oauth2.device.authorization.grant.enabled": "false",
+     "backchannel.logout.revoke.offline.tokens": "false",
+     "dpop.bound.access.tokens": "false"
+    }
+   }
+  }
+ },
+ "exchange": {
+  "wizpublic": {
+   "deviation": "directAccessGrantsEnabled=true, clientId suffixed -replay",
+   "create_status": 201,
+   "password_grant_status": 200,
+   "exchange": {
+    "status": 400,
+    "body": {
+     "error": "invalid_request",
+     "error_description": "Standard token exchange is not enabled for the requested client"
+    }
+   }
+  },
+  "wizconf": {
+   "deviation": "directAccessGrantsEnabled=true, secret set, clientId suffixed -replay",
+   "create_status": 201,
+   "password_grant_status": 200,
+   "exchange": {
+    "status": 400,
+    "body": {
+     "error": "invalid_request",
+     "error_description": "Standard token exchange is not enabled for the requested client"
+    }
+   },
+   "exchange_after_switch_true": {
+    "status": 200,
+    "issued_token_type": "urn:ietf:params:oauth:token-type:access_token",
+    "error": null
+   }
+  }
+ }
+}

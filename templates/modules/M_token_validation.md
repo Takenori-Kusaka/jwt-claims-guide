@@ -20,12 +20,12 @@
 | --- | --- | --- | --- |
 | 1 | 形式 | ピリオドで区切った 3 部分か。JWE（5 部分）と区別してから検証を始めるか | RFC 7519 §7.2、slide:p01-validation-order |
 | 2 | `alg` | 許可リストに入っているか（3.） | RFC 8725 §3.1 |
-| 3 | 署名 | 事前に設定した発行者の鍵で確かめるか（ヘッダーの鍵を信じない。4.） | RFC 8725 §3.10、RFC 7515 §5.2 |
-| 4 | `iss` | 想定の発行者と完全一致か（2.） | RFC 8725 §3.8 |
+| 3 | 署名 | 事前に設定した発行者の鍵で確かめるか（ヘッダーの鍵を信じない。4.） | RFC 9068 §4（AS が示す鍵を使う）、RFC 8725 §3.10（jku・x5u）、RFC 7515 §5.2 |
+| 4 | `iss` | 想定の発行者と完全一致か（2.） | RFC 9068 §4（完全一致）、RFC 8725 §3.8（鍵がその発行者のものか） |
 | 5 | `aud` | 自分が含まれるか（5.） | RFC 7519 §4.1.3、RFC 8725 §3.9 |
 | 6 | `exp`・`nbf`・`iat` | 期限内か。ずれは何秒まで許すか（8.） | RFC 7519 §4.1.4・§4.1.5 |
 | 7 | `typ` | トークンの種類が想定どおりか（7.） | RFC 8725 §3.11、RFC 9068 §4 |
-| 8 | 必須クレームと型 | 必須のクレームが揃い、型が正しいか | RFC 9068 §4、slide:p04-reject-missing-required |
+| 8 | 必須クレームと型 | 必須のクレームが揃い、型が正しいか | RFC 9068 §2.2・§4、slide:p04-reject-missing-required |
 | 9 | 独自クレーム | テナント・権限を表すクレームを、1〜8 を全部通った後にだけ読むか | slide:p01-attack-patterns、slide:p01-validation-order |
 
 記入欄：
@@ -34,7 +34,7 @@
 | --- | --- | --- | --- |
 |  |  |  | `token_types[].required_claims`、`hops[].validates` |
 
-根拠：slide:p01-validation-order、RFC 9068 §4、RFC 8725 §3.1・§3.8・§3.9・§3.11
+根拠：slide:p01-validation-order、RFC 9068 §2.2・§4、RFC 8725 §3.1・§3.8・§3.9・§3.11
 
 <a id="issuer"></a>
 ## 2. 発行者（iss）〔Full：記入／Lite：参照〕
@@ -46,10 +46,10 @@
 
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
-| 許可リスト | 受け入れる `iss` を列挙し、完全一致で比べるか | 列挙して完全一致／前方一致・パターン（避ける） | RFC 8725 §3.8、slide:p05-multitenancy |
+| 許可リスト | 受け入れる `iss` を列挙し、完全一致で比べるか | 列挙して完全一致／前方一致・パターン（避ける：RFC 9068 §4 の MUST exactly match、slide:p05-multitenancy） | RFC 9068 §4、RFC 8725 §3.8、slide:p05-multitenancy |
 | テンプレート形式の iss | `{tenantid}` を含む iss（Entra のマルチテナント）を、どう比べるか | `tid` で置き換えてから完全一致で比べる／許可したテナントだけ | slide:p05-multitenancy、jwt-claims-casestudy@080b8da:B10 |
-| 鍵と発行者の対応 | 鍵を、その `iss` のメタデータの `jwks_uri` から取るか | 発行者ごとの `jwks_uri`／鍵の集合を共有（避ける） | RFC 8414 §2、slide:p00-incident-signature-valid |
-| DB・ブローカー | DB やブローカーがトークンで認証するとき、発行者・`aud`・JWKS を設定しているか。署名を確かめない既定の実装（開発用）を本番で使っていないか | 設定して確かめる／製品の既定のまま（避ける） | slide:p07-db-token-auth |
+| 鍵と発行者の対応 | 鍵を、その `iss` のメタデータの `jwks_uri` から取るか | 発行者ごとの `jwks_uri`／鍵の集合を共有（避ける：slide:p00-incident-signature-valid の Storm-0558） | RFC 8414 §2、slide:p00-incident-signature-valid |
+| DB・ブローカー | DB やブローカーがトークンで認証するとき、発行者・`aud`・JWKS を設定しているか。署名を確かめない既定の実装（開発用）を本番で使っていないか | 設定して確かめる／製品の既定のまま（避ける：slide:p07-db-token-auth の Kafka の OAUTHBEARER） | slide:p07-db-token-auth |
 
 記入欄：
 
@@ -57,7 +57,7 @@
 | --- | --- | --- | --- |
 |  |  |  | `token_types[].issuers`（`iss`・`jwks_uri`）、`claims[].issuers` |
 
-根拠：RFC 8725 §3.8、slide:p05-multitenancy、slide:p00-incident-signature-valid、slide:p07-db-token-auth
+根拠：RFC 9068 §4、RFC 8725 §3.8、slide:p05-multitenancy、slide:p00-incident-signature-valid、slide:p07-db-token-auth
 
 <a id="alg"></a>
 ## 3. アルゴリズム（alg）〔Full：記入／Lite：参照〕
@@ -70,7 +70,7 @@
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
 | 許可リスト | どの `alg` を受け入れるか。鍵ごとに 1 つに決めるか | 発行者の鍵に合わせた 1 つ（RS256・ES256・PS256 など） | RFC 8725 §3.1、slide:p01-dangerous-header-params |
-| `none` | `none` を拒むか | 拒む | RFC 8725 §3.1、jwt-claims-casestudy@080b8da:G1 |
+| `none` | `none` を拒むか | 拒む | RFC 8725 §3.2、RFC 9068 §4、jwt-claims-casestudy@080b8da:G1 |
 | 対称と非対称の混同 | 公開鍵を HMAC の秘密として使わせる経路（RS256 → HS256）がないか | 鍵の種類とアルゴリズムを対にして固定する | RFC 8725 §3.1、jwt-claims-casestudy@080b8da:G2 |
 
 記入欄：
@@ -79,7 +79,7 @@
 | --- | --- | --- | --- |
 |  |  |  | `token_types[].alg_allowlist` |
 
-根拠：RFC 8725 §3.1、slide:p01-dangerous-header-params
+根拠：RFC 8725 §3.1・§3.2、RFC 9068 §4、slide:p01-dangerous-header-params
 
 <a id="header-params"></a>
 ## 4. ヘッダーの危険なパラメータ〔Full：記入／Lite：参照〕
@@ -91,9 +91,9 @@
 
 | パラメータ | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
-| `kid` | 事前に取得した鍵の一覧の中だけで探すか。ファイルのパスや検索式に使っていないか | 一覧の中だけで探す | RFC 8725 §3.10、RFC 7515 §4.1.4（kid はヒント）、slide:p01-dangerous-header-params、jwt-claims-casestudy@080b8da:G3 |
-| `jku`・`x5u` | ヘッダーの URL をたどらないか | たどらない（取得元は `jwks_uri`） | RFC 8725 §3.10、jwt-claims-casestudy@080b8da:G4 |
-| `jwk`・`x5c` | ヘッダーに埋め込まれた鍵を信じないか | 信じない | RFC 8725 §3.10、jwt-claims-casestudy@080b8da:G5 |
+| `kid` | 事前に取得した鍵の一覧の中だけで探すか。ファイルのパスや検索式に使っていないか | 一覧の中だけで探す | RFC 8725 §3.10（kid を検索に使うときの注入）、RFC 7515 §4.1.4（kid はヒント）、slide:p01-dangerous-header-params、jwt-claims-casestudy@080b8da:G3 |
+| `jku`・`x5u` | ヘッダーの URL をたどらないか | たどらない（取得元は `jwks_uri`） | RFC 8725 §3.10（SSRF）、jwt-claims-casestudy@080b8da:G4 |
+| `jwk`・`x5c` | ヘッダーに埋め込まれた鍵を信じないか | 信じない | RFC 9068 §4（AS が示す鍵を使う）、OpenID Connect Core 1.0 §3.1.3.7（発行者が示す鍵を使う）、jwt-claims-casestudy@080b8da:G5 |
 
 記入欄：
 
@@ -101,7 +101,7 @@
 | --- | --- | --- | --- |
 | 鍵の取得元 |  |  | `token_types[].key_source`（`header_key_params: reject`） |
 
-根拠：RFC 8725 §3.10、RFC 7515 §4.1.4、slide:p01-dangerous-header-params
+根拠：RFC 8725 §3.10、RFC 7515 §4.1.4、RFC 9068 §4、OpenID Connect Core 1.0 §3.1.3.7、slide:p01-dangerous-header-params
 
 <a id="audience"></a>
 ## 5. 宛先（aud）〔Full：記入／Lite：参照〕
@@ -186,12 +186,12 @@
 
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
-| 周期 | 定期の入れ替えの周期と、緊急の入れ替えの手順 | 周期を決める／発行者に任せる（予告なく変わりうる） | slide:p01-key-rotation-jwks、NIST SP 800-63C-4 §3.6 |
-| 先に公開する時間 | 新しい鍵を署名に使う前に、JWKS に何秒公開しておくか | 受け手のキャッシュの TTL と取り直しの間隔の和より長く | OpenID Connect Core 1.0 §10.1.1、slide:p01-key-rotation-jwks |
+| 周期 | 定期の入れ替えの周期と、緊急の入れ替えの手順 | 周期を決める／発行者に任せる（予告なく変わりうる） | slide:p01-key-rotation-jwks、NIST SP 800-63C-4 §3.6.1（更新の手順を信頼の取り決めで決める。周期は定めていない）、CSRB 報告書（Storm-0558）勧告 6（自動の頻繁なローテーション。例は毎月） |
+| 先に公開する時間 | 新しい鍵を署名に使う前に、JWKS に何秒公開しておくか | 受け手のキャッシュの TTL と取り直しの間隔の和より長く | OpenID Connect Core 1.0 §10.1.1（新しい鍵を JWK Set に足し、使い始めは署名する側が決める）、slide:p01-key-rotation-jwks（公開 → 待つ → 切り替えの並びは筆者の推奨）、筆者の提案：先に公開する時間を受け手の TTL と取り直しの間隔の和より長くする（追跡 #4） |
 | 古い鍵を外す時間 | 古い鍵を外すまで何秒待つか | その鍵で署名した最後のトークンの受け入れの上限（寿命＋ずれ）より長く | slide:p01-key-rotation-jwks |
 | 埋め込み | 公開鍵をコードや設定に埋め込んでいないか | 埋め込まない（`jwks_uri` から取る） | slide:p01-key-rotation-jwks |
-| 保管と持ち主 | 署名の秘密鍵はどこに置き、誰が取り出せるか。発行者が複数の台なら、鍵をどう配るか。複数の種別で鍵を共有するか | KMS・HSM の中で署名し取り出さない／鍵のファイルを配る（避ける）／種別ごと・テナントごとの鍵（`signing_key_scope`） | NIST SP 800-57pt1r5 §5.5.2、CSRB 報告書（Storm-0558）勧告 6 |
-| 漏えい時 | 鍵が漏れたとき、誰が何分で、新しい鍵への切り替え・JWKS からの即時の削除・受け手のキャッシュの破棄を行うか。最後に取れた鍵で続ける受け手（`unknown_kid`）は、外した鍵を使い続けないか | 手順と目標の分数を書く（漏れた鍵で署名したトークンは失効させる）／通常のローテーションに任せる（避ける） | NIST SP 800-57pt1r5 §5.5.2・§9.5.4、slide:p00-incident-signature-valid |
+| 保管と持ち主 | 署名の秘密鍵はどこに置き、誰が取り出せるか。発行者が複数の台なら、鍵をどう配るか。複数の種別で鍵を共有するか | KMS・HSM の中で署名し取り出さない／鍵のファイルを配る（避ける：CSRB 報告書（Storm-0558）勧告 6 の隔離した鍵の保管、NIST SP 800-57pt1r5 §5.5.2）／種別ごと・テナントごとの鍵（`signing_key_scope`） | NIST SP 800-57pt1r5 §5.5.2、CSRB 報告書（Storm-0558）勧告 6 |
+| 漏えい時 | 鍵が漏れたとき、誰が何分で、新しい鍵への切り替え・JWKS からの即時の削除・受け手のキャッシュの破棄を行うか。最後に取れた鍵で続ける受け手（`unknown_kid`）は、外した鍵を使い続けないか | 手順と目標の分数を書く（漏れた鍵で署名したトークンは失効させる）／通常のローテーションに任せる（避ける：NIST SP 800-57pt1r5 §5.5・§9.5.4 は漏れた鍵の使用をやめて失効させる） | NIST SP 800-57pt1r5 §5.5.2・§9.5.4、slide:p00-incident-signature-valid |
 
 記入欄：
 
@@ -199,7 +199,7 @@
 | --- | --- | --- | --- |
 |  |  |  | `token_types[].key_rotation`（`period_days`・`publish_before_use_seconds`・`retire_after_seconds`）・`signing_key_scope`・`unknown_kid`・`jwks_cache_ttl` |
 
-根拠：OpenID Connect Core 1.0 §10.1.1、slide:p01-key-rotation-jwks、CSRB 報告書（Storm-0558）勧告 6、NIST SP 800-57pt1r5 §5.5.2
+根拠：OpenID Connect Core 1.0 §10.1.1、slide:p01-key-rotation-jwks、CSRB 報告書（Storm-0558）勧告 6、NIST SP 800-57pt1r5 §5.5.2、筆者の提案：先に公開する時間を受け手の TTL と取り直しの間隔の和より長くする（追跡 #4）
 
 <a id="jwks-cache"></a>
 ## 9. JWKS のキャッシュと知らない kid〔Full：記入／Lite：参照〕
@@ -212,8 +212,8 @@
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
 | キャッシュの TTL | JWKS を何秒キャッシュするか（消した鍵を信じ続けない長さか） | 秒数を決める | slide:p01-key-rotation-jwks |
-| 知らない kid | 知らない `kid` で取り直すとき、最短の間隔を置くか（要求ごとに取り直さない） | 間隔の下限を置く | OpenID Connect Core 1.0 §10.1.1、slide:p01-key-rotation-jwks |
-| 負のキャッシュ | 取り直しても無い `kid` を、しばらく取り直さずに拒むか | 負のキャッシュの秒数を決める／置かない | slide:p01-key-rotation-jwks |
+| 知らない kid | 知らない `kid` で取り直すとき、最短の間隔を置くか（要求ごとに取り直さない） | 間隔の下限を置く | OpenID Connect Core 1.0 §10.1.1（知らない kid で取り直す。間隔の下限は書いていない）、slide:p01-key-rotation-jwks（下限の例は Microsoft の文書の 5 分） |
+| 負のキャッシュ | 取り直しても無い `kid` を、しばらく取り直さずに拒むか | 負のキャッシュの秒数を決める／置かない | 筆者の提案：取り直しても無い kid を一定の秒数は取り直さずに拒み、取り直しの要求で JWKS の取得元を溢れさせない（追跡 #4） |
 | 取得の失敗 | JWKS が取れないとき、最後に取れた鍵で続けるか、全部を拒むか | 最後に取れた鍵で続ける／拒む | slide:p01-key-rotation-jwks |
 
 記入欄：
@@ -222,7 +222,7 @@
 | --- | --- | --- | --- |
 |  |  |  | `token_types[].jwks_cache_ttl`・`unknown_kid` |
 
-根拠：OpenID Connect Core 1.0 §10.1.1、slide:p01-key-rotation-jwks
+根拠：OpenID Connect Core 1.0 §10.1.1、slide:p01-key-rotation-jwks、筆者の提案：取り直しても無い kid を一定の秒数は取り直さずに拒む負のキャッシュ（追跡 #4）
 
 <a id="library-config"></a>
 ## 10. 検証ライブラリと明示の設定〔Full：記入／Lite：参照〕

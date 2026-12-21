@@ -58,7 +58,7 @@
 | 署名の保護が外れる場所 | `integrity_until`（http_header・db_session・queue_message・log・cache・other と、写し先・信頼境界） | 署名の外に写した値を、どの境界が守るか | slide:p07-trust-boundary、slide:p06-header-forwarding |
 | 載るトークンの JWE の有無 | トークン目録の `jwe`・`visible_to` | 種別ごとに誰が読めるか | slide:p09-jwe-sd-jwt |
 
-生成：`python tools/claim_lint render <設計書のディレクトリ>` には、2026-11-23 の時点でこの表の節がありません（#19 の節の一覧は `tools/claim_lint/RENDER.md` の 1.）。節ができるまでは、上の列を `claims.yaml` から写した表を設計書の付録に置き、L65〜L67（#6）の結果を添えます。
+生成：`python tools/claim_lint render <設計書のディレクトリ> --section protection-table`（`tools/claim_lint/RENDER.md` の 1. の `protection-table`）。設計書には `<!-- render:protection-table:begin -->`〜`end` の区間を置き（`00_core.md` の 10.）、`render --write` で埋めます。CI の `render --check` が台帳との食い違いを見つけます。載る種別の読める相手との突き合わせの判定は L65〜L67（#6）で、表は判定ではありません。
 
 記入欄（台帳の列で答える。理由は台帳の `confidentiality_measure.rationale` に書く）：
 
@@ -181,7 +181,7 @@
 | 何の承認で | `authorization_details` の識別子・同意 ID・承認 ID | ID だけ | slide:p06-audit-trail |
 | どの取引か | `txn` | 値のまま | slide:p06-audit-trail、draft-ietf-oauth-transaction-tokens-11 §15.2 |
 | 運用者の操作 | 顧客の `sub` と運用者の `act` の両方 | 両方を残す | slide:p05-system-privileges |
-| トークンの種類 | `typ`・`iss`・`aud`・`scope`・`jti` | 値のまま | slide:p09-logs-traces、NIST IR 8587 §5.3.1.7 |
+| トークンの種類 | `typ`・`iss`・`aud`・`scope`・`jti` | 値のまま | slide:p09-logs-traces、NIST IR 8587 §5.3.1.7（表 6 の記録の項目。jti は表に無い）、NIST IR 8587 §5.2.1.1（トークンの識別子） |
 | イベント | 発行・検証の失敗（理由）・失効 | 値のまま | slide:p09-logs-traces |
 | DB の監査 | DB の監査ログに利用者を残すか（ID を DB まで伝えるか。`template:modules/M_data_layer#db-identity`） | 利用者の ID／サービスの ID と注入値 | slide:p07-connect-as-whom |
 | 残さないもの | トークンの全文・Authorization ヘッダー・個人情報のクレームの値 | 記録するヘッダーを許可リストで決める | slide:p09-logs-traces、OWASP Logging Cheat Sheet |
@@ -207,8 +207,8 @@
 
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
-| 読める者 | ログ基盤・分析基盤を読める者は誰か。`confidential_from` に logs・analytics を書いたクレームが写っていないか | 役割で限る | slide:p09-logs-traces、個人情報の保護に関する法律（平成十五年法律第五十七号）第23条 |
-| 保存期間 | 監査に要る期間と、消す時期 | 期間を決める | slide:p09-logs-traces |
+| 読める者 | ログ基盤・分析基盤を読める者は誰か。`confidential_from` に logs・analytics を書いたクレームが写っていないか | 役割で限る | slide:p09-logs-traces、個人情報の保護に関する法律（平成十五年法律第五十七号）第23条（安全管理措置） |
+| 保存期間 | 監査に要る期間と、消す時期 | 期間を決める | slide:p09-logs-traces、個人情報の保護に関する法律（平成十五年法律第五十七号）第22条（利用する必要がなくなった個人データを遅滞なく消去する努力義務。期間は定めていない） |
 | ハッシュの扱い | ハッシュの鍵（salt・HMAC の鍵）を誰が持つか | HMAC／単純なハッシュ | 筆者の提案：主体のハッシュは鍵つきにして鍵の持ち主を書く（追跡 #4） |
 | 分析基盤への複製 | 監査ログやクレームを分析基盤へ複製するか（`catalog:use_events#U28`） | 複製しない／列を絞って複製 | slide:p09-logs-traces |
 
@@ -220,4 +220,4 @@
 | 保存期間 |  |  |  |
 | 主体のハッシュの方式と鍵の持ち主 |  |  | `claims[].log_policy: ハッシュ化して記録` |
 
-根拠：slide:p09-logs-traces、個人情報の保護に関する法律（平成十五年法律第五十七号）第23条、筆者の提案：主体のハッシュは鍵つきにして鍵の持ち主を書く（追跡 #4）
+根拠：slide:p09-logs-traces、個人情報の保護に関する法律（平成十五年法律第五十七号）第23条、個人情報の保護に関する法律（平成十五年法律第五十七号）第22条、筆者の提案：主体のハッシュは鍵つきにして鍵の持ち主を書く。法は保存期間もハッシュも定めていない（追跡 #4）

@@ -419,3 +419,43 @@ def test_user_profile_is_imported_only_when_present():
     assert 'user_profile' not in keycloak.normalize(_export())['realm']
     up = keycloak.normalize(_profile(_export(), {'dept': ['admin']}, 'ENABLED'))['realm']['user_profile']
     assert up == {'unmanaged_attribute_policy': 'ENABLED', 'attributes': {'dept': {'view': ['admin', 'user'], 'edit': ['admin']}}}
+
+
+# ------------------------------------------------------------------ L21.sequence: the diagram names inventory tokens (#4)
+def _edit_doc(tmp_path, old, new, count=1):
+    d = tmp_path / 'design'
+    shutil.copytree(EX_B, d)
+    p = d / 'design.md'
+    text = p.read_text(encoding='utf-8')
+    assert text.count(old) >= count
+    p.write_text(text.replace(old, new, count), encoding='utf-8')
+    return core.run(str(d), today=TODAY)
+
+
+def test_l21_sequence_reads_every_arrow_of_scenario_b():
+    res = core.run(EX_B, today=TODAY)
+    assert res['checked'].get('L21.sequence') == 23 and not p2(res, 'L21.sequence')
+
+
+def test_l21_sequence_token_not_in_the_inventory(tmp_path):
+    res = _edit_doc(tmp_path, '【TXN】をそのまま渡す', '【TXN_LEDGER】をそのまま渡す')
+    found = p2(res, 'L21.sequence')
+    assert len(found) == 1 and found[0]['target'].startswith('design.md:') and '【TXN_LEDGER】' in found[0]['message']
+
+
+def test_l21_sequence_rejected_token(tmp_path):
+    res = _edit_doc(tmp_path, '【TXN】をそのまま渡す', '【JARM】をそのまま渡す')
+    assert [f['message'] for f in p2(res, 'L21.sequence')] == ['シーケンス図の【JARM】は、目録で却下の種別']
+
+
+def test_l21_sequence_reads_sequence_diagrams_only():
+    text = ('```mermaid\nflowchart LR\n  A[【NOPE】] --> B\n```\n\n```mermaid\n%% note\nsequenceDiagram\n  A->>B: 【AT】\n'
+            '  %% 【COMMENTED】\n  B-->>A: 【目録の ID】\n```\n')
+    assert pass2.sequence_refs(text) == [(9, 'AT'), (11, '目録の ID')]
+    assert pass2.sequence_refs(text.replace('\n', '\r\n')) == [(9, 'AT'), (11, '目録の ID')]
+
+
+def test_l21_sequence_skips_the_template_placeholder():
+    """Pilot C (Lite) left the example arrows of 00_core.md 7. as they are: not a token of the design."""
+    res = core.run(PILOT_C, today=TODAY)
+    assert not res['checked'].get('L21.sequence') and not p2(res, 'L21.sequence')

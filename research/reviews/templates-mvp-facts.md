@@ -27,7 +27,7 @@
 | # | 事実 | 出どころ | 確かめ方 |
 | --- | --- | --- | --- |
 | K1 | サーバーの機能 `token-exchange-standard:v2` は既定で有効。使うには要求元のクライアントでスイッチ「Standard token exchange」を有効にし、そのクライアントは機密クライアント | Securing Applications（26.8.2）「Standard token exchange」 https://www.keycloak.org/securing-apps/token-exchange | web |
-| K2 | クライアントのスイッチ「Standard token exchange」の既定値は、文書に書かれていない（カタログの V31 はソースの要約で OFF）。#30 の実測（26.8.0、2026-11-23）：管理 API で clientId だけで作ったクライアントには属性が無く、交換は「Standard token exchange is not enabled for the requested client」で拒否され、属性を true にすると通った。管理画面の新規作成の既定は確かめていない | 同上、`templates/catalog/` の V31、`research/template-design/unverified.md` の「V31 の一部（確認済み。#30）」 | web・repo・実測 |
+| K2 | クライアントのスイッチ「Standard token exchange」の既定値は、文書に書かれていない（カタログの V31 はソースの要約で OFF）。#30 の実測（26.8.0、2026-11-23）：管理 API で clientId だけで作ったクライアントには属性が無く、交換は「Standard token exchange is not enabled for the requested client」で拒否され、属性を true にすると通った。管理画面の新規作成（ウィザードの既定）も OFF（属性を "false" で書く。2026-12-21 の実測、`tools/tests/fixtures/claim_lint/keycloak/admin-console-client.defaults.json`） | 同上、`templates/catalog/` の V31、`research/template-design/unverified.md` の「V31 の一部（確認済み。#30）」 | web・repo・実測 |
 | K3 | 委任（`may_act`・`act`）は Preview で既定は無効。`--features=preview` か `--features=token-exchange-delegation` で有効 | 同上「Token exchange delegation」 | web |
 | K4 | V2 では subject impersonation は「Not implemented yet」 | 同上「Comparison of standard token exchange and legacy token exchange」 | web |
 | K5 | V1（legacy）は preview で非推奨、既定は無効 | 同上「Legacy token exchange」 | web |

@@ -77,7 +77,7 @@
 | --- | --- | --- | --- |
 | 検証 | ID トークンの `iss`・`aud`（自分の client_id）・`exp`・`nonce`・`azp`（aud が複数のとき）を確かめるか | OpenID Connect Core 1.0 §3.1.3.7 の手順どおり／ライブラリの既定に任せる | OpenID Connect Core 1.0 §3.1.3.7 |
 | 載せる属性 | 表示に使う属性（`name`・`email` など）を ID トークンで受けるか、UserInfo で取るか | ID トークン／UserInfo／どちらも使わない | OpenID Connect Core 1.0 §5.1・§5.3、slide:p04-carry-or-query |
-| 認証の強さ | 画面の先へ進む前に `acr`・`auth_time` を確かめるか（`max_age` を付けて要求するか） | 確かめる（要求時に `max_age`・`acr_values`）／確かめない | OpenID Connect Core 1.0 §3.1.2.1、slide:p02-auth-strength-session |
+| 認証の強さ | 画面の先へ進む前に `acr`・`auth_time` を確かめるか（`max_age` を付けて要求するか） | 確かめる（要求時に `max_age`・`acr_values`）／確かめない | OpenID Connect Core 1.0 §3.1.2.1・§3.1.3.7、slide:p02-auth-strength-session |
 | ブラウザへの露出 | ID トークンの個人情報が、ブラウザに届くか | BFF のサーバーだけ／ブラウザにも渡す | slide:p09-jws-is-readable |
 
 記入欄：

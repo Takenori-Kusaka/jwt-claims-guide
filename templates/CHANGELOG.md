@@ -6,6 +6,13 @@
 
 ### 追加
 
+- #4 の完了の残り（記録は `research/reviews/templates-mvp-gaps-2026-12-21.md`。LLM による点検で、人の点検ではない。#20）
+  - **`claim_lint render` の節 `protection-table`**（保護の要件表。`modules/M_privacy_minimization.md#protection-table` の列を、台帳の `confidential_from`・`confidentiality_measure`・`integrity_until` と目録の `jwe`・`visible_to` から作る。判定はしない）。`00_core.md` の 10. に区間を置き、記入例 A・B の design.md に生成した。CI の `render --check` が食い違いを見つける
+  - **L21 のシーケンス図の部分 `L21.sequence`**（warn。新しい部分なので warn から）：design.md の `sequenceDiagram` の矢印の `【<ID>】` が目録に無い・却下の種別。00_core.md の 7. の例の【目録の ID】は数えない。記入例 A・B、パイロット B・C、較正の 8 つで指摘 0（記入例 B 23 か所、パイロット B 14 か所、較正 244 か所）
+  - **`template_check.py` の T7**：候補の注記の「（避ける）」「（使わない）」「（推奨）」に出どころ（スライド・仕様の節・筆者の提案と追跡 issue）を求める。`CONTRIBUTING.md` の 1.「書き方の決まり」に同じ規約を足した（0.1.0 のまま）。テンプレートの 13 か所に出どころを書いた
+  - **根拠の直し**（2026-11-23 の点検の B と抜き取りの #456・#411）：RFC 9068 §4（iss の完全一致、AS が示す鍵）・§2.2、RFC 8725 §3.2（none）、OpenID Connect Core 1.0 §3.1.3.7、RFC 9068 §2.2.3.1、NIST SP 800-63C-4 §3.6.1 と CSRB 勧告 6、IR 8587 §5.3.1.3・§5.2.1.1、個人情報保護法 第22条を足すか差し替えた。一次資料に無い主張（鍵を先に公開する時間・負のキャッシュ・下流が上流を超えない規則・ログの保存期間とハッシュ）は「筆者の提案」と書いた。RFC 8725 §3.10 は jku・x5u と kid の注入だけに絞った。抜き取りのやり直し（種 20261221、51／510）は 支える 44・一部 4・支えない 0・未確認 3 で、一部の 4 件（README の付録 D の決定、P4 の強制する場所、草案 §13.2、RFC 7515 §6）も直した
+  - **K2**：Keycloak 26.8.0 の管理画面の新規作成（Create client のウィザードの既定）でも Standard token exchange は OFF（属性を false で書く）。実測の記録は `tools/tests/fixtures/claim_lint/keycloak/admin-console-client.defaults.json`。カタログの I06 と `modules/M_idp_keycloak.md` を直した
+
 - 対応表の core の未着手の残り 10 件の 2 回目（#2・#4・#5・#16・#17・#18・#22。決め方・一次資料・測った値は `research/template-design/core-misc-pass2.md`。LLM による判断で、人の点検ではない。#20）。8 件を実装済みにし、p04-design-checklist.R13 は理由を書いて未着手に残した。p07-trust-boundary.R3 は作成者の判断（2026-12-21）で後回し（#21。SQL Server の環境が要る。tier を full に）にした
   - **claim_lint**（どれも warn。新しい検査は warn から）：R6b（主体の種類ごとのトークンでの表し方 `represented_by`）、L55（呼び出し元がエージェントのホップで、提示する種別に act が無い）、R3b の Cognito の部分（client credentials に独自クレームを載せるのに、発行前フックのイベントの版が V3_0 でない）、L14 の版の部分（草案に依存する行の版が、datatracker で確かめた最新の版より古い・版が無い。`tools/claim_lint/draft_claims.yaml` の `latest` と確認日）
   - **台帳・回答の列を足した（任意。版の行は変えていない）**：`registry/hops.schema.json` の `caller_kind`、`registry/catalog_answers.schema.json` の `idp.trigger_event_version` と `pairwise.subject_kinds.<種類>.represented_by`

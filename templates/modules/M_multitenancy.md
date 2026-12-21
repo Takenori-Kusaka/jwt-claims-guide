@@ -19,7 +19,7 @@
 
 | 判定の手段 | 検討の問い | 受け手が確かめること | `tenant_binding.by` | 根拠 |
 | --- | --- | --- | --- | --- |
-| テナントごとの発行者（Keycloak のレルムなど） | テナントの数だけ発行者と鍵を運用できるか。受け手は発行者の許可リストを持てるか | iss を許可リストと完全一致で比べ、鍵はその発行者のものだけを使う | `iss` | slide:p05-multitenancy、RFC 8725 §3.8 |
+| テナントごとの発行者（Keycloak のレルムなど） | テナントの数だけ発行者と鍵を運用できるか。受け手は発行者の許可リストを持てるか | iss を許可リストと完全一致で比べ、鍵はその発行者のものだけを使う | `iss` | slide:p05-multitenancy、RFC 9068 §4（完全一致）、RFC 8725 §3.8（鍵と発行者） |
 | テナントごとの宛先（テナントを含む resource の URI） | クライアントが要求ごとに resource を指定できるか | aud に自分のテナントの URI が含まれるか | `aud` | slide:p02-tenant-org、RFC 8707 §2 |
 | IdP のテナントのクレーム（Entra ID の tid、Auth0 の org_id） | 共有の発行者で、テンプレート形式の iss を使っていないか | iss の `{tenantid}` を tid で置き換えてから完全一致で比べる | `tid`・`org_id` | slide:p05-multitenancy |
 | 組織の独自クレーム（名前空間の中の tenant_id など） | 上の手段と組み合わせるか。クレームだけで分けていないか | クレームの値と、iss（か aud）から決まるテナントが一致するか | `claim`（台帳の行の ID も書く） | slide:p02-tenant-org、slide:p05-multitenancy |
@@ -34,7 +34,7 @@
 | iss（か aud）とテナントのクレームを照合する受け手 |  |  | `claims[].enforced_at` |
 | テナントの切り替えと再発行 |  |  | `catalog:issue_events#I24` への回答 |
 
-根拠：slide:p02-tenant-org、slide:p05-multitenancy、slide:p08-reissue-triggers、RFC 8707 §2、RFC 8725 §3.8
+根拠：slide:p02-tenant-org、slide:p05-multitenancy、slide:p08-reissue-triggers、RFC 8707 §2、RFC 8725 §3.8、RFC 9068 §4
 
 <a id="signing-keys"></a>
 ## 2. テナント単位の署名鍵〔Full：記入／Lite：参照〕
