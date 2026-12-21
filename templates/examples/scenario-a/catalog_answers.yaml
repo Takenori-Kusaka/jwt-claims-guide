@@ -12,6 +12,12 @@
 idp:
   name: keycloak
   version: "26.8"
+  # 発行の設定（マッパー・クライアントスコープ）を変えられる者（R18、core-pass3。slide:p11-ownership）。レルムの設定はリポジトリの
+  # infra/keycloak/ に置き、CODEOWNERS でそのパスの持ち主を IdP の運用チームにする
+  config_writers:
+    roles: ["テナントごとのレルム（realms/{tenant}）の realm-admin（IdP の運用チーム）"]
+    codeowners_path: /infra/keycloak/
+    codeowners: ["@example-org/idp-ops"]
 # ---------------------------------------------------------------- Lite の判定の 5 問（#4。claim_lint の L73、#6 で足した）
 # 1 つでも Yes なら Full。この例はマルチテナントなので Full に当たるが、関門 1 の測定のために Lite の欄で書いた（design.md の冒頭）。
 # そのため --profile lite では L73 の warn が出る（正しい指摘。research/template-design/gate1.md の 5. の A17）

@@ -226,6 +226,10 @@ items:
   - {ref: "registry:hops#encoding", issue: "#3", origin: proposed, title: "ヘッダーに写すクレームの符号化（配列・オブジェクトは R13 が求める）。core-3（2026-12-19）"}
   - {ref: lint:R15, issue: "#3", origin: proposed, title: "誰が誰のために動くか：Txn-Token の設計の q-req-wl・q-peer、代理の交換の act・on_behalf・q-actor、委任の連鎖の深さ、複数の発行者の q-user.key。core-3 の 2 回目（2026-12-19）"}
   - {ref: lint:R16, issue: "#3", origin: proposed, title: "種別とホップの値：取り直しの失敗の理由、tctx・rctx の宣言、非人間の種別の寿命と scope、内部トークンの中身、RT のローテーションへの対応、authorization_details の宛先ごとの絞り込み、名前空間の名前の登録、IdP の独自クレームの上限。core-3 の 2 回目（2026-12-19）"}
+  - {ref: lint:R18, issue: "#3", origin: proposed, title: "発行の設定を変えられる者（idp[].config_writers の roles と codeowners_path。誰でも変えられる書き方）。core-pass3（2026-12-21）"}
+  - {ref: lint:R19, issue: "#6", origin: proposed, title: "IdP の予約名と衝突する独自クレーム（カタログの idp_reserved_collision。Keycloak 26.8.0 の実測）。core-pass3（2026-12-21）"}
+  - {ref: "catalog:issue_events#idp_reserved_collision", issue: "#6", origin: proposed, title: "予約名と同じ名前のクレームをフック・マッパーで足したときの IdP ごとの挙動（上書き・無視・unknown）。core-pass3（2026-12-21）"}
+  - {ref: "registry:README#config-writers", issue: "#3", origin: proposed, title: "idp[].config_writers の書き方（発行の設定の権限と CODEOWNERS）。core-pass3（2026-12-21）"}
   - {ref: lint:R17, issue: "#3", origin: proposed, title: "クレームの値：cnf は 1 つの鍵、確認済みの属性は verified_claims、所属をメールのドメインから付けない、アクセス元の値の名前、持ち主と情報源、複数の値の形。core-3 の 2 回目（2026-12-19）"}
   - {ref: "registry:hops#on_behalf", issue: "#3", origin: proposed, title: "交換のホップが、利用者のために別の者が動くトークンか（true なら act を載せる。R15）。core-3 の 2 回目（2026-12-19）"}
   - {ref: "registry:token_types#on_fetch_failure_reason", issue: "#3", origin: proposed, title: "JWKS の取り直しに失敗したときに拒否する理由（R16）。core-3 の 2 回目（2026-12-19）"}

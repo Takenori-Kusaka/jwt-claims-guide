@@ -18,6 +18,10 @@ a warning rule is a minor change; #73: they may become errors in the next major 
        registered namespaced names, the custom-claim limit of an IdP (idp_limits.yaml)
   R17  claims (core-3 pass 2): one key in cnf, verified_claims, membership not from the mail domain, access-context
        names, owner and source_system, the shape of several values
+  R18  who can change the issuance configuration (core pass 3): idp[].config_writers (the IdP's administrative roles and
+       the CODEOWNERS path of the configuration) for an IdP that issues custom claims
+  R19  a custom claim named like a reserved name of the IdP, with what the IdP does on the collision (core pass 3:
+       idp_reserved_collision of templates/catalog/issue_events.yaml; Keycloak 26.8.0 measured)
 
 The rules read declarations only (RULES.md). Each check is one function, so that the rules of the other passes
 (semantic.py) stay apart. tools/claim_lint/RULES.md has the evidence and the false positives measured
@@ -835,6 +839,104 @@ def r17_shape(x):
                 x.add('R17', c.get('id'), f'{n} を 1 つの文字列（shape single）にしている。複数の値は連結せず JSON の配列にする（スライド 61 の「形」）')
 
 
+# ================================================================== core pass 3 (#3, #6, 2026-12-21): R18-R19
+# research/template-design/core-pass3.md. Both warn. Pilots B and C are frozen records: R18-R19 are in their rules_not_run.
+SEV.update({'R18': WARN, 'R19': WARN})
+# a role that is everyone, not a set of operators (compared whole, after strip and lower: no free text is parsed)
+EVERYONE = ('*', 'all', 'everyone', 'anyone', 'any', '全員', '誰でも')
+COLLISION_WORD = {'overwritten': 'マッパー・フックの値でトークンの値が上書きされる（受け手が読む意味が変わる）',
+                  'ignored': 'フックの値が捨てられ、IdP の値のまま（独自クレームは黙って出ない）'}
+BASIS_WORD = {'measured': '実測', 'documented': '文書', 'source': 'ソースの読み'}
+
+
+def _custom_tts(x, ent, customs):
+    """The adopted token types of the IdP entry that carry one of the custom claims (the claims its hook or mapper adds)."""
+    if ent['token_types'] is not None:
+        tts = [t.get('id') for t in x.adopted_tts() if t.get('id') in ent['token_types']]
+    else:
+        tts = [t.get('id') for t in x.adopted_tts() if t.get('kind') in IDP_ISSUED]
+    return [tid for tid in tts if any(tid in (c.get('carried_in') or []) for c in customs)]
+
+
+# ------------------------------------------------------------------ R18: who can change the issuance configuration
+def r18_config_writers(x):
+    """slide:p11-ownership (R3): only the issuer's operators change the issuance configuration (the mappers, hooks and
+    claim settings that decide what the tokens carry). Who can change it is decided by the IdP's administrative roles and by
+    the CODEOWNERS of the repository that keeps the configuration as code, not by the registry rows: an IdP entry whose
+    tokens carry custom claims names them in idp[].config_writers (roles and codeowners_path). A role that is everyone
+    ('*', all, 全員) is reported. Whether the roles really belong to the issuer's operators, and whether the CODEOWNERS file
+    says what the design says, are not checked (the review and the repository's own settings)."""
+    customs = coverage.custom_claims(x.claims, x.catalog_dir)
+    for ent in x.idps:
+        tts = _custom_tts(x, ent, customs)
+        if not tts:
+            continue  # no custom claim issued by this IdP: no claim configuration of the design to own
+        x.count('R18')
+        cw = ent['block'].get('config_writers') if isinstance(ent.get('block'), dict) else None
+        target = ent['target']
+        if not isinstance(cw, dict):
+            x.add('R18', target, f"IdP {ent['name']} が独自クレームを載せる（{'・'.join(tts)}）のに、発行の設定（マッパー・フック・クレームの設定）を"
+                                 '変えられる者（config_writers：IdP の管理のロール roles と、設定のコードの CODEOWNERS のパス codeowners_path）が無い。'
+                                 '変えられるのを発行者の運用者だけにする（slide:p11-ownership）')
+            continue
+        roles = [str(r).strip() for r in cw.get('roles') or [] if str(r).strip()]
+        miss = (['roles'] if not roles else []) + (['codeowners_path'] if _empty(cw.get('codeowners_path')) else [])
+        if miss:
+            x.add('R18', target, f"IdP {ent['name']} の config_writers に {'・'.join(miss)} が無い。発行の設定を変えられる IdP の管理のロールと、"
+                                 '設定のコードの CODEOWNERS のパスを書く（slide:p11-ownership）')
+        wide = [r for r in roles if r.lower() in EVERYONE]
+        if wide:
+            x.add('R18', target, f"IdP {ent['name']} の config_writers.roles に {'・'.join(wide)} がある。発行の設定を誰でも変えられる。"
+                                 '発行者の運用者のロールに絞る（slide:p11-ownership）')
+
+
+# ------------------------------------------------------------------ R19: a custom claim named like a reserved name of the IdP
+def _collision_names(catalog_dir):
+    """idp_reserved_collision of templates/catalog/issue_events.yaml: {IdP: (names, nested)} for the IdPs whose behaviour is
+    written per name (by_name). The other IdPs are left to L34 (a list read in a primary source) or are unknown."""
+    sec = (_load(os.path.join(catalog_dir, 'issue_events.yaml')) or {}).get('idp_reserved_collision') or {}
+    out = {}
+    for name, b in sec.items():
+        if isinstance(b, dict) and b.get('result') == 'by_name' and isinstance(b.get('names'), dict):
+            out[name] = (b['names'], b.get('nested'), b.get('version'))
+    return out
+
+
+def r19_reserved_collision(x):
+    """slide:p02-check-before-creating (R6): check the IdP's reserved names and what it does on a collision. For an IdP
+    whose behaviour the catalogue records per name (Keycloak 26.8.0: sub, azp, aud are overwritten by the mapper's value;
+    jti, typ, exp, iss, scope are ignored with a warning in the log; measured on 2026-12-21), a claim the design adds (not
+    the IdP's own claim, not a registered name used as registered) whose name, or the first part of its dotted name or
+    path, is one of them is reported with that behaviour. Auth0 and Cognito are compared by L34 (their lists); Okta and Entra
+    are unknown in the catalogue and are not compared."""
+    table = _collision_names(x.catalog_dir)
+    for ent in x.idps:
+        if ent.get('kind') == coverage.SELF_BUILT or ent['name'] not in table:
+            continue
+        names, nested, version = table[ent['name']]
+        scope = ent['token_types']
+        for c in x.adopted_claims():
+            if scope is not None and not scope & set(c.get('carried_in') or []):
+                continue
+            if c.get('idp_defined') or c.get('registered_ref') or c.get('decision') == '既定どおり':
+                continue  # the IdP's own claim or a registered name used as registered: not a name the design made up
+            x.count('R19')
+            ns, n = c.get('namespace'), str(c.get('name') or '')
+            full = (str(ns) + n) if ns else n
+            path = [str(p) for p in c.get('path') or []]
+            hit, how = None, None
+            if full in names:
+                hit, how = full, names[full]
+            elif isinstance(nested, dict):
+                head = full.split('.', 1)[0] if '.' in full else (path[0] if len(path) > 1 else None)
+                if head in names:
+                    hit, how = full, nested
+            if hit:
+                x.add('R19', c.get('id'), f"クレーム {hit} は IdP {ent['name']}（{version}）の予約名と衝突する：{COLLISION_WORD[how['result']]}"
+                                          f"（{BASIS_WORD.get(how.get('basis'), '')}。templates/catalog/issue_events.yaml の idp_reserved_collision）。"
+                                          '誤りにはならないので気づけない。組織の名前空間の名前にする（slide:p02-check-before-creating）')
+
+
 RULES = [r11_unknown_kid, r11_key_rotation, r12_access_token, r12_txn_token, r12_jarm, r12_set_exp,
          r13_checklist, r13_vocabulary, r13_signing_key_scope, r13_header_encoding, r13_recompute_trigger,
          r13_ssf_correlation, r14_near_limit, r14_email_verified, r14_registered_name, r14_identifier_type,
@@ -842,7 +944,8 @@ RULES = [r11_unknown_kid, r11_key_rotation, r12_access_token, r12_txn_token, r12
          r15_txn_questions, r15_delegation, r15_delegation_chain, r15_user_key,
          r16_fetch_failure, r16_txn_context, r16_non_human, r16_internal_token, r16_rt_rotation, r16_authorization_details,
          r16_registered_names, r16_idp_limits,
-         r17_cnf, r17_verified_claims, r17_affiliation_source, r17_access_context, r17_owner_source, r17_shape]
+         r17_cnf, r17_verified_claims, r17_affiliation_source, r17_access_context, r17_owner_source, r17_shape,
+         r18_config_writers, r19_reserved_collision]
 
 
 class _Ctx(Ctx):

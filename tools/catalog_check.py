@@ -17,6 +17,9 @@ Checks (each failure is an error; `hook_invoked: unknown` and guide gaps are rep
             review_by after verified_on, an owner `#NN`, versioned standard refs (a draft name ends in -NN), and an
             `idp` block for every catalogue IdP (keycloak, auth0) with occurs / hook_invoked; issuance rows also
             carry lifetime_impact with issued / recomputed / revoked lists of token kinds or session layers
+            issue_events.yaml idp_reserved_collision (core-pass3): for keycloak, auth0, cognito, okta and entra, what the
+            IdP does with a hook's claim named like a reserved name: result and note, and unless unknown basis and
+            source_refs (an IdP neither measured nor documented stays unknown)
   KINDS     tokens_issued / tokens_used / lifetime_impact name token kinds of token_kinds.yaml; every `kind` of the
             registry schema (templates/registry/token_types.schema.json) is a token kind
   GUIDE     guide.status is covered / partial / gap; covered and partial name existing slide IDs; gap carries the
@@ -52,6 +55,11 @@ IDPS = ('keycloak', 'auth0')
 HOOK = ('yes', 'no', 'conditional', 'unknown')
 OCCURS = ('yes', 'no', 'conditional', 'unknown')
 HOOK_FAILURE = ('fails', 'issued_without_claims', 'unknown')  # hook_on_failure.result (core-misc-pass2, #2)
+# idp_reserved_collision of issue_events.yaml (core-pass3, #6): what an IdP does with a hook's claim named like a reserved name
+COLLISION = ('overwritten', 'ignored', 'by_name', 'unknown')
+COLLISION_NAME = ('overwritten', 'ignored')
+COLLISION_BASIS = ('measured', 'documented', 'source')
+COLLISION_IDPS = ('keycloak', 'auth0', 'cognito', 'okta', 'entra')
 ISSUERS = ('idp', 'gateway', 'tts', 'client', 'workload-platform', 'rp', 'resource-server', 'external-as')
 PHASES = ('伝搬', '検証', '認可', '運用')
 GUIDE_STATUS = ('covered', 'partial', 'gap', 'out-of-scope')
@@ -390,7 +398,45 @@ def check_rows(docs, slides, reg_kinds):
         _check_dates(where, k, out)
         _check_refs(where, k.get('refs'), out, slides)
         _check_guide(where, k.get('guide'), out, slides)
+    out += check_reserved_collision(docs, slides)
     return out, info
+
+
+# ------------------------------------------------------------------ idp_reserved_collision (core-pass3, #6)
+def check_reserved_collision(docs, slides):
+    """issue_events.yaml idp_reserved_collision: one block per IdP of COLLISION_IDPS with result, note and (unless unknown)
+    basis and source_refs; by_name lists each name with its own result and basis. An IdP that was neither measured nor
+    documented stays unknown: the block says so instead of guessing (p02-check-before-creating.R6)."""
+    out = []
+    sec = (docs.get('issue_events') or {}).get('idp_reserved_collision')
+    if not isinstance(sec, dict):
+        return [err('COLUMNS', 'issue_events:idp_reserved_collision',
+                    '予約名と衝突したときの IdP の挙動（idp_reserved_collision）がない（core-pass3）')]
+    for name in COLLISION_IDPS:
+        w = f'issue_events:idp_reserved_collision:{name}'
+        b = sec.get(name)
+        if not isinstance(b, dict) or b.get('result') not in COLLISION or _empty(b.get('note')):
+            out.append(err('COLUMNS', w, f"result（{'/'.join(COLLISION)}）と note を持つ（測っていなければ unknown）"))
+            continue
+        if b['result'] == 'unknown':
+            if not _empty(b.get('names')) or not _empty(b.get('basis')):
+                out.append(err('COLUMNS', w, 'unknown に names・basis は書かない（確かめていない挙動を推測で書かない）'))
+        else:
+            if _empty(b.get('source_refs')):
+                out.append(err('COLUMNS', w, 'unknown でないのに出どころ（source_refs）がない'))
+            if b['result'] != 'by_name' and b.get('basis') not in COLLISION_BASIS:
+                out.append(err('COLUMNS', w, f"basis は {'/'.join(COLLISION_BASIS)}"))
+        if b['result'] == 'by_name':
+            names = b.get('names')
+            if not isinstance(names, dict) or not names:
+                out.append(err('COLUMNS', w, 'by_name には names（名前ごとの result と basis）が要る'))
+            else:
+                for n, v in names.items():
+                    if not isinstance(v, dict) or v.get('result') not in COLLISION_NAME or v.get('basis') not in COLLISION_BASIS:
+                        out.append(err('COLUMNS', f'{w}:{n}', f"名前ごとの result（{'/'.join(COLLISION_NAME)}）と basis"
+                                                              f"（{'/'.join(COLLISION_BASIS)}）を書く"))
+        _check_refs(w, b.get('source_refs'), out, slides)
+    return out
 
 
 # ------------------------------------------------------------------ asked_from (#63)

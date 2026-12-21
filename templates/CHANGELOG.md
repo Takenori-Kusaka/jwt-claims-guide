@@ -6,6 +6,12 @@
 
 ### 追加
 
+- 対応表の core の未着手の最後の 3 件（#3・#6・#16・#22。決め方・測った値は `research/template-design/core-pass3.md`。LLM による判断で、人の点検ではない。#20）。p11-ownership.R3・p02-check-before-creating.R6・p04-design-checklist.R13 を実装済みにし、core の未着手は 0 件になった
+  - **claim_lint**（どちらも warn。新しい検査は warn から）：R18（独自クレームを載せる IdP に、発行の設定を変えられる者 `config_writers` が無い・`roles` か `codeowners_path` が空・誰でも変えられる）、R19（設計が足すクレームの名前が、カタログに名前ごとの挙動を記録した IdP の予約名と衝突する。今は Keycloak 26.8.0：sub・azp・aud は上書き、jti・typ・exp・iss・scope は無視）
+  - **回答の列を足した（任意。版の行は変えていない）**：`registry/catalog_answers.schema.json` の `idp.config_writers`（`roles`・`codeowners_path`・`codeowners`・`note`。配列は `maxItems` 20）。書き方は `registry/README.md` の 13.4
+  - **カタログ**（`catalog/issue_events.yaml`）：`idp_reserved_collision`（予約名と同じ名前のクレームをフック・マッパーで足したときの IdP ごとの挙動。result・basis・note・出どころ）。Keycloak は PR #122 の実測の記録（`tools/tests/fixtures/claim_lint/keycloak/mapper-*.json`）から名前ごと、Auth0 は文書（独自クレームが足されない）、Cognito・Okta・Entra は unknown（測っていない挙動を書かない）。`catalog_check.py` の COLUMNS が形を見る
+  - **スライド 61 の「1 つでも答えられなければ載せない」**：R1 が答えの列を載せる行だけに求めることを、`registry/README.md` の 5. と `tools/claim_lint/RULES.md` の R1 の行に書いた（規則は変えていない）
+  - **既存の設計書への影響**：記入例 A・B に `config_writers` を書いた（新しい指摘 0）。較正の 8 件は R18 が 1〜2 件ずつ増える（列が新しいだけ。`calibration_check.py` の `LINT_LATER` と `RENDER_DRIFT`）。パイロット B・C は凍結の記録なので R18・R19 を `rules_not_run` に足した
 - 攻撃のテストを Keycloak 26.8.0 で実行し、シナリオ B の Keycloak のトークンを CI の発行側の Schema で検証する（#8・#19。PR #128。点検の記録は `research/reviews/keycloak-runs-2026-12-21.md`。LLM による判断で、人の点検ではない。#20）
   - **実行テスト**（#8）：live に alg-none・aud-wrong・expired（Keycloak が出した実物のトークンから 1 か所だけ変える）と、nested-act・req-wl-changed・tctx-mismatch（Keycloak は act・Txn-Token を出さないので、レルム corp の実物の利用者から参照の TTS・STS が試験用の鍵で作る）を足した。記録は `research/runtime/run-live-2026-12-21.md`・`run-offline-2026-12-21.md`、観測は `keycloak-observations-2026-12-21.md`。Docker Desktop で動かせるようにした（`JCG_DOCKER`）
   - **規則の付け替え**：claim-lint が「—」だった 10 件のうち 7 件に規則を付け（L27・L74・L3・L9・L60・L61・R13）、3 件（duplicate-claim・disabled-subject-exchange・rar-unknown-type）は規則が無い理由を書いた。L24・L41 の古い「（未実装）」を外した

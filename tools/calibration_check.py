@@ -89,23 +89,23 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '25e72644aa82fac640df8c3ca59a53901c49a83830d1ceb16d61b11906b90b5d'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'seeded-a': {'design.md': 'a44adee0492395dea2dd067c8c4644bc5111eea70b1823767c1f75b343ca3126'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
     'seeded-b': {
-        'design.md': '4bd41e501e806be19f174e2c66fa23c630a82934902047890d26bfd36794791f',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+        'design.md': '8ed11c4861f1b66f2714a9dc6491d681418961b6cc4926dda790c9dd24db6914',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
-    'control-a': {'design.md': 'b1a1d1e226e9214ba1801cf9a373a0d155f6c54c6f04ad7f3dffc0ddfc08b5a7'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'control-a': {'design.md': 'eb32e8789550d321ce4cfc1fea075c1ef773bf85824e6b70526a21ff40222435'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
     'control-b': {
-        'design.md': 'f4d6229946b92794f0cc0677b38e2bf80e995eecbda9ac9647846bb28c371029',  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+        'design.md': '4bfc972a4493d01fb577826a58f968c1f883185d6ddc6ba3f3be010233f5ef74',  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
-    'seeded-c': {'design.md': 'e396ccca01eac3f7ceb38e10258935aa156cd66a7b516e7bfa3620ec424732d6'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
-    'seeded-d': {'design.md': 'd74cba2530cdd024156806755babf6bc9d40dae030222d89fc1fc9309ecce4ca'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
-    'control-c': {'design.md': '458e913b52ae43dfed596840d95c0d63ce8e7b2df40147f798e10daa2fb84420'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
-    'control-d': {'design.md': '8de7d44df44431357016546f4d3500442f9fd9c012ffe10237219606a7322406'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'seeded-c': {'design.md': '9d71aad7ee3e67381e943e72734fd6e76b0adca15bed0440cd07fbff79d40a09'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'seeded-d': {'design.md': 'f1198684d87106829bb9725a24262a6becae63adaac412c7d902afd3d763a476'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'control-c': {'design.md': '7bedb540ff08cff96142db879f572d03d3266cbc43c2dd5378684f6b2d21d8ea'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'control-d': {'design.md': 'f654a340788c2a18d6900412bd25d78d278125689b32c723bee6173eabfa8b7c'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
 }
 DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
@@ -174,6 +174,17 @@ CORE3_PASS2 = {
     'control-d': ['R15 hop H30', 'R15 q-user', 'R16 unknown_kid'],
 }
 for _d, _rows in CORE3_PASS2.items():
+    LINT_LATER[_d] += _rows
+# core pass 3 (2026-12-21, research/template-design/core-pass3.md): R18 asks each IdP that issues custom claims who can change
+# its issuance configuration (idp[].config_writers), a column the sets did not have. Like R6b, it is a new column that every
+# design lacks (not a false positive), one finding per IdP entry. R19 has no opportunity (no Keycloak design in the sets).
+CORE_PASS3 = {
+    'seeded-a': ['R18 idp[agent-sts]'], 'control-a': ['R18 idp[agent-sts]'],
+    'seeded-b': ['R18 idp[auth0]', 'R18 idp[hakobune-tts]'], 'control-b': ['R18 idp[auth0]', 'R18 idp[hakobune-tts]'],
+    'seeded-c': ['R18 idp[agent-sts]'], 'control-c': ['R18 idp[agent-sts]'],
+    'seeded-d': ['R18 idp[shirogane-as]', 'R18 idp[shirogane-tts]'], 'control-d': ['R18 idp[shirogane-as]', 'R18 idp[shirogane-tts]'],
+}
+for _d, _rows in CORE_PASS3.items():
     LINT_LATER[_d] += _rows
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}

@@ -93,7 +93,7 @@ def test_fixture_is_what_the_migration_of_the_pilot_makes():
 def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     assert errors(migrated) == []
     warns = sorted((f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn'
-                   and f['rule'] not in ('R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17') and not f.get('part', '') in PASS2_COLUMNS)
+                   and f['rule'] not in ('R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17', 'R18', 'R19') and not f.get('part', '') in PASS2_COLUMNS)
     # L11 and L69 are the two warnings the pilot's author left. R3b I26 is new: the pilot named Keycloak only, so nothing
     # compared Auth0's Actions with the claim that Auth0 adds (C-auth0-roles); what its author confirmed is about Keycloak
     # R2 U29・U30 (#63): events added for designs of registry 0.3.0 and later; the fixture is 0.3.0 and the pilot did not
@@ -119,6 +119,10 @@ def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     # Graph's client-credentials AT that outlives the user's AT, and the fail-closed refetch without its reason
     r15_17 = {(f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn' and f['rule'] in ('R15', 'R16', 'R17')}
     assert r15_17 == {('R15', 'q-user'), ('R16', 'token_type GRAPH_AT'), ('R16', 'unknown_kid')}
+    # R18-R19 (core pass 3, warn; research/template-design/core-pass3.md): Auth0 adds a custom claim (C-auth0-roles) and the
+    # pilot did not say who can change its Actions (config_writers, a column added after it was written); no name collides
+    r18_19 = {(f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn' and f['rule'] in ('R18', 'R19')}
+    assert r18_19 == {('R18', 'idp[auth0]')}
 
 
 def test_the_workarounds_are_gone_from_the_fixture():
