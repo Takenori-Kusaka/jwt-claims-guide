@@ -12,6 +12,7 @@
 - 攻撃者の鍵（`attacker`：t1 の鍵と同じ kid で中身が違う、`attacker_own`：誰も設定していない kid）も、同じように実行のたびに作ります。
 - 時刻は固定の `NOW = 1800000000`（2027-01-15T08:00:00Z）を使います。期限切れや時計のずれのテストが、実行した日に左右されないためです。
 - 実物（live）の環境では、Keycloak 26.8.0 がレルムの鍵で署名します。鍵はコンテナの中にだけあり、実行の終わりにコンテナごと消えます。実物の `iss` は `http://localhost:38080/realms/t1` なので、参照の受け手は台帳の `https://idp.example.com/realms/t1` をこの値に読み替えてから、完全一致で比べます（`scenario_a.SaasApi` の `issuer_map`）。
+- 実物のトークンから署名し直して作る変種（live の aud-wrong・expired ほか）は、上の決まりに従います：`iss` を台帳の発行者（`example` を含む）にし、実行のたびに作る試験用の鍵で署名します。変えずに署名し直しただけのものが受理されることも確かめます（[negative_tests.md](negative_tests.md) の 1.「実物から作る変種」）。
 
 <a id="scenario-a-at"></a>
 
@@ -19,6 +20,8 @@
 
 - テスト ID：`test:golden_tokens#scenario-a-at`（受理の確認。オフラインと実物）
 - 形：#16 の縦の一本で Keycloak 26.8.0 が発行した見本（`tools/tests/fixtures/claim_lint/golden/token.json`、1045 バイト）と同じメンバーにし、`iss` を台帳の発行者に、値を試験用の値に替えた
+- claim-lint：`lint:R8`（その Keycloak の見本の長さで、種別ごとの最悪のサイズの計算を確かめる）。見本は拒否のテストの出発点で、見本そのものを検査する規則ではない。各変種の規則は [negative_tests.md](negative_tests.md) の各節
+- スライド：`slide:p01-validation-order`（見本が検証の順序のすべてを通ること）、`slide:p02-registered-claims`（AT の登録名）
 
 ヘッダー：
 
@@ -47,6 +50,8 @@
 
 - テスト ID：`test:golden_tokens#scenario-b-tokens`（受理の確認。オフライン）
 - 署名は ES256（シナリオ B の台帳の alg_allowlist）。sts の鍵（kid `sts-es256`）と tts の鍵（kid `tts-es256`）
+- claim-lint：規則なし。理由：見本は正規のトークンで、受理されることを確かめる出発点。見本の形を宣言の上で見る規則は、各変種の節にある（Txn-Token は `lint:L43`、act は `lint:L12`、tctx は `lint:L11`）
+- スライド：`slide:p06-transaction-tokens`（TXN）、`slide:p10-delegation-chain-depth`（TASK_AT の act の連鎖）
 
 TXN（`golden.txn_payload()`、ヘッダーの typ は `txntoken+jwt`）：
 

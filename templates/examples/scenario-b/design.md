@@ -25,15 +25,15 @@
 | `R3b` | warn | `I26` | keycloak のこの発行で プロトコルマッパー が呼ばれるかは unknown（カタログ）。独自クレーム C-tenant-id・C-user-id・C-roles・C-department・C-employee-id・C-idp・C-v が載ることを確かめて hook_checked に書く |
 | `R3b` | info | `I29` | hook_invoked unknown：書き手が確かめた（束縛するのは sts で、Keycloak のマッパーは関与しない。KC_AT に cnf が付かないことは、portal が DPoP の proof を送らないことで確かめる（Keycloak は proof が送られれば束縛する。カタログの I29）） |
 | `R6` | info | `pairwise` | 2 因子の組 60 個をすべて検討した（主体 2・発行イベント 14） |
-| `R8` | info | `KC_AT` | 最悪 1563 バイト（ヘッダーの行で 1585）／上限 8192（nginx-large-client-header-buffers）= 19% |
-| `R8` | info | `EXT_AT` | 最悪 1150 バイト（ヘッダーの行で 1172）／上限 8192（nginx-large-client-header-buffers）= 14% |
-| `R8` | info | `INT_AT` | 最悪 1072 バイト（ヘッダーの行で 4166）／上限 16384（nodejs-max-http-header-size）= 25% |
-| `R8` | info | `INT_AT_LEDGER` | 最悪 1095 バイト（ヘッダーの行で 4189）／上限 16384（nodejs-max-http-header-size）= 26% |
-| `R8` | info | `INT_AT_DOCS` | 最悪 1031 バイト（ヘッダーの行で 4125）／上限 16384（nodejs-max-http-header-size）= 25% |
-| `R8` | info | `INT_AT_PAYROLL` | 最悪 1038 バイト（ヘッダーの行で 4132）／上限 16384（nodejs-max-http-header-size）= 25% |
-| `R8` | info | `AGENT_AT` | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-size）= 29% |
-| `R8` | info | `TASK_AT` | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-size）= 29% |
-| `R8` | info | `DPOP` | 最悪 841 バイト（ヘッダーの行で 2904）／上限 16384（nodejs-max-http-header-size）= 18% |
+| `R8` | info | `KC_AT` | 最悪 1573 バイト（ヘッダーの行で 1595）／上限 8192（nginx-large-client-header-buffers）= 19% |
+| `R8` | info | `EXT_AT` | 最悪 1159 バイト（ヘッダーの行で 1181）／上限 8192（nginx-large-client-header-buffers）= 14% |
+| `R8` | info | `INT_AT` | 最悪 1082 バイト（ヘッダーの行で 4176）／上限 16384（nodejs-max-http-header-size）= 25% |
+| `R8` | info | `INT_AT_LEDGER` | 最悪 1104 バイト（ヘッダーの行で 4198）／上限 16384（nodejs-max-http-header-size）= 26% |
+| `R8` | info | `INT_AT_DOCS` | 最悪 1040 バイト（ヘッダーの行で 4134）／上限 16384（nodejs-max-http-header-size）= 25% |
+| `R8` | info | `INT_AT_PAYROLL` | 最悪 1047 バイト（ヘッダーの行で 4141）／上限 16384（nodejs-max-http-header-size）= 25% |
+| `R8` | info | `AGENT_AT` | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-size）= 29% |
+| `R8` | info | `TASK_AT` | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-size）= 29% |
+| `R8` | info | `DPOP` | 最悪 850 バイト（ヘッダーの行で 2913）／上限 16384（nodejs-max-http-header-size）= 18% |
 | `R8` | info | `C-scope` | KC_AT・INT_AT・INT_AT_LEDGER・INT_AT_DOCS・INT_AT_PAYROLL・TXN・AGENT_AT・TASK_AT の両方に載る（重複の候補） |
 | `R8` | info | `C-act` | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
 | `R8` | info | `C-cnf` | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
@@ -60,23 +60,23 @@
 | `L18` | info | `consumer gateway` | 受け手 gateway が読む廃止予定・廃止のクレーム 1 件：C-employee-id。数は台帳の consumers から数える。consumers が受け手の実際の読み方と合うことは契約テスト（test:consumer_contract#declared-reads）が確かめる |
 | `L18` | info | `consumer payroll` | 受け手 payroll が読む廃止予定・廃止のクレーム 1 件：C-employee-id。数は台帳の consumers から数える。consumers が受け手の実際の読み方と合うことは契約テスト（test:consumer_contract#declared-reads）が確かめる |
 
-R8 KC_AT：ヘッダー 86・ペイロード 828・署名 256 バイト（ceil(4/3*86) + ceil(4/3*828) + ceil(4/3*256) + 2 = 115 + 1104 + 342 + 2 = 1563; + 7 (Bearer) = 1570）。nginx-large-client-header-buffers 1585／8192 バイト
+R8 KC_AT：ヘッダー 86・ペイロード 835・署名 256 バイト（ceil(4/3*86) + ceil(4/3*835) + ceil(4/3*256) + 2 = 115 + 1114 + 342 + 2 = 1573; + 7 (Bearer) = 1580）。nginx-large-client-header-buffers 1595／8192 バイト
 
-R8 EXT_AT：ヘッダー 129・ペイロード 475・署名 256 バイト（ceil(4/3*129) + ceil(4/3*475) + ceil(4/3*256) + 2 = 172 + 634 + 342 + 2 = 1150; + 7 (Bearer) = 1157）。nginx-large-client-header-buffers 1172／8192 バイト
+R8 EXT_AT：ヘッダー 129・ペイロード 482・署名 256 バイト（ceil(4/3*129) + ceil(4/3*482) + ceil(4/3*256) + 2 = 172 + 643 + 342 + 2 = 1159; + 7 (Bearer) = 1166）。nginx-large-client-header-buffers 1181／8192 バイト
 
-R8 INT_AT：ヘッダー 72・ペイロード 666・署名 64 バイト（ceil(4/3*72) + ceil(4/3*666) + ceil(4/3*64) + 2 = 96 + 888 + 86 + 2 = 1072; + 7 (Bearer) = 1079）。nodejs-max-http-header-size 4166／16384 バイト
+R8 INT_AT：ヘッダー 72・ペイロード 673・署名 64 バイト（ceil(4/3*72) + ceil(4/3*673) + ceil(4/3*64) + 2 = 96 + 898 + 86 + 2 = 1082; + 7 (Bearer) = 1089）。nodejs-max-http-header-size 4176／16384 バイト
 
-R8 INT_AT_LEDGER：ヘッダー 72・ペイロード 683・署名 64 バイト（ceil(4/3*72) + ceil(4/3*683) + ceil(4/3*64) + 2 = 96 + 911 + 86 + 2 = 1095; + 7 (Bearer) = 1102）。nodejs-max-http-header-size 4189／16384 バイト
+R8 INT_AT_LEDGER：ヘッダー 72・ペイロード 690・署名 64 バイト（ceil(4/3*72) + ceil(4/3*690) + ceil(4/3*64) + 2 = 96 + 920 + 86 + 2 = 1104; + 7 (Bearer) = 1111）。nodejs-max-http-header-size 4198／16384 バイト
 
-R8 INT_AT_DOCS：ヘッダー 72・ペイロード 635・署名 64 バイト（ceil(4/3*72) + ceil(4/3*635) + ceil(4/3*64) + 2 = 96 + 847 + 86 + 2 = 1031; + 7 (Bearer) = 1038）。nodejs-max-http-header-size 4125／16384 バイト
+R8 INT_AT_DOCS：ヘッダー 72・ペイロード 642・署名 64 バイト（ceil(4/3*72) + ceil(4/3*642) + ceil(4/3*64) + 2 = 96 + 856 + 86 + 2 = 1040; + 7 (Bearer) = 1047）。nodejs-max-http-header-size 4134／16384 バイト
 
-R8 INT_AT_PAYROLL：ヘッダー 72・ペイロード 640・署名 64 バイト（ceil(4/3*72) + ceil(4/3*640) + ceil(4/3*64) + 2 = 96 + 854 + 86 + 2 = 1038; + 7 (Bearer) = 1045）。nodejs-max-http-header-size 4132／16384 バイト
+R8 INT_AT_PAYROLL：ヘッダー 72・ペイロード 647・署名 64 バイト（ceil(4/3*72) + ceil(4/3*647) + ceil(4/3*64) + 2 = 96 + 863 + 86 + 2 = 1047; + 7 (Bearer) = 1054）。nodejs-max-http-header-size 4141／16384 バイト
 
-R8 AGENT_AT：ヘッダー 61・ペイロード 1159・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1159) + ceil(4/3*64) + 2 = 82 + 1546 + 86 + 2 = 1716）。nodejs-max-http-header-size 4803／16384 バイト
+R8 AGENT_AT：ヘッダー 61・ペイロード 1166・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1166) + ceil(4/3*64) + 2 = 82 + 1555 + 86 + 2 = 1725）。nodejs-max-http-header-size 4812／16384 バイト
 
-R8 TASK_AT：ヘッダー 61・ペイロード 1159・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1159) + ceil(4/3*64) + 2 = 82 + 1546 + 86 + 2 = 1716）。nodejs-max-http-header-size 4803／16384 バイト
+R8 TASK_AT：ヘッダー 61・ペイロード 1166・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1166) + ceil(4/3*64) + 2 = 82 + 1555 + 86 + 2 = 1725）。nodejs-max-http-header-size 4812／16384 バイト
 
-R8 DPOP：ヘッダー 221・ペイロード 343・署名 64 バイト（ceil(4/3*221) + ceil(4/3*343) + ceil(4/3*64) + 2 = 295 + 458 + 86 + 2 = 841）。nodejs-max-http-header-size 2904／16384 バイト
+R8 DPOP：ヘッダー 221・ペイロード 350・署名 64 バイト（ceil(4/3*221) + ceil(4/3*350) + ceil(4/3*64) + 2 = 295 + 467 + 86 + 2 = 850）。nodejs-max-http-header-size 2913／16384 バイト
 <!-- render:ci-result:end -->
 
 ## 2. 範囲と信頼の境界
@@ -280,12 +280,12 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | R3b | info | I29 | 記入例だけ | hook_invoked unknown：書き手が確かめた（束縛するのは sts で、Keycloak のマッパーは関与しない。KC_AT に cnf が付かないことは、port… |
 | R8 | info | C-cnf | 記入例だけ | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
-| R8 | info | DPOP | 記入例だけ | 最悪 841 バイト（ヘッダーの行で 2904）／上限 16384（nodejs-max-http-header-size）= 18% |
+| R8 | info | DPOP | 記入例だけ | 最悪 850 バイト（ヘッダーの行で 2913）／上限 16384（nodejs-max-http-header-size）= 18% |
 | L21 | warn | design.md:460 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
 | L21 | warn | design.md:463 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
 | R6 | info | pairwise | 両方（中身が変わった） | 2 因子の組 60 個をすべて検討した（主体 2・発行イベント 14） → 2 因子の組 54 個をすべて検討した（主体 2・発行イベント 12） |
-| R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
-| R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
+| R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-s… → 最悪 1644 バイト（ヘッダーの行で 3714）／上限 16384（nodejs-max-http-header-s… |
+| R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-s… → 最悪 1644 バイト（ヘッダーの行で 3714）／上限 16384（nodejs-max-http-header-s… |
 
 規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 135 → 125、L15 3 → 0、L17 13 → 12、L1a 38 → 33、L1a.alias 34 → 29、L1b 38 → 33、L21 177 → 168、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L37.db_only 14 → 13、L4 38 → 33、L45 17 → 16、L6 148 → 140、L62 10 → 5、L68 38 → 33、L7 220 → 216、R17 30 → 28
 <!-- variant:sender-none:end -->

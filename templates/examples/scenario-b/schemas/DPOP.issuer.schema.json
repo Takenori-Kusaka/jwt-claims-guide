@@ -15,7 +15,7 @@
    "description": "トークンごとに一意の ID。DPoP の proof では proof ごとの一意の ID",
    "$comment": "C-jti",
    "type": "string",
-   "maxLength": 36
+   "maxLength": 43
   },
   "htm": {
    "description": "DPoP の proof を付けた要求の HTTP メソッド",
