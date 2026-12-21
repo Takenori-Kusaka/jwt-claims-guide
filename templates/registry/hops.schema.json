@@ -224,7 +224,8 @@
      },
      "maxItems": 20,
      "uniqueItems": true,
-     "description": "authorization_details types carried on this hop, narrowed to its audience (RFC 9396 §9.1)"
+     "description": "authorization_details types carried on this hop, narrowed to its audience (RFC 9396 §9.1). R16 compares them with value_vocabulary.used_by of the claim row",
+     "$comment": "Trace: req:p05-coarse-fine-layers.R2 req:p02-scope.R5"
     },
     "exchanger": {
      "type": [
@@ -233,6 +234,11 @@
      ],
      "description": "Service that exchanges or reissues the token for this hop (null when the token is passed as is)",
      "$comment": "Trace: req:p06-narrow-downstream.R2 req:p02-delegation-client.R3 req:p03-absorb-idp-differences.R1 req:p04-reject-missing-required.R3 req:p04-single-issuer.R4 req:p10-token-exchange-not-narrowing.R2"
+    },
+    "on_behalf": {
+     "type": "boolean",
+     "description": "For an exchange hop: true when the token is for another party (an agent, a service, an operator) acting for the subject (RFC 8693 delegation), false when the subject's own client exchanges it. R15 asks for it on an exchange hop whose token type carries no act, and reports true without act",
+     "$comment": "Trace: req:p02-delegation-client.R5"
     },
     "validates": {
      "type": "object",

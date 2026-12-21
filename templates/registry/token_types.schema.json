@@ -912,6 +912,11 @@
         "no",
         "unverified"
        ]
+      },
+      "client_handles_rotation": {
+       "type": "boolean",
+       "description": "true when the client replaces its RT with a new one returned in the response even if the AS does not rotate (FAPI 2.0 Security Profile §5.3.3.1: the client shall support refresh tokens and their rotation). R16 asks for it when rotation is false",
+       "$comment": "Trace: req:p08-rotation.R8"
       }
      },
      "required": [
@@ -1100,6 +1105,13 @@
         "use_last_known",
         "reject"
        ]
+      },
+      "on_fetch_failure_reason": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "description": "Why the receiver rejects when the refetch fails (on_fetch_failure: reject). The guide keeps the last keys (slide:p01-key-rotation-jwks); R16 asks for the reason of a reject",
+       "$comment": "Trace: req:p01-key-rotation-jwks.R3"
       }
      },
      "required": [

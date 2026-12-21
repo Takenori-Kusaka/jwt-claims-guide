@@ -828,7 +828,7 @@ claims:
     consumers: [invoice-mcp, invoices]
     on_missing: 拒否
     absent_semantics: {absent: 支払いを拒否（読み取りだけ許す）, empty_array: 支払いを拒否}
-    value_vocabulary: {values: ["https://claims.example.com/rar/payment"], namespace: "https://claims.example.com/rar/", owner: 社内 ID 基盤チーム, extensible: false}
+    value_vocabulary: {values: ["https://claims.example.com/rar/payment"], namespace: "https://claims.example.com/rar/", owner: 社内 ID 基盤チーム, extensible: false, used_by: {"https://claims.example.com/rar/payment": [invoice-mcp, invoices]}}
     enforced_at:
       - {service: invoice-mcp, check: "AGENT_AT の authorization_details の金額・相手先・対象と、ツールに渡された支払いの内容が一致する。交換の要求で同じ内容だけを求める"}
       - {service: invoices, check: "type が https://claims.example.com/rar/payment で、identifier・instructedAmount・creditorAccount が要求の本文と一致する（C5・C6）。C-approval-id の記録が有効か、支払いの前に承認の DB を引く（C7）"}

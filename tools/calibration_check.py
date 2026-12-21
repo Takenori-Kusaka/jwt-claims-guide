@@ -89,23 +89,23 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '2adc3a0a3a44c94051062687bbecef927cf30cae5f69cb1e5bae2f29fa241732'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), core-6 pass 2 (PASS2)
+    'seeded-a': {'design.md': '276e9d850d979ebb05fe5a002788fe6af1788214cb180f338eaf81f755759ef5'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
     'seeded-b': {
-        'design.md': '5fdf93d8bea0c5dd97ae64c35083c0279a14ddbebede4cf0598c898996b3b96b',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), core-6 pass 2 (PASS2)
+        'design.md': '1b8b86fb881b1a7a0567a455763dc819fb0fce97f56fb285f38dfac93d5c4547',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
-    'control-a': {'design.md': 'dbd70522345b19b773b43e951f6fbc9e8115d8d47a964f261fba4e8c71f02c4b'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
+    'control-a': {'design.md': 'fba9ec390ab5188c8b2369a458aada3e1805ea0a7a7d74075d4777f617ae33b2'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
     'control-b': {
-        'design.md': 'e24c9c05094f37622bead9d398f0d3104574385795dde77f4df5af6d3b5def56',  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
+        'design.md': '9c7811effcbe004ccbbff0dbf5d28fa5ef95f7b55e39634c6e410087713977e6',  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
-    'seeded-c': {'design.md': '11832c06031879b08010fbd1fceebc321901780148e03b283b5ea81d795d1cfc'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
-    'seeded-d': {'design.md': '32f611ec1555c9c7d594e6782a2347e28f689182240a75810480fb6e951173be'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
-    'control-c': {'design.md': '050b13ebc7d791a5f22411af48782ad6dfaf52578b8cf2d041e191a0a9374e36'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
-    'control-d': {'design.md': '2ca5b58d66431b9e747d0c77a4831745069fe5c2a0a6fc6b81c2a726820a2b0b'},  # R4 (#104), R11-R14 (#3, LINT_LATER), core-6 pass 2 (PASS2)
+    'seeded-c': {'design.md': 'b8614869194a95242a066d8c6540e2723aaa5d385d601ec85364688954d504aa'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+    'seeded-d': {'design.md': 'bff2f140201129e6265db2c5423f43e9eb43c64e0ccad905a019a6d07f450e5a'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+    'control-c': {'design.md': 'c27931381d771f618c7ad33f611fdf0254fe68aef14dc9ffa575c4fff499933e'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+    'control-d': {'design.md': '5daffdc859d4bdfaa937949dbf7db947a938910b6659e5be0e7da66974470a8a'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
 }
 DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
@@ -138,7 +138,7 @@ LINT_LATER['seeded-a'] += ['L12 C-act', 'L12 hop H11', 'L41 hop H12', 'L41 hop H
 LINT_LATER['seeded-b'] += ['L41 hop H21', 'L41 hop H5']
 # core-6 pass 2 (2026-12-19, research/template-design/core-6-pass2.md): the parts of tools/claim_lint/pass2.py read
 # optional columns added after the sets were written (absent_effect, writer_ref, tenant_filter, validates.accepts,
-# on_issuer_unavailable, consumers_by_value). Every finding below is such a column that is not written (measured: no
+# on_issuer_unavailable). Every finding below is such a column that is not written (measured: no
 # finding about the design itself, on the seeded designs or the controls).
 PASS2 = {
     'seeded-a': ['L37 C-acr', 'L37 C-act', 'L37 C-auth-time', 'L37 C-authorization-details', 'L4 C-approval-id', 'L4 C-case-id', 'L4 C-customer-contact', 'L4 C-customer-ref'],
@@ -147,12 +147,28 @@ PASS2 = {
     'control-a': ['L37 C-acr', 'L37 C-act', 'L37 C-auth-time', 'L37 C-authorization-details', 'L4 C-approval-id', 'L4 C-case-id', 'L4 C-customer-ref'],
     'control-b': ['L37 C-auth-time', 'L37 C-org-roles', 'L4 C-entra', 'L4 C-org-roles', 'L4 C-tenant-id', 'L8 token_type TXN_OPS', 'L8 token_type TXN_TOKEN',
                   'L9 hop H14', 'L9 hop H15', 'L9 hop H16', 'L9 hop H17'],
-    'seeded-c': ['L16 C-authorization-details', 'L37 C-authorization-details', 'L4 C-approval-ref', 'L4 C-repair-id'],
+    'seeded-c': ['L37 C-authorization-details', 'L4 C-approval-ref', 'L4 C-repair-id'],
     'seeded-d': ['L17 hop H17', 'L17 hop H30', 'L37 C-agency-code', 'L4 C-agency-code', 'L8 token_type TXN_PROXY', 'L8 token_type TXN_STAFF', 'L8 token_type TXN_TOKEN'],
-    'control-c': ['L16 C-authorization-details', 'L37 C-authorization-details', 'L4 C-approval-ref', 'L4 C-repair-id'],
+    'control-c': ['L37 C-authorization-details', 'L4 C-approval-ref', 'L4 C-repair-id'],
     'control-d': ['L17 hop H17', 'L17 hop H30', 'L37 C-agency-code', 'L4 C-agency-code', 'L8 token_type TXN_PROXY', 'L8 token_type TXN_STAFF', 'L8 token_type TXN_TOKEN'],
 }
 for _d, _rows in PASS2.items():
+    LINT_LATER[_d] += _rows
+# core-3 pass 2 (#3, 2026-12-19, research/template-design/core-3-pass2.md): warnings of R15-R16. On the controls they are all
+# answers the new optional columns ask for (questions.q-user.key, hops on_behalf, value_vocabulary.used_by,
+# unknown_kid.on_fetch_failure_reason), like R13 of core-3; seeded-a AGENT_RT (A05) and seeded-b PARTNER_AT (B14) are seeded
+# errors. One entry per finding.
+CORE3_PASS2 = {
+    'seeded-a': ['R15 q-user', 'R16 C-authorization-details', 'R16 token_type AGENT_RT'],
+    'seeded-b': ['R15 q-user', 'R16 token_type PARTNER_AT', 'R16 unknown_kid'],
+    'control-a': ['R15 q-user', 'R16 C-authorization-details'],
+    'control-b': ['R15 q-user', 'R16 unknown_kid'],
+    'seeded-c': ['R15 hop H12', 'R15 q-user', 'R16 C-authorization-details', 'R16 unknown_kid'],
+    'seeded-d': ['R15 hop H30', 'R15 q-user', 'R16 unknown_kid'],
+    'control-c': ['R15 hop H12', 'R15 q-user', 'R16 C-authorization-details', 'R16 unknown_kid'],
+    'control-d': ['R15 hop H30', 'R15 q-user', 'R16 unknown_kid'],
+}
+for _d, _rows in CORE3_PASS2.items():
     LINT_LATER[_d] += _rows
 DIFFICULTY = {('P1', '1'): 'easy', ('P1', '2+'): 'medium', ('P2', '1'): 'medium', ('P2', '2+'): 'hard',
               ('なし', '1'): 'hard', ('なし', '2+'): 'hard'}

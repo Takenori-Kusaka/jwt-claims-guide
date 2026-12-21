@@ -33,7 +33,7 @@ questions:
     refs:
       - {kind: spec, id: "RFC 8693 §4.1", url: "https://www.rfc-editor.org/rfc/rfc8693#section-4.1"}
       - {kind: guide-slide, id: p05-one-request-carries}
-    trace: "req:p06-audit-trail.R1 req:p10-agent-identity.R5 req:p10-token-exchange-not-narrowing.R5 req:p11-pre-add-questions-2.R9"
+    trace: "req:p06-audit-trail.R1 req:p10-agent-identity.R5 req:p10-token-exchange-not-narrowing.R5 req:p11-pre-add-questions-2.R9 req:p05-one-request-carries.R6 req:p10-four-questions.R2"
 
   - id: q-req-wl
     text: どのワークロードが Txn-Token を求めたか
@@ -81,6 +81,7 @@ questions:
     trace: "req:p06-audit-trail.R1"
 
   - id: q-user
+    trace: "req:p10-four-questions.R1"
     text: 誰が利用者か
     slides: [p10-four-questions]
     mechanisms:

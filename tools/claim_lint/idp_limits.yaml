@@ -1,0 +1,32 @@
+# Limits an IdP product puts on the claims it adds to its tokens (#3, core-3 pass 2; R16 of claim_lint, slide:p03-custom-claim-injection).
+# Only limits read in the IdP's own documentation are listed, with the URL, the heading and the date it was read.
+# The key is the `name` of an `idp` entry of catalog_answers.yaml (as in idp_claims.yaml).
+#   custom_claims_bytes  the total size of the claims the IdP adds. R16 sums, over the custom claims carried in a token type of
+#                        that IdP, the length of the name (namespace + name) and max_bytes (times max_items for an array), and
+#                        reports a total above `value`. A "KB" of the source is read as 1,000 bytes (the smaller reading).
+# Not listed (no byte limit to compare with the declarations):
+#   cognito  Quotas in Amazon Cognito (https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html, 「Quotas on resource
+#            number and size」, read 2026-12-19): "Total combined changes in pre token generation Lambda trigger: 5,000", a count of
+#            existing and added claims plus scopes of the access and ID tokens of one transaction (adjustable). A count, not a size.
+#   okta     the groups claim returns at most 100 groups in most flows (Okta Support knowledge base, not the developer
+#            documentation; the developer documentation gives 1-100 as the `limit` argument of the groups functions). Flow-dependent.
+#            "You can enter an expression with up to 1024 characters" (Customize tokens returned from Okta with custom claims) limits
+#            the expression, not the value.
+idps:
+  entra:
+    custom_claims_bytes:
+      value: 3000
+      quote: "The maximum claim size that a claims provider can return is limited to 3KB. This is the sum of all the key and value pairs returned by the REST API."
+      source:
+        title: "OnTokenIssuanceStart event reference - Microsoft identity platform, Claim size limitations"
+        url: "https://learn.microsoft.com/en-us/entra/identity-platform/custom-claims-provider-reference"
+        verified_on: "2026-12-19"
+      note: "custom claims provider (custom authentication extension) only. Supported types are string and string array (the same page, Supported data types)"
+  auth0:
+    custom_claims_bytes:
+      value: 100000
+      quote: "Custom claims payload is set to a maximum of 100KB"
+      source:
+        title: "Create Custom Claims - Auth0 Docs, General restrictions"
+        url: "https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims"
+        verified_on: "2026-12-19"

@@ -12,7 +12,7 @@
   // hash of each file into its URL (?v=). Files of two builds read together (an index.html still in the browser's
   // cache, a newer file from the server) are found here: a banner asks for a reload, and the editor does not start on
   // the mixed files (no exception, nothing half working).
-  const BUILD_ID = 'bc41362dbc34';
+  const BUILD_ID = 'e6c4e89fa44d';
   const BUILDS = (window.CLAIMS_BUILD = window.CLAIMS_BUILD || {});
   BUILDS['editor.js'] = BUILD_ID;
   const BUILD_INFO = window.CLAIMS_BUILD_INFO || { id: null, files: {} };
@@ -800,10 +800,24 @@
     }
     if (res.valid) return;
     const seen = new Set();
+    const todo = new Set();
     res.errors.forEach((e) => {
       if (WRAPPERS.has(e.keyword)) return;
       if (/\/(anyOf|oneOf)\/\d+\//.test(e.keywordLocation)) return;  // the reasons of each alternative: the anyOf error says it
       const path = decodePointer(e.instanceLocation);
+      // a value not written yet (null, '', [] or {}: the skeleton leaves them blank) is the author's to-do, as the rule
+      // TODO of claim_lint (#60): one line per field, 「未記入」, folded with the others (#109: the skeleton showed 79
+      // errors like 「型が違う（null。スキーマは string）」 that did not say the field was only empty)
+      if (path.length && isEmptyValue(valueAt(f.value, path))) {
+        const k = path.join('/');
+        if (todo.has(k)) return;
+        todo.add(k);
+        const anchor = anchorOfPath(kind, path);
+        f.schemaDiags.push({ source: 'schema', severity: 'error', rule: 'TODO', file: f.name, line: locate(f, path), path,
+          target: `${kind}:${k}`, anchorKind: anchor && anchor[0], anchorId: anchor && anchor[1], column: columnOfPath(kind, path),
+          message: `未記入（${k}）` });
+        return;
+      }
       const msg = jaSchemaMessage(e);
       const key = path.join('/') + '|' + msg;
       if (seen.has(key)) return;
@@ -815,6 +829,8 @@
         message: `${msg}（${path.join('/') || '(root)'}；${e.keyword}）` });
     });
   }
+  function valueAt(v, path) { let x = v; for (const k of path) { if (x === null || typeof x !== 'object') return undefined; x = x[k]; } return x; }
+  function isEmptyValue(v) { return v === null || v === '' || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length); }
   // the line of a YAML path (keys and list indexes) in a parsed file; the deepest node found
   function locate(f, path) {
     if (!f || !f.doc || !f.lc) return 1;
@@ -899,6 +915,12 @@
     [/（hook_invoked: no）/g, '（カタログの「フックが呼ばれるか」が no）'],
     [/hook_invoked (unknown|conditional)：/g, (m, v) => `フックが呼ばれるかは ${v === 'unknown' ? '未確認' : '条件しだい'}（hook_invoked: ${v}）：`],
     [/hook_invoked を照合できない/g, 'フックが呼ばれるか（hook_invoked）を照合できない'],
+    // the words of the screens (templates/glossary.md 5.1) and a term the reader of JWT and OAuth may not know (#109)
+    [/ホップ/g, '経路'],
+    // a blank field of rule TODO carries the English message of jsonschema (「None is not of type 'string'」): the screen
+    // says only that the field is not written (the reread of #109)
+    [/^まだ書いていない欄（(?:None|''|\[\]|\{\})[^）]*）/, 'まだ書いていない欄'],
+    [/(^|[^（A-Za-z])PDP(?![）A-Za-z])/g, '$1認可の判断をする部品（PDP）'],
     [/hook_checked に書く/g, '回答の「確かめた記録」（hook_checked）に書く'],
   ];
   function screenMessage(m) { let t = String(m); SCREEN_MESSAGE.forEach(([re, to]) => { t = t.replace(re, to); }); return t; }
@@ -957,7 +979,15 @@
     ws.files.forEach((f) => applyDiagnostics(f));
     publish(first);
     renderTabs();
-    if (lint.state === 'stale' || lint.state === 'fresh' || lint.state === 'running') scheduleLint(DEBOUNCE_LINT);
+    if (lintNeeded()) scheduleLint(DEBOUNCE_LINT);
+  }
+  // claim_lint runs again only for a text (or rule set) it has not checked yet. Before #109 every result scheduled the
+  // next run (the result is published through runChecks), so claim_lint ran without end and the status line kept
+  // saying 「検査中…」 (D3 of the fifth reading of #53)
+  function lintNeeded() {
+    if (lint.state !== 'stale' && lint.state !== 'fresh' && lint.state !== 'running') return false;
+    if (lint.running) return !(lint.runRev === ws.rev && lint.runProfile === ws.profile);
+    return !(lint.last && lint.last.rev === ws.rev && lint.last.profile === ws.profile);
   }
   function publish(first) {
     const list = [];
@@ -1020,6 +1050,7 @@
     const files = {};
     ws.files.forEach((f) => { files[f.name] = f.text; });
     lint.running = true;
+    lint.runRev = rev; lint.runProfile = profile;
     const prev = lint.state;
     lint.state = 'running';
     status();
@@ -1043,7 +1074,7 @@
     const all = ws.diag.list || [];
     const c = { error: 0, warn: 0, info: 0 };
     all.forEach((d) => { c[d.severity]++; });
-    const ls = { off: '設計の規則の検査：まだ動かしていない', loading: '設計の規則の検査：読み込み中…', running: '設計の規則の検査：検査中…',
+    const ls = { off: '設計の規則の検査：まだ動かしていない', loading: '設計の規則の検査：読み込み中…（初めては約 15 MB。数十秒かかることがある。検査は別のスレッドで動くので、その間も画面は使える）', running: '設計の規則の検査：検査中…',
       fresh: `設計の規則の検査：最新（${lint.ms} ms、${ws.profile === 'lite' ? 'Lite' : 'Full'} の規則）`, stale: '設計の規則の検査：編集の後、まだ検査していない', error: '設計の規則の検査：動かなかった（' + (lint.error || '') + '）', unavailable: '設計の規則の検査：ファイルとして直接開いたときは動かない' }[lint.state];
     if (msg) status.note = msg;
     const tg = $('#problems-toggle');
@@ -1055,7 +1086,7 @@
       tg.dataset.errors = String(c.error);
     }
     add(el, [h('span', { id: 'lint-state', 'data-state': lint.state }, ls),
-      lint.state === 'off' || lint.state === 'error' ? [' ', h('button', { type: 'button', class: 'link', id: 'btn-load-lint', onclick: loadLint, title: 'claim_lint を Python でブラウザの中で動かす（初めては約 15 MB を読み込み、数秒かかる）' }, '動かす')] : null,
+      lint.state === 'off' || lint.state === 'error' ? [' ', h('button', { type: 'button', class: 'link', id: 'btn-load-lint', onclick: loadLint, title: '設計の規則の検査（claim_lint、Python）をブラウザの中で動かす。初めては約 15 MB を読み込み、数十秒かかることがある。検査は別のスレッド（Web Worker）で動くので、その間も画面は使える' }, '動かす')] : null,
       status.note ? [' ｜ ', h('span', { class: 'msg' }, status.note)] : null]);
   }
 
@@ -1079,7 +1110,7 @@
     return (ws.diag.list || []).concat(problems.extra || []).map((d, i) => [d, i]).sort((a, b) => rank[a[0].severity] - rank[b[0].severity] || a[1] - b[1]).map((x) => x[0]);
   }
   function problemPlace(d) {
-    if (!d.anchorKind) return d.target ? String(d.target) : '—';
+    if (!d.anchorKind) return d.target ? (P.placeWords ? P.placeWords(String(d.target)) : String(d.target)) : '—';
     const col = d.column ? (META.columns[d.anchorKind] || []).find((c) => c.key === d.column) : null;
     return `${KIND_JA[d.anchorKind] || d.anchorKind} ${d.anchorId}` + (d.column ? ` › ${col ? col.label : d.column}` : '');
   }
@@ -1572,7 +1603,7 @@
     onStartReview: null,
     startReview,
     // inject: findings added to the list by a test (a rule that this build of claim_lint does not have yet)
-    problems: { open: () => problems.open, toggle: toggleProblems, list: problemList, go: gotoProblem, inject: (list) => { problems.extra = list; renderProblems(); } },
+    problems: { open: () => problems.open, toggle: toggleProblems, list: problemList, go: gotoProblem, inject: (list) => { problems.extra = list; renderProblems(); }, refresh: () => renderProblems() },
     cursorLine: () => (view ? view.state.doc.lineAt(view.state.selection.main.head).number : null),
     rowJcs: (anchor) => { const r = rowOf(anchor); if (!r) return null; try { return canonicalJson(r.row); } catch (e) { return null; } },
     // for the review flow (#50, #67) and the tests

@@ -48,6 +48,7 @@ questions:
     note: どの取引か：TXN の txn（C-txn）。監査の相関に使い、認可には使わない
   q-user:
     needed: true
+    key: [iss, sub]  # R15：sub は keycloak・外部の IdP・sts・tts など複数の発行者のトークンに載る。受け手は iss と組で照合する
   q-agent:
     needed: true
     note: どのエージェント・クライアントか：client_id（INT_AT・AGENT_AT・TASK_AT）と azp（KC_AT・IDT）

@@ -363,36 +363,6 @@ def test_l6_trace_pass(tmp_path):
     assert not p2(lint(tmp_path, EX_B, _trace('C-txn')), 'L6.trace')
 
 
-# ------------------------------------------------------------------ L16: authorization_details per receiver
-def _ad(types_on_hop, by_value=True):
-    def change(d):
-        c = row(d, 'claims', 'C-authorization-details')
-        c['value_vocabulary']['values'] = ['https://claims.example.com/rar/payment', 'https://claims.example.com/rar/refund']
-        if by_value:
-            c['value_vocabulary']['consumers_by_value'] = {'https://claims.example.com/rar/payment': ['invoice-mcp', 'invoices'],
-                                                           'https://claims.example.com/rar/refund': ['refunds']}
-        row(d, 'hops', 'H15')['authorization_details'] = types_on_hop
-    return change
-
-
-def test_l16_ad_receivers_fail(tmp_path):
-    """p02-scope.R5: the refund type goes to invoices, which reads only payments (RFC 9396 §9.1)."""
-    res = lint(tmp_path, EX_B, _ad(['https://claims.example.com/rar/payment', 'https://claims.example.com/rar/refund']))
-    f = p2(res, 'L16.ad_receivers')
-    assert [x['target'] for x in f] == ['hop H15'] and 'rar/refund' in f[0]['message']
-
-
-def test_l16_ad_receivers_missing(tmp_path):
-    res = lint(tmp_path, EX_B, _ad(['https://claims.example.com/rar/payment'], by_value=False))
-    assert targets(res, 'L16.ad_receivers') == ['C-authorization-details']
-
-
-def test_l16_ad_receivers_pass(tmp_path):
-    assert not p2(lint(tmp_path, EX_B, _ad(['https://claims.example.com/rar/payment'])), 'L16.ad_receivers')
-    assert not p2(core.run(EX_B, today=TODAY), 'L16.ad_receivers')
-
-
-# ------------------------------------------------------------------ L18: deprecated claims per consumer (info)
 def test_l18_by_consumer():
     """p11-audit-metrics.R2: example B's deprecated employee_id is read by gateway and payroll."""
     got = {f['target']: f['message'] for f in p2(core.run(EX_B, today=TODAY), 'L18.by_consumer', 'info')}

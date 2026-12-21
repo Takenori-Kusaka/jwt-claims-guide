@@ -26,7 +26,6 @@
 | claims | `authoritative_writer[]`・`modifiers[]` の `writer_ref` | 発行者の名前 | L4.writer_ref |
 | claims | `enforced_at[]` の `key` | 台帳の行の ID | L3.match_key |
 | claims | `embedded_token` | 目録の ID | L43.embedded |
-| claims | `value_vocabulary.consumers_by_value` | 値 → 受け手の配列 | L16.ad_receivers |
 | claims | `integrity_until[].place` の値 `trace` | — | L6.trace |
 | hops | `transport` | 目録の `transport` と同じ | L43.hop_transport |
 | hops | `validates.accepts` | 目録の ID の配列 | L17.accepts |
@@ -37,7 +36,7 @@
 
 | 要件 | 判断 | 片づけるもの | 限界 |
 | --- | --- | --- | --- |
-| p02-scope.R5 | 実装済み | L16.ad_receivers、`consumers_by_value` | 交換の前のホップ（交換で絞る）と、受け手をサービスに解決できないホップは見ない。locations は比べない |
+| p02-scope.R5 | 実装済み | R16（core-3 の 2 回目、#121）、`value_vocabulary.used_by` | PR #123 の点検で、この作業の L16.ad_receivers・`consumers_by_value` は #121 の R16・`used_by` と同じ目的だったので外して寄せた（下の 7.）。限界は R16 と同じ |
 | p02-check-before-creating.R6 | **未着手のまま** | — | 予約名の一覧は L2・L34 が見る。しかし「衝突したときの挙動」が一次資料に無い（下の 4.）。列にしても正解が決まらない。要るもの：IdP ごとの実テナントで、予約名と同名のクレームをフック・マッパーで足したときの発行結果を測る（#8 の実行環境） |
 | p03-entra-oid-tid.R4 | 実装済み | L9.tenant_filter、`tenant_filter` | SQL・ポリシーの中身は読まない |
 | p03-custom-claim-injection.R1 | 実装済み | L37.absent_effect、`absent_effect` | 宣言だけ。実装は #8 の負のテスト |
@@ -95,12 +94,11 @@
 | L17.accepts | 18 | 13 | 0 | 0 |
 | L8.issuer_down | 16 | 11 | 0 | 0 |
 | L6.trace | 0 | — | — | — |
-| L16.ad_receivers | 8 | 2 | 0 | 0 |
 | L18.by_consumer（info） | 2 | — | 2（記入例 B） | 0 |
 | drift の D15 | シナリオ A の取り込み | — | 0 | 0 |
 
 - 「列が無い」は、記入例 A・B では列を書いて消しました（記入例 A は `tenant_filter`・`absent_effect`・`writer_ref`、記入例 B は `validates.accepts`・`on_issuer_unavailable`・`absent_effect`・`writer_ref`）。どの値も、記入例の自由記述（`absent_semantics`・ホップの検証・ライフサイクル）にすでに書いてあったことを列に移しただけです。
-- 残りの「列が無い」はすべて、後から足した任意の列が書かれていないことの指摘で、設計の誤りではありません。パイロット B の 7 件は `rules_not_run` で外しました。パイロット C は 0 件です。較正の 8 つの 69 件は `calibration_check.py` の `PASS2` に記録しました。
+- 残りの「列が無い」はすべて、後から足した任意の列が書かれていないことの指摘で、設計の誤りではありません。パイロット B の 7 件は `rules_not_run` で外しました。パイロット C は 0 件です。較正の 8 つの 67 件（PR #123 の点検で L16.ad_receivers の 2 件を外した後）は `calibration_check.py` の `PASS2` に記録しました。
 - 記入例 B には人と LLM のレビューの記録（`review.yaml`）があります。列を書いた行のうち、確認済みの印がある C-auth-time と TXN は「前回の確認から変更あり」になりました（記録はそのまま。`templates/CONTRIBUTING.md` の 3.）。生成した報告（`review-report-2026-11-23.md`）を作り直し、`test_review_record.py` の `CHANGED_AFTER_REVIEW` に足しました。
 - 記入例 B の L18.by_consumer の 2 件は info で、廃止予定の社員番号（C-employee-id）を gateway と payroll が読むという事実です。記入例はそのままにしました。
 - 裏返すと、較正の種の誤りを新しい部分で拾えたものはありません。列を書いていない設計では、列が無いことしか言えません。新しい部分が種の誤りを捕まえることは、種の誤りを新しい列で書いたテストの fail の例で確かめました。較正の設計書に列を書き足すと凍結の記録が変わるので、していません。
@@ -110,3 +108,7 @@
 - 新しい部分を error に上げるのは次のメジャー版です。
 - 宣言が実装と合うかは、ほかの規則と同じく #8 の実行テストが見ます。
 - p02-check-before-creating.R6 は、上の 3. の理由で未着手のままにしました。
+
+## 7. 点検での変更（2026-12-21、PR #123）
+
+独立の点検（`research/reviews/core-6-pass2-2026-12-21.md`）で、main に入った core-3 の 2 回目（#121）が、authorization_details の type ごとの受け手を `value_vocabulary.used_by` として足し、R16（warn）で宛先ごとの絞り込みを見ていることが分かりました。この作業の `consumers_by_value` と L16.ad_receivers は同じ目的の 2 つ目の列と規則になるので外し、p02-scope.R5 は R16 と `used_by` で実装済みとしました。上の 2.・5. の表からも外しました。

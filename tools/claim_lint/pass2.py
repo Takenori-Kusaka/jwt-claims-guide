@@ -26,16 +26,12 @@ list a part in `rules_not_run`: core.without_later_rules leaves out the warnings
   L8.issuer_down      an adopted internal token or Txn-Token does not say what happens while its issuer is down
                       (on_issuer_unavailable), or its fallback path carries identity in unsigned headers / no token
   L6.trace            a personal or user-related value is copied into the trace context (integrity_until place trace)
-  L16.ad_receivers    a hop delivers an authorization_details type to a service that does not read that type, or an
-                      authorization_details claim with two or more types does not say who reads each (consumers_by_value)
   L18.by_consumer     (info) per consumer, the deprecated claims it reads, from the consumers that the contract test
                       test:consumer_contract#declared-reads holds to the receiver's real reads
 Like every claim_lint rule, they read declarations only: whether a receiver really does what its declaration says is the
 runtime question of #8.
 """
-import re
-
-from .semantic import (ADOPTED, INFO, MUTABLE_NAMES, WARN, _F, _empty, _minted, _multitenant, _service_name, upstreams)
+from .semantic import (ADOPTED, INFO, MUTABLE_NAMES, WARN, _F, _empty, _minted, _multitenant, _service_name)
 
 USER_DATA = ('個人情報', '要配慮個人情報', '個人関連情報', '仮名加工情報')
 FAIL_OPEN = {'grants_default': '既定の権限を与える', 'grants_all': '絞り込みをせずすべてを許す'}
@@ -44,28 +40,6 @@ NEW_COLUMN = '（core-6 の 2 回目で足した任意の列。書けばこの�
 
 def _svc(text):
     return _service_name(text).lower()
-
-
-def _known_services(x):
-    names = set()
-    for c in x.claims:
-        names |= {_svc(s) for s in c.get('consumers') or []}
-        names |= {_svc(e.get('service')) for e in c.get('enforced_at') or [] if isinstance(e, dict)}
-    for h in x.hops:
-        names |= {_svc(h.get('from')), _svc(h.get('to'))}
-    return {n for n in names if n and '://' not in n}
-
-
-def _receiver(x, to, known):
-    """The service name of a hop's destination when it can be decided: the name itself, or the first label of the host of
-    a URL (https://refund-tool.example/mcp -> refund-tool) when that is a service named elsewhere in the design."""
-    n = _svc(to)
-    if n in known:
-        return n
-    m = re.match(r'https?://([^/.:]+)', str(to or '').strip(), re.I)
-    if m and m.group(1).lower() in known:
-        return m.group(1).lower()
-    return None
 
 
 def mutable_why(c):
@@ -372,48 +346,6 @@ def rule_l6_trace(x):
                                                  'tracestate に個人を識別できる情報を入れない（W3C Trace Context §6.2、MUST NOT）。txn などの相関の ID だけを写す')
 
 
-# ------------------------------------------------------------------ L16: authorization_details narrowed to each receiver
-def rule_l16_ad_receivers(x):
-    known = _known_services(x)
-    for c in x.adopted():
-        if c.get('name') != 'authorization_details' or c.get('namespace'):
-            continue
-        vv = c.get('value_vocabulary') or {}
-        values = list(vv.get('values') or [])
-        cbv = vv.get('consumers_by_value')
-        if len(values) > 1:
-            x.count('L16.ad_receivers')
-            if not cbv:
-                x.add('L16', 'L16.ad_receivers', c.get('id'), f"authorization_details の type が {len(values)} つあるのに、type ごとに読む受け手"
-                                                              '（value_vocabulary.consumers_by_value）がない。受け手ごとに絞れているかを比べられない' + NEW_COLUMN)
-                continue
-        if isinstance(cbv, dict):
-            readers = {k: {_svc(s) for s in v or []} for k, v in cbv.items()}
-        elif len(values) <= 1:
-            readers = {v: {_svc(s) for s in c.get('consumers') or []} for v in values}
-        else:
-            continue
-        for h in x.hops:
-            if h.get('token_type') not in (c.get('carried_in') or []) or not h.get('authorization_details'):
-                continue
-            later = [g for g in x.hops if h.get('id') in upstreams(g)]
-            if any(_minted(g) for g in later):
-                continue  # the subject token of an exchange: the issuer reads it and narrows (as the L16 per-receiver part)
-            to = _receiver(x, h.get('to'), known)
-            for v in h['authorization_details']:
-                x.count('L16.ad_receivers')
-                if v not in readers:
-                    x.add('L16', 'L16.ad_receivers', f"hop {h.get('id')}", f"ホップが運ぶ authorization_details の type {v} が、{c.get('id')} の語彙"
-                                                                           '（value_vocabulary）に無い')
-                    continue
-                if to is None:
-                    continue  # the destination is not a service named elsewhere (a URL of another name): not decided
-                if to not in readers[v]:
-                    x.add('L16', 'L16.ad_receivers', f"hop {h.get('id')}", f"authorization_details の type {v} を、その type を読まない {to} に届ける"
-                                                                           f"（読むのは {'・'.join(sorted(readers[v])) or 'なし'}）。JWT の AT の authorization_details は"
-                                                                           '宛先向けに絞る（RFC 9396 §9.1）')
-
-
 # ------------------------------------------------------------------ L18: the deprecated claims each consumer reads
 def rule_l18_by_consumer(x):
     by = {}
@@ -431,7 +363,7 @@ def rule_l18_by_consumer(x):
 
 RULES = [rule_l37_absent_effect, rule_l37_db_only, rule_l9_tenant_filter, rule_l3_match_key, rule_l4_writer_ref,
          rule_l43_hop_transport, rule_l43_embedded, rule_l17_accepts, rule_l8_issuer_down, rule_l6_trace,
-         rule_l16_ad_receivers, rule_l18_by_consumer]
+         rule_l18_by_consumer]
 
 
 class _X:

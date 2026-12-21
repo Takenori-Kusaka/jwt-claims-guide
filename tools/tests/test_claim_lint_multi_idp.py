@@ -93,7 +93,7 @@ def test_fixture_is_what_the_migration_of_the_pilot_makes():
 def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     assert errors(migrated) == []
     warns = sorted((f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn'
-                   and f['rule'] not in ('R11', 'R12', 'R13', 'R14') and not f.get('part', '') in PASS2_COLUMNS)
+                   and f['rule'] not in ('R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17') and not f.get('part', '') in PASS2_COLUMNS)
     # L11 and L69 are the two warnings the pilot's author left. R3b I26 is new: the pilot named Keycloak only, so nothing
     # compared Auth0's Actions with the claim that Auth0 adds (C-auth0-roles); what its author confirmed is about Keycloak
     # R2 U29・U30 (#63): events added for designs of registry 0.3.0 and later; the fixture is 0.3.0 and the pilot did not
@@ -113,6 +113,10 @@ def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     # Only missing columns, never a finding about the design (research/template-design/core-6-pass2.md)
     p2 = [f for f in migrated['findings'] if f.get('part') in PASS2_COLUMNS]
     assert p2 and all(pass2.NEW_COLUMN in f['message'] for f in p2)
+    # R15-R17 (#3, core-3 pass 2, warn; research/template-design/core-3-pass2.md): sub of five issuers without q-user.key,
+    # Graph's client-credentials AT that outlives the user's AT, and the fail-closed refetch without its reason
+    r15_17 = {(f['rule'], f['target']) for f in migrated['findings'] if f['severity'] == 'warn' and f['rule'] in ('R15', 'R16', 'R17')}
+    assert r15_17 == {('R15', 'q-user'), ('R16', 'token_type GRAPH_AT'), ('R16', 'unknown_kid')}
 
 
 def test_the_workarounds_are_gone_from_the_fixture():
