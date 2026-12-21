@@ -24,6 +24,7 @@
 | 対象 | 区分 | 指摘 | 直し方 |
 | --- | --- | --- | --- |
 | `negative_tests.md` の case-variant | 誤り | 「台帳には比べ方の欄が無い」は事実でない。台帳に `value_normalization`（`case`・`compare`）があり、R13 が authz・identifier の文字列のクレームにその宣言を求める（記入例 A の C-tenant-id・C-user-id・C-roles は `case: as_is`・`compare: exact`） | `lint:R13` を付け、規則は宣言まで、実際の比べ方はこのテストが見ると書いた。`cases_offline.py` に `lint=['R13']` を足し、`run-offline-2026-12-21` を取り直した（35/35、210） |
+| `docs/claims/`（エディタのデータ） | 不一致 | C-jti を 43 にした後の作り直しが反映されておらず、`build_claims_viewer.py --check` が落ちた（sample-b の DPOP の最悪のサイズが 841 バイトのまま。今は 850 バイト）。PR の browser の CI の失敗もこれと同じ時期 | 作り直し、`--check` が通ることを確かめた |
 | `templates/CHANGELOG.md` | 不一致 | `templates/` を変えたのに、変更の記録が無い | 未リリースの「追加」に足した |
 | PR の本文の (b) の表 | 不一致 | 規則を付けたのは 6 件でなく 7 件（case-variant に R13） | この記録で正す（本文は変えていない） |
 
