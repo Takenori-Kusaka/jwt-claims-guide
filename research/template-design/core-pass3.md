@@ -50,7 +50,7 @@ core-6 の 2 回目は「衝突したときの挙動が一次資料に無い」�
 | IdP | result | 中身 | 出どころ |
 | --- | --- | --- | --- |
 | Keycloak 26.8.0 | by_name | sub・azp・aud は上書き、jti・typ・exp・iss・scope は無視（警告のログだけ）。下の階層（iss.sub）も無視（すべて basis: measured）。acr・auth_time は上書き、iat・nonce・session_state は無視（basis: source） | 実測の記録（2026-12-21）、`OIDCAttributeMapperHelper`（タグ 26.8.0） |
-| Auth0 | ignored（basis: documented） | 「トランザクションは失敗しないが、その独自クレームはトークンに足されない」 | Auth0 Docs「Create Custom Claims」General restrictions（2026-12-19 に確認） |
+| Auth0 | ignored（basis: documented） | 「トランザクションは失敗しないが、その独自クレームはトークンに足されない」 | Auth0 Docs「Create Custom Claims」冒頭の段落（最初の見出し General restrictions の前。2026-12-19 に確認、2026-12-21 のレビューで節の位置を直した） |
 | Cognito | unknown | 変えられないクレームの一覧はあるが、変えようとしたときの挙動は確かめていない | Cognito Developer Guide「Pre token generation Lambda trigger」 |
 | Okta | unknown | 予約のクレームの一覧だけで、挙動は書いていない | Okta Developer「OpenID Connect & OAuth 2.0 API overview」 |
 | Entra | unknown | restricted claim set は変えられない、とあるだけ | Microsoft Learn「Claims customization reference」 |
