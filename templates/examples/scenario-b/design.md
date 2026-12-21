@@ -274,13 +274,15 @@ flowchart LR
 | U26 | breaks_when | （なし） | 送信者制約を DPoP か mTLS にするとき |
 | q-holder | questions.needed | True | False |
 
-**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 9・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
+**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 11・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
 
 | 規則 | 重大度 | 対象 | 出る側 | 内容 |
 | --- | --- | --- | --- | --- |
 | R3b | info | I29 | 記入例だけ | hook_invoked unknown：書き手が確かめた（束縛するのは sts で、Keycloak のマッパーは関与しない。KC_AT に cnf が付かないことは、port… |
 | R8 | info | C-cnf | 記入例だけ | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
 | R8 | info | DPOP | 記入例だけ | 最悪 841 バイト（ヘッダーの行で 2904）／上限 16384（nodejs-max-http-header-size）= 18% |
+| L21 | warn | design.md:460 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
+| L21 | warn | design.md:463 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
 | R6 | info | pairwise | 両方（中身が変わった） | 2 因子の組 60 個をすべて検討した（主体 2・発行イベント 14） → 2 因子の組 54 個をすべて検討した（主体 2・発行イベント 12） |
 | R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
 | R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
@@ -288,7 +290,7 @@ flowchart LR
 規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 135 → 125、L15 3 → 0、L17 13 → 12、L1a 38 → 33、L1a.alias 34 → 29、L1b 38 → 33、L21 177 → 168、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L37.db_only 14 → 13、L4 38 → 33、L45 17 → 16、L6 148 → 140、L62 10 → 5、L68 38 → 33、L7 220 → 216、R17 30 → 28
 <!-- variant:sender-none:end -->
 
-読み方：DPoP をやめると、台帳では `C-cnf` と DPoP の proof の 4 行（`C-dpop-htm`・`C-dpop-htu`・`C-dpop-ath`・`C-dpop-nonce`）が却下に変わり、目録では DPOP の行が却下、AGENT_AT・TASK_AT の運び方が Bearer になり、`required_claims` から `cnf` が外れます。カタログへの回答では、送信者制約のイベント（I29・I30・U26）が対象外になり、問い「誰が持つべきか」（q-holder）が不要になります。lint では、DPoP の proof の R8 の行と `cnf` の重複の候補が消えます。サイズは、AT そのものは約 80 バイト（`cnf`）しか減りませんが、要求から DPoP のヘッダー（最悪 841 バイト）が無くなるので、R8 のヘッダーの行は約 1.1 KB 減ります（変種は `other_headers_bytes` を 3072 から 2048 にした）。
+読み方：DPoP をやめると、台帳では `C-cnf` と DPoP の proof の 4 行（`C-dpop-htm`・`C-dpop-htu`・`C-dpop-ath`・`C-dpop-nonce`）が却下に変わり、目録では DPOP の行が却下、AGENT_AT・TASK_AT の運び方が Bearer になり、`required_claims` から `cnf` が外れます。カタログへの回答では、送信者制約のイベント（I29・I30・U26）が対象外になり、問い「誰が持つべきか」（q-holder）が不要になります。lint では、DPoP の proof の R8 の行と `cnf` の重複の候補が消えます。変種では L21 の warn が 2 件増えます。変種は台帳と目録だけを差し替え、7. のシーケンス図は書き換えないので、図に残った【DPOP】が目録で却下の種別として出ます（DPoP を本当にやめる設計では、図からも DPOP を消す）。サイズは、AT そのものは約 80 バイト（`cnf`）しか減りませんが、要求から DPoP のヘッダー（最悪 841 バイト）が無くなるので、R8 のヘッダーの行は約 1.1 KB 減ります（変種は `other_headers_bytes` を 3072 から 2048 にした）。
 
 **安全性の差（機械の差分には出ない）**：DPoP をやめると、漏れた AGENT_AT・TASK_AT を別の端末からそのまま再送する攻撃（ケーススタディ B23 の型。シナリオ B では送信者制約を見送った代償として通った）が、寿命 300 秒と宛先 1 つの間は再び通ります。agent-runtime は組織の網の中で動きますが、組織の外のモデルの出力に応じて動く部品なので、この例は DPoP を採りました。変種はこの危険を受け入れる比較です（PR #44 のレビュー B12）。
 
