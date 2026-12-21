@@ -1,0 +1,8 @@
+{
+ "_note": "Issued on 2026-12-21 by a throw-away Keycloak 26.8.0 container (start-dev) with realm mappers created by tools/tests/fixtures/claim_lint/keycloak/measure_mappers.py, user alice, resource owner password grant. Only the decoded header and payload are kept (no compact token, no signature); the signing key existed only in that container, which was removed. Client mp-reserved. ID token.",
+ "issued_on": "2026-12-21",
+ "header_json": "{\"alg\":\"RS256\",\"typ\" : \"JWT\",\"kid\" : \"-4KUqNeh3BUYbRsNuoYGGq-wyTyIyUKcIFamIQiD6ks\"}",
+ "payload_json": "{\"exp\":1797818087,\"iat\":1797817787,\"jti\":\"0b753e72-bf14-7d81-1517-6d5d15ff1344\",\"iss\":\"http://localhost:28080/realms/mappers\",\"aud\":\"mapper-aud\",\"sub\":\"mapper-sub\",\"typ\":\"ID\",\"azp\":\"mapper-azp\",\"sid\":\"Nibb7g7S_jBr_ihh7X2eUUKa\",\"at_hash\":\"7a9caXqBEpulzHYP2B1EEQ\",\"acr\":\"1\",\"email_verified\":true,\"name\":\"alice Test\",\"preferred_username\":\"alice\",\"given_name\":\"alice\",\"family_name\":\"Test\",\"plan\":\"gold\",\"email\":\"alice@example.com\"}",
+ "token_length": 1025,
+ "sig_bytes": 256
+}

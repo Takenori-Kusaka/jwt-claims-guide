@@ -24,12 +24,12 @@
 | p10-guidance-standards.R2 | #18 | 実装済み | L14 の版の部分（warn）。確認日は datatracker の一覧が持つ |
 | p03-cognito-pre-token-hook.R2 | #17 | 実装済み | `idp.trigger_event_version` と R3b の Cognito の部分（warn） |
 | p06-issuance-hook.R2 | #2 | 実装済み | カタログの `hook_on_failure`（`catalog_check` が必須にする） |
-| p03-custom-claim-injection.R2 | #4 | 実装済み（ソースの読み。実測なし） | M_idp_keycloak の 11. に失敗・予約名・ほかの IdP の表 |
-| p04-case-and-characters.R4 | #4 | 実装済み（ソースの読み。実測なし） | M_idp_keycloak の 11. に属性名の大小 |
+| p03-custom-claim-injection.R2 | #4 | 実装済み（26.8.0 で実測。2026-12-21） | M_idp_keycloak の 11. に失敗・予約名・ほかの IdP の表。記録したトークンでのオフラインの試験 |
+| p04-case-and-characters.R4 | #4 | 実装済み（26.8.0 で実測。2026-12-21） | M_idp_keycloak の 11. に属性名の大小。記録したトークンでのオフラインの試験 |
 | p04-design-checklist.R13 | #16 | 未着手 | 「名前」（R3）と「形」（R6、L36 が無い）が #3 の担当で残る |
-| p07-trust-boundary.R3 | #4 | 未着手 | SQL Server はオフラインで忠実に試せない |
+| p07-trust-boundary.R3 | #4 → #21 | 後回し（作成者の判断、2026-12-21） | SQL Server の環境が要る。tier を full にした |
 
-core の件数は、未着手 57・実装済み 432 から、未着手 49・実装済み 440 になりました。
+core の件数は、未着手 57・実装済み 432 から、未着手 49・実装済み 440 になりました（この PR の分。main の #121 と合わせた後、p07-trust-boundary.R3 を後回しにして、core は 488 件、未着手 24・実装済み 464）。
 
 ## 2. 要件ごとの判断
 
@@ -86,25 +86,34 @@ R3b の失敗の部分は**作りませんでした**。最初の版（失敗の
 
 ### p03-custom-claim-injection.R2・p04-case-and-characters.R4（M_idp_keycloak の 11.）
 
-**記録済みの実測ではオフラインの試験にできませんでした。** ケーススタディの `results/measurements.json`（jwt-claims-casestudy@080b8da の keycloak・change の節）と、`research/runtime/run-live-2026-11-23.json` を読みました。軽量 AT・グループの大きさ・リフレッシュの再計算・定義の無い属性などはありますが、マッパーの失敗、予約名の Token Claim Name、属性名の大小の観測はありません。この環境では Docker が動いておらず、新しく実測することもできませんでした。
+最初の版（2026-12-19）では、記録済みの実測（ケーススタディの `results/measurements.json`（jwt-claims-casestudy@080b8da の keycloak・change の節）、`research/runtime/run-live-2026-11-23.json`）にマッパーの失敗・予約名の Token Claim Name・属性名の大小の観測が無く、Docker も動かなかったので、Keycloak 26.8.0 のタグのソースを読んで書きました。
 
-代わりに、Keycloak 26.8.0 のタグのソースを読み、M_idp_keycloak の 11. に書きました（文書に記述が無いため）。
-
-- `OIDCAttributeMapperHelper`（https://github.com/keycloak/keycloak/blob/26.8.0/services/src/main/java/org/keycloak/protocol/oidc/mappers/OIDCAttributeMapperHelper.java）：Token Claim Name が `sub`・`azp`・`acr`・`auth_time`・`aud` なら、マッパーの値でトークンの値を上書きする。`jti`・`typ`・`iat`・`exp`・`iss`・`scope`・`nonce`・`session_state` なら「Claim '%s' is non-modifiable in IDToken. Ignoring the assignment」とログに出して何もしない。上書き・無視の名前に下の階層を付けた名前も無視する。どれも誤りにならない。値が null ならマッパーは何も書かない
-- JPA の `UserAdapter.getAttributeStream`（https://github.com/keycloak/keycloak/blob/26.8.0/model/jpa/src/main/java/org/keycloak/models/jpa/UserAdapter.java）：属性を `Objects.equals(attribute.getName(), name)` で引く（大小を区別する完全一致）。大小だけ違うと値が無く、上のとおりマッパーは何も書かない
+- `OIDCAttributeMapperHelper`（https://github.com/keycloak/keycloak/blob/26.8.0/services/src/main/java/org/keycloak/protocol/oidc/mappers/OIDCAttributeMapperHelper.java）：Token Claim Name が `sub`・`azp`・`acr`・`auth_time`・`aud` なら、マッパーの値でトークンの値を上書きする。`jti`・`typ`・`iat`・`exp`・`iss`・`scope`・`nonce`・`session_state` なら「Claim '%s' is non-modifiable in IDToken. Ignoring the assignment」とログに出して何もしない。上書き・無視の名前に下の階層を付けた名前も無視する。値が null ならマッパーは何も書かない
+- JPA の `UserAdapter.getAttributeStream`（https://github.com/keycloak/keycloak/blob/26.8.0/model/jpa/src/main/java/org/keycloak/models/jpa/UserAdapter.java）：属性を `Objects.equals(attribute.getName(), name)` で引く（大小を区別する完全一致）
 - `TokenManager`：マッパーを当てる処理に例外の扱いが無い
 
-実装済みにした理由：要件の文は「IdP ごとに書く」「IdP モジュールに書く」で、書く中身は一次資料（ソースを含む）から決まりました。区分の列に「ソース（26.8.0、未実測）」と書き、実測していないことを隠していません。試験（`tools/tests/test_core_misc_pass2.py`）は文書の行と、ソースから写した名前の一覧の一致だけを見ます。
+**作成者の判断（2026-12-21）：実測してから実装済みにする。** 使い捨ての Keycloak 26.8.0（`quay.io/keycloak/keycloak:26.8.0`、image id sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741、`start-dev`、Docker Desktop、ポート 28080）で発行し、`tools/tests/fixtures/claim_lint/keycloak/` に既存の記録（`scenario-a-t1.at.json` など）と同じ形（デコードしたヘッダーとペイロードだけ。コンパクトのトークンと署名は残さない。署名の鍵はコンテナとともに消した）で保存しました。作り方は `measure_mappers.py`、例外を出すマッパーのソースは `throwing-mapper/`（`ThrowingMapper.java`・`build.sh`。26.8.0 のイメージの jar に対して eclipse-temurin:21-jdk でコンパイルした）です。コンテナは測定の後に削除しました。
 
-**実測するなら要るもの**：Keycloak 26.8.0 で、(1) Token Claim Name に `sub`・`iss` を書いた Hardcoded claim のマッパー、(2) 属性名の大小だけ違う User Attribute のマッパー、(3) 例外を出す SPI のマッパー、を置いて発行する live の試験（`tools/runtime_tests/cases_live.py` に足す）。キャッシュの層（`UserCacheSession`）と、データベースの照合順序に左右される検索は読んでいません。
+| 確かめたこと | 条件 | 観測 | 記録 |
+| --- | --- | --- | --- |
+| 予約名（上書き） | Hardcoded claim のマッパーで Token Claim Name に `sub`・`azp`・`aud` | AT・ID トークンとも `sub`・`azp` がマッパーの値。ID トークンの `aud` はクライアントの ID がマッパーの値に置き換わった。AT の `aud` はマッパーの値に、後で動く audience のマッパーの `account` が足された | `mapper-reserved.at.json`・`mapper-reserved.idt.json` |
+| 予約名（無視） | 同じく `jti`・`typ`・`exp`・`iss`・`scope`、と `iss.sub` | 5 つは「Claim '…' is non-modifiable in IDToken. Ignoring the assignment」の警告だけで、トークンは Keycloak の値のまま。`iss.sub` はトークンに出ない。要求は成功（200） | 同上、`mapper-probe.json` の `server_log` |
+| 属性名の大小 | 利用者の属性 `tenantId`（User Profile で定義）。User Attribute のマッパーで `tenantId`・`tenantid`・`TENANTID` を引く | `tenantId` のクレームだけが出た。ほかの 2 つはクレームが無いまま、誤りにならずに出た | `mapper-case.at.json` |
+| マッパーの失敗 | `setClaim` で例外を出す SPI のマッパーだけを付けたクライアント | トークンの要求は 500（`unknown_error`）。トークンは出ない。ログは `Uncaught server error: java.lang.IllegalStateException` | `mapper-probe.json` の `throwing_mapper` |
+
+この結果で、M_idp_keycloak の 11. の 3 行の区分を「実測（26.8.0）」にし、カタログの Keycloak の `hook_on_failure` を unknown から fails にしました（出どころに実測の記録を足した）。試験（`tools/tests/test_core_misc_pass2.py`）は、記録したトークンと `mapper-probe.json` を読むオフラインの試験（3 件）と、文書の行です。CI で Keycloak は起動しません。
+
+限界：`acr`・`auth_time`・`iat`・`nonce`・`session_state` の名前のマッパーは実測していません（ソースの読みだけ）。ユーザーのキャッシュ（`UserCacheSession`）を通らない経路と、データベースの照合順序に左右される検索は確かめていません。版が変われば挙動は変わりうるので、モジュールは自組織の環境で確かめるよう書いています。
 
 ### p04-design-checklist.R13（未着手）
 
 13 項目のうち「名前」（p04-design-checklist.R3。L34 はあるが要件は #3 の担当で未着手）と「形」（p04-design-checklist.R6。L36 が無い）が残っていて、「1 つでも答えられない項目があれば載せない」を規則で言い切れません。どちらも #3 の担当で、この作業の範囲の外です。R3・R6 が実装済みになれば、`lint:R1` と `registry:README#slide-61-map` に印を置いて実装済みにできます。
 
-### p07-trust-boundary.R3（未着手）
+### p07-trust-boundary.R3（後回し）
 
 SQL Server の `SESSION_CONTEXT` を `@read_only = 1` で設定し、述語で接続主体も確かめることは、SQL Server のエンジンでしか確かめられません。**オフラインで忠実に試す方法はありません**：Postgres の試験（`db-context-override`）は別のエンジンで、SQL の構文の検査では「読み取り専用の値を上書きしようとすると失敗する」ことを再現できません。要るものは、SQL Server（`mcr.microsoft.com/mssql/server`、メモリ 2 GB 以上）を `tools/runtime_tests/compose.yaml` に足した live の試験です。CI で動かすかは作成者が決めます。
+
+**作成者の判断（2026-12-21）：後回し（#21）。理由は「SQL Server の環境が要る」。** trace-5 の 5 件（`deferred:live-environments`）と同じに直しました：`owner_issue` を #21、`status: 後回し`、`tier: full`（`tier_changes` に core → full を記録）、計画の項目の先頭に `deferred:live-environments`（題に SQL Server を足した）、元の項目は着手するときの行き先として残し、`note` に理由・#21 へのリンク・要るものを書きました。
 
 ## 3. 誤検知の測定
 
@@ -130,13 +139,13 @@ SQL Server の `SESSION_CONTEXT` を `@read_only = 1` で設定し、述語で�
 - `catalog_check`・`template_check`・`review_check`・`review_triage --check`・`check_slide_refs templates`・`build_claims_viewer --check`：OK
 - 記入例 A・B とパイロット B・C の `render --check`：OK。記入例 B の `review_record check` と `report --check`：OK
 - pytest はファイルごとに、時間の上限つきで流しました。ブラウザの試験は、メモリが足りないので流していません（CI で確かめる）
-- 新しい試験：`tools/tests/test_core_misc_pass2.py`（25 件）
+- 新しい試験：`tools/tests/test_core_misc_pass2.py`（28 件。Keycloak の記録を読む 3 件は 2026-12-21 に足した）
 
 ## 5. 残したこと
 
 - 新しい検査を error に上げるかは、次のメジャー版で、機会が増えてから測り直して決める（R3b の Cognito の部分は機会 0、L55 は 1）
-- Keycloak の 3 つの挙動の実測（上の 2. の「実測するなら要るもの」）
-- SQL Server の live の試験（作成者の判断）
+- Keycloak の `acr`・`auth_time`・`iat`・`nonce`・`session_state` の名前のマッパーの実測
+- SQL Server の live の試験（#21 に後回し）
 - p04-design-checklist.R13 は #3 の R3・R6 の後
 
 - 作成方法：本資料は生成AI（Claude）を使って作成しました。LLM による判断と測定で、人による検証ではありません（#20）

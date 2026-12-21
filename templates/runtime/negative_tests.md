@@ -551,7 +551,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 <!-- req:p07-trust-boundary.R3 req:p07-data-layer-checklist.R11 -->
 
 - テスト ID：`test:negative_tests#db-context-override`
-- 要件：`p07-trust-boundary.R3`（#4・core）、`p07-data-layer-checklist.R11`（#8・full）
+- 要件：`p07-trust-boundary.R3`（#21・full。後回し：SQL Server の環境が要る。この試験は Postgres だけを見る）、`p07-data-layer-checklist.R11`（#8・full）
 - claim-lint：—（宣言で表せないので、静的な規則はない）
 - スライド：`slide:p07-data-layer-checklist`、`slide:p07-trust-boundary`
 - 題材と環境：シナリオ A。実物（Keycloak 26.8.0・Postgres 16、手元）

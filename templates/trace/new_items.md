@@ -4,18 +4,27 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：270 件
+提案の件数：279 件
 
-## #3（38 件）
+## #3（47 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
-| `lint:R11` | 鍵の切り替えの値（外すまでの時間が受け入れの上限より短い、公開の時間が受け手の取り直しの間隔より短い、知らない kid の取り直しの間隔 0）。core-3（2026-12-19） | `p01-key-rotation-jwks.R4` |
-| `lint:R12` | 種別ごとの必須の形（JWT の AT の typ at+jwt と RFC 9068 §2.2 の必須、Txn-Token §9.2 の必須、JARM の iss・aud・exp と 10 分、SET の exp）。core-3（2026-12-19） | `p01-id-token-vs-access-token.R3`, `p02-registered-claims.R6`, `p02-delegation-client.R6`, `p02-keys-events-identity-assurance.R7`, `p06-return-results.R3` |
+| `lint:R11` | 鍵の切り替えの値（外すまでの時間が受け入れの上限より短い、公開の時間が受け手の取り直しの間隔より短い、知らない kid の取り直しの間隔 0）。core-3（2026-12-19） | `p01-key-rotation-jwks.R3`, `p01-key-rotation-jwks.R4` |
+| `lint:R12` | 種別ごとの必須の形（JWT の AT の typ at+jwt と RFC 9068 §2.2 の必須、Txn-Token §9.2 の必須、JARM の iss・aud・exp と 10 分、SET の exp）。core-3（2026-12-19） | `p01-id-token-vs-access-token.R3`, `p02-registered-claims.R6`, `p02-delegation-client.R6`, `p02-keys-events-identity-assurance.R7`, `p06-transaction-tokens.R4`, `p06-return-results.R3` |
 | `lint:R13` | スライド 61 の答えと決める列を、採用した組織のクレーム・種別で求める（prior_art_search・consumer_access_path・provenance・value_normalization・absent_semantics・語彙と水準・signing_key_scope・encoding・recompute_trigger・correlate_by）。core-3（2026-12-19） | `p02-auth-strength-session.R1`, `p02-check-before-creating.R4`, `p04-design-checklist.R2`, `p04-design-checklist.R4`, `p04-design-checklist.R7`, `p04-design-checklist.R8`, `p04-design-checklist.R10`, `p05-coarse-fine-layers.R4`, `p05-multitenancy.R5`, `p06-issuance-hook.R7`, `p06-header-forwarding.R6`, `p06-flow-partner-events.R7`, `p08-refresh-reevaluation.R1` |
 | `lint:R14` | 宣言の組み合わせから見える設計の誤り（上限に近い件数、email_verified を本人確認に、名前空間の下の登録名、数値の ID、上限で消えうるクレームの無視、複数の IdP の sub、aud が複数で resource なし）。core-3（2026-12-19） | `p02-name-categories.R3`, `p02-user-identifier.R5`, `p02-keys-events-identity-assurance.R5`, `p03-entra-scp-roles-groups.R1`, `p04-design-checklist.R5`, `p05-role-explosion.R4`, `p06-flow-browser-to-db.R3` |
 | `registry:token_types#request_protection` | 要求の保護（PAR・JAR・resource indicators など）。aud が 2 つ以上なら resource で宛先を限る（R14）。core-3（2026-12-19） | `p06-flow-browser-to-db.R3` |
 | `registry:hops#encoding` | ヘッダーに写すクレームの符号化（配列・オブジェクトは R13 が求める）。core-3（2026-12-19） | `p06-header-forwarding.R6` |
+| `lint:R15` | 誰が誰のために動くか：Txn-Token の設計の q-req-wl・q-peer、代理の交換の act・on_behalf・q-actor、委任の連鎖の深さ、複数の発行者の q-user.key。core-3 の 2 回目（2026-12-19） | `p02-delegation-client.R5`, `p05-one-request-carries.R1`, `p05-one-request-carries.R7`, `p05-confused-deputy.R1`, `p10-four-questions.R1` |
+| `lint:R16` | 種別とホップの値：取り直しの失敗の理由、tctx・rctx の宣言、非人間の種別の寿命と scope、内部トークンの中身、RT のローテーションへの対応、authorization_details の宛先ごとの絞り込み、名前空間の名前の登録、IdP の独自クレームの上限。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3`, `p03-custom-claim-injection.R3`, `p05-coarse-fine-layers.R2`, `p05-system-privileges.R6`, `p06-edge-exchange.R2`, `p06-transaction-tokens.R4`, `p08-rotation.R8`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2`, `p11-reserved-names.R3` |
+| `lint:R17` | クレームの値：cnf は 1 つの鍵、確認済みの属性は verified_claims、所属をメールのドメインから付けない、アクセス元の値の名前、持ち主と情報源、複数の値の形。core-3 の 2 回目（2026-12-19） | `p02-keys-events-identity-assurance.R4`, `p02-keys-events-identity-assurance.R6`, `p03-keycloak-aud-lightweight.R3`, `p04-design-checklist.R6`, `p06-access-context.R2`, `p11-ownership.R2` |
+| `registry:hops#on_behalf` | 交換のホップが、利用者のために別の者が動くトークンか（true なら act を載せる。R15）。core-3 の 2 回目（2026-12-19） | `p02-delegation-client.R5` |
+| `registry:token_types#on_fetch_failure_reason` | JWKS の取り直しに失敗したときに拒否する理由（R16）。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3` |
+| `registry:token_types#client_handles_rotation` | RT をローテーションしない種別でも、クライアントが新しい RT に置き換えられるか（R16、FAPI 2.0 §5.3.3.1）。core-3 の 2 回目（2026-12-19） | `p08-rotation.R8` |
+| `registry:claims#identity_verified` | 本人確認で確かめた値か（true なら verified_claims の下。R17）。core-3 の 2 回目（2026-12-19） | `p02-keys-events-identity-assurance.R4` |
+| `registry:claims#used_by` | authorization_details の type ごとに読む受け手（R16、RFC 9396 §9.1）。core-3 の 2 回目（2026-12-19） | `p05-coarse-fine-layers.R2`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2` |
+| `registry:questions#q-user` | 誰が利用者か（iss と sub の組）。catalog_answers.yaml の答えの key に組を書く（R15）。core-3 の 2 回目（2026-12-19） | `p10-four-questions.R1` |
 | `registry:claims#absent_semantics` | 無い・null・false・空配列・空文字の意味の区別（上限による欠落を「所属なし」と読まない。無いときの挙動は on_missing） | `p00-claims-are-contracts.R3`, `p00-why-hard.R1`, `p00-why-hard.R5`, `p03-entra-scp-roles-groups.R1`, `p04-absent-null-false-empty.R1`, `p04-absent-null-false-empty.R5`, `p04-design-checklist.R7`, `p11-why-govern.R2`, `p11-pre-add-questions-1.R9`, `p12-review-viewpoints.R2` |
 | `registry:claims#value_vocabulary` | 値の語彙（許可値の列挙・語彙の名前空間・語彙の持ち主・acr の値と水準の対応・authorization_details の type） | `p02-roles-groups-entitlements.R2`, `p02-scope.R4`, `p02-auth-strength-session.R1`, `p05-coarse-fine-layers.R4` |
 | `registry:claims#prior_art_search` | 作る前に探した記録（IANA・仕様の構造・IdP の文書・組織の台帳）、近い既存クレームとの違い、使わなかった理由 | `p02-check-before-creating.R1`, `p02-check-before-creating.R3`, `p02-check-before-creating.R4`, `p04-claim-names.R1`, `p04-design-checklist.R2` |
@@ -32,7 +41,7 @@
 | `registry:claims#composite_format` | 合成の識別子（sub など）の区切り文字と退避の規則、その公開先 | `p00-incident-signature-valid.R4`, `p04-immutable-identifiers.R3` |
 | `registry:token_types#subject_kind` | sub が表す主体の種類（利用者／クライアント・ワークロード）と、受け手が区別する手段 | `p05-three-principals.R2`, `p05-system-privileges.R2` |
 | `registry:token_types#signing_key_scope` | 署名鍵のスコープ（テナント単位か、共有か） | `p05-multitenancy.R5` |
-| `registry:hops#authorization_details` | ホップごとの authorization_details（宛先に合わせて絞る。L16 の比較対象に加える） | `p05-coarse-fine-layers.R2`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2` |
+| `registry:hops#authorization_details` | ホップごとの authorization_details（宛先に合わせて絞る。L16 の比較対象に加える） | `p05-coarse-fine-layers.R2` |
 | `registry:questions#q-via` | 問い「どこを経由したか」（経由を示す別の属性） | `p05-one-request-carries.R2`, `p05-confused-deputy.R5` |
 | `registry:README#slide-61-map` | スライド 61 の設計のチェックリスト 12 項目と台帳の列の対応表 | `p04-design-checklist.R1`, `p04-design-checklist.R2`, `p04-design-checklist.R3`, `p04-design-checklist.R4`, `p04-design-checklist.R5`, `p04-design-checklist.R6`, `p04-design-checklist.R7`, `p04-design-checklist.R8`, `p04-design-checklist.R9`, `p04-design-checklist.R10`, `p04-design-checklist.R11`, `p04-design-checklist.R12`, `p04-design-checklist.R13` |
 | `registry:token_types#log_policy` | トークン全体のログの方針（記録しない／ハッシュ・jti だけ）と、ログ・トレースに記録してよい要素・ヘッダーの許可リスト | `p06-transaction-tokens.R7`, `p06-audit-trail.R6`, `p08-copies-outlive-token.R3`, `p09-logs-traces.R1`, `p09-logs-traces.R2`, `p09-checklist.R8` |
@@ -47,7 +56,7 @@
 | `registry:claims#allowed_values` | 形式（正規表現）と許容値 | `p11-registry-fields.R2`, `p11-contract-test-gaps.R1` |
 | `registry:claims#restrictive` | 制限のクレーム（知らない受け手が無視すると危険）の印 | `p11-contract-test-gaps.R4`, `p11-pre-add-questions-2.R7` |
 | `registry:claims#consumers_migration` | 受け手ごとの新形式への移行状況 | `p11-change-procedure.R6` |
-| `registry:README#namespace-owner` | 組織の名前空間の持ち主と、下位の名前の割り当て規則（台帳への登録） | `p11-reserved-names.R2`, `p11-reserved-names.R3`, `p11-ownership.R1` |
+| `registry:README#namespace-owner` | 組織の名前空間の持ち主と、下位の名前の割り当て規則（台帳への登録） | `p11-reserved-names.R2`, `p11-ownership.R1` |
 
 ## #4（69 件）
 
@@ -78,7 +87,7 @@
 | `template:profiles/P5_internal_propagation#async-messaging` | イベント・キュー（発行者の ID・メタデータの間接参照と txn・配送の認証・コンシューマーの作り直し） | `p06-flow-partner-events.R4`, `p06-flow-partner-events.R5`, `p06-flow-partner-events.R6`, `p08-async-processing.R2`, `p08-async-processing.R3` |
 | `template:modules/M_data_layer#cloud-credentials` | クラウドの一時認証情報（テナントに限る部品への集約、クレームがポリシーで効くか） | `p07-connect-as-whom.R4`, `p07-cloud-attributes.R2` |
 | `template:00_core#lifetime-policy` | 組織の種類ごとの寿命の上限と、例外を認める手順、剥奪の許容時間から導いた理由 | `p08-token-types-lifetimes.R4`, `p08-choosing-lifetime.R1`, `p08-choosing-lifetime.R2`, `p08-choosing-lifetime.R4`, `p08-decision-table.R1` |
-| `template:modules/M_idp_keycloak#refresh-token-settings` | Keycloak の RT の設定（Revoke Refresh Token、リフレッシュ時の再評価、交換で出した RT の期限） | `p08-refresh-reevaluation.R3`, `p08-rotation.R5`, `p08-rotation.R8` |
+| `template:modules/M_idp_keycloak#refresh-token-settings` | Keycloak の RT の設定（Revoke Refresh Token、リフレッシュ時の再評価、交換で出した RT の期限） | `p08-refresh-reevaluation.R3`, `p08-rotation.R5` |
 | `template:modules/M_idp_keycloak#introspection` | Keycloak のイントロスペクション（aud のクライアントだけ active、問い合わせの資格情報） | `p08-revocation-propagation.R5` |
 | `template:modules/M_privacy_minimization#derived-values` | 値ではなく判定（派生値）で足りるかの判断と、判定の責任を持つ発行者 | `p09-minimize-derived.R1`, `p09-minimize-derived.R2`, `p09-checklist.R2` |
 | `template:modules/M_privacy_minimization#sensitive-via-api` | 機微な属性をトークンに入れず、送信者制約つきの identity API で期間を限って渡す判断 | `p09-minimize-derived.R3` |
@@ -136,7 +145,7 @@
 | `review:perspectives#q-identifier-choice` | 識別のキーが iss＋sub か組織の不変 ID で、email・upn・ペアワイズの sub の突き合わせ・sub_id と sub の組み合わせを使っていないか | `p02-user-identifier.R1`, `p02-user-identifier.R3`, `p02-user-identifier.R4`, `p02-user-identifier.R5` |
 | `review:perspectives#q-value-vocabulary` | roles・groups などの値が、受け手・IdP をまたいで同じ意味だと仮定していないか（語彙が台帳にあるか） | `p02-roles-groups-entitlements.R3` |
 | `review:perspectives#q-scope-semantics` | scope を利用者の全権限と読んでいないか。各スコープが aud のリソースで意味を持ち、同じ API で scope と authorization_details を併用していないか | `p02-scope.R1`, `p02-scope.R2`, `p02-scope.R4`, `p02-scope.R6` |
-| `review:perspectives#q-reuse-standard-structure` | cnf・txn・verified_claims など既存の構造で表せるものを、独自のクレームで作り直していないか | `p02-keys-events-identity-assurance.R1`, `p02-keys-events-identity-assurance.R3`, `p02-keys-events-identity-assurance.R4` |
+| `review:perspectives#q-reuse-standard-structure` | cnf・txn・verified_claims など既存の構造で表せるものを、独自のクレームで作り直していないか | `p02-keys-events-identity-assurance.R1`, `p02-keys-events-identity-assurance.R3` |
 | `review:decision_tree#rar-vs-custom` | 取引単位の権限 → authorization_details の type で表せるか（独自の権限オブジェクトより先に検討） | `p02-scope.R3` |
 | `review:decision_tree#existing-claim-first` | 用途から既存のクレームを探す分岐（16 の用途の地図、登録簿にない用途の代わりの手段） | `p02-claims-by-purpose（教材）`, `p02-not-in-registry（教材）` |
 | `review:decision_tree#carry-or-query` | 判断の木：載せるか問い合わせるか（4 つの問い） | `p04-carry-or-query.R5` |
@@ -230,7 +239,7 @@
 | `lint:L33` | 上限で欠落・切り捨て・置き換えが起きうるクレームを usage authz に使っている（仮称 truncatable-not-authz） | `p03-confusing-differences.R3`, `p04-absent-null-false-empty.R4`, `p04-size-budget.R3`, `p11-why-govern.R2` |
 | `lint:L34` | クレーム名が IdP・受け手の基盤の予約名・予約接頭辞の一覧（出典と確認日つき）と衝突している（仮称 reserved-name-collision） | `p04-claim-names.R3`, `p04-design-checklist.R3`, `p11-why-govern.R2`, `p11-reserved-names.R1`, `p11-reserved-names.R4`, `p11-pre-add-questions-1.R4` |
 | `lint:L35` | 「.」を含む名前を、ドット区切りで解釈する受け手のツールの参照式で読んでいる（仮称 dotted-name-tool） | `p04-namespace.R3` |
-| `lint:L36` | 区切り文字の連結、scope 以外の空白区切り、JSON の文字列化、文字列の真偽を使っている（理由の記載がない）（仮称 shape-no-concat） | `p04-shape.R1`, `p04-shape.R2`, `p04-shape.R3`, `p04-design-checklist.R6` |
+| `lint:L36` | 区切り文字の連結、scope 以外の空白区切り、JSON の文字列化、文字列の真偽を使っている（理由の記載がない）（仮称 shape-no-concat） | `p04-shape.R1`, `p04-shape.R2`, `p04-shape.R3` |
 | `lint:L37` | effect が許可のクレームで無いときに許す、制限のクレームで無いときに拒否しない（仮称 absent-semantics） | `p04-absent-null-false-empty.R2`, `p04-absent-null-false-empty.R3` |
 | `lint:L38` | 識別子のクレームに value_normalization がない、または小文字 ASCII 以外を許している（仮称 value-normalization） | `p04-case-and-characters.R1` |
 | `lint:L39` | 利用者とクライアントの sub が重なりうるトークン種別に、subject_kind の区別の手段がない（仮称 subject-kind） | `p05-three-principals.R2`, `p05-system-privileges.R2` |
@@ -253,7 +262,7 @@
 | `lint:L57` | ワイルドカード・包括的なスコープを宣言している（仮称 wildcard-scope） | `p10-per-tool-scopes.R1`, `p10-agent-checklist.R5` |
 | `lint:L58` | エージェント・交換のトークン種別で RT を出す、または寿命がタスク単位の上限を超える（仮称 agent-token-refresh） | `p10-per-tool-scopes.R5`, `p10-agent-checklist.R6` |
 | `lint:L59` | 委任のあるトークン種別に max_delegation_depth がない、または経路の深さが上限を超える（仮称 delegation-depth） | `p10-delegation-chain-depth.R1`, `p10-agent-checklist.R8`, `p12-priorities-deferrals.R6` |
-| `lint:L61` | 発行の設定（マッパー・フック）に台帳に無いクレーム名がある（仮称 issuer-config-unregistered） | `p11-reserved-names.R4`, `p12-review-viewpoints.R3` |
+| `lint:L61` | 発行の設定（マッパー・フック）に台帳に無いクレーム名がある（仮称 issuer-config-unregistered） | `p11-reserved-names.R3`, `p11-reserved-names.R4`, `p12-review-viewpoints.R3` |
 | `lint:L72` | claim_request の 25 問に未回答がある共有クレーム（仮称 claim-request-complete） | `p11-pre-add-questions-1.R1`, `p11-pre-add-questions-1.R2`, `p11-pre-add-questions-1.R3`, `p11-pre-add-questions-1.R4`, `p11-pre-add-questions-1.R5`, `p11-pre-add-questions-1.R6`, `p11-pre-add-questions-1.R7`, `p11-pre-add-questions-1.R8`, `p11-pre-add-questions-1.R9`, `p11-pre-add-questions-1.R10`, `p11-pre-add-questions-1.R11`, `p11-pre-add-questions-1.R12`, `p11-pre-add-questions-1.R13`, `p11-pre-add-questions-2.R1`, `p11-pre-add-questions-2.R2`, `p11-pre-add-questions-2.R3`, `p11-pre-add-questions-2.R4`, `p11-pre-add-questions-2.R5`, `p11-pre-add-questions-2.R6`, `p11-pre-add-questions-2.R7`, `p11-pre-add-questions-2.R8`, `p11-pre-add-questions-2.R9`, `p11-pre-add-questions-2.R10`, `p11-pre-add-questions-2.R11`, `p11-pre-add-questions-2.R12`, `p11-pre-add-questions-2.R13`, `p11-pre-add-questions-2.R14` |
 | `lint:L62` | issuance_profile の選択から issuance_effects.yaml で導かれる要件を台帳が満たしていない（公開クライアントの認可コード＋PKCE など） | `p06-grant-types.R1`, `p08-rotation.R2` |
 
@@ -313,5 +322,5 @@
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
 | `deferred:data-platform-modules` | クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF） | `p07-db-token-auth.R4`, `p07-cloud-attributes.R3` |
-| `deferred:live-environments` | 動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手 | `p04-namespace.R2`, `p06-flow-partner-events.R5`, `p07-connection-pool.R2`, `p08-logout.R1`, `p08-async-processing.R5`, `p11-schema-contract-tests.R2` |
+| `deferred:live-environments` | 動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak、SQL Server）。2026-12-19・2026-12-21 の作成者の判断で後回し。#21 で需要が出たら着手 | `p04-namespace.R2`, `p06-flow-partner-events.R5`, `p07-trust-boundary.R3`, `p07-connection-pool.R2`, `p08-logout.R1`, `p08-async-processing.R5`, `p11-schema-contract-tests.R2` |
 | `deferred:full-tier` | full の段の未着手の要件（2026-12-19 の作成者の判断で後回し。owner issue #2〜#18 を core の要件で閉じるため）。#21 で需要が出たら着手。着手するときの行き先は、各要件に残した元の計画の項目 | `p00-why-hard.R4`, `p00-incident-signature-valid.R3`, `p01-client-made-jwts.R1`, `p01-client-made-jwts.R4`, `p01-id-token-vs-access-token.R4`, `p02-registered-claims.R2`, `p02-user-identifier.R1`, `p02-user-identifier.R3`, `p02-tenant-org.R2`, `p02-scope.R4`, `p02-delegation-client.R2`, `p02-delegation-client.R4`, `p03-confusing-differences.R1`, `p03-confusing-differences.R3`, `p03-absorb-idp-differences.R4`, `p04-claim-names.R3`, `p04-namespace.R3`, `p04-namespace.R4`, `p04-type.R2`, `p04-type.R3`, `p04-type.R4`, `p04-type.R5`, `p04-type.R6`, `p04-shape.R1`, `p04-shape.R2`, `p04-shape.R3`, `p04-absent-null-false-empty.R3`, `p04-absent-null-false-empty.R4`, `p04-absent-null-false-empty.R5`, `p04-case-and-characters.R1`, `p04-size-budget.R3`, `p04-namespace-object-example.R2`, `p05-three-principals.R2`, `p05-role-explosion.R1`, `p05-system-privileges.R2`, `p05-confused-deputy.R4`, `p06-stage-map.R3`, `p06-stage-map.R4`, `p06-stage-map.R6`, `p06-stage-map.R7`, `p06-issuance-hook.R8`, `p06-grant-types.R2`, `p06-grant-types.R3`, `p06-grant-types.R4`, `p06-edge-exchange.R1`, `p06-transaction-tokens.R5`, `p06-transaction-tokens.R7`, `p06-step-up-approval.R1`, `p06-narrow-downstream.R5`, `p06-validation-split.R1`, `p06-audit-trail.R6`, `p06-flow-multitenant-saas.R3`, `p06-flow-partner-events.R4`, `p06-flow-checklist.R3`, `p06-flow-checklist.R4`, `p06-flow-checklist.R6`, `p06-flow-checklist.R7`, `p06-flow-checklist.R10`, `p07-trust-boundary.R4`, `p07-lifetime-mismatch.R1`, `p07-masking.R1`, `p07-data-layer-checklist.R5`, `p07-data-layer-checklist.R8`, `p08-reissue-triggers.R3`, `p08-reissue-triggers.R4`, `p08-revocation-propagation.R3`, `p08-logout.R3`, `p08-logout.R4`, `p08-async-processing.R1`, `p08-downstream-after-expiry.R1`, `p08-copies-outlive-token.R1`, `p08-copies-outlive-token.R2`, `p08-copies-outlive-token.R3`, `p08-decision-table.R6`, `p09-jws-is-readable.R1`, `p09-jws-is-readable.R3`, `p09-do-not-carry.R1`, `p09-do-not-carry.R2`, `p09-do-not-carry.R3`, `p09-minimize-derived.R3`, `p09-pairwise-identifiers.R1`, `p09-jwe-sd-jwt.R2`, `p09-jwe-sd-jwt.R3`, `p09-jwe-sd-jwt.R4`, `p09-logs-traces.R1`, `p09-logs-traces.R2`, `p09-url-browser.R1`, `p09-checklist.R1`, `p09-checklist.R5`, `p09-checklist.R6`, `p09-checklist.R7`, `p10-agent-identity.R2`, `p10-agent-identity.R3`, `p10-four-questions.R4`, `p10-per-tool-scopes.R1`, `p10-per-tool-scopes.R4`, `p10-per-tool-scopes.R5`, `p10-mcp-authorization.R3`, `p10-delegation-chain-depth.R1`, `p10-agent-checklist.R2`, `p10-agent-checklist.R4`, `p10-agent-checklist.R5`, `p10-agent-checklist.R6`, `p10-agent-checklist.R8`, `p11-why-govern.R2`, `p11-contract-test-gaps.R2`, `p11-contract-test-gaps.R4`, `p11-reserved-names.R1`, `p11-reserved-names.R4`, `p11-audit-metrics.R8`, `p12-priorities-deferrals.R6` |

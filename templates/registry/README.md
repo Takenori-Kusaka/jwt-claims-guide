@@ -77,7 +77,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `type` | 型 | 1 つの値（配列なら要素）の JSON の型。1 つに固定する | `value_type`（同じ） | slide:p04-type、slide:p11-registry-fields | 手で書く（却下の行も） |
 | `shape` | 形 | 単一・配列・空白区切りの文字列（scope）。受け手が読み方をずらさない。配列と空白区切りは `max_items` が必須（スキーマ）。空白区切りの `max_bytes` は文字列全体の上限 | `multiplicity`（一部） | slide:p04-shape、slide:p02-scope、RFC 9068 §2.2.3（scope の形は RFC 8693 §4.2 に委ねている）、RFC 8693 §4.2 | 手で書く |
 | `allowed_values` | 形式と許容値 | 正規表現・列挙・最小・最大・形式 | `comparison`・`vocabulary`（列なし） | slide:p11-registry-fields（「形式・許容値」）、NIST SP 800-162 §2.4.2（スライドの引用） | Full のみ |
-| `value_vocabulary` | 値の語彙 | 組織が持つ値の語彙（roles・groups・acr の値・authorization_details の type）と持ち主。`levels` は値ごとの水準（acr の `mfa` → AAL2 など）。採用した acr には `levels` を全値に、authz の roles・groups・entitlements と acr には語彙を R13 が求める | `vocabulary`（列なし） | slide:p02-roles-groups-entitlements、slide:p02-auth-strength-session、RFC 9396 §2 | Full のみ |
+| `value_vocabulary` | 値の語彙 | 組織が持つ値の語彙（roles・groups・acr の値・authorization_details の type）と持ち主。`levels` は値ごとの水準（acr の `mfa` → AAL2 など）。`used_by` は authorization_details の type ごとに読む受け手（ホップの `to` の名前。R16 が宛先ごとの絞り込みに使う）。採用した acr には `levels` を全値に、authz の roles・groups・entitlements と acr には語彙を R13 が求める | `vocabulary`（列なし） | slide:p02-roles-groups-entitlements、slide:p02-auth-strength-session、RFC 9396 §2 | Full のみ |
 | `description` | 意味 | 何を表すか | `purpose`（一部） | slide:p11-registry-fields、slide:p02-check-before-creating | 手で書く |
 | `not_meaning` | 意味しないこと | 何を意味しないか（azp は client_id ではない、email_verified は本人確認ではない など） | `purpose`（一部） | slide:p11-registry-fields、slide:p02-registered-claims | 手で書く |
 | `absent_semantics` | 無いときの意味 | 無い・null・false・空配列・空文字の意味。上限で消えうるクレームを「所属なし」と読まない | なし | slide:p04-absent-null-false-empty、slide:p03-entra-scp-roles-groups、v0-columns.md の 1. #3 | Full のみ |
@@ -133,7 +133,8 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | 列 | 見出し | 意味 | ケーススタディの列（区分） | 根拠 | 縮小 Lite |
 | --- | --- | --- | --- | --- | --- |
 | `source_system` | データ源 | 値の権威ある情報源。IdP の手前に元のデータ（人事の台帳など）があるときは、IdP でなく元のデータと、IdP に届くまでの経路（SCIM・人事の連携・人手）を書く。その遅れは `volatility`・`propagation_delay` の秒数に含める（#63。パイロット #9 の O5） | なし | slide:p11-registry-fields（「鮮度」）、slide:p11-ownership | 手で書く |
-| `verification_method` | 値の確かめ方 | データ源の値をどう確かめるか（所属はメールのドメインだけで付けない など） | なし | slide:p03-keycloak-aud-lightweight、NIST IR 8112 §3.1（スライドの引用） | Full のみ |
+| `verification_method` | 値の確かめ方 | データ源の値をどう確かめるか（所属はメールのドメインだけで付けない など）。authz・identifier の行でメールのドメインから付けると書けば R17 の warn | なし | slide:p03-keycloak-aud-lightweight、NIST IR 8112 §3.1（スライドの引用） | Full のみ |
+| `identity_verified` | 本人確認済みか | 本人確認で確かめた値なら true（任意）。true の行は `path` で verified_claims の下に置く。人の属性（name・birthdate など）を authz・identifier に使う行では R17 が求める（warn） | なし | slide:p02-keys-events-identity-assurance、OpenID Connect for Identity Assurance 1.0 §5.1 | Full のみ |
 | `last_verified` | 最後に確かめた日 | データ源の値を確かめた日 | `checked_on`（意味が違う：出典を開いた日） | NIST IR 8112 §3.2.1（スライドの引用）、`casestudy-mapping.md` の 3. | Full のみ |
 | `source_max_length` | データ源の長さの上限 | データ源の欄の上限と単位（バイト・UTF-16 の単位・符号位置）。`max_bytes` の根拠 | `limit`（一部） | gate1.md の 5.（A11） | Full のみ |
 
@@ -247,7 +248,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `lifetime_set_by` | 寿命を設定できる者 | platform・tenant_admin など（L23 の拡張） | gate1.md の 5.（A01） | 手で書く |
 | `lifetime_exception` | 寿命の例外の承認 | 組織の上限を超えるときの承認 | slide:p08-choosing-lifetime（「例外を認める手順を決める」）、#6 の L23 | Full のみ |
 | `refresh` | リフレッシュ | リフレッシュの有無と方法 | #3 の本文 | 手で書く |
-| `rt_rotation` | RT のローテーション | ローテーションと、再利用の検知（yes・no・unverified） | slide:p08-rotation、RFC 9700 §4.14.2 | 手で書く |
+| `rt_rotation` | RT のローテーション | ローテーションと、再利用の検知（yes・no・unverified）。ローテーションしないなら、クライアントが新しい RT に置き換えられるか（`client_handles_rotation`、任意。FAPI 2.0 §5.3.3.1）を R16 が求める（warn） | slide:p08-rotation、RFC 9700 §4.14.2 | 手で書く |
 | `sender_constraint` | 送信者制約 | none・dpop・mtls | slide:p08-rotation、RFC 9449、RFC 8705 | 手で書く |
 | `jti_policy` | jti の扱い | 一意の範囲・再送の拒否・受け入れる期間（DPoP proof） | slide:p02-registered-claims、slide:p01-client-made-jwts、RFC 9449 §11.1 | Full のみ |
 | `revocation` | 失効の手段 | 手段（exp まで・イントロスペクション・状態リスト・SSF/CAEP・Back-Channel Logout など）と、受け手が止めるまでの最悪の秒数。`ssf_caep` の行の `correlate_by`（txn・none）は、同じ原因の SET を txn で相関するか（RFC 8417 §2.2。R13 が求める） | slide:p08-revocation-propagation、slide:p08-logout | 手で書く |
@@ -256,7 +257,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `max_delegation_depth` | 委任の連鎖の深さ | act の入れ子の上限（組織の規則）。書く行は、`claims.yaml` の `act` の行の `carried_in` に挙げた種別の行のすべて（交換の前後で `act` の有無が変わるトークンは、別の種別の行に分ける）。数え方は、トークンに入れ子で載る `act` の数（最も外側の `act` を 1 と数え、`sub` の利用者は数えない。`act` の無いトークンは 0）。拒む場所は、交換を担う部品（`act` を書く発行者）と受け手の両方。理由は `template:profiles/P4_ai_agent_delegation#delegation-depth` | slide:p10-delegation-chain-depth、RFC 8693 §4.1、筆者の提案（追跡 #100） | Full のみ |
 | `tenant_binding` | テナントの束縛 | iss・aud・tid・org_id・クレームのどれでテナントを決めるか（L9） | slide:p05-multitenancy、v0-columns.md の 1. #9 | 手で書く |
 | `key_rotation` | 鍵のローテーション | 周期、署名に使う前に公開する時間、古い鍵を外すまでの時間。R11 が、外すまでの時間を種別の受け入れの上限（max_lifetime＋max_clock_skew）と、公開の時間を受け手の取り直しの間隔と比べる | slide:p01-key-rotation-jwks | 手で書く |
-| `unknown_kid` | 未知の kid | 取り直しの最短間隔・負のキャッシュ・取り直しに失敗したとき。間隔 0 は R11 の warn | slide:p01-key-rotation-jwks、gate1.md の 5.（A09） | 手で書く |
+| `unknown_kid` | 未知の kid | 取り直しの最短間隔・負のキャッシュ・取り直しに失敗したとき。間隔 0 は R11 の warn。失敗したときに reject なら理由（`on_fetch_failure_reason`、任意）を R16 が求める（warn） | slide:p01-key-rotation-jwks、gate1.md の 5.（A09） | 手で書く |
 | `jwks_cache_ttl` | JWKS のキャッシュ TTL | 受け手が JWKS をキャッシュする秒数（更新の周期。知らない kid での取り直しは `unknown_kid`）。採用の JWT の種別に無ければ L17 が error にする（値が十分かは見ない） | slide:p01-key-rotation-jwks | 手で書く |
 | `signing_key_scope` | 署名鍵のスコープ | テナントごと・共有・クライアントごと。マルチテナントの設計の AT・内部トークン・Txn-Token には R13 が求める | slide:p05-multitenancy | 手で書く |
 | `stored_at` | 保存場所 | browser・bff_server・idp・rp_server・service_memory・none | #3 の本文、slide:p06-flow-browser-to-db | 手で書く |
@@ -305,6 +306,7 @@ YAML の 1 行目は `# template_version: 0.3.0`（0.2.0 で書いた設計書�
 | `added_claims` | 作り直しで足すクレーム | `custom_claims` のうち、上流のトークンに無く、作り直し・交換を担うサービス（`exchanger`）が新しいトークンに足すもの。`{claim, source, reason}` に、`source: external_source`（トークン以外の出どころ。`system` に社員台帳・DB・API の名前）か `source: upstream_claims`（上流のクレームから導く。`from` に台帳の行の ID）を書く。L16 が「上流に無い独自クレーム」から除くのは、ここに書いて条件を満たすものだけ（3.5） | slide:p06-edge-exchange、slide:p03-absorb-idp-differences、author-proposal（#58） | 手で書く（作り直しのホップ） |
 | `authorization_details` | 運ぶ authorization_details | 宛先に合わせて絞った type | RFC 9396 §9.1、slide:p05-coarse-fine-layers | 生成（交換・作り直しのホップは手で書く） |
 | `exchanger` | 交換を担うサービス | 交換・作り直しを担うサービス（そのまま渡すなら null） | slide:p06-narrow-downstream、slide:p06-edge-exchange | 生成（交換・作り直しのホップは手で書く） |
+| `on_behalf` | 代理の交換か | 交換のホップで、エージェント・別のサービス・運用者が利用者のために動くトークンなら true、利用者自身のクライアントの交換なら false（任意）。作る種別に act が無い交換のホップでは R15 が求め、true なら act を求める（warn） | slide:p02-delegation-client、RFC 8693 §4.1 | 手で書く |
 | `validates` | 受け手の検証 | 手元で検証するか問い合わせるかと、確かめること | slide:p08-revocation-propagation、slide:p06-validation-split | 生成 |
 | `connection_max_lifetime` | 接続の寿命 | DB・ブローカーの接続の寿命（トークンより長く生きる） | slide:p07-lifetime-mismatch、v0-columns.md の 1. #13 | 手で書く |
 | `forwarded_headers` | 転記するヘッダー | ヘッダーに写すクレームと、入口で同名を捨てるか、書ける者、符号化（L8。配列・オブジェクトのクレームを写すときの `encoding` は R13 が求める） | slide:p06-header-forwarding | 手で書く |
@@ -456,17 +458,17 @@ slide:p11-registry-fields（#3 の本文でいう「スライド 134」。#10 �
 <a id="slide-61-map"></a>
 ## 5. 設計のチェックリスト（スライド 61）と台帳の列
 
-<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R9 req:p04-design-checklist.R11 req:p04-design-checklist.R12 req:p04-design-checklist.R2 req:p04-design-checklist.R4 req:p04-design-checklist.R5 req:p04-design-checklist.R7 req:p04-design-checklist.R8 req:p04-design-checklist.R10 -->
-slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）の `review:perspectives#design-checklist` が 12 の観点を問い、答えはこの表の列に残します。列の多くは任意ですが、採用した**組織の名前空間のクレーム**では、claim_lint の R13（#3。warn）が「既存」`prior_art_search`・「ツール」`consumer_access_path` を求め、`usage` が authz・identifier の行には「書き手」`provenance`・「比較」`value_normalization`（文字列）・「欠落」`absent_semantics` の absent と null（配列なら empty_array、真偽値なら false も）を求めます。「型」の ID を文字列にしているか（`usage: identifier` の number・integer）は R14 が見ます（案 L24 の代わり）。答えの中身が正しいか（本当に探したか、申告の値と分けたか）は機械では決めず、観点書の問いで見ます。規則がまだ無いのは「名前」（予約名の照合、案 L34）と「形」（連結・文字列化した複数値、案 L36）で、#6 の担当です（`research/template-design/core-3-registry.md`。前の判断は `research/template-design/trace-3.md`、`research/reviews/trace-3-2026-12-19.md`）。
+<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R9 req:p04-design-checklist.R11 req:p04-design-checklist.R12 req:p04-design-checklist.R2 req:p04-design-checklist.R4 req:p04-design-checklist.R5 req:p04-design-checklist.R7 req:p04-design-checklist.R8 req:p04-design-checklist.R10 req:p04-design-checklist.R3 req:p04-design-checklist.R6 -->
+slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）の `review:perspectives#design-checklist` が 12 の観点を問い、答えはこの表の列に残します。列の多くは任意ですが、採用した**組織の名前空間のクレーム**では、claim_lint の R13（#3。warn）が「既存」`prior_art_search`・「ツール」`consumer_access_path` を求め、`usage` が authz・identifier の行には「書き手」`provenance`・「比較」`value_normalization`（文字列）・「欠落」`absent_semantics` の absent と null（配列なら empty_array、真偽値なら false も）を求めます。「型」の ID を文字列にしているか（`usage: identifier` の number・integer）は R14 が見ます（案 L24 の代わり）。答えの中身が正しいか（本当に探したか、申告の値と分けたか）は機械では決めず、観点書の問いで見ます。「名前」は L34（予約名の照合。core-misc で作った）、「形」は R17（scope 以外の空白区切りと、一覧のクレームの 1 つの文字列。core-3 の 2 回目、`research/template-design/core-3-pass2.md`）が見ます。連結・文字列化した複数値の全体（案 L36）は full の段で後回しです（前の判断は `research/template-design/core-3-registry.md`・`research/template-design/trace-3.md`、`research/reviews/trace-3-2026-12-19.md`）。
 
 | 観点 | 確認すること（スライド） | 列 |
 | --- | --- | --- |
 | 載せるか | 認可に使い、寿命の間に変わらないか | `usage`・`volatility` |
 | 既存 | 登録名・IdP の既存クレームで足りないか | `registered_ref`・`prior_art_search`（組織の名前空間の行は R13 が求める。名前空間の下の登録名と同じ名前は R14） |
-| 名前 | 自社の名前空間か。予約名と照合したか | `namespace`（予約名の照合は #6 の L34） |
+| 名前 | 自社の名前空間か。予約名と照合したか | `namespace`（名前空間の無い独自の名前は L1b、IdP の予約名・予約の名前空間との衝突は L34。どちらも warn 以上） |
 | ツール | 受け手の全ツールで参照できるか | `consumer_access_path`（R13。`consumers` の全員を覆う。全員が同じなら `consumer: "*"`） |
 | 型 | 型は 1 つか。ID は文字列か | `type`（識別子の number・integer は R14） |
-| 形 | 複数値は配列か。連結・文字列化していないか | `shape` |
+| 形 | 複数値は配列か。連結・文字列化していないか | `shape`（scope 以外の空白区切りと、roles・groups・entitlements・amr の 1 つの文字列は R17。連結・JSON の文字列化は案 L36 で full の段） |
 | 欠落 | 無い・null・false・空配列の意味を決めたか | `absent_semantics`・`on_missing`（認可・識別子の組織のクレームは R13。上限で消えうるクレームは R14） |
 | 比較 | 大小の扱いを決め、完全一致で比べるか | `value_normalization`（認可・識別子の文字列は R13） |
 | 識別子 | 名前ではなく、変わらない ID か | `paired_id`・`identifier_properties` |

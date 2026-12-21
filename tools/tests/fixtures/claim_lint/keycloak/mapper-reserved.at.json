@@ -1,0 +1,8 @@
+{
+ "_note": "Issued on 2026-12-21 by a throw-away Keycloak 26.8.0 container (start-dev) with realm mappers created by tools/tests/fixtures/claim_lint/keycloak/measure_mappers.py, user alice, resource owner password grant. Only the decoded header and payload are kept (no compact token, no signature); the signing key existed only in that container, which was removed. Client mp-reserved (Hardcoded claim mappers named sub, aud, azp, iss, jti, exp, scope, typ, iss.sub, plan). Access token.",
+ "issued_on": "2026-12-21",
+ "header_json": "{\"alg\":\"RS256\",\"typ\" : \"JWT\",\"kid\" : \"-4KUqNeh3BUYbRsNuoYGGq-wyTyIyUKcIFamIQiD6ks\"}",
+ "payload_json": "{\"exp\":1797818087,\"iat\":1797817787,\"jti\":\"onrtro:d3d3abaf-bb43-747a-bcdc-0021b8491448\",\"iss\":\"http://localhost:28080/realms/mappers\",\"aud\":[\"mapper-aud\",\"account\"],\"sub\":\"mapper-sub\",\"typ\":\"Bearer\",\"azp\":\"mapper-azp\",\"sid\":\"Nibb7g7S_jBr_ihh7X2eUUKa\",\"acr\":\"1\",\"realm_access\":{\"roles\":[\"offline_access\",\"uma_authorization\",\"default-roles-mappers\"]},\"resource_access\":{\"account\":{\"roles\":[\"manage-account\",\"manage-account-links\",\"view-profile\"]}},\"scope\":\"openid profile email\",\"email_verified\":true,\"name\":\"alice Test\",\"preferred_username\":\"alice\",\"given_name\":\"alice\",\"family_name\":\"Test\",\"plan\":\"gold\",\"email\":\"alice@example.com\"}",
+ "token_length": 1297,
+ "sig_bytes": 256
+}

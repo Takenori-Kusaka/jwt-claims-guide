@@ -1,0 +1,49 @@
+{
+ "_note": "Measured on 2026-12-21 with Keycloak 26.8.0 (start-dev) by measure_mappers.py. setup: the mappers sent (client secrets and the password are random and not kept). throwing_mapper: the token endpoint answer for client mp-throw, whose only mapper is jcg-throwing-mapper (throwing-mapper/ThrowingMapper.java, always throws IllegalStateException in setClaim). server_log: the lines of the container log that name the throwing mapper, a non-modifiable claim or an uncaught error.",
+ "keycloak_version": "26.8.0",
+ "setup": {
+  "reserved": {
+   "sub": "mapper-sub",
+   "aud": "mapper-aud",
+   "azp": "mapper-azp",
+   "iss": "mapper-iss",
+   "jti": "mapper-jti",
+   "exp": "mapper-exp",
+   "scope": "mapper-scope",
+   "typ": "mapper-typ",
+   "iss.sub": "mapper-iss-sub",
+   "plan": "gold"
+  },
+  "case": {
+   "tenant_exact": "tenantId",
+   "tenant_lower": "tenantid",
+   "tenant_upper": "TENANTID"
+  },
+  "stored_user_attributes": {
+   "tenantId": [
+    "t1"
+   ]
+  }
+ },
+ "throwing_mapper": {
+  "status": 500,
+  "body": {
+   "error": "unknown_error",
+   "error_description": "For more on this error consult the server log."
+  }
+ },
+ "server_log": [
+  "2026-12-21 01:47:43,353 WARN  [org.keycloak.services] (build-17) KC-SERVICES0047: jcg-throwing-mapper (jcg.ThrowingMapper) is implementing the internal SPI protocol-mapper. This SPI is internal and may change without notice",
+  "2026-12-21 01:49:47,520 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'typ' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-typ'.",
+  "2026-12-21 01:49:47,520 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'iss' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-iss'.",
+  "2026-12-21 01:49:47,520 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'exp' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-exp'.",
+  "2026-12-21 01:49:47,521 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'scope' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-scope'.",
+  "2026-12-21 01:49:47,522 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'jti' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-jti'.",
+  "2026-12-21 01:49:47,551 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'typ' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-typ'.",
+  "2026-12-21 01:49:47,551 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'iss' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-iss'.",
+  "2026-12-21 01:49:47,551 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'exp' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-exp'.",
+  "2026-12-21 01:49:47,552 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'scope' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-scope'.",
+  "2026-12-21 01:49:47,552 WARN  [org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper] (executor-thread-1) Claim 'jti' is non-modifiable in IDToken. Ignoring the assignment for mapper 'hc-jti'.",
+  "2026-12-21 01:49:47,834 ERROR [org.keycloak.services.error.KeycloakErrorHandler] (executor-thread-1) Uncaught server error: java.lang.IllegalStateException: jcg-throwing-mapper: deliberate failure"
+ ]
+}

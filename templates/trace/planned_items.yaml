@@ -224,6 +224,15 @@ items:
   - {ref: lint:R14, issue: "#3", origin: proposed, title: "宣言の組み合わせから見える設計の誤り（上限に近い件数、email_verified を本人確認に、名前空間の下の登録名、数値の ID、上限で消えうるクレームの無視、複数の IdP の sub、aud が複数で resource なし）。core-3（2026-12-19）"}
   - {ref: "registry:token_types#request_protection", issue: "#3", origin: proposed, title: "要求の保護（PAR・JAR・resource indicators など）。aud が 2 つ以上なら resource で宛先を限る（R14）。core-3（2026-12-19）"}
   - {ref: "registry:hops#encoding", issue: "#3", origin: proposed, title: "ヘッダーに写すクレームの符号化（配列・オブジェクトは R13 が求める）。core-3（2026-12-19）"}
+  - {ref: lint:R15, issue: "#3", origin: proposed, title: "誰が誰のために動くか：Txn-Token の設計の q-req-wl・q-peer、代理の交換の act・on_behalf・q-actor、委任の連鎖の深さ、複数の発行者の q-user.key。core-3 の 2 回目（2026-12-19）"}
+  - {ref: lint:R16, issue: "#3", origin: proposed, title: "種別とホップの値：取り直しの失敗の理由、tctx・rctx の宣言、非人間の種別の寿命と scope、内部トークンの中身、RT のローテーションへの対応、authorization_details の宛先ごとの絞り込み、名前空間の名前の登録、IdP の独自クレームの上限。core-3 の 2 回目（2026-12-19）"}
+  - {ref: lint:R17, issue: "#3", origin: proposed, title: "クレームの値：cnf は 1 つの鍵、確認済みの属性は verified_claims、所属をメールのドメインから付けない、アクセス元の値の名前、持ち主と情報源、複数の値の形。core-3 の 2 回目（2026-12-19）"}
+  - {ref: "registry:hops#on_behalf", issue: "#3", origin: proposed, title: "交換のホップが、利用者のために別の者が動くトークンか（true なら act を載せる。R15）。core-3 の 2 回目（2026-12-19）"}
+  - {ref: "registry:token_types#on_fetch_failure_reason", issue: "#3", origin: proposed, title: "JWKS の取り直しに失敗したときに拒否する理由（R16）。core-3 の 2 回目（2026-12-19）"}
+  - {ref: "registry:token_types#client_handles_rotation", issue: "#3", origin: proposed, title: "RT をローテーションしない種別でも、クライアントが新しい RT に置き換えられるか（R16、FAPI 2.0 §5.3.3.1）。core-3 の 2 回目（2026-12-19）"}
+  - {ref: "registry:claims#identity_verified", issue: "#3", origin: proposed, title: "本人確認で確かめた値か（true なら verified_claims の下。R17）。core-3 の 2 回目（2026-12-19）"}
+  - {ref: "registry:claims#used_by", issue: "#3", origin: proposed, title: "authorization_details の type ごとに読む受け手（R16、RFC 9396 §9.1）。core-3 の 2 回目（2026-12-19）"}
+  - {ref: "registry:questions#q-user", issue: "#3", origin: proposed, title: "誰が利用者か（iss と sub の組）。catalog_answers.yaml の答えの key に組を書く（R15）。core-3 の 2 回目（2026-12-19）"}
 
   # ---------------------------------------------------------------- #2 カタログ
   - {ref: catalog:issue_events, issue: "#2", origin: issue, title: 発行イベント（I01〜）}
@@ -552,7 +561,7 @@ items:
   - {ref: lint:L60, issue: "#18", origin: proposed, title: "制限のクレームに、全受け手の enforced_at がない（仮称 restrictive-claim-unenforced）"}
   # ---- #21
   - {ref: deferred:data-platform-modules, issue: "#21", origin: proposed, title: "クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF）"}
-  - {ref: deferred:live-environments, issue: "#21", origin: proposed, title: "動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手"}
+  - {ref: deferred:live-environments, issue: "#21", origin: proposed, title: "動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak、SQL Server）。2026-12-19・2026-12-21 の作成者の判断で後回し。#21 で需要が出たら着手"}
   - {ref: deferred:full-tier, issue: "#21", origin: proposed, title: "full の段の未着手の要件（2026-12-19 の作成者の判断で後回し。owner issue #2〜#18 を core の要件で閉じるため）。#21 で需要が出たら着手。着手するときの行き先は、各要件に残した元の計画の項目"}
 
   # ---------------------------------------------------------------- 関門 1（#16、2026-11-22）で足した提案

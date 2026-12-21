@@ -811,6 +811,124 @@ class ReviewFlow(unittest.TestCase):
         self.assertTrue(pg.locator('#problems-todo tr[data-problem]').first.is_visible())  # stays open after the jump
         self.assertEqual(pg.problems, [])
 
+    # ------------------------------------------------------------------ #109: what #67 left, and the walkthrough of 2026-12-19
+    def test_109_confirm_and_go_to_the_next_required_row_with_one_button_or_the_key_y(self):
+        pg = self.page()
+        self.sample(pg, 'a')
+        self.start(pg, '一押しの人')
+        self.started(pg, '一押しの人')
+        pg.click('#rv-next')
+        first = self.poll(pg, '() => (document.querySelector(".rv-row.open") || {}).dataset && document.querySelector(".rv-row.open").dataset.anchor')
+        # one name for one action: the bar and the row both say 「次の要確認へ」
+        self.assertNotIn('次の未確認へ', pg.evaluate('() => document.body.innerText'))
+        self.assertIn('次の要確認へ', pg.inner_text(f'.rv-row[data-anchor="{first}"] [data-next-from]'))
+        btn = pg.locator(f'.rv-row[data-anchor="{first}"] [data-confirm-next]')
+        self.assertEqual(btn.inner_text(), '確認済みにして次の要確認へ')
+        btn.click()
+        second = self.poll(pg, 'p => { const o = document.querySelector(".rv-row.open"); return o && o.dataset.anchor !== p ? o.dataset.anchor : null; }', arg=first)
+        self.assertEqual(pg.get_attribute(f'.rv-row[data-anchor="{first}"]', 'data-row-state'), 'viewed')
+        self.assertEqual(pg.get_attribute('#rv-progress', 'data-req-viewed'), '1')
+        # the key Y in the open row (the focus is on its title after the move)
+        self.assertEqual(pg.evaluate('() => document.activeElement.closest(".rv-row").dataset.anchor'), second)
+        pg.keyboard.press('y')
+        self.poll(pg, 'p => { const o = document.querySelector(".rv-row.open"); return o && o.dataset.anchor !== p; }', arg=second)
+        self.assertEqual(pg.get_attribute(f'.rv-row[data-anchor="{second}"]', 'data-row-state'), 'viewed')
+        self.assertEqual(pg.get_attribute('#rv-progress', 'data-req-viewed'), '2')
+        # not while typing: Y in the comment of a row is a letter
+        third = pg.evaluate('() => document.querySelector(".rv-row.open").dataset.anchor')
+        pg.click(f'.rv-row[data-anchor="{third}"] [data-add-comment]')
+        pg.wait_for_selector('#rvc-content')
+        pg.click('#rvc-content')
+        pg.keyboard.type('y')
+        self.assertEqual(pg.get_attribute('#rv-progress', 'data-req-viewed'), '2')
+        self.assertEqual(pg.input_value('#rvc-content'), 'y')
+        # the marks made so are the marks of one row each (not 「まとめて確認」)
+        viewed = self.data(pg)['reviews'][0]['viewed']
+        self.assertTrue(viewed[first]['hash'] and not viewed[first].get('bulk'))
+        self.assertIn('Y キー', pg.inner_text('main .lead'))
+        self.assertEqual(pg.problems, [])
+
+    def test_109_a_row_marked_without_being_opened_is_said(self):
+        pg = self.page()
+        self.sample(pg, 'a')
+        self.start(pg, '開かない人')
+        self.started(pg, '開かない人')
+        anchor = pg.get_attribute('.rv-row[data-open="0"]', 'data-anchor')
+        pg.click(f'[data-viewed="{anchor}"]')
+        note = pg.locator(f'[data-unopened="{anchor}"]')
+        note.wait_for()
+        self.assertIn('行を開かずに「確認済み」にしました', note.inner_text())
+        # opened: the note goes; a row opened before its mark has none
+        pg.click(f'.rv-row[data-anchor="{anchor}"] .rv-row-title')
+        self.poll(pg, 'a => !document.querySelector(`[data-unopened="${a}"]`)', arg=anchor)
+        other = pg.get_attribute('.rv-row[data-open="0"][data-row-state="open"]', 'data-anchor')
+        pg.click(f'.rv-row[data-anchor="{other}"] .rv-row-title')
+        pg.click(f'[data-viewed="{other}"]')
+        pg.wait_for_timeout(200)
+        self.assertEqual(pg.locator(f'[data-unopened="{other}"]').count(), 0)
+        self.assertEqual(pg.problems, [])
+
+    def test_109_the_items_of_the_issuance_profile_are_marked_together(self):
+        pg = self.page()
+        self.sample(pg, 'a')
+        self.start(pg, '発行方式の人')
+        self.started(pg, '発行方式の人')
+        items = sorted('issuance_profile:' + k for k in row_hash.load(A)['token_types']['issuance_profile'])
+        pg.click('#rv-flt-other')
+        grp = pg.locator('[data-bulk-group="issuance-profile"]')
+        self.assertEqual(grp.get_attribute('data-rows'), str(len(items)))
+        pg.click('[data-bulk="issuance-profile"]')
+        pg.click('#confirm [data-choice="go"]')
+        self.poll(pg, '() => document.querySelector(\'[data-bulk-group="issuance-profile"]\').dataset.left === "0"')
+        viewed = self.data(pg)['reviews'][0]['viewed']
+        self.assertEqual(sorted(a for a, r in viewed.items() if r.get('bulk')), items)
+        self.check_text(pg.evaluate('() => ClaimsReview.text()'), A)
+        self.assertEqual(pg.problems, [])
+
+    def test_109_the_report_screen_names_the_required_rows_marked_only_with_their_group(self):
+        pg = self.page()
+        bulk = self.bulk_defaults(pg, '名指しの人')
+        self.go(pg, '#/review/report', 'レビューレポート')
+        self.assertEqual(pg.get_attribute('#rv-report-bulk-only', 'data-rows'), '')
+        tri = review_triage.load(ROOT)
+        reg = review_triage.load_design(A)
+        seed, hit = next((sd, r) for sd in (f'seed-{i}' for i in range(500)) for r in review_triage.row_sample(tri, reg, sd)[0] if 'claims:' + r in bulk)
+        self.go(pg, '#/review/checklist', '確認事項')
+        pg.fill('#rv-row-seed', seed)
+        self.go(pg, '#/review/report', 'レビューレポート')
+        self.assertIn('claims:' + hit, pg.get_attribute('#rv-report-bulk-only', 'data-rows').split())
+        self.assertIn('まとめて確認だけで済ませた行', pg.inner_text('#rv-report-bulk-only'))
+        # the file of the report is the one tools/review_record.py makes (no line added for it)
+        self.assertNotIn('まとめて確認だけで済ませた', pg.inner_text('#rv-report'))
+        self.assertEqual(pg.problems, [])
+
+    def test_109_the_words_of_the_walkthrough(self):
+        pg = self.page()
+        self.sample(pg, 'b')
+        pg.click('#btn-start-review')
+        pg.wait_for_selector('#rv-start[open]')
+        self.assertNotIn('ホップ', pg.inner_text('#rv-start-order'))
+        self.assertIn('すべての経路', pg.inner_text('#rv-start-order'))
+        pg.fill('#rv-name', '言葉の人')
+        pg.click('#rv-start-go')
+        self.started(pg, '言葉の人', rows=False)
+        # the seed of the sample may be left as it is, and the screen says so
+        self.assertIn('そのままでも答えられます', pg.inner_text('#rv-row-seed-default'))
+        self.assertIn(pg.input_value('#rv-row-seed'), pg.inner_text('#rv-row-seed-default'))
+        # the reason field: its name begins with its visible label (WCAG 2.5.3 Label in Name)
+        for el in pg.locator('.rv-q textarea.rv-memo').all()[:5]:
+            label = pg.evaluate('(e) => document.querySelector(`label[for="${e.id}"]`).textContent', el.element_handle())
+            self.assertTrue(el.get_attribute('aria-label').startswith(label), (label, el.get_attribute('aria-label')))
+        # why a row is required, in the words of the row
+        self.go(pg, '#/review', 'レビューする行')
+        self.assertNotIn('ホップ', pg.evaluate('() => document.querySelector("main").innerText'))
+        chips = pg.eval_on_selector_all('.rv-row [data-required~="adopted"]', 'els => els.map((e) => [e.closest(".rv-row").dataset.anchor, e.textContent, e.title])')
+        self.assertTrue(any(a.startswith('hops:') for a, _, _ in chips))
+        for a, text, title in chips:
+            self.assertIn('すべての経路' if a.startswith('hops:') else '採用の行', text)
+            self.assertIn('1 行ずつ確認する', title)
+        self.assertEqual(pg.problems, [])
+
     # ------------------------------------------------------------------ the layout left over from #53
     def test_the_top_bar_and_the_file_tabs_stay_on_one_row(self):
         for width in (900, 1280):

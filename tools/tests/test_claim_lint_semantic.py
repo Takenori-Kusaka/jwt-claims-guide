@@ -902,9 +902,11 @@ def test_the_later_rules_of_the_frozen_records_are_these():
     for e in doc['designs']:
         # #59: claims.yaml is pinned too where L15 runs as recorded (it reads the cnf rows)
         # #3 (core-3): R11-R14 found the declarations pilot B did not write; they read claims.yaml, so it is pinned too
-        # (pilot C gives none of them)
+        # (pilot C gives none of them). R15-R17 (core-3 pass 2) are left out of both: new checks are not asked of a frozen
+        # design (research/template-design/core-3-pass2.md)
         # core-misc-pass2: R6b reads catalog_answers.yaml (pinned by catalog_answers_sha256) and claims.yaml (pinned here)
-        later = ['L46', 'L56'] + (['R11', 'R12', 'R13', 'R14'] if e['path'] == 'research/pilot/scenario-b' else []) + ['R6b']
+        later = (['L46', 'L56'] + (['R11', 'R12', 'R13', 'R14'] if e['path'] == 'research/pilot/scenario-b' else [])
+                 + ['R15', 'R16', 'R17', 'R6b'])
         want = {'hops.yaml', 'token_types.yaml', 'claims.yaml'}
         assert e['rules_not_run'] == later and set(e['rules_not_run_sha256']) == want
         assert core.frozen_entry(os.path.join(ROOT, *e['path'].split('/')))['rules_match'] is True

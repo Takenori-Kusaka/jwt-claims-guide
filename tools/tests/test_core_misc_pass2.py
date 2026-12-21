@@ -8,7 +8,8 @@
   L14   a draft-dependent row names the draft with its revision, and that revision is the latest one read (p10-guidance-standards.R2)
   catalogue  every issuance whose hook is called says what happens when the hook fails (p06-issuance-hook.R2)
   M_idp_keycloak  the reserved names, the case of attribute names and the mapper failure are written (p03-custom-claim-injection.R2,
-        p04-case-and-characters.R4), from the Keycloak 26.8.0 source; nothing here runs Keycloak
+        p04-case-and-characters.R4), from the Keycloak 26.8.0 source and the tokens recorded from Keycloak 26.8.0 on 2026-12-21
+        (tools/tests/fixtures/claim_lint/keycloak/mapper-*.json, measure_mappers.py); nothing here runs Keycloak
   perspectives  every stage table of the review uses the 25 questions (p12-review-viewpoints.R19)
 """
 import copy
@@ -232,7 +233,8 @@ def test_every_hooked_issuance_says_what_a_failure_does():
                 assert b['hook_on_failure']['result'] in cc.HOOK_FAILURE
     assert n >= 20
     kc = next(e for e in docs_['issue_events']['events'] if e['id'] == 'I01')['idp']['keycloak']['hook_on_failure']
-    assert kc['result'] == 'unknown' and 'github.com/keycloak/keycloak/blob/26.8.0' in kc['source_refs'][0]['url']
+    assert kc['result'] == 'fails' and 'github.com/keycloak/keycloak/blob/26.8.0' in kc['source_refs'][0]['url']
+    assert 'mapper-probe.json' in kc['source_refs'][1]['id']  # the recorded measurement (2026-12-21)
 
 
 def test_catalog_check_requires_hook_on_failure():
@@ -268,11 +270,71 @@ def test_keycloak_limits_write_the_reserved_names_case_and_failure():
     case = next(l for l in part.splitlines() if l.startswith('| 大小の扱い'))
     assert '完全一致' in case and 'クレームの無いトークンが出る' in case
     fail = next(l for l in part.splitlines() if l.startswith('| マッパーの失敗'))
-    assert '実測していない' in fail and 'unknown' in fail
+    assert '実測した' in fail and 'fails' in fail and 'mapper-probe.json' in fail
+    assert '実測' in row and 'mapper-reserved.at.json' in row and '実測' in case and 'mapper-case.at.json' in case
     assert 'req:p03-custom-claim-injection.R2' in part and 'req:p04-case-and-characters.R4' in part
     assert part.count('blob/26.8.0/') >= 3  # the source is pinned to the tag the measurements used
     for idp in ('Cognito', 'Okta', 'Entra', 'Auth0'):
         assert idp in part
+
+
+# ------------------------------------------------------------------ Keycloak 26.8.0: the recorded mapper measurements
+KC_FIX = os.path.join(ROOT, 'tools', 'tests', 'fixtures', 'claim_lint', 'keycloak')
+
+
+def _kc(name):
+    rec = json.load(open(os.path.join(KC_FIX, name), encoding='utf-8'))
+    if 'payload_json' in rec:
+        assert 'Keycloak 26.8.0' in rec['_note'] and rec['issued_on'] == '2026-12-21'
+        return rec, json.loads(rec['header_json']), json.loads(rec['payload_json'])
+    return rec, None, None
+
+
+def test_kc_reserved_names_overwritten_or_ignored_as_recorded():
+    """p03-custom-claim-injection.R2: Hardcoded claim mappers named after registered claims. sub, azp and aud take the
+    mapper's value; jti, typ, exp, iss and scope keep Keycloak's value (the mapper is ignored, a warning in the log);
+    iss.sub (below an ignored name) gives nothing; an ordinary name is added. The request does not fail."""
+    probe, _, _ = _kc('mapper-probe.json')
+    sent = probe['setup']['reserved']
+    _, _, at = _kc('mapper-reserved.at.json')
+    _, _, idt = _kc('mapper-reserved.idt.json')
+    for tok in (at, idt):
+        assert tok['sub'] == sent['sub'] and tok['azp'] == sent['azp']  # overwritten
+        assert tok['iss'].endswith('/realms/mappers') and tok['iss'] != sent['iss']  # ignored
+        for n in ('jti', 'exp', 'typ'):
+            assert tok[n] != sent[n], n
+        assert tok['plan'] == sent['plan']
+        assert not any('mapper-iss-sub' in json.dumps(v) for v in tok.values())  # iss.sub: nothing
+    assert at['scope'] != sent['scope'] and 'mapper' not in at['scope']
+    assert idt['aud'] == sent['aud']  # the client id in aud is replaced
+    assert at['aud'][0] == sent['aud'] and 'mp-reserved' not in at['aud']  # a later audience mapper adds account
+    ignored = {re.search(r"Claim '([^']+)' is non-modifiable", l).group(1) for l in probe['server_log'] if 'non-modifiable' in l}
+    assert ignored == {'jti', 'typ', 'exp', 'iss', 'scope'} and ignored <= set(KC_IGNORED)
+    assert {'sub', 'azp', 'aud'} <= set(KC_OVERWRITE)
+
+
+def test_kc_attribute_name_case_drops_the_claim_as_recorded():
+    """p04-case-and-characters.R4: the user has the attribute tenantId; only the mapper that names it exactly writes
+    its claim. tenantid and TENANTID give a token without their claims (no error)."""
+    probe, _, _ = _kc('mapper-probe.json')
+    assert probe['setup']['stored_user_attributes'] == {'tenantId': ['t1']}
+    assert probe['setup']['case'] == {'tenant_exact': 'tenantId', 'tenant_lower': 'tenantid', 'tenant_upper': 'TENANTID'}
+    _, _, at = _kc('mapper-case.at.json')
+    assert at['tenant_exact'] == 't1'
+    assert 'tenant_lower' not in at and 'tenant_upper' not in at
+
+
+def test_kc_throwing_mapper_fails_the_request_as_recorded():
+    """p03-custom-claim-injection.R2 / p06-issuance-hook.R2: a mapper that throws makes the token request fail (500), no
+    token is issued; the catalogue's hook_on_failure of Keycloak says fails."""
+    probe, _, _ = _kc('mapper-probe.json')
+    assert probe['keycloak_version'] == '26.8.0'
+    r = probe['throwing_mapper']
+    assert r['status'] == 500 and r['body'].get('error') == 'unknown_error' and 'access_token_issued' not in r['body']
+    assert any('Uncaught server error' in l and 'jcg-throwing-mapper' in l for l in probe['server_log'])
+    for name in ('mapper-reserved.at.json', 'mapper-reserved.idt.json', 'mapper-case.at.json', 'mapper-probe.json'):
+        text = open(os.path.join(KC_FIX, name), encoding='utf-8').read()
+        assert not re.search(r'eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+', text), name  # no compact token is kept
 
 
 # ------------------------------------------------------------------ perspectives: every stage uses the 25 questions

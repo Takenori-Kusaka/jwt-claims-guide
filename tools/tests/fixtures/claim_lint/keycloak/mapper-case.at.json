@@ -1,0 +1,8 @@
+{
+ "_note": "Issued on 2026-12-21 by a throw-away Keycloak 26.8.0 container (start-dev) with realm mappers created by tools/tests/fixtures/claim_lint/keycloak/measure_mappers.py, user alice, resource owner password grant. Only the decoded header and payload are kept (no compact token, no signature); the signing key existed only in that container, which was removed. Client mp-case (User Attribute mappers: tenant_exact <- tenantId, tenant_lower <- tenantid, tenant_upper <- TENANTID; the stored attribute is tenantId). Access token.",
+ "issued_on": "2026-12-21",
+ "header_json": "{\"alg\":\"RS256\",\"typ\" : \"JWT\",\"kid\" : \"-4KUqNeh3BUYbRsNuoYGGq-wyTyIyUKcIFamIQiD6ks\"}",
+ "payload_json": "{\"exp\":1797818087,\"iat\":1797817787,\"jti\":\"onrtro:2b5006c3-cc1f-3066-edca-9a2118596e50\",\"iss\":\"http://localhost:28080/realms/mappers\",\"aud\":\"account\",\"sub\":\"5a7e5a12-6e21-4da9-965a-e416407c2ebb\",\"typ\":\"Bearer\",\"azp\":\"mp-case\",\"sid\":\"4oMvposiCNa89KOmeVRPcwmQ\",\"acr\":\"1\",\"realm_access\":{\"roles\":[\"offline_access\",\"uma_authorization\",\"default-roles-mappers\"]},\"resource_access\":{\"account\":{\"roles\":[\"manage-account\",\"manage-account-links\",\"view-profile\"]}},\"scope\":\"openid profile email\",\"email_verified\":true,\"tenant_exact\":\"t1\",\"name\":\"alice Test\",\"preferred_username\":\"alice\",\"given_name\":\"alice\",\"family_name\":\"Test\",\"email\":\"alice@example.com\"}",
+ "token_length": 1315,
+ "sig_bytes": 256
+}

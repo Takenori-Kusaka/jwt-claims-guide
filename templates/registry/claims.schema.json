@@ -402,6 +402,23 @@
        "minProperties": 1,
        "description": "The level each value stands for (acr: value -> assurance level, e.g. \"mfa\": \"AAL2\"). R13 asks for every value of an adopted acr (slide:p02-auth-strength-session)",
        "$comment": "Trace: req:p02-auth-strength-session.R1"
+      },
+      "used_by": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S"
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true
+       },
+       "minProperties": 1,
+       "description": "For authorization_details: value (type) -> the receivers that read it, named as in the hops' to (the service name, or a part of the URL). R16 asks for it when a hop carries authorization_details, and reports a type carried to a receiver that does not read it (RFC 9396 §9.1, filtered to the specific audience)",
+       "$comment": "Trace: req:p05-coarse-fine-layers.R2 req:p10-four-questions.R3 req:p10-human-approval-evidence.R2"
       }
      },
      "required": [
@@ -924,7 +941,13 @@
      "type": "string",
      "minLength": 1,
      "pattern": "\\S",
-     "description": "How the source value is checked (e.g. organization membership from the HR system, not from the e-mail domain)"
+     "description": "How the source value is checked (e.g. organization membership from the HR system, not from the e-mail domain). R17 reports a claim used for authorization or as an identifier whose verification_method or source_system derives the value from the e-mail domain",
+     "$comment": "Trace: req:p03-keycloak-aud-lightweight.R3"
+    },
+    "identity_verified": {
+     "type": "boolean",
+     "description": "true when the issuer verified the value by identity proofing (OpenID Connect for Identity Assurance 1.0). Such a claim sits under verified_claims (path), so that a receiver does not read an unverified claim of the same name as verified (§5.1). R17 asks for it on a person's attribute (OpenID Connect Core 1.0 §5.1) used for authorization or as an identifier",
+     "$comment": "Trace: req:p02-keys-events-identity-assurance.R4"
     },
     "last_verified": {
      "type": "string",
