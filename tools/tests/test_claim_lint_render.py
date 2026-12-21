@@ -581,3 +581,28 @@ def test_lifecycle_has_no_column_of_dashes_for_status():
 @pytest.mark.parametrize('design', [PILOT_B, PILOT_C, os.path.join(ROOT, 'templates', 'examples', 'scenario-b')])
 def test_pilot_designs_and_scenario_b_are_in_sync(design):
     assert render.check(design, os.path.join(design, 'design.md')) == []
+
+
+def test_protection_table_reads_the_registry_columns():
+    """modules/M_privacy_minimization.md#protection-table (#4): one row per carried claim, from confidential_from,
+    confidentiality_measure, integrity_until and the carrying token types' jwe / visible_to."""
+    d = render.load_design(os.path.join(ROOT, 'templates', 'examples', 'scenario-b'))
+    sec = render.sec_protection_table(d)
+    rows = {r['id']: r for r in sec['tables'][0]['rows']}
+    assert set(rows) == {c['id'] for c in render._claims(d) if render._carried(c)}
+    emp = rows['C-employee-id']
+    assert emp['need'] == '流出防止も要る' and emp['confidential_from'] == ['logs'] and emp['outcome'] == '載せない'
+    assert any(t.startswith('INT_AT_PAYROLL：JWE なし') for t in emp['tokens'])
+    assert rows['C-iss']['need'] == '改ざん防止（署名）で足りる'
+    a = {r['id']: r for r in render.sec_protection_table(render.load_design(EXAMPLE))['tables'][0]['rows']}
+    assert a['C-tenant-id']['integrity_until'] and a['C-tenant-id']['integrity_until'][0].startswith('db_session → ')
+
+
+def test_protection_table_row_without_confidential_from_is_left_empty():
+    d = copy.deepcopy(render.load_design(EXAMPLE))
+    c = next(c for c in render._claims(d) if c['id'] == 'C-roles')
+    c.pop('confidential_from', None)
+    sec = render.sec_protection_table(d)
+    rows = {r['id']: r for r in sec['tables'][0]['rows']}
+    assert rows['C-roles']['need'] is None
+    assert '`confidential_from` が無い行 1' in sec['notes'][0]

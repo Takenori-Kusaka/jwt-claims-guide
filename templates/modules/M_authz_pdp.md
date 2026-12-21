@@ -92,7 +92,7 @@
 
 | 層 | 表すこと | クレームの候補 | 置き場所の候補 | 根拠 |
 | --- | --- | --- | --- | --- |
-| 粗い | 機能の範囲・役割 | `scope`・`roles`・`groups` | トークン（長く安定） | RFC 9068 §2.2.3、slide:p05-coarse-fine-layers |
+| 粗い | 機能の範囲・役割 | `scope`・`roles`・`groups` | トークン（長く安定） | RFC 9068 §2.2.3・§2.2.3.1、slide:p05-coarse-fine-layers |
 | 取引単位 | この支払い・この金額 | `authorization_details`（宛先ごとに絞る） | トークン | RFC 9396 §2・§9.1、slide:p05-coarse-fine-layers |
 | オブジェクト単位 | この文書を読めるか | 載せない | PDP・DB で都度判定（3.） | slide:p05-coarse-fine-layers |
 | ロールの名前 | テナント・対象をロールの名前に入れていないか | 役割の名前だけ（テナントは別のクレーム） | 台帳の `value_vocabulary` | slide:p05-role-explosion |
