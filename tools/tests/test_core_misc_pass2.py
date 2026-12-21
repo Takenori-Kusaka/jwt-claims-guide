@@ -193,6 +193,15 @@ def test_l14_older_revision_is_reported_with_the_date_read():
     assert len(msgs) == 1 and '-11' in msgs[0] and '2026-12-19' in msgs[0]
 
 
+def test_l14_an_older_revision_cited_as_history_is_not_reported():
+    # PR #122 review: a row that names the latest revision and, as history, an older one ("-10 から -11 で変わった")
+    # is up to date; only the newest revision of each draft is compared
+    d = docs('b')
+    c = claim(d, 'C-txn')
+    c['spec_version'] = ['draft-ietf-oauth-transaction-tokens-11（draft-ietf-oauth-transaction-tokens-10 から読み直した）']
+    assert [f for f in l14(d).findings if f['target'] == 'C-txn'] == []
+
+
 def test_l14_row_without_a_versioned_draft_name():
     d = docs('b')
     c = claim(d, 'C-req-wl')
@@ -330,7 +339,7 @@ def test_kc_throwing_mapper_fails_the_request_as_recorded():
     probe, _, _ = _kc('mapper-probe.json')
     assert probe['keycloak_version'] == '26.8.0'
     r = probe['throwing_mapper']
-    assert r['status'] == 500 and r['body'].get('error') == 'unknown_error' and 'access_token_issued' not in r['body']
+    assert r['status'] == 500 and r['body'].get('error') == 'unknown_error' and 'access_token' not in r['body']
     assert any('Uncaught server error' in l and 'jcg-throwing-mapper' in l for l in probe['server_log'])
     for name in ('mapper-reserved.at.json', 'mapper-reserved.idt.json', 'mapper-case.at.json', 'mapper-probe.json'):
         text = open(os.path.join(KC_FIX, name), encoding='utf-8').read()

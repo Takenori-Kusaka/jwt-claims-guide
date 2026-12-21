@@ -23,10 +23,10 @@
 
 ## 2. declared-reads　読むクレームの宣言
 
-<!-- req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4 req:p11-pre-add-questions-2.R13 -->
+<!-- req:p00-claims-are-contracts.R7 req:p11-schema-contract-tests.R4 req:p11-why-govern.R3 req:p11-ownership.R4 req:p11-pre-add-questions-2.R13 req:p11-audit-metrics.R2 -->
 
 - テスト ID：`test:consumer_contract#declared-reads`
-- 要件：`p00-claims-are-contracts.R7`（#8・core）、`p11-schema-contract-tests.R4`（#8・core）、`p11-why-govern.R3`（#3・core）、`p11-ownership.R4`（#3・core）、`p11-pre-add-questions-2.R13`（#4・core）
+- 要件：`p00-claims-are-contracts.R7`（#8・core）、`p11-schema-contract-tests.R4`（#8・core）、`p11-why-govern.R3`（#3・core）、`p11-ownership.R4`（#3・core）、`p11-pre-add-questions-2.R13`（#4・core）、`p11-audit-metrics.R2`（#6・core。このテストが通った consumers を、L18 の受け手ごとの集計〔info〕が数える）
 - claim-lint：`lint:L18`（deprecated・sunset のクレームを読む受け手）、`lint:L11`（読む受け手ごとの `enforced_at`）、`lint:L72`（25 問の回答の欄。問 25 で発行前の確認とこのテストを答える）。どれも宣言を見る規則で、受け手が宣言のとおりに読むかはこのテストが見る
 - スライド：`slide:p00-claims-are-contracts`、`slide:p11-pre-add-questions-2`、`slide:p11-schema-contract-tests`
 - 題材と環境：シナリオ A。オフライン（CI）

@@ -90,7 +90,7 @@ _refs:
   a0_coding: &a0_coding {kind: spec, id: "Auth0 Docs「Action Coding Guidelines」Actions should never intentionally throw an error（api.access.deny を使う）", url: "https://auth0.com/docs/customize/actions/action-coding-guidelines", verified_on: 2026-12-19}
   kc_hook_failure: &kc_hook_failure
     result: fails
-    note: "Keycloak の文書（Server Administration Guide 26.8.2・Server Developer Guide）に、マッパーが例外を出したときの発行の挙動の記述は無い。マッパーはトークンの生成の中で順に動き（外部の呼び出しではなく、打ち切りの時間も無い）、26.8.0 のソースでは例外を捕まえていない。26.8.0 で実測した（2026-12-21）：例外を出す SPI のマッパーを付けたクライアントのトークン要求は 500（unknown_error）で、トークンは出なかった。組み込みのマッパーは、元の属性が無いと何も書かずに終わる（クレームの無いトークンが出る。M_idp_keycloak の 11.）"
+    note: "Keycloak の文書（Server Administration Guide 26.8.2・Server Developer Guide）に、マッパーが例外を出したときの発行の挙動の記述は無い。マッパーはトークンの生成の中で順に動き（外部の呼び出しではなく、打ち切りの時間も無い）、26.8.0 のソースでは例外を捕まえていない。26.8.0 で実測した（2026-12-21）：例外を出す SPI のマッパーを付けたクライアントのトークン要求（resource owner password の発行）は 500（unknown_error）で、トークンは出なかった。ほかの発行（コード・リフレッシュ・交換など）は実測していない（同じ TokenManager の経路でマッパーを当てるという、ソースの読み）。組み込みのマッパーは、元の属性が無いと何も書かずに終わる（クレームの無いトークンが出る。M_idp_keycloak の 11.）"
     source_refs: [*kc_tm_source, *kc_mapper_measure]
   a0_hook_failure: &a0_hook_failure
     result: unknown

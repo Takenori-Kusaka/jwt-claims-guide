@@ -353,11 +353,12 @@ class EditorUX(unittest.TestCase):
         self.h1(pg, 'ダッシュボード')
         self.assertEqual(pg.evaluate('() => location.hash'), '#/dashboard')
         # an error and a row changed after its review
-        pg.evaluate('() => ClaimsEditor.replaceText("claims.yaml", "  - id: C-iss\\n", "  - id: C-iss\\n    x_bogus: 1\\n")')
+        pg.evaluate('() => ClaimsEditor.replaceText("claims.yaml", "  - id: C-aud\\n", "  - id: C-aud\\n    x_bogus: 1\\n")')
         # sample B already has 4 rows changed after its recorded review (#64, CHANGED_AFTER_REVIEW of test_review_record.py),
-        # so the C-iss item is looked for among the stale items, not taken as the first one
-        stale_iss = '#dash-todo [data-todo-kind=stale]:has-text("claims:C-iss")'
-        self.poll(pg, '() => document.querySelector("#dash-todo [data-todo-kind=error]") && [...document.querySelectorAll("#dash-todo [data-todo-kind=stale]")].some(e => e.textContent.includes("claims:C-iss"))')
+        # so the C-aud item is looked for among the stale items, not taken as the first one
+        # (the dashboard lists the first 8 in the order of the record: C-aud is 4th, C-iss became 9th with core-6 pass 2, PR #123)
+        stale_iss = '#dash-todo [data-todo-kind=stale]:has-text("claims:C-aud")'
+        self.poll(pg, '() => document.querySelector("#dash-todo [data-todo-kind=error]") && [...document.querySelectorAll("#dash-todo [data-todo-kind=stale]")].some(e => e.textContent.includes("claims:C-aud"))')
         self.assertEqual(pg.locator(stale_iss).count(), 1)
         self.assertTrue(pg.locator('#dash-counts a[data-dash="claims"]').count())
         self.assertTrue(pg.is_visible('#dash-lint'))
@@ -367,10 +368,10 @@ class EditorUX(unittest.TestCase):
             pg.wait_for_timeout(200)
             self.shot(pg, f'{w}_03_dashboard')
         pg.click(stale_iss + ' a')
-        self.h1(pg, '(C-iss)')
+        self.h1(pg, '(C-aud)')
         self.go(pg, '#/dashboard', 'ダッシュボード')
         pg.click('#dash-todo [data-todo-kind=error] a')
-        self.h1(pg, '(C-iss)')
+        self.h1(pg, '(C-aud)')
         self.go(pg, '#/dashboard', 'ダッシュボード')
         pg.click('#dash-counts a[data-dash="claims"]')
         self.h1(pg, 'クレーム一覧')

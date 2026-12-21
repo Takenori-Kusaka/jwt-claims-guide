@@ -9,6 +9,9 @@
 # in the FROZEN info. They are left out only while the files those rules read have the sha256 of `rules_not_run_sha256`.
 # Errors are never left out (core.without_later_rules). R11-R14 (#3, core-3: warn) read claims.yaml too, so pilot B pins it.
 # R6b (core-misc-pass2, warn) reads catalog_answers.yaml (pinned above) and claims.yaml, pinned in both records.
+# An entry may also name a part of a rule (L37.absent_effect: the `part` of the findings of pass2.py, core-6 pass 2), so
+# that a part added to an old rule leaves the rule's earlier findings in the record. Pilot B gets three parts that ask a
+# column added after it was written (absent_effect, writer_ref, on_issuer_unavailable); pilot C gets none.
 # R15-R17 (#3, core-3 pass 2: warn) are left out of both records: new checks are not asked of a frozen design.
 # `rules_as_recorded`: rules fixed after the record was written (#59: L15 no longer asks a cnf row of an opaque refresh
 # token). The fix would remove a finding that design.md embeds, so the record runs these rules as they were, under the
@@ -17,7 +20,7 @@ designs:
   - path: research/pilot/scenario-b
     catalog_answers_sha256: 2a729f75483becde04b48dd28f103441ab27d3c635ce914d8bfcba729f3d81b3
     version: "0.2.0"
-    rules_not_run: [L46, L56, R11, R12, R13, R14, R15, R16, R17, R6b]
+    rules_not_run: [L46, L56, R11, R12, R13, R14, R15, R16, R17, L37.absent_effect, L4.writer_ref, L8.issuer_down, R6b]
     rules_not_run_sha256: {claims.yaml: 3f833167a6d078e1c6dfc3228fee2e4f046a850da83f81536e11d810edc87027, hops.yaml: c5b8f7c324414b5e216966d63364c33f02e43cc623973269413318af0122e626, token_types.yaml: 65e64dd23eed727b3c72384e84f848723b24072f383398e54331cc452e9e5106}
     reason: "パイロット（#9）のブラインド記入の記録（2026-11-24）。レビューの記録と sha256 で結ばれていて変えない"
   - path: research/pilot/scenario-c

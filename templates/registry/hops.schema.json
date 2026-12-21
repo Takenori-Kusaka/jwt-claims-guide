@@ -84,6 +84,21 @@
      ],
      "description": "Token type of token_types.yaml on this hop, null when no token travels (a DB connection)"
     },
+    "transport": {
+     "enum": [
+      "authorization_bearer",
+      "authorization_dpop",
+      "cookie",
+      "form_post_body",
+      "token_response_body",
+      "back_channel_post",
+      "redirect_query",
+      "txn_token_header",
+      "introspection_response"
+     ],
+     "description": "How the token travels on this hop, when it differs from the transport of its token type. L43 (warn; core-6 pass 2) reports a Txn-Token sent in the Authorization header (draft-ietf-oauth-transaction-tokens-11 §12: MUST NOT; §12.1: the Txn-Token header)",
+     "$comment": "Trace: req:p06-transaction-tokens.R2"
+    },
     "aud": {
      "type": "array",
      "items": {
@@ -215,7 +230,7 @@
      "maxItems": 20,
      "uniqueItems": true,
      "description": "authorization_details types carried on this hop, narrowed to its audience (RFC 9396 §9.1). R16 compares them with value_vocabulary.used_by of the claim row",
-     "$comment": "Trace: req:p05-coarse-fine-layers.R2"
+     "$comment": "Trace: req:p05-coarse-fine-layers.R2 req:p02-scope.R5"
     },
     "exchanger": {
      "type": [
@@ -250,6 +265,18 @@
        },
        "maxItems": 20,
        "minItems": 1
+      },
+      "accepts": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9_-]*$"
+       },
+       "minItems": 1,
+       "maxItems": 10,
+       "uniqueItems": true,
+       "description": "Token types of token_types.yaml that the receiver's validator accepts where this hop arrives (one header of one endpoint). L17 (warn; core-6 pass 2) reports kinds mixed in one validator (an access token with a Txn-Token or a signed introspection response: RFC 9068 §4, RFC 9701 §5, draft-ietf-oauth-transaction-tokens-11 §13.13) and asks it of a receiver that gets tokens of two or more kinds",
+       "$comment": "Trace: req:p06-return-results.R2 req:p06-transaction-tokens.R2"
       }
      },
      "required": [
@@ -266,6 +293,38 @@
      ],
      "minimum": 0,
      "description": "Seconds; lifetime of a DB / broker connection on this hop, compared with the token lifetime (slide:p07-lifetime-mismatch)"
+    },
+    "tenant_filter": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "source",
+      "bypass_rls"
+     ],
+     "properties": {
+      "source": {
+       "enum": [
+        "token_claim",
+        "request_parameter",
+        "none"
+       ],
+       "description": "Where the tenant value that filters the rows comes from: token_claim (a claim of a token the caller verified, named in claim and token_type), request_parameter (a value of the request), none (no tenant filter)"
+      },
+      "claim": {
+       "type": "string",
+       "pattern": "^C-[a-z0-9-]+$"
+      },
+      "token_type": {
+       "type": "string",
+       "pattern": "^[A-Z][A-Za-z0-9_-]*$"
+      },
+      "bypass_rls": {
+       "type": "boolean",
+       "description": "true when the role of the connection bypasses row-level security (PostgreSQL BYPASSRLS, a superuser)"
+      }
+     },
+     "description": "On a db_connection hop of a multitenant design: the value that filters the rows by tenant and whether the connection's role bypasses row-level security. L9 (warn; core-6 pass 2) asks it and reports a request parameter or no filter, a role that bypasses RLS (PostgreSQL: roles with BYPASSRLS always bypass the row security system), a claim not carried in that token type, a token type the caller does not receive, a claim other than the tenant binding of that token type, and a token other than the Txn-Token when the caller receives one (slide:p06-flow-browser-to-db: filter by the tenant of the Txn-Token's tctx)",
+     "$comment": "Trace: req:p03-entra-oid-tid.R4 req:p06-flow-browser-to-db.R5"
     },
     "forwarded_headers": {
      "type": "array",

@@ -176,9 +176,13 @@ def _draft_state(x, row, target, ietf):
         return
     latest = x.drafts.get('latest') or {}
     on = x.drafts.get('latest_checked_on')
-    for name, rev in found:
+    newest = {}
+    for name, rev in found:  # a row may cite an older revision as history next to the current one: compare the newest
+        newest[name] = max(newest.get(name, -1), int(rev))
+    for name, n in sorted(newest.items()):
+        rev = f'{n:02d}'
         cur = (latest.get(name) or {}).get('rev')
-        if cur and int(rev) < int(cur):
+        if cur and n < int(cur):
             x.add('L14', target, f'{name}-{rev} に依存しているが、草案は -{cur} まで進んだ（{latest[name].get("published")} 公開、'
                                  f'{on} に datatracker で確認。tools/claim_lint/draft_claims.yaml）。新しい版で定義が変わっていないかを'
                                  '見直し、spec_version と refs を直す')

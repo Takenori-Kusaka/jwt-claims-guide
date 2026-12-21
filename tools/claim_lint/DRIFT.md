@@ -16,7 +16,7 @@ python -m tools.claim_lint drift templates/examples/scenario-a \
 
 - 1. 取り込み（import keycloak）
 - 2. 比較の範囲（どのクライアントを見るか）
-- 3. 規則（D0〜D14）
+- 3. 規則（D0〜D15）
 - 4. 静的に読めない部分と、発行したトークンでの補い
 - 5. シナリオ A の結果
 - 6. 範囲外と、まだ確かめていないこと
@@ -58,7 +58,7 @@ python -m tools.claim_lint drift templates/examples/scenario-a \
 
 `--client` で明示もできます。どの種別にも当たらないのにトークンを出せるクライアント（既定のクライアントの `account-console`・`admin-cli` など）は D13 の info にまとめます。
 
-## 3. 規則（D0〜D14） <a id="rules"></a>
+## 3. 規則（D0〜D15） <a id="rules"></a>
 
 | ID | 内容 | 重大度 | 台帳の側 |
 | --- | --- | --- | --- |
@@ -77,6 +77,7 @@ python -m tools.claim_lint drift templates/examples/scenario-a \
 | D12 | 静的に読めない部分：知らない種類のマッパー（スクリプトのマッパー・拡張）、有効なクライアントのポリシー | warn | — |
 | D13 | どの種別にも当たらないのにトークンを出せるクライアント。無効なクライアント（比べない） | info | `claims` の `enforced_at`（受け手が aud・azp で拒否する） |
 | D14 | `--token` で渡した、実際に発行したトークンが、そのトークン種別の発行側の検査用スキーマ（#19、`additionalProperties: false`）を満たさない | error | 台帳全体（`render.payload_schema`） |
+| D15 | 本人が編集できるユーザー属性を、マッパー（User Attribute・User Property）が台帳の `usage` が authz・identifier のクレームに写す（`provenance` が「本人が編集できる値」でない行も）。本人が編集できる：エクスポートのユーザープロファイル（`components` の `org.keycloak.userprofile.UserProfileProvider` の `kc.user.profile.config`）で、属性の `permissions.edit` に user がある、または属性がプロファイルに無く `unmanagedAttributePolicy` が ENABLED。ユーザープロファイルが無いエクスポート（Keycloak の既定）では判定しない（core-6 の 2 回目。Keycloak 26.8 Server Administration Guide の User Profile） | warn | `claims` の `usage`・`provenance`（slide:p04-split-by-writer、slide:p07-data-layer-checklist の項目 4） |
 
 重大度の決め方：台帳と設定のどちらかを直さないと設計書が実態を表さない差分は error にしました。warn は、台帳より安全側の違い（寿命が短い・必須でないクレームが出ない）と、要求のしかたしだいで出る差分（任意のスコープ）と、静的に判定できない部分です。誤検知の率は、シナリオ A の 1 件のレルムでしか測っていません（5.）。
 

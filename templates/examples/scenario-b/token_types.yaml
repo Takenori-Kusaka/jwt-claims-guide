@@ -390,6 +390,7 @@ token_types:
     long_running: 非同期の処理に渡さない。ledger が出す支払いのイベントには、主体の間接参照（ハッシュした user_id）と txn だけを入れる（H12）
     stored_at: service_memory
     transport: authorization_bearer
+    on_issuer_unavailable: {action: reject}
     visible_to: [gateway, api]
     jwe: {used: false, note: 個人情報を載せない（IDT だけ）。経路は組織の網の中で、サービス間は mTLS}
     log_policy: jti だけ記録
@@ -445,6 +446,7 @@ token_types:
     long_running: 非同期の処理に渡さない。ledger が出す支払いのイベントには、主体の間接参照（ハッシュした user_id）と txn だけを入れる（H12）
     stored_at: service_memory
     transport: authorization_bearer
+    on_issuer_unavailable: {action: reject}
     visible_to: [gateway, api]
     jwe: {used: false, note: 個人情報を載せない（IDT だけ）。経路は組織の網の中で、サービス間は mTLS}
     log_policy: jti だけ記録
@@ -499,6 +501,7 @@ token_types:
     long_running: 非同期の処理に渡さない。ledger が出す支払いのイベントには、主体の間接参照（ハッシュした user_id）と txn だけを入れる（H12）
     stored_at: service_memory
     transport: authorization_bearer
+    on_issuer_unavailable: {action: reject}
     visible_to: [gateway, api]
     jwe: {used: false, note: 個人情報を載せない（IDT だけ）。経路は組織の網の中で、サービス間は mTLS}
     log_policy: jti だけ記録
@@ -553,6 +556,7 @@ token_types:
     long_running: 非同期の処理に渡さない。ledger が出す支払いのイベントには、主体の間接参照（ハッシュした user_id）と txn だけを入れる（H12）
     stored_at: service_memory
     transport: authorization_bearer
+    on_issuer_unavailable: {action: reject}
     visible_to: [gateway, api]
     jwe: {used: false, note: 個人情報を載せない（IDT だけ）。経路は組織の網の中で、サービス間は mTLS}
     log_policy: jti だけ記録
@@ -611,6 +615,7 @@ token_types:
     long_running: 期限の後に下流を呼ぶ処理を持たない。非同期の処理には txn の値だけを写す（H12）
     stored_at: service_memory
     transport: txn_token_header
+    on_issuer_unavailable: {action: reject}
     visible_to: [api, gateway]
     jwe: {used: false, note: 個人情報を載せない}
     log_policy: jti だけ記録

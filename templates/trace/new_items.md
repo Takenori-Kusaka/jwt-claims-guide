@@ -4,7 +4,7 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：279 件
+提案の件数：288 件
 
 ## #3（47 件）
 
@@ -17,13 +17,13 @@
 | `registry:token_types#request_protection` | 要求の保護（PAR・JAR・resource indicators など）。aud が 2 つ以上なら resource で宛先を限る（R14）。core-3（2026-12-19） | `p06-flow-browser-to-db.R3` |
 | `registry:hops#encoding` | ヘッダーに写すクレームの符号化（配列・オブジェクトは R13 が求める）。core-3（2026-12-19） | `p06-header-forwarding.R6` |
 | `lint:R15` | 誰が誰のために動くか：Txn-Token の設計の q-req-wl・q-peer、代理の交換の act・on_behalf・q-actor、委任の連鎖の深さ、複数の発行者の q-user.key。core-3 の 2 回目（2026-12-19） | `p02-delegation-client.R5`, `p05-one-request-carries.R1`, `p05-one-request-carries.R7`, `p05-confused-deputy.R1`, `p10-four-questions.R1` |
-| `lint:R16` | 種別とホップの値：取り直しの失敗の理由、tctx・rctx の宣言、非人間の種別の寿命と scope、内部トークンの中身、RT のローテーションへの対応、authorization_details の宛先ごとの絞り込み、名前空間の名前の登録、IdP の独自クレームの上限。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3`, `p03-custom-claim-injection.R3`, `p05-coarse-fine-layers.R2`, `p05-system-privileges.R6`, `p06-edge-exchange.R2`, `p06-transaction-tokens.R4`, `p08-rotation.R8`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2`, `p11-reserved-names.R3` |
+| `lint:R16` | 種別とホップの値：取り直しの失敗の理由、tctx・rctx の宣言、非人間の種別の寿命と scope、内部トークンの中身、RT のローテーションへの対応、authorization_details の宛先ごとの絞り込み、名前空間の名前の登録、IdP の独自クレームの上限。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3`, `p02-scope.R5`, `p03-custom-claim-injection.R3`, `p05-coarse-fine-layers.R2`, `p05-system-privileges.R6`, `p06-edge-exchange.R2`, `p06-transaction-tokens.R4`, `p08-rotation.R8`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2`, `p11-reserved-names.R3` |
 | `lint:R17` | クレームの値：cnf は 1 つの鍵、確認済みの属性は verified_claims、所属をメールのドメインから付けない、アクセス元の値の名前、持ち主と情報源、複数の値の形。core-3 の 2 回目（2026-12-19） | `p02-keys-events-identity-assurance.R4`, `p02-keys-events-identity-assurance.R6`, `p03-keycloak-aud-lightweight.R3`, `p04-design-checklist.R6`, `p06-access-context.R2`, `p11-ownership.R2` |
 | `registry:hops#on_behalf` | 交換のホップが、利用者のために別の者が動くトークンか（true なら act を載せる。R15）。core-3 の 2 回目（2026-12-19） | `p02-delegation-client.R5` |
 | `registry:token_types#on_fetch_failure_reason` | JWKS の取り直しに失敗したときに拒否する理由（R16）。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3` |
 | `registry:token_types#client_handles_rotation` | RT をローテーションしない種別でも、クライアントが新しい RT に置き換えられるか（R16、FAPI 2.0 §5.3.3.1）。core-3 の 2 回目（2026-12-19） | `p08-rotation.R8` |
 | `registry:claims#identity_verified` | 本人確認で確かめた値か（true なら verified_claims の下。R17）。core-3 の 2 回目（2026-12-19） | `p02-keys-events-identity-assurance.R4` |
-| `registry:claims#used_by` | authorization_details の type ごとに読む受け手（R16、RFC 9396 §9.1）。core-3 の 2 回目（2026-12-19） | `p05-coarse-fine-layers.R2`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2` |
+| `registry:claims#used_by` | authorization_details の type ごとに読む受け手（R16、RFC 9396 §9.1）。core-3 の 2 回目（2026-12-19） | `p02-scope.R5`, `p05-coarse-fine-layers.R2`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2` |
 | `registry:questions#q-user` | 誰が利用者か（iss と sub の組）。catalog_answers.yaml の答えの key に組を書く（R15）。core-3 の 2 回目（2026-12-19） | `p10-four-questions.R1` |
 | `registry:claims#absent_semantics` | 無い・null・false・空配列・空文字の意味の区別（上限による欠落を「所属なし」と読まない。無いときの挙動は on_missing） | `p00-claims-are-contracts.R3`, `p00-why-hard.R1`, `p00-why-hard.R5`, `p03-entra-scp-roles-groups.R1`, `p04-absent-null-false-empty.R1`, `p04-absent-null-false-empty.R5`, `p04-design-checklist.R7`, `p11-why-govern.R2`, `p11-pre-add-questions-1.R9`, `p12-review-viewpoints.R2` |
 | `registry:claims#value_vocabulary` | 値の語彙（許可値の列挙・語彙の名前空間・語彙の持ち主・acr の値と水準の対応・authorization_details の type） | `p02-roles-groups-entitlements.R2`, `p02-scope.R4`, `p02-auth-strength-session.R1`, `p05-coarse-fine-layers.R4` |
@@ -32,7 +32,7 @@
 | `registry:token_types#jti_policy` | jti の一意性の範囲（発行者をまたいで衝突しない）と、リプレイ検知に使うかどうか | `p01-client-made-jwts.R2`, `p02-registered-claims.R5` |
 | `registry:token_types#subject_type` | sub の種類（public／pairwise）。ペアワイズなら突き合わせに使うキーを別に書く | `p02-user-identifier.R3`, `p09-pairwise-identifiers.R1`, `p09-pairwise-identifiers.R3`, `p09-checklist.R3` |
 | `registry:claims#provenance` | 値の出どころと書ける者（発行者・管理側が確かめた値／呼び出し側の申告／本人が編集できる値） | `p03-cognito-pre-token-hook.R4`, `p04-split-by-writer.R1`, `p04-design-checklist.R10`, `p07-three-db-paths.R4`, `p07-row-level-security.R2`, `p07-cloud-attributes.R1`, `p11-registry-fields.R5`, `p11-pre-add-questions-1.R11`, `p12-antipatterns-1.R7`, `p12-review-viewpoints.R15` |
-| `registry:claims#effect` | クレームの効き方（許可を与える／制限をかける）。無いときの既定の扱いを決める入力 | `p04-absent-null-false-empty.R2`, `p04-absent-null-false-empty.R3` |
+| `registry:claims#effect` | クレームの効き方（許可を与える／制限をかける）。無いときの既定の扱いを決める入力 | `p04-absent-null-false-empty.R3` |
 | `registry:claims#value_normalization` | 値の文字集合・大文字小文字・正規化をする書き手と、受け手の比較の規則（完全一致） | `p04-case-and-characters.R1`, `p04-case-and-characters.R2`, `p04-design-checklist.R8`, `p11-pre-add-questions-1.R10` |
 | `registry:claims#consumer_access_path` | 受け手のツール（ゲートウェイ・メッシュ・CEL・JSONPath）ごとの参照式と、読めることを確かめた記録 | `p04-namespace.R2`, `p04-namespace.R3`, `p04-design-checklist.R4` |
 | `registry:claims#flat_alias` | ネストできない IdP 向けのフラットな別名 | `p04-namespace.R4`, `p04-namespace-object-example.R2` |
@@ -41,7 +41,7 @@
 | `registry:claims#composite_format` | 合成の識別子（sub など）の区切り文字と退避の規則、その公開先 | `p00-incident-signature-valid.R4`, `p04-immutable-identifiers.R3` |
 | `registry:token_types#subject_kind` | sub が表す主体の種類（利用者／クライアント・ワークロード）と、受け手が区別する手段 | `p05-three-principals.R2`, `p05-system-privileges.R2` |
 | `registry:token_types#signing_key_scope` | 署名鍵のスコープ（テナント単位か、共有か） | `p05-multitenancy.R5` |
-| `registry:hops#authorization_details` | ホップごとの authorization_details（宛先に合わせて絞る。L16 の比較対象に加える） | `p05-coarse-fine-layers.R2` |
+| `registry:hops#authorization_details` | ホップごとの authorization_details（宛先に合わせて絞る。L16 の比較対象に加える） | `p02-scope.R5`, `p05-coarse-fine-layers.R2` |
 | `registry:questions#q-via` | 問い「どこを経由したか」（経由を示す別の属性） | `p05-one-request-carries.R2`, `p05-confused-deputy.R5` |
 | `registry:README#slide-61-map` | スライド 61 の設計のチェックリスト 12 項目と台帳の列の対応表 | `p04-design-checklist.R1`, `p04-design-checklist.R2`, `p04-design-checklist.R3`, `p04-design-checklist.R4`, `p04-design-checklist.R5`, `p04-design-checklist.R6`, `p04-design-checklist.R7`, `p04-design-checklist.R8`, `p04-design-checklist.R9`, `p04-design-checklist.R10`, `p04-design-checklist.R11`, `p04-design-checklist.R12`, `p04-design-checklist.R13` |
 | `registry:token_types#log_policy` | トークン全体のログの方針（記録しない／ハッシュ・jti だけ）と、ログ・トレースに記録してよい要素・ヘッダーの許可リスト | `p06-transaction-tokens.R7`, `p06-audit-trail.R6`, `p08-copies-outlive-token.R3`, `p09-logs-traces.R1`, `p09-logs-traces.R2`, `p09-checklist.R8` |
@@ -224,7 +224,7 @@
 | `review:perspectives#ap-2-8` | 観点書：アンチパターン 2-8（トークン全文をログに出さず、種別・発行者・ハッシュだけを残す） | `p12-antipatterns-2.R8` |
 | `review:perspectives#ap-2-9` | 観点書：アンチパターン 2-9（署名がなく、取り消せず、ログも残らない内部の代理トークンを作らない） | `p12-antipatterns-2.R9` |
 
-## #6（37 件）
+## #6（46 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
@@ -240,7 +240,7 @@
 | `lint:L34` | クレーム名が IdP・受け手の基盤の予約名・予約接頭辞の一覧（出典と確認日つき）と衝突している（仮称 reserved-name-collision） | `p04-claim-names.R3`, `p04-design-checklist.R3`, `p11-why-govern.R2`, `p11-reserved-names.R1`, `p11-reserved-names.R4`, `p11-pre-add-questions-1.R4` |
 | `lint:L35` | 「.」を含む名前を、ドット区切りで解釈する受け手のツールの参照式で読んでいる（仮称 dotted-name-tool） | `p04-namespace.R3` |
 | `lint:L36` | 区切り文字の連結、scope 以外の空白区切り、JSON の文字列化、文字列の真偽を使っている（理由の記載がない）（仮称 shape-no-concat） | `p04-shape.R1`, `p04-shape.R2`, `p04-shape.R3` |
-| `lint:L37` | effect が許可のクレームで無いときに許す、制限のクレームで無いときに拒否しない（仮称 absent-semantics） | `p04-absent-null-false-empty.R2`, `p04-absent-null-false-empty.R3` |
+| `lint:L37` | effect が許可のクレームで無いときに許す、制限のクレームで無いときに拒否しない（仮称 absent-semantics） | `p03-custom-claim-injection.R1`, `p04-absent-null-false-empty.R2`, `p04-absent-null-false-empty.R3`, `p04-forward-compatibility.R2`, `p06-issuance-hook.R1`, `p06-flow-checklist.R2`, `p07-data-layer-checklist.R10` |
 | `lint:L38` | 識別子のクレームに value_normalization がない、または小文字 ASCII 以外を許している（仮称 value-normalization） | `p04-case-and-characters.R1` |
 | `lint:L39` | 利用者とクライアントの sub が重なりうるトークン種別に、subject_kind の区別の手段がない（仮称 subject-kind） | `p05-three-principals.R2`, `p05-system-privileges.R2` |
 | `lint:L40` | roles の値の語彙に、テナント ID・対象 ID を含む組み合わせの名前がある（仮称 role-name-combinatorial） | `p05-role-explosion.R1` |
@@ -263,6 +263,15 @@
 | `lint:L58` | エージェント・交換のトークン種別で RT を出す、または寿命がタスク単位の上限を超える（仮称 agent-token-refresh） | `p10-per-tool-scopes.R5`, `p10-agent-checklist.R6` |
 | `lint:L59` | 委任のあるトークン種別に max_delegation_depth がない、または経路の深さが上限を超える（仮称 delegation-depth） | `p10-delegation-chain-depth.R1`, `p10-agent-checklist.R8`, `p12-priorities-deferrals.R6` |
 | `lint:L61` | 発行の設定（マッパー・フック）に台帳に無いクレーム名がある（仮称 issuer-config-unregistered） | `p11-reserved-names.R3`, `p11-reserved-names.R4`, `p12-review-viewpoints.R3` |
+| `registry:claims#absent_effect` | 認可のクレームが無いときに何を許すか（grants_nothing・grants_default・grants_all）（core-6 の 2 回目） | `p03-custom-claim-injection.R1`, `p04-absent-null-false-empty.R2`, `p04-forward-compatibility.R2`, `p06-issuance-hook.R1`, `p06-flow-checklist.R2`, `p07-data-layer-checklist.R10` |
+| `registry:claims#writer_ref` | 書き手がどの発行者か（idp の名前・交換の担い手・入口）（core-6 の 2 回目） | `p04-single-issuer.R1`, `p06-flow-multitenant-saas.R4` |
+| `registry:claims#embedded_token` | クレームの値に入れたトークンの種別（core-6 の 2 回目） | `p06-transaction-tokens.R2` |
+| `registry:claims#key` | 受け手が保存データを引くキー（enforced_at の中。台帳の行）（core-6 の 2 回目） | `p04-immutable-identifiers.R1`, `p06-flow-multitenant-saas.R1` |
+| `registry:hops#tenant_filter` | DB の接続で行を絞るテナントの出どころと、接続のロールが BYPASSRLS か（core-6 の 2 回目） | `p03-entra-oid-tid.R4`, `p06-flow-browser-to-db.R5` |
+| `registry:hops#transport` | ホップでトークンを運ぶ経路（core-6 の 2 回目） | `p06-transaction-tokens.R2` |
+| `registry:hops#accepts` | 受け手の検証が受け入れるトークンの種別（core-6 の 2 回目） | `p06-transaction-tokens.R2`, `p06-return-results.R2` |
+| `registry:token_types#on_issuer_unavailable` | 内部で作るトークンの発行者が止まったときの扱い（拒否か縮退の経路か）（core-6 の 2 回目） | `p06-header-forwarding.R1`, `p06-flow-checklist.R8` |
+| `registry:claims#integrity_until` | 署名の保護が外れる場所（place に trace を足した。core-6 の 2 回目） | `p06-audit-trail.R5` |
 | `lint:L72` | claim_request の 25 問に未回答がある共有クレーム（仮称 claim-request-complete） | `p11-pre-add-questions-1.R1`, `p11-pre-add-questions-1.R2`, `p11-pre-add-questions-1.R3`, `p11-pre-add-questions-1.R4`, `p11-pre-add-questions-1.R5`, `p11-pre-add-questions-1.R6`, `p11-pre-add-questions-1.R7`, `p11-pre-add-questions-1.R8`, `p11-pre-add-questions-1.R9`, `p11-pre-add-questions-1.R10`, `p11-pre-add-questions-1.R11`, `p11-pre-add-questions-1.R12`, `p11-pre-add-questions-1.R13`, `p11-pre-add-questions-2.R1`, `p11-pre-add-questions-2.R2`, `p11-pre-add-questions-2.R3`, `p11-pre-add-questions-2.R4`, `p11-pre-add-questions-2.R5`, `p11-pre-add-questions-2.R6`, `p11-pre-add-questions-2.R7`, `p11-pre-add-questions-2.R8`, `p11-pre-add-questions-2.R9`, `p11-pre-add-questions-2.R10`, `p11-pre-add-questions-2.R11`, `p11-pre-add-questions-2.R12`, `p11-pre-add-questions-2.R13`, `p11-pre-add-questions-2.R14` |
 | `lint:L62` | issuance_profile の選択から issuance_effects.yaml で導かれる要件を台帳が満たしていない（公開クライアントの認可コード＋PKCE など） | `p06-grant-types.R1`, `p08-rotation.R2` |
 

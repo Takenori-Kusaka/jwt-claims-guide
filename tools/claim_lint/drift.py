@@ -273,6 +273,62 @@ def rule_source(d, obs, scope, styles, reg):
     return f
 
 
+# D15 (core-6 pass 2): a claim that decides access or identifies the subject is read from a user attribute that the end
+# user can change in the account console. Keycloak 26.8 (Server Administration Guide, "Using the JSON configuration",
+# Attribute Schema): permissions.edit holds "user" and / or "admin", and "user" is the end-user context (the account
+# console); an attribute the profile does not declare is unmanaged, and the unmanaged policy ENABLED opens it to every
+# context ("a self-registering user can supply arbitrary attribute names and values"). Properties of the user model that
+# are not attributes (id, createdTimestamp ...) are never editable by the user.
+PROFILE_PROPERTIES = {'username', 'email', 'firstName', 'lastName'}
+
+
+def _user_editable(up, mapper):
+    """Why the end user can change the attribute the mapper reads, or None. Without the user profile component in the
+    export (Keycloak's built-in default) nothing is decided here: the default attributes are names and e-mail, which L3
+    already keeps out of identifiers and authorization."""
+    attr = mapper.get('user_attribute')
+    if up is None or not attr:
+        return None
+    if mapper['type'] == 'oidc-usermodel-property-mapper' and attr not in PROFILE_PROPERTIES:
+        return None
+    a = (up.get('attributes') or {}).get(attr)
+    if a is not None:
+        return f'ユーザープロファイルの属性 {attr} の Who can edit（permissions.edit）に user がある' if 'user' in a.get('edit', []) else None
+    if up.get('unmanaged_attribute_policy') == 'ENABLED':
+        return f'属性 {attr} はユーザープロファイルに無く（unmanaged）、Unmanaged Attributes が Enabled（利用者も書ける）'
+    return None
+
+
+def rule_user_editable(d, obs, scope, styles, reg):
+    """D15: a mapper writes a claim of usage authz / identifier (or one whose provenance is not 本人が編集できる値) from a
+    user attribute the end user can edit. The registry says who writes the value; the realm decides who can."""
+    up = obs['realm'].get('user_profile')
+    f = []
+    for cid, kinds in sorted(scope.items()):
+        c = obs['clients'][cid]
+        for tid, tok in sorted(kinds.items()):
+            for m in _all_mappers(obs, c):
+                if m['type'] not in ATTR_MAPPERS or not m.get('claim') or tok not in m['tokens']:
+                    continue
+                why = _user_editable(up, m)
+                if not why:
+                    continue
+                key = registry_key(m['claim'], styles)
+                for r in reg.get(key, []):
+                    if r.get('decision') not in CARRIED or tid not in (r.get('carried_in') or []):
+                        continue
+                    if r.get('usage') in ('authz', 'identifier'):
+                        f.append(Finding('D15', WARN, f'{cid}:{tid}:{key}',
+                                         f"{why}のに、マッパー {m['name']} がその値を {r['id']}（usage {r['usage']}）に写す。本人が書き換えられる値を"
+                                         '認可・照合に使わない（slide:p04-split-by-writer）。Who can edit を admin だけにする',
+                                         client=cid, token_type=tid, claim=key))
+                    elif r.get('provenance') and r.get('provenance') != '本人が編集できる値':
+                        f.append(Finding('D15', WARN, f'{cid}:{tid}:{key}',
+                                         f"{why}のに、台帳の {r['id']} の provenance は「{r['provenance']}」。台帳を「本人が編集できる値」にするか、"
+                                         'Who can edit を admin だけにする', client=cid, token_type=tid, claim=key))
+    return f
+
+
 def _subschema(d, tt, path, styles):
     sch = render.payload_schema(d, tt, 'issuer')
     node = sch
@@ -602,6 +658,7 @@ def run(design_dir, observed, clients=None, tokens=()):
     f += rule_values(d, obs, scope, styles, reg)
     f += rule_aud(d, obs, scope)
     f += rule_source(d, obs, scope, styles, reg)
+    f += rule_user_editable(d, obs, scope, styles, reg)
     f += rule_lifetimes(d, obs, scope)
     f += rule_refresh(d, obs, scope)
     f += rule_header(d, obs, scope)

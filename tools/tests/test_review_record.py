@@ -50,9 +50,12 @@ def test_schemas_are_valid_2020_12():
 # core-misc (2026-12-19): the H15 check no longer reads the nested act (L12, research/template-design/core-misc.md)
 # core-3 (#3): slide 61's answers written into the organization's claims (prior_art_search, consumer_access_path, provenance,
 # value_normalization, absent_semantics) and the acr levels (R13), nearest of C-roles (R14)
+# core-6 pass 2 (2026-12-19): absent_effect (C-acr, C-auth-time), writer_ref (the organization's claims) and
+# on_issuer_unavailable (TXN), research/template-design/core-6-pass2.md
 CHANGED_AFTER_REVIEW = {'claims:C-act', 'claims:C-authorization-details', 'claims:C-scope', 'token_types:AGENT_AT', 'hops:H15',
                         'claims:C-acr', 'claims:C-approval-id', 'claims:C-department', 'claims:C-employee-id', 'claims:C-idp',
-                        'claims:C-roles', 'claims:C-task-id', 'claims:C-tenant-id', 'claims:C-user-id', 'claims:C-v'}
+                        'claims:C-roles', 'claims:C-task-id', 'claims:C-tenant-id', 'claims:C-user-id', 'claims:C-v',
+                        'claims:C-auth-time', 'token_types:TXN'}
 
 
 def _new_notes(notes):
