@@ -302,7 +302,7 @@ flowchart LR
 
 項目 ID：`template:00_core#sequence`
 
-決めること：主な流れ（ログイン・API の呼び出し・交換・リフレッシュ・ログアウト・失効）を、矢印ごとにカタログのイベント ID（`I01` など。`templates/catalog/`）とトークン目録の ID を付けて描きます。**目録に無いトークンを矢印に書かない**でください（#6 の L21 が、目録・ホップ・カタログへの回答との食い違いを見る。図の参照の書き方は `【<目録の ID>】`）。
+決めること：主な流れ（ログイン・API の呼び出し・交換・リフレッシュ・ログアウト・失効）を、矢印ごとにカタログのイベント ID（`I01` など。`templates/catalog/`）とトークン目録の ID を付けて描きます。**目録に無いトークンを矢印に書かない**でください（#6 の L21 が、目録・ホップ・カタログへの回答との食い違いを見る。図の参照の書き方は `【<目録の ID>】` で、L21 の `L21.sequence`（warn）が `design.md` の `sequenceDiagram` の【】を目録の ID と照合する）。
 
 ```mermaid
 sequenceDiagram
@@ -333,7 +333,7 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 | 観点 | 検討の問い | 根拠 |
 | --- | --- | --- |
 | 宛先 | 交換のたびに `aud` を 1 つの宛先に絞っているか | slide:p06-narrow-downstream、RFC 8707 §2 |
-| 範囲 | `scope`・`authorization_details` が上流より広がっていないか | slide:p06-narrow-downstream、RFC 9396 §9.1 |
+| 範囲 | `scope`・`authorization_details` が上流より広がっていないか | slide:p06-narrow-downstream（規則の出どころ。RFC は下流が上流を超えないことを定めていない）、RFC 8693 §5（scope で委任の範囲を絞ることを勧める）、RFC 9396 §6（AS は元の許可が認めない authorization_details を出さない） |
 | 寿命 | 下流のトークンが上流より長く生きないか | slide:p06-narrow-downstream、draft-ietf-oauth-transaction-tokens-11 §6 |
 | 独自クレーム | 下流の受け手が読まないクレームを運んでいないか | slide:p11-pre-add-questions-2 |
 | 誰が検証するか | 入口で検証しても、各サービスで検証するか | slide:p06-validation-split |
@@ -347,7 +347,7 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 <!-- render:arrow-table:begin -->
 <!-- render:arrow-table:end -->
 
-根拠：slide:p06-narrow-downstream、templates/registry/README.md の 3.4、RFC 8693 §5
+根拠：slide:p06-narrow-downstream、templates/registry/README.md の 3.4、RFC 8693 §5、筆者の提案：下流は aud・scope・寿命・独自クレームのどれでも上流を超えない。RFC は単調性を定めていない（追跡 #6）
 
 <a id="lifecycle"></a>
 ## 9. ライフサイクル表〔Lite：手で書く〕
@@ -487,6 +487,11 @@ Lite でホップを 1 つも書かない設計は、`hops.yaml` を置きませ
 
 <!-- render:data-sources:begin -->
 <!-- render:data-sources:end -->
+
+保護の要件表（列の定義は [modules/M_privacy_minimization.md](modules/M_privacy_minimization.md#protection-table) の 2.）も添えます。
+
+<!-- render:protection-table:begin -->
+<!-- render:protection-table:end -->
 
 根拠：slide:p11-ownership、slide:p11-pre-add-questions-2、templates/registry/README.md の 3.1、tools/claim_lint/RENDER.md の 1.
 

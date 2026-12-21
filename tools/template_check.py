@@ -24,6 +24,9 @@ Checks (all errors):
   T6  every heading (##, ###, ####) of 00_core.md, claim_request.md, profiles/ and modules/ starts an item (an anchor in the
       two lines before it), or is marked `<!-- heading-only -->` (a heading that only groups items: its text belongs to
       the item above it)
+  T7  a candidate that the template marks as one not to take carries the source of that norm (#4, #13): `（避ける：<出どころ>）`
+      or `（使わない：<出どころ>）`, where the source is a slide, a specification section or `筆者の提案、追跡 #<n>`. A bare
+      `（避ける）`・`（使わない）`・`（推奨）` reads as the template's own adopt/reject choice (the model-reason check of #4)
 
 Offline existence checks in T3 (tools/template_sources.yaml pins the lists):
   - slide:<id> exists in deck/slide_ids.json
@@ -75,6 +78,7 @@ FORMS = [
     ('proposal', re.compile(r'^筆者の提案：.+（追跡 #\d+）$')),
 ]
 FILL_MARK = '（書き手が書く）'
+BARE_VERDICT_RE = re.compile(r'（(避ける|使わない|推奨|勧める|おすすめ)）')
 
 
 def template_files(root):
@@ -200,6 +204,8 @@ def check_file(path, root, slides):
             prev = [x for x in lines[max(0, k - 2):k] if x.strip()]
             if not any(ANCHOR_RE.search(x) or '<!-- heading-only -->' in x for x in prev):
                 out.append(('T6', f'{rel}:{k + 1}', f'見出し「{line.strip()[:40]}」の前にアンカーが無い（項目にするか <!-- heading-only --> を付ける）'))
+        for m in BARE_VERDICT_RE.finditer(line):
+            out.append(('T7', f'{rel}:{k + 1}', f'候補の注記「{m.group(0)}」に出どころが無い。「（{m.group(1)}：slide:… か 仕様の節 か 筆者の提案、追跡 #n）」と書く'))
         if line.strip().startswith('記入欄'):
             j = k + 1
             while j < len(lines) and not lines[j].strip().startswith('|'):

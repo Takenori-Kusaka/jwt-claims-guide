@@ -399,6 +399,35 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-v` | `https://claims.example.com/.v` | 台帳（このファイル） | ② Keycloak（Hardcoded claim マッパー）（設定できる主体：platform・tenant_admin） | `I01`・`I02` | `login`・`refresh` | `never` | 0 秒 |
 <!-- render:data-sources:end -->
 
+保護の要件表（〔生成〕。列の定義は `templates/modules/M_privacy_minimization.md#protection-table`）：
+
+<!-- render:protection-table:begin -->
+載せる行（採用・既定どおり）20 行のうち、流出防止も要る行 3。列は `templates/modules/M_privacy_minimization.md#protection-table` の定義のとおり、台帳の `confidential_from`・`confidentiality_measure`・`integrity_until` と、目録の `jwe`・`visible_to` から引いた。読まれてはいけない相手が載るトークンを読めるかの判定は L65、JWE の形は L66、写し先の境界は L67（#6）で、この表は検査ではない。
+
+| ID | クレーム | 改ざん防止で足りるか、流出防止も要るか | 読まれてはいけない相手 | 落ち着いた手段 | 手段の理由 | 署名の保護が外れる場所 | 載るトークンの JWE と読める相手（目録） |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `C-iss` | `iss` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-sub` | `sub` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-aud` | `aud` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-exp` | `exp` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-iat` | `iat` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-jti` | `jti` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-auth-time` | `auth_time` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-typ-claim` | `typ` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-azp` | `azp` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-sid` | `sid` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx<br>IDT：JWE なし、読める相手 bff |
+| `C-at-hash` | `at_hash` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff |
+| `C-scope` | `scope` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx |
+| `C-nonce` | `nonce` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff |
+| `C-name` | `name` | 流出防止も要る | `browser` | 載せない | ブラウザに届くもの（BFF のセッションの Cookie）には載せない。ID トークンは BFF のサーバーに留め（token_types の IDT の visible_to に browser がない）、AT にも載せない。派生値・参照・JWE は要らなかった（slide:p09-jwe-sd-jwt の順で最初の手段で足りた） | — | IDT：JWE なし、読める相手 bff |
+| `C-email` | `email` | 流出防止も要る | `browser` | 載せない | ブラウザに届くもの（BFF のセッションの Cookie）には載せない。ID トークンは BFF のサーバーに留め（token_types の IDT の visible_to に browser がない）、AT にも載せない。派生値・参照・JWE は要らなかった（slide:p09-jwe-sd-jwt の順で最初の手段で足りた） | — | IDT：JWE なし、読める相手 bff |
+| `C-email-verified` | `email_verified` | 流出防止も要る | `browser` | 載せない | ブラウザに届くもの（BFF のセッションの Cookie）には載せない。ID トークンは BFF のサーバーに留め（token_types の IDT の visible_to に browser がない）、AT にも載せない。派生値・参照・JWE は要らなかった（slide:p09-jwe-sd-jwt の順で最初の手段で足りた） | — | IDT：JWE なし、読める相手 bff |
+| `C-tenant-id` | `https://claims.example.com/.tenant_id` | 改ざん防止（署名）で足りる | — | — | — | db_session → Postgres のセッション変数 app.tenant（set_config の第 3 引数 true。U02）（守る境界：ここから先は JWS で守られない。守りはトランザクションの境界（コミットで消える）と、RLS をすり抜けないアプリのロール app_rls（NOBYPASSRLS・テーブルの所有者でない）。写す値は iss から引いたテナントで、トークンの値ではない） | AT：JWE なし、読める相手 bff・api・hop:nginx |
+| `C-user-id` | `https://claims.example.com/.user_id` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx |
+| `C-roles` | `https://claims.example.com/.roles` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx |
+| `C-v` | `https://claims.example.com/.v` | 改ざん防止（署名）で足りる | — | — | — | — | AT：JWE なし、読める相手 bff・api・hop:nginx |
+<!-- render:protection-table:end -->
+
 ## 11. カタログへの回答　〔縮小 Lite：生成〕
 
 <!-- render:catalog-summary:begin -->

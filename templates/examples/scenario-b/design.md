@@ -25,15 +25,15 @@
 | `R3b` | warn | `I26` | keycloak のこの発行で プロトコルマッパー が呼ばれるかは unknown（カタログ）。独自クレーム C-tenant-id・C-user-id・C-roles・C-department・C-employee-id・C-idp・C-v が載ることを確かめて hook_checked に書く |
 | `R3b` | info | `I29` | hook_invoked unknown：書き手が確かめた（束縛するのは sts で、Keycloak のマッパーは関与しない。KC_AT に cnf が付かないことは、portal が DPoP の proof を送らないことで確かめる（Keycloak は proof が送られれば束縛する。カタログの I29）） |
 | `R6` | info | `pairwise` | 2 因子の組 60 個をすべて検討した（主体 2・発行イベント 14） |
-| `R8` | info | `KC_AT` | 最悪 1563 バイト（ヘッダーの行で 1585）／上限 8192（nginx-large-client-header-buffers）= 19% |
-| `R8` | info | `EXT_AT` | 最悪 1150 バイト（ヘッダーの行で 1172）／上限 8192（nginx-large-client-header-buffers）= 14% |
-| `R8` | info | `INT_AT` | 最悪 1072 バイト（ヘッダーの行で 4166）／上限 16384（nodejs-max-http-header-size）= 25% |
-| `R8` | info | `INT_AT_LEDGER` | 最悪 1095 バイト（ヘッダーの行で 4189）／上限 16384（nodejs-max-http-header-size）= 26% |
-| `R8` | info | `INT_AT_DOCS` | 最悪 1031 バイト（ヘッダーの行で 4125）／上限 16384（nodejs-max-http-header-size）= 25% |
-| `R8` | info | `INT_AT_PAYROLL` | 最悪 1038 バイト（ヘッダーの行で 4132）／上限 16384（nodejs-max-http-header-size）= 25% |
-| `R8` | info | `AGENT_AT` | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-size）= 29% |
-| `R8` | info | `TASK_AT` | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-size）= 29% |
-| `R8` | info | `DPOP` | 最悪 841 バイト（ヘッダーの行で 2904）／上限 16384（nodejs-max-http-header-size）= 18% |
+| `R8` | info | `KC_AT` | 最悪 1573 バイト（ヘッダーの行で 1595）／上限 8192（nginx-large-client-header-buffers）= 19% |
+| `R8` | info | `EXT_AT` | 最悪 1159 バイト（ヘッダーの行で 1181）／上限 8192（nginx-large-client-header-buffers）= 14% |
+| `R8` | info | `INT_AT` | 最悪 1082 バイト（ヘッダーの行で 4176）／上限 16384（nodejs-max-http-header-size）= 25% |
+| `R8` | info | `INT_AT_LEDGER` | 最悪 1104 バイト（ヘッダーの行で 4198）／上限 16384（nodejs-max-http-header-size）= 26% |
+| `R8` | info | `INT_AT_DOCS` | 最悪 1040 バイト（ヘッダーの行で 4134）／上限 16384（nodejs-max-http-header-size）= 25% |
+| `R8` | info | `INT_AT_PAYROLL` | 最悪 1047 バイト（ヘッダーの行で 4141）／上限 16384（nodejs-max-http-header-size）= 25% |
+| `R8` | info | `AGENT_AT` | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-size）= 29% |
+| `R8` | info | `TASK_AT` | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-size）= 29% |
+| `R8` | info | `DPOP` | 最悪 850 バイト（ヘッダーの行で 2913）／上限 16384（nodejs-max-http-header-size）= 18% |
 | `R8` | info | `C-scope` | KC_AT・INT_AT・INT_AT_LEDGER・INT_AT_DOCS・INT_AT_PAYROLL・TXN・AGENT_AT・TASK_AT の両方に載る（重複の候補） |
 | `R8` | info | `C-act` | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
 | `R8` | info | `C-cnf` | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
@@ -60,23 +60,23 @@
 | `L18` | info | `consumer gateway` | 受け手 gateway が読む廃止予定・廃止のクレーム 1 件：C-employee-id。数は台帳の consumers から数える。consumers が受け手の実際の読み方と合うことは契約テスト（test:consumer_contract#declared-reads）が確かめる |
 | `L18` | info | `consumer payroll` | 受け手 payroll が読む廃止予定・廃止のクレーム 1 件：C-employee-id。数は台帳の consumers から数える。consumers が受け手の実際の読み方と合うことは契約テスト（test:consumer_contract#declared-reads）が確かめる |
 
-R8 KC_AT：ヘッダー 86・ペイロード 828・署名 256 バイト（ceil(4/3*86) + ceil(4/3*828) + ceil(4/3*256) + 2 = 115 + 1104 + 342 + 2 = 1563; + 7 (Bearer) = 1570）。nginx-large-client-header-buffers 1585／8192 バイト
+R8 KC_AT：ヘッダー 86・ペイロード 835・署名 256 バイト（ceil(4/3*86) + ceil(4/3*835) + ceil(4/3*256) + 2 = 115 + 1114 + 342 + 2 = 1573; + 7 (Bearer) = 1580）。nginx-large-client-header-buffers 1595／8192 バイト
 
-R8 EXT_AT：ヘッダー 129・ペイロード 475・署名 256 バイト（ceil(4/3*129) + ceil(4/3*475) + ceil(4/3*256) + 2 = 172 + 634 + 342 + 2 = 1150; + 7 (Bearer) = 1157）。nginx-large-client-header-buffers 1172／8192 バイト
+R8 EXT_AT：ヘッダー 129・ペイロード 482・署名 256 バイト（ceil(4/3*129) + ceil(4/3*482) + ceil(4/3*256) + 2 = 172 + 643 + 342 + 2 = 1159; + 7 (Bearer) = 1166）。nginx-large-client-header-buffers 1181／8192 バイト
 
-R8 INT_AT：ヘッダー 72・ペイロード 666・署名 64 バイト（ceil(4/3*72) + ceil(4/3*666) + ceil(4/3*64) + 2 = 96 + 888 + 86 + 2 = 1072; + 7 (Bearer) = 1079）。nodejs-max-http-header-size 4166／16384 バイト
+R8 INT_AT：ヘッダー 72・ペイロード 673・署名 64 バイト（ceil(4/3*72) + ceil(4/3*673) + ceil(4/3*64) + 2 = 96 + 898 + 86 + 2 = 1082; + 7 (Bearer) = 1089）。nodejs-max-http-header-size 4176／16384 バイト
 
-R8 INT_AT_LEDGER：ヘッダー 72・ペイロード 683・署名 64 バイト（ceil(4/3*72) + ceil(4/3*683) + ceil(4/3*64) + 2 = 96 + 911 + 86 + 2 = 1095; + 7 (Bearer) = 1102）。nodejs-max-http-header-size 4189／16384 バイト
+R8 INT_AT_LEDGER：ヘッダー 72・ペイロード 690・署名 64 バイト（ceil(4/3*72) + ceil(4/3*690) + ceil(4/3*64) + 2 = 96 + 920 + 86 + 2 = 1104; + 7 (Bearer) = 1111）。nodejs-max-http-header-size 4198／16384 バイト
 
-R8 INT_AT_DOCS：ヘッダー 72・ペイロード 635・署名 64 バイト（ceil(4/3*72) + ceil(4/3*635) + ceil(4/3*64) + 2 = 96 + 847 + 86 + 2 = 1031; + 7 (Bearer) = 1038）。nodejs-max-http-header-size 4125／16384 バイト
+R8 INT_AT_DOCS：ヘッダー 72・ペイロード 642・署名 64 バイト（ceil(4/3*72) + ceil(4/3*642) + ceil(4/3*64) + 2 = 96 + 856 + 86 + 2 = 1040; + 7 (Bearer) = 1047）。nodejs-max-http-header-size 4134／16384 バイト
 
-R8 INT_AT_PAYROLL：ヘッダー 72・ペイロード 640・署名 64 バイト（ceil(4/3*72) + ceil(4/3*640) + ceil(4/3*64) + 2 = 96 + 854 + 86 + 2 = 1038; + 7 (Bearer) = 1045）。nodejs-max-http-header-size 4132／16384 バイト
+R8 INT_AT_PAYROLL：ヘッダー 72・ペイロード 647・署名 64 バイト（ceil(4/3*72) + ceil(4/3*647) + ceil(4/3*64) + 2 = 96 + 863 + 86 + 2 = 1047; + 7 (Bearer) = 1054）。nodejs-max-http-header-size 4141／16384 バイト
 
-R8 AGENT_AT：ヘッダー 61・ペイロード 1159・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1159) + ceil(4/3*64) + 2 = 82 + 1546 + 86 + 2 = 1716）。nodejs-max-http-header-size 4803／16384 バイト
+R8 AGENT_AT：ヘッダー 61・ペイロード 1166・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1166) + ceil(4/3*64) + 2 = 82 + 1555 + 86 + 2 = 1725）。nodejs-max-http-header-size 4812／16384 バイト
 
-R8 TASK_AT：ヘッダー 61・ペイロード 1159・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1159) + ceil(4/3*64) + 2 = 82 + 1546 + 86 + 2 = 1716）。nodejs-max-http-header-size 4803／16384 バイト
+R8 TASK_AT：ヘッダー 61・ペイロード 1166・署名 64 バイト（ceil(4/3*61) + ceil(4/3*1166) + ceil(4/3*64) + 2 = 82 + 1555 + 86 + 2 = 1725）。nodejs-max-http-header-size 4812／16384 バイト
 
-R8 DPOP：ヘッダー 221・ペイロード 343・署名 64 バイト（ceil(4/3*221) + ceil(4/3*343) + ceil(4/3*64) + 2 = 295 + 458 + 86 + 2 = 841）。nodejs-max-http-header-size 2904／16384 バイト
+R8 DPOP：ヘッダー 221・ペイロード 350・署名 64 バイト（ceil(4/3*221) + ceil(4/3*350) + ceil(4/3*64) + 2 = 295 + 467 + 86 + 2 = 850）。nodejs-max-http-header-size 2913／16384 バイト
 <!-- render:ci-result:end -->
 
 ## 2. 範囲と信頼の境界
@@ -274,21 +274,23 @@ flowchart LR
 | U26 | breaks_when | （なし） | 送信者制約を DPoP か mTLS にするとき |
 | q-holder | questions.needed | True | False |
 
-**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 9・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
+**claim_lint**：記入例 error 0・warn 9・info 33、変種 error 0・warn 11・info 30（どちらも profile full。この表は、いまのリポジトリの規則での結果）
 
 | 規則 | 重大度 | 対象 | 出る側 | 内容 |
 | --- | --- | --- | --- | --- |
 | R3b | info | I29 | 記入例だけ | hook_invoked unknown：書き手が確かめた（束縛するのは sts で、Keycloak のマッパーは関与しない。KC_AT に cnf が付かないことは、port… |
 | R8 | info | C-cnf | 記入例だけ | AGENT_AT・TASK_AT の両方に載る（重複の候補） |
-| R8 | info | DPOP | 記入例だけ | 最悪 841 バイト（ヘッダーの行で 2904）／上限 16384（nodejs-max-http-header-size）= 18% |
+| R8 | info | DPOP | 記入例だけ | 最悪 850 バイト（ヘッダーの行で 2913）／上限 16384（nodejs-max-http-header-size）= 18% |
+| L21 | warn | design.md:460 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
+| L21 | warn | design.md:463 | 変種だけ | シーケンス図の【DPOP】は、目録で却下の種別 |
 | R6 | info | pairwise | 両方（中身が変わった） | 2 因子の組 60 個をすべて検討した（主体 2・発行イベント 14） → 2 因子の組 54 個をすべて検討した（主体 2・発行イベント 12） |
-| R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
-| R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1716 バイト（ヘッダーの行で 4803）／上限 16384（nodejs-max-http-header-s… → 最悪 1634 バイト（ヘッダーの行で 3704）／上限 16384（nodejs-max-http-header-s… |
+| R8 | info | AGENT_AT | 両方（中身が変わった） | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-s… → 最悪 1644 バイト（ヘッダーの行で 3714）／上限 16384（nodejs-max-http-header-s… |
+| R8 | info | TASK_AT | 両方（中身が変わった） | 最悪 1725 バイト（ヘッダーの行で 4812）／上限 16384（nodejs-max-http-header-s… → 最悪 1644 バイト（ヘッダーの行で 3714）／上限 16384（nodejs-max-http-header-s… |
 
 規則が確かめた箇所の数（指摘が無くても、選択で検査の対象が変わる）：L11 23 → 22、L12-N24 135 → 125、L15 3 → 0、L17 13 → 12、L1a 38 → 33、L1a.alias 34 → 29、L1b 38 → 33、L21 177 → 168、L23 17 → 16、L25 13 → 12、L3 19 → 18、L31 19 → 18、L37.db_only 14 → 13、L4 38 → 33、L45 17 → 16、L6 148 → 140、L62 10 → 5、L68 38 → 33、L7 220 → 216、R17 30 → 28
 <!-- variant:sender-none:end -->
 
-読み方：DPoP をやめると、台帳では `C-cnf` と DPoP の proof の 4 行（`C-dpop-htm`・`C-dpop-htu`・`C-dpop-ath`・`C-dpop-nonce`）が却下に変わり、目録では DPOP の行が却下、AGENT_AT・TASK_AT の運び方が Bearer になり、`required_claims` から `cnf` が外れます。カタログへの回答では、送信者制約のイベント（I29・I30・U26）が対象外になり、問い「誰が持つべきか」（q-holder）が不要になります。lint では、DPoP の proof の R8 の行と `cnf` の重複の候補が消えます。サイズは、AT そのものは約 80 バイト（`cnf`）しか減りませんが、要求から DPoP のヘッダー（最悪 841 バイト）が無くなるので、R8 のヘッダーの行は約 1.1 KB 減ります（変種は `other_headers_bytes` を 3072 から 2048 にした）。
+読み方：DPoP をやめると、台帳では `C-cnf` と DPoP の proof の 4 行（`C-dpop-htm`・`C-dpop-htu`・`C-dpop-ath`・`C-dpop-nonce`）が却下に変わり、目録では DPOP の行が却下、AGENT_AT・TASK_AT の運び方が Bearer になり、`required_claims` から `cnf` が外れます。カタログへの回答では、送信者制約のイベント（I29・I30・U26）が対象外になり、問い「誰が持つべきか」（q-holder）が不要になります。lint では、DPoP の proof の R8 の行と `cnf` の重複の候補が消えます。変種では L21 の warn が 2 件増えます。変種は台帳と目録だけを差し替え、7. のシーケンス図は書き換えないので、図に残った【DPOP】が目録で却下の種別として出ます（DPoP を本当にやめる設計では、図からも DPOP を消す）。サイズは、AT そのものは約 80 バイト（`cnf`）しか減りませんが、要求から DPoP のヘッダー（最悪 841 バイト）が無くなるので、R8 のヘッダーの行は約 1.1 KB 減ります（変種は `other_headers_bytes` を 3072 から 2048 にした）。
 
 **安全性の差（機械の差分には出ない）**：DPoP をやめると、漏れた AGENT_AT・TASK_AT を別の端末からそのまま再送する攻撃（ケーススタディ B23 の型。シナリオ B では送信者制約を見送った代償として通った）が、寿命 300 秒と宛先 1 つの間は再び通ります。agent-runtime は組織の網の中で動きますが、組織の外のモデルの出力に応じて動く部品なので、この例は DPoP を採りました。変種はこの危険を受け入れる比較です（PR #44 のレビュー B12）。
 
@@ -302,7 +304,7 @@ flowchart LR
 | クライアントの種類 | 機密（`confidential`） | クライアントは 2 種類あり、どちらもサーバーで動く機密クライアント。社員のポータルは BFF（portal のサーバーがトークンを持ち、ブラウザには Cookie だけ）、エージェントの実行基盤（agent-runtime）はサーバーのワークロード。どちらも公開クライアントではない。 台帳 v1 のスキーマは設計書ごとに issuance_profile が 1 つなので、2 種類のクライアントの違い（ポータルの AT は Bearer、エージェントの トークンは DPoP）は、この 1 つの選択と、トークン種別ごとの sender_constraint・transport で表した（#3 への指摘。design.md の 12.） | `slide:p06-flow-browser-to-db`<br>`slide:p10-agent-identity` |
 | クライアント認証 | `private_key_jwt` | portal・agent-runtime・invoice-mcp は、登録した公開鍵（jwks_uri）で署名した assertion でクライアント認証する。共有の秘密を 配らないので、エージェントの実行基盤のような数の増えるワークロードでも、秘密の配布と漏れの面を持たない（目録の CLIENTASSERTION） | [RFC 7523 §2.2](https://www.rfc-editor.org/rfc/rfc7523#section-2.2)<br>[OpenID Connect Core 1.0 §9](https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication) |
 | grant | 認可コード＋PKCE（`authorization_code_pkce`）、リフレッシュ（`refresh_token`）、トークン交換（`token_exchange`）、`ciba` | 社員のログインは認可コード＋PKCE（Keycloak corp）。エージェントへの委任は、エージェントの実行基盤が組織のトークン発行サービス（sts）に CIBA で求め、社員がポータルで承認してから AGENT_AT が出る（エージェントに承認を判断させない）。ツールサーバー invoice-mcp は、受け取った AGENT_AT を上流に渡さず、トークン交換（RFC 8693）で invoices 宛ての TASK_AT を得る。ROPC・implicit は使わない | [RFC 9700 §2.1.1](https://www.rfc-editor.org/rfc/rfc9700#section-2.1.1)<br>[RFC 8693 §2.1](https://www.rfc-editor.org/rfc/rfc8693#section-2.1)<br>[OpenID Connect Client-Initiated Backchannel Authentication Flow - Core 1.0 §7](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)<br>`slide:p10-human-approval-evidence`<br>`slide:p10-mcp-authorization` |
-| 送信者制約 | DPoP（`dpop`） | エージェントの実行基盤とツールサーバーに渡るトークン（AGENT_AT・TASK_AT）は、組織の外のモデルの出力に応じて動く部品が持つので、 漏れたトークンの再送（ケーススタディ B23 の型）を鍵の所持で止める。ケーススタディ C の判定（CLM-0429・CLM-0431：タスク単位のトークンを 実行基盤の DPoP の鍵で束縛）に合わせた。ポータルの KC_AT と内部の INT_AT は BFF とサービスの間だけを通るので Bearer のまま （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 4. | [RFC 9449 §1](https://www.rfc-editor.org/rfc/rfc9449#section-1)<br>`slide:p08-rotation` |
+| 送信者制約 | DPoP（`dpop`） | エージェントの実行基盤とツールサーバーに渡るトークン（AGENT_AT・TASK_AT）は、組織の外のモデルの出力に応じて動く部品が持つので、 漏れたトークンの再送（ケーススタディ B23 の型）を鍵の所持で止める。ケーススタディ C の判定（CLM-0429・CLM-0431：タスク単位のトークンを 実行基盤の DPoP の鍵で束縛）に合わせた。ポータルの KC_AT と内部の INT_AT は BFF とサービスの間だけを通るので Bearer のまま （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 3.3 | [RFC 9449 §1](https://www.rfc-editor.org/rfc/rfc9449#section-1)<br>`slide:p08-rotation` |
 | AT の形式 | JWT（`jwt`） | 受け手（orders・ledger・docs・payroll・invoice-mcp・invoices）がローカルで検証する。剥奪をすぐ効かせたい経理・管理の操作だけ、ledger が Keycloak のセッションを引き直す（INT_AT_LEDGER の revocation の db_lookup） | [RFC 9068 §2.1](https://www.rfc-editor.org/rfc/rfc9068#section-2.1)<br>`slide:p01-self-contained-vs-reference` |
 | RT の方式 | ローテーション（`rotation`） | RT は portal の BFF だけが持つ。レルム corp の Revoke Refresh Token を有効にしてローテーションする（ケーススタディのレルムの設定）。 古い RT の再利用で系列を失効させるか（再利用の検知）は確かめていない（レルムの設定は、ケーススタディの実験環境 jwt-claims-casestudy@080b8da の kc/import/corp.json の revokeRefreshToken: true と同じ）。エージェントには RT を出さない（タスクごとに CIBA で取り直す） | [RFC 9700 §4.14.2](https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2) |
 | 要求の保護 | `par`、`rar`、`resource_indicators` | ポータルの認可要求は PAR で URL から外す。エージェントへの委任の要求（CIBA）では、支払いの承認の内容を RAR の authorization_details で運ぶ。resource indicators を使うのは組織の sts だけ（エージェントは invoice-mcp だけ、交換は invoices だけ）。Keycloak は RFC 8707 の resource パラメータに対応していないので、KC_AT の宛先は Audience マッパーで固定する（PR #44 のレビュー B07） | [RFC 9126 §1](https://www.rfc-editor.org/rfc/rfc9126#section-1)<br>[RFC 9396 §2](https://www.rfc-editor.org/rfc/rfc9396#section-2)<br>[RFC 8707 §2](https://www.rfc-editor.org/rfc/rfc8707#section-2)<br>`slide:p09-url-browser` |
@@ -666,7 +668,7 @@ sequenceDiagram
 
 | 接続（ホップの ID） | 接続の最大寿命 | 開くときに使うトークン（目録の ID）と寿命 | 剥奪を開いた接続に届かせる手段 |
 | --- | --- | --- | --- |
-| ledger → ledger-db（H11） | 1800 秒（プールの最大） | トークンを使わない（サービスの資格情報）。社員の INT_AT_LEDGER は 300 秒 | 接続の寿命がトークンより長いので、社員のクレームを接続ではなく取引ごとに `set_config`（第 3 引数 true）で注入する。部署は DB の側で社員の表から引く |
+| ledger → ledger-db（H11） | 1800 秒（プールの最大） | トークンを使わない（サービスの資格情報）。社員の INT_AT_LEDGER は 300 秒 | 接続の寿命がトークンより長いので、社員のクレームを接続ではなく取引ごとに `set_config`（第 3 引数 true）で注入する。部署はトークンから写さず、ledger が操作のたびに Keycloak で引き直した現在の部署を `app.department` に設定する（H11） |
 | ledger → events（H12） | 3600 秒（X.509-SVID の寿命で張り直す） | トークンを使わない（mTLS） | トークンの値を運ばない。Kafka の `connections.max.reauth.ms`（既定 0）は SASL の接続にだけ効くので、mTLS では証明書の入れ替えで張り直す（筆者の提案） |
 | events → payment-worker（H13） | 3600 秒 | トークンを使わない | ワーカーは利用者のトークンを持たない |
 
@@ -801,7 +803,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 
 | クレーム（台帳の ID） | 反映までに許す秒数 | 載る種別と受け入れの上限（秒） | 対策 | 対策を書いた台帳・目録の列 |
 | --- | --- | --- | --- | --- |
-| `C-approval-id` | 0（承認の取り消しは即時） | AGENT_AT・TASK_AT、330 | 問い合わせに切り替える：invoice-mcp が AGENT_AT を受けるたびに、invoices が支払いの前に、承認の DB で記録の状態を引いて拒否する | `C-approval-id` の `on_revoke`・`enforced_at`、AGENT_AT・TASK_AT の `revocation`（db_lookup、遅れ 0） |
+| `C-approval-id` | 0（承認の取り消しは即時） | AGENT_AT・TASK_AT、330 | 問い合わせに切り替える：invoice-mcp は AGENT_AT を受けるたびに（H14）、invoices は支払いの前に（H15）、承認の DB で記録の状態を引き、取り消された承認を拒否する | `C-approval-id` の `on_revoke`・`enforced_at`、AGENT_AT・TASK_AT の `revocation`（db_lookup、遅れ 0） |
 | `C-roles` | 390 | INT_AT、330（ただしグループ会社の社員は値の出どころの EXT_AT が最大 5430 秒） | 社員は許容の中。管理の操作だけは orders が Keycloak のロールを引き直す。グループ会社の社員は、EXT_AT の groups を写すと最悪 5760 秒古くなり、Keycloak の引き直しも効かないので、入口が INT_AT を作るたびに各社のディレクトリで今の所属を引き（60 秒まで再利用。最悪 390 秒）、さらに viewer・staff だけを写して管理・編集を受けない（B03） | `C-roles` の `on_revoke`・`propagation_delay`・`enforced_at` |
 | `C-department` | 330 | INT_AT_DOCS、330 | 超えない（docs は 330 秒の遅れを許す）。ledger は部署をトークンから読まず、操作のたびに引き直す（B11） | `C-department` の `on_revoke`、INT_AT_LEDGER の `revocation` |
 | `C-sid` | never（値は変わらない。変わるのはセッションの有無） | INT_AT_LEDGER、330 | ledger は重要な操作のたびにセッションの有無を引き直す（B12） | `C-sid` の `on_revoke` |
@@ -917,6 +919,53 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 | `C-approval-id` | `https://claims.example.com/.approval_id` | 承認の記録（STS の承認の DB） | ⑥ 入口の STS（承認の記録から）（設定できる主体：platform） | `I13`・`I06`・`I14` | `exchange` | 0 秒 | 0 秒 |
 <!-- render:data-sources:end -->
 
+保護の要件表（列の定義は `templates/modules/M_privacy_minimization.md#protection-table`）：
+
+<!-- render:protection-table:begin -->
+載せる行（採用・既定どおり）38 行のうち、流出防止も要る行 5。列は `templates/modules/M_privacy_minimization.md#protection-table` の定義のとおり、台帳の `confidential_from`・`confidentiality_measure`・`integrity_until` と、目録の `jwe`・`visible_to` から引いた。読まれてはいけない相手が載るトークンを読めるかの判定は L65、JWE の形は L66、写し先の境界は L67（#6）で、この表は検査ではない。
+
+| ID | クレーム | 改ざん防止で足りるか、流出防止も要るか | 読まれてはいけない相手 | 落ち着いた手段 | 手段の理由 | 署名の保護が外れる場所 | 載るトークンの JWE と読める相手（目録） |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `C-iss` | `iss` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-sub` | `sub` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-aud` | `aud` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-exp` | `exp` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-iat` | `iat` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api<br>DPOP：JWE なし、読める相手 client・api・idp |
+| `C-nbf` | `nbf` | 改ざん防止（署名）で足りる | — | — | — | — | EXT_AT：JWE なし、読める相手 client・gateway |
+| `C-jti` | `jti` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>LOGOUT：JWE なし、読める相手 idp・bff<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api<br>DPOP：JWE なし、読める相手 client・api・idp |
+| `C-client-id` | `client_id` | 改ざん防止（署名）で足りる | — | — | — | — | EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-azp` | `azp` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>EXT_AT：JWE なし、読める相手 client・gateway |
+| `C-scope` | `scope` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>TXN：JWE なし、読める相手 api・gateway<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-act` | `act` | 改ざん防止（署名）で足りる | — | — | — | — | AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-cnf` | `cnf` | 改ざん防止（署名）で足りる | — | — | — | — | AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-dpop-htm` | `htm` | 改ざん防止（署名）で足りる | — | — | — | — | DPOP：JWE なし、読める相手 client・api・idp |
+| `C-dpop-htu` | `htu` | 改ざん防止（署名）で足りる | — | — | — | — | DPOP：JWE なし、読める相手 client・api・idp |
+| `C-dpop-ath` | `ath` | 改ざん防止（署名）で足りる | — | — | — | — | DPOP：JWE なし、読める相手 client・api・idp |
+| `C-authorization-details` | `authorization_details` | 流出防止も要る | `logs` | 載せない | ログには載せない（log_policy はハッシュ化して記録）。トークンは invoice-mcp と invoices だけが持つ（visible_to に logs がない）ので、派生値・JWE は要らなかった | — | AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-txn` | `txn` | 改ざん防止（署名）で足りる | — | — | — | — | TXN：JWE なし、読める相手 api・gateway |
+| `C-req-wl` | `req_wl` | 改ざん防止（署名）で足りる | — | — | — | — | TXN：JWE なし、読める相手 api・gateway |
+| `C-tctx` | `tctx` | 改ざん防止（署名）で足りる | — | — | — | — | TXN：JWE なし、読める相手 api・gateway |
+| `C-acr` | `acr` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>EXT_AT：JWE なし、読める相手 client・gateway<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api |
+| `C-auth-time` | `auth_time` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api |
+| `C-sid` | `sid` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>IDT：JWE なし、読める相手 bff・idp<br>LOGOUT：JWE なし、読める相手 idp・bff<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api |
+| `C-nonce` | `nonce` | 改ざん防止（署名）で足りる | — | — | — | — | IDT：JWE なし、読める相手 bff・idp |
+| `C-dpop-nonce` | `nonce` | 改ざん防止（署名）で足りる | — | — | — | — | DPOP：JWE なし、読める相手 client・api・idp |
+| `C-events` | `events` | 改ざん防止（署名）で足りる | — | — | — | — | LOGOUT：JWE なし、読める相手 idp・bff |
+| `C-name` | `name` | 流出防止も要る | `browser` | 載せない | ブラウザに届くもの（BFFSESSION の Cookie）には載せない。IDT は portal のサーバーに留める（IDT の visible_to に browser がない）。画面には portal がサーバー側で描いた表示だけを出す | — | IDT：JWE なし、読める相手 bff・idp |
+| `C-email` | `email` | 流出防止も要る | `browser` | 載せない | C-name と同じ（IDT は portal のサーバーに留める） | — | IDT：JWE なし、読める相手 bff・idp |
+| `C-email-verified` | `email_verified` | 流出防止も要る | `browser` | 載せない | C-name と同じ | — | IDT：JWE なし、読める相手 bff・idp |
+| `C-typ-claim` | `typ` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway |
+| `C-tenant-id` | `https://claims.example.com/.tenant_id` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-user-id` | `https://claims.example.com/.user_id` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-roles` | `https://claims.example.com/.roles` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api |
+| `C-department` | `https://claims.example.com/.department` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api |
+| `C-employee-id` | `https://claims.example.com/.employee_id` | 流出防止も要る | `logs` | 載せない | ログには載せない（ハッシュ化して記録）。payroll 宛てでない INT_AT には載せない（宛先で絞る）。INT_AT の log_policy は jti だけなので、トークン全体がログに残らない | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api |
+| `C-idp` | `https://claims.example.com/.idp` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api |
+| `C-v` | `https://claims.example.com/.v` | 改ざん防止（署名）で足りる | — | — | — | — | KC_AT：JWE なし、読める相手 bff・gateway<br>INT_AT：JWE なし、読める相手 gateway・api<br>INT_AT_LEDGER：JWE なし、読める相手 gateway・api<br>INT_AT_DOCS：JWE なし、読める相手 gateway・api<br>INT_AT_PAYROLL：JWE なし、読める相手 gateway・api<br>AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-task-id` | `https://claims.example.com/.task_id` | 改ざん防止（署名）で足りる | — | — | — | — | AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+| `C-approval-id` | `https://claims.example.com/.approval_id` | 改ざん防止（署名）で足りる | — | — | — | — | AGENT_AT：JWE なし、読める相手 client・api<br>TASK_AT：JWE なし、読める相手 api |
+<!-- render:protection-table:end -->
+
 ## 11. カタログへの回答
 
 <!-- render:catalog-summary:begin -->
@@ -1016,7 +1065,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 
 | 版 | 変えたこと | 台帳の行の ID | PR |
 | --- | --- | --- | --- |
-| 0.3.0 | 最初の版（#4 の Full の記入例） | 全行 | #4 の 2 つ目の PR |
+| 0.3.0 | 最初の版（#4 の Full の記入例） | 全行 | #44 |
 
 ## 付録
 

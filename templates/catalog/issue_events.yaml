@@ -389,7 +389,7 @@ events:
         hook_invoked: "yes"
         hook_on_failure: *kc_hook_failure
         hook_note: 要求元クライアント（requester client）の Default client scopes と、scope で求めた Optional client scopes のマッパーが適用される（文書）。audience は絞り込みだけに使う（文書）。委任（actor_token・act）は 26.8 で preview、既定で無効（文書）
-        stop_setting: {setting: "Capability config > Standard Token Exchange（要求元のクライアント）", scope: client, default: "文書に記載なし。管理 API で作ったクライアントには属性が無く、交換は拒否された（OFF と同じ動き。26.8.0 の実測、#30）。管理画面の新規作成の既定はソースの要約で OFF（V31）。サーバーの機能 token-exchange-standard:v2 は既定で有効（文書）"}
+        stop_setting: {setting: "Capability config > Standard Token Exchange（要求元のクライアント）", scope: client, default: "文書に記載なし。管理 API で作ったクライアントには属性が無く、交換は拒否された（OFF と同じ動き。26.8.0 の実測、#30）。管理画面の新規作成（Create client のウィザードの既定）も OFF：ウィザードは属性 standard.token.exchange.enabled を false で送り、作られたクライアントの属性も false。その本文を管理 API で送り直したクライアント（Direct Access Grants だけ ON に変えた）からの交換も拒否された（26.8.0 の実測、2026-12-21、#4）。サーバーの機能 token-exchange-standard:v2 は既定で有効（文書）"}
         lifetime_note: RT を出すかは Advanced > OpenID Connect Compatibility Modes の Allow refresh token in Standard Token Exchange（既定 No、もう 1 つの値は Same session。文書）
         source_refs: [*kc_exchange, *kc_capability]
         evidence: ["jwt-claims-casestudy@080b8da:C.keycloak_exchange"]

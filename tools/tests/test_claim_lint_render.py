@@ -247,6 +247,37 @@ def test_cli_validate_fails_on_an_unknown_claim(tmp_path):
     assert r.returncode == 1 and 'unknown_claim' in r.stdout.decode('utf-8')
 
 
+# ------------------------------------------------------------------ scenario B: Keycloak 26.8.0 tokens of realm corp (#19)
+EXAMPLE_B = os.path.join(ROOT, 'templates', 'examples', 'scenario-b')
+KC_FIX = os.path.join(TOOLS, 'tests', 'fixtures', 'claim_lint', 'keycloak')
+
+
+@pytest.mark.parametrize('name', ['scenario-b-corp.at.json', 'scenario-b-corp.at-refresh.json'])
+def test_scenario_b_keycloak_at_conforms_to_the_issuer_schema(name):
+    """KC_AT issued by Keycloak 26.8.0 from the scenario B realm (measure_scenario_b.py) carries only registry claims."""
+    payload = render.read_payload(os.path.join(KC_FIX, name))
+    assert 'example' not in payload['iss'] and payload['azp'] == 'portal'   # a real issuance, not a crafted payload
+    assert render.validate_payload(render.load_design(EXAMPLE_B), payload, 'KC_AT', 'issuer') == []
+
+
+def test_scenario_b_polluted_keycloak_at_fails_the_issuer_schema():
+    """The same client shifted on the server (Full Scope Allowed on, scopes profile / email / roles): every pollution is named."""
+    errs = '\n'.join(render.validate_payload(render.load_design(EXAMPLE_B),
+                                             render.read_payload(os.path.join(KC_FIX, 'scenario-b-corp-polluted.at.json')), 'KC_AT', 'issuer'))
+    for expected in ("'realm_access'", "'resource_access'", "'preferred_username'", "'email'", "'account' is not one of",
+                     "'default-roles-corp' is not one of", "'offline_access' is not one of"):
+        assert expected in errs, (expected, errs)
+
+
+def test_scenario_b_jti_bound_comes_from_the_keycloak_measurement():
+    """C-jti was 36 bytes; Keycloak 26.8.0 writes onrtac:/onrtrt: and a UUID (43 bytes), so the real KC_AT failed until 43."""
+    d = render.load_design(EXAMPLE_B)
+    p = render.read_payload(os.path.join(KC_FIX, 'scenario-b-corp.at.json'))
+    assert len(p['jti']) == 43
+    p['jti'] += 'x'
+    assert any('jti' in e and 'too long' in e for e in render.validate_payload(d, p, 'KC_AT', 'issuer'))
+
+
 def test_read_payload_accepts_a_compact_jws(tmp_path):
     with open(GOLDEN_TOKEN, encoding='utf-8') as f:
         token = json.load(f)['token']
@@ -550,3 +581,28 @@ def test_lifecycle_has_no_column_of_dashes_for_status():
 @pytest.mark.parametrize('design', [PILOT_B, PILOT_C, os.path.join(ROOT, 'templates', 'examples', 'scenario-b')])
 def test_pilot_designs_and_scenario_b_are_in_sync(design):
     assert render.check(design, os.path.join(design, 'design.md')) == []
+
+
+def test_protection_table_reads_the_registry_columns():
+    """modules/M_privacy_minimization.md#protection-table (#4): one row per carried claim, from confidential_from,
+    confidentiality_measure, integrity_until and the carrying token types' jwe / visible_to."""
+    d = render.load_design(os.path.join(ROOT, 'templates', 'examples', 'scenario-b'))
+    sec = render.sec_protection_table(d)
+    rows = {r['id']: r for r in sec['tables'][0]['rows']}
+    assert set(rows) == {c['id'] for c in render._claims(d) if render._carried(c)}
+    emp = rows['C-employee-id']
+    assert emp['need'] == '流出防止も要る' and emp['confidential_from'] == ['logs'] and emp['outcome'] == '載せない'
+    assert any(t.startswith('INT_AT_PAYROLL：JWE なし') for t in emp['tokens'])
+    assert rows['C-iss']['need'] == '改ざん防止（署名）で足りる'
+    a = {r['id']: r for r in render.sec_protection_table(render.load_design(EXAMPLE))['tables'][0]['rows']}
+    assert a['C-tenant-id']['integrity_until'] and a['C-tenant-id']['integrity_until'][0].startswith('db_session → ')
+
+
+def test_protection_table_row_without_confidential_from_is_left_empty():
+    d = copy.deepcopy(render.load_design(EXAMPLE))
+    c = next(c for c in render._claims(d) if c['id'] == 'C-roles')
+    c.pop('confidential_from', None)
+    sec = render.sec_protection_table(d)
+    rows = {r['id']: r for r in sec['tables'][0]['rows']}
+    assert rows['C-roles']['need'] is None
+    assert '`confidential_from` が無い行 1' in sec['notes'][0]

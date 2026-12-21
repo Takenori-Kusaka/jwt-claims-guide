@@ -102,10 +102,18 @@ def test_t4_other_columns_of_a_fill_in_table_stay_blank(tmp_path):
     text = GOOD.replace('| 決めること | 選んだ候補（書き手が書く） | 理由（書き手が書く） |\n| --- | --- | --- |\n| 寿命 |  |  |',
                         '記入欄：\n\n| 決めること | 中の部品 | 台帳の ID |\n| --- | --- | --- |\n| 寿命 | tid を採用（推奨） | `claims[].x` |')
     f = run(tmp_path, text)[0]
-    assert rules(f) == ['T4'] and '中の部品' in f[0][2]
+    assert rules(f) == ['T4', 'T7'] and '中の部品' in f[0][2]  # T7: the bare （推奨） too
 
 
 def test_t6_heading_without_anchor(tmp_path):
     text = GOOD + '\n## 2. 根拠の無い節\n\ntid を選ぶ。理由：簡単だから\n'
     assert rules(run(tmp_path / 'a', text)[0]) == ['T6']
     assert run(tmp_path / 'b', GOOD + '\n<!-- heading-only -->\n## 2. まとめの見出し\n')[0] == []
+
+
+def test_t7_a_candidate_not_to_take_names_its_source(tmp_path):
+    """#4 (model-reason check): a bare （避ける） reads as the template's own choice; the note names the norm's source."""
+    bad = GOOD + '\n| 観点 | 候補 |\n| --- | --- |\n| 共有 | 個別／共有（避ける） |\n'
+    assert 'T7' in rules(run(tmp_path / 'a', bad)[0])
+    ok = bad.replace('共有（避ける）', '共有（避ける：slide:p06-narrow-downstream）')
+    assert 'T7' not in rules(run(tmp_path / 'b', ok)[0])

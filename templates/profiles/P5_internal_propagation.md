@@ -69,10 +69,10 @@
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
 | 取得する場所 | 入口が TTS から取得するか、内部で始まる処理が取得するか | 入口（§8.1）／内部で始まる処理（§8.2） | draft-ietf-oauth-transaction-tokens-11 §8 |
-| 書き手 | サービスの中で文脈を足すとき、各サービスが自分で足すか、TTS（またはトークン交換）に書かせるか | TTS が書く（付与するのは単一の発行者）／各サービスが足す（避ける） | slide:p04-single-issuer、draft-ietf-oauth-transaction-tokens-11 §10 |
+| 書き手 | サービスの中で文脈を足すとき、各サービスが自分で足すか、TTS（またはトークン交換）に書かせるか | TTS が書く（付与するのは単一の発行者）／各サービスが足す（避ける：slide:p04-single-issuer） | slide:p04-single-issuer、draft-ietf-oauth-transaction-tokens-11 §10 |
 | `tctx` と `rctx` | 取引の文脈（TTS が決めた認可の詳細、連鎖の中で変わらない）と、要求の環境（要求元の IP など、要求時点の値）を分けるか | `tctx` に取引の文脈、`rctx` に要求の環境 | draft-ietf-oauth-transaction-tokens-11 §9.2.2・§9.2.3、slide:p04-split-by-writer |
-| アクセス元の文脈 | 要求元の IP などを伝えるなら、TTS が書く `rctx` に入れるか | `rctx`／独自のヘッダー（避ける） | slide:p06-access-context |
-| 運び方 | サービス間で、Txn-Token を専用のヘッダーで、受け取ったまま渡すか | `Txn-Token` ヘッダーで改変せずに渡す（§12.1・§12.2）／Authorization ヘッダー（使わない） | draft-ietf-oauth-transaction-tokens-11 §12.1・§12.2、slide:p06-transaction-tokens |
+| アクセス元の文脈 | 要求元の IP などを伝えるなら、TTS が書く `rctx` に入れるか | `rctx`／独自のヘッダー（避ける：slide:p06-access-context はサービス間の要求時点の文脈を `rctx` で渡す） | slide:p06-access-context |
+| 運び方 | サービス間で、Txn-Token を専用のヘッダーで、受け取ったまま渡すか | `Txn-Token` ヘッダーで改変せずに渡す（§12.1・§12.2）／Authorization ヘッダー（使わない：draft-ietf-oauth-transaction-tokens-11 §12 の MUST NOT） | draft-ietf-oauth-transaction-tokens-11 §12.1・§12.2、slide:p06-transaction-tokens |
 | 寿命 | Txn-Token の寿命を何秒にするか。元のトークンより長くするか | 分以下（§6）。元のトークンより長いなら、ホップの表の `narrowing_exception` に書く | draft-ietf-oauth-transaction-tokens-11 §6、templates/registry/README.md の 3.4 |
 | 作り直し | Txn-Token を subject token にして作り直すとき、何を変えてよいか | 権限を減らす・値を足す・寿命を延ばす（回数を制限する）のは可／scope の拡大、`txn`・`sub`・`aud` の変更、期限切れのトークンの作り直しは不可。Call Chain は引き継ぐ（方法は仕様の範囲外）。作り直しで `req_wl` を変えてよいかは仕様が定めていない | draft-ietf-oauth-transaction-tokens-11 §13.15、slide:p06-transaction-tokens |
 | AT として使わない | Txn-Token を AT として受け入れる経路がないか | 経路なし（§13.13）／ある | draft-ietf-oauth-transaction-tokens-11 §13.13 |
@@ -99,7 +99,7 @@
 
 | 観点 | 検討の問い | 候補 | 根拠 |
 | --- | --- | --- | --- |
-| 直接の通信相手 | 呼び出し元のサービスを何で確かめるか | mTLS（SPIFFE ID など）／ワークロードの ID のトークン／確かめない（避ける） | slide:p06-validation-split、templates/registry/questions.yaml の q-peer |
+| 直接の通信相手 | 呼び出し元のサービスを何で確かめるか | mTLS（SPIFFE ID など）／ワークロードの ID のトークン／確かめない（避ける：slide:p06-validation-split） | slide:p06-validation-split、templates/registry/questions.yaml の q-peer |
 | 利用者 | 元の利用者の権限で判断するか（仲介サービスの権限で判断しない） | 内部トークン・Txn-Token の `sub` で判断する | slide:p06-validation-split、ASVS v5.0.0-8.3.3 |
 | 両方の認可 | 呼び出し元のサービスに許す操作と、利用者に許す操作の両方を確かめるか | 両方を確かめる／利用者だけ | NIST SP 800-228-upd1 REC-API-12、slide:p06-validation-split |
 | 各サービスの検証 | 入口で検証した後も、各サービスが受け手としての検証（自分宛てか・署名・期限）をするか | 共通の検証部品で再確認する／入口に任せる | RFC 9068 §4、slide:p06-validation-split |

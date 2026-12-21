@@ -251,7 +251,7 @@
 | 文書 | 版 | 状態 | 要点 |
 |---|---|---|---|
 | draft-ietf-oauth-identity-assertion-authz-grant（ID-JAG / XAA） | -06（2026-10-31） | OAuth WG Document | §4.4 |
-| draft-ietf-oauth-transaction-tokens | -11（2026-08-21） | WG Consensus: Waiting for Write-Up | §4.5 |
+| draft-ietf-oauth-transaction-tokens | -11（2026-07-30） | WG Consensus: Waiting for Write-Up | §4.5 |
 | draft-ietf-oauth-identity-chaining | -17 | Submitted to IESG → RFC Editor Queue | ドメイン横断の認可連鎖（RFC 8693 + RFC 7523） |
 | draft-ietf-oauth-rfc8725bis（JWT BCP 改訂） | -10（2026-08-21） | RFC Editor Queue | §1 参照 |
 | draft-ietf-oauth-v2-1 | -17 | WG Document | MCP は -13 を参照 |

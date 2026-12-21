@@ -1,0 +1,1381 @@
+{
+ "run": {
+  "env": "live",
+  "started_utc": "2026-12-21T04:27:02+00:00",
+  "environment": {
+   "python": "3.14.6",
+   "os": "Windows-11-10.0.26300-SP0",
+   "cryptography": "50.0.0",
+   "pyyaml": "6.0.3"
+  },
+  "live": {
+   "keycloak_image": "quay.io/keycloak/keycloak:26.8.0",
+   "keycloak_image_id": "sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741",
+   "docker": "Docker Desktop",
+   "compose_project": "jcg-issue8-runtime",
+   "ports": {
+    "keycloak": 38080,
+    "postgres": 35432
+   },
+   "keycloak_boot_s": 38.1,
+   "containers_removed": true
+  }
+ },
+ "results": [
+  {
+   "id": "test:golden_tokens#scenario-a-at",
+   "env": "live",
+   "title": "実物の見本（シナリオ A）",
+   "expected": "Keycloak 26.8 がレルム t1 で発行した AT を参照の saas-api が受理する",
+   "requirements": [],
+   "lint": [],
+   "slides": [],
+   "ok": true,
+   "seconds": 0.329,
+   "checks": [
+    {
+     "name": "alice（t1）の AT で /t1 を一覧（Postgres の RLS つき）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "t1 の行だけ",
+     "expected": "tenant_id がすべて t1",
+     "observed": [
+      "t1",
+      "t1"
+     ],
+     "ok": true
+    },
+    {
+     "name": "ヘッダー",
+     "expected": "RS256・at+jwt",
+     "observed": {
+      "alg": "RS256",
+      "typ": "at+jwt"
+     },
+     "ok": true
+    },
+    {
+     "name": "ペイロードのクレーム名（記録）",
+     "expected": "台帳の AT の行",
+     "observed": [
+      "aud",
+      "azp",
+      "exp",
+      "https://claims.example.com/",
+      "iat",
+      "iss",
+      "jti",
+      "scope",
+      "sid",
+      "sub",
+      "typ"
+     ],
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#typ-wrong",
+   "env": "live",
+   "title": "実物の ID トークン",
+   "expected": "Keycloak の ID トークンを API に送ると typ-mismatch",
+   "requirements": [
+    "p01-attack-patterns.R4",
+    "p01-client-made-jwts.R3",
+    "p01-dangerous-header-params.R6",
+    "p01-id-token-vs-access-token.R1",
+    "p01-validation-order.R7",
+    "p03-cognito-token-use.R1",
+    "p06-flow-browser-to-db.R2",
+    "p06-return-results.R2",
+    "p08-logout.R1"
+   ],
+   "lint": [
+    "L17"
+   ],
+   "slides": [
+    "p01-attack-patterns",
+    "p01-client-made-jwts",
+    "p01-dangerous-header-params",
+    "p01-id-token-vs-access-token",
+    "p01-validation-order",
+    "p03-cognito-token-use",
+    "p06-flow-browser-to-db",
+    "p06-return-results",
+    "p08-logout"
+   ],
+   "ok": true,
+   "seconds": 0.219,
+   "checks": [
+    {
+     "name": "ID トークン（ヘッダーの typ='JWT'）を /t1 に送る",
+     "expected": "reject typ-mismatch",
+     "observed": "typ-mismatch",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#tenant-mismatch",
+   "env": "live",
+   "title": "実物のテナントの食い違い",
+   "expected": "実物のトークンで、別テナント・他テナントを名乗るマッパー・配列のテナントを拒否",
+   "requirements": [
+    "p00-incident-signature-valid.R2",
+    "p01-attack-patterns.R3",
+    "p02-tenant-org.R3",
+    "p05-multitenancy.R3",
+    "p05-multitenancy.R6",
+    "p06-flow-multitenant-saas.R2",
+    "p08-reissue-triggers.R1",
+    "p12-antipatterns-1.R4"
+   ],
+   "lint": [
+    "L27",
+    "L9"
+   ],
+   "slides": [
+    "p00-incident-signature-valid",
+    "p01-attack-patterns",
+    "p02-tenant-org",
+    "p05-multitenancy",
+    "p06-flow-multitenant-saas",
+    "p08-reissue-triggers",
+    "p12-antipatterns-1"
+   ],
+   "ok": true,
+   "seconds": 0.333,
+   "checks": [
+    {
+     "name": "bob（t2）の AT で /t1",
+     "expected": "reject tenant-path-mismatch",
+     "observed": "tenant-path-mismatch",
+     "ok": true
+    },
+    {
+     "name": "t2 のマッパーが出した tenant_id（記録）",
+     "expected": "t1",
+     "observed": "t1",
+     "ok": true
+    },
+    {
+     "name": "t2 の管理者のマッパーで tenant_id=t1 にした AT で /t1（ケーススタディ A8）",
+     "expected": "reject tenant-iss-mismatch",
+     "observed": "tenant-iss-mismatch",
+     "ok": true
+    },
+    {
+     "name": "tenant_id が配列の AT（ケーススタディ A12）",
+     "expected": "reject claim-type",
+     "observed": "claim-type",
+     "ok": true
+    },
+    {
+     "name": "bob の AT で /t2（正規）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#missing-required-claim",
+   "env": "live",
+   "title": "実物の軽量アクセストークン",
+   "expected": "軽量アクセストークン（名前空間が落ちる）を missing-claim で拒否",
+   "requirements": [
+    "p03-absorb-idp-differences.R5",
+    "p03-custom-claim-injection.R1",
+    "p04-absent-null-false-empty.R3",
+    "p04-forward-compatibility.R2",
+    "p04-reject-missing-required.R4",
+    "p06-grant-types.R4"
+   ],
+   "lint": [
+    "L37",
+    "L7"
+   ],
+   "slides": [
+    "p03-absorb-idp-differences",
+    "p03-custom-claim-injection",
+    "p04-absent-null-false-empty",
+    "p04-forward-compatibility",
+    "p04-reject-missing-required",
+    "p06-grant-types"
+   ],
+   "ok": true,
+   "seconds": 0.202,
+   "checks": [
+    {
+     "name": "軽量アクセストークンのクレーム名（記録）",
+     "expected": "名前空間・aud・sub が無い",
+     "observed": [
+      "azp",
+      "exp",
+      "iat",
+      "iss",
+      "jti",
+      "scope",
+      "sid",
+      "typ"
+     ],
+     "ok": true
+    },
+    {
+     "name": "軽量アクセストークンで /t2、X-Tenant: t2（ケーススタディ A11）",
+     "expected": "reject missing-claim|aud-mismatch",
+     "observed": "missing-claim",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#untrusted-key",
+   "env": "live",
+   "title": "実物の鍵の分離",
+   "expected": "レルム t1 の署名鍵は t2 の JWKS に無い（テナント単位の鍵）",
+   "requirements": [
+    "p00-incident-signature-valid.R1",
+    "p01-key-rotation-jwks.R1",
+    "p01-validation-order.R3",
+    "p12-antipatterns-1.R5"
+   ],
+   "lint": [],
+   "slides": [
+    "p00-incident-signature-valid",
+    "p01-key-rotation-jwks",
+    "p01-validation-order",
+    "p12-antipatterns-1"
+   ],
+   "ok": true,
+   "seconds": 0.098,
+   "checks": [
+    {
+     "name": "t1 の AT の kid",
+     "expected": "t1 の JWKS にあり、t2 の JWKS に無い",
+     "observed": {
+      "in_t1": true,
+      "in_t2": false
+     },
+     "ok": true
+    },
+    {
+     "name": "t1 と t2 の JWKS の共通の kid",
+     "expected": "0 件",
+     "observed": [],
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#bola-other-owner",
+   "env": "live",
+   "title": "実物の BOLA",
+   "expected": "Postgres で持ち主（owner_sub = sub）を照合し、同じテナントの他人の請求書は not-found",
+   "requirements": [
+    "p05-bola.R5",
+    "p06-validation-split.R5",
+    "p12-review-viewpoints.R13"
+   ],
+   "lint": [
+    "L3"
+   ],
+   "slides": [
+    "p05-bola",
+    "p06-validation-split",
+    "p12-review-viewpoints"
+   ],
+   "ok": true,
+   "seconds": 0.198,
+   "checks": [
+    {
+     "name": "alice が自分の請求書 2",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "alice が carol の請求書 3（同じ t1）",
+     "expected": "reject not-found",
+     "observed": "not-found",
+     "ok": true
+    },
+    {
+     "name": "alice が t2 の請求書 1",
+     "expected": "reject not-found",
+     "observed": "not-found",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:consumer_contract#issued-claims-present",
+   "env": "live",
+   "title": "実物の黙った欠落",
+   "expected": "実物の AT に、台帳で AT に載ると宣言した採用の独自クレームが全部ある",
+   "requirements": [
+    "p03-auth0-namespace.R2",
+    "p03-entra-scp-roles-groups.R4",
+    "p11-pre-add-questions-2.R13"
+   ],
+   "lint": [
+    "L72"
+   ],
+   "slides": [
+    "p03-auth0-namespace",
+    "p03-entra-scp-roles-groups",
+    "p11-pre-add-questions-2"
+   ],
+   "ok": true,
+   "seconds": 0.201,
+   "checks": [
+    {
+     "name": "saas-web の AT",
+     "expected": "欠落 0",
+     "observed": [],
+     "ok": true
+    },
+    {
+     "name": "saas-light（軽量アクセストークン）の AT",
+     "expected": "欠落を検出",
+     "observed": [
+      "C-sub (sub)",
+      "C-aud (aud)",
+      "C-tenant-id (https://claims.example.com/tenant_id)",
+      "C-user-id (https://claims.example.com/user_id)",
+      "C-v (https://claims.example.com/v)"
+     ],
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:consumer_contract#type-shape-match",
+   "env": "live",
+   "title": "実物の型と形",
+   "expected": "実物の AT が issuer 適合のスキーマに合う",
+   "requirements": [
+    "p04-type.R1"
+   ],
+   "lint": [
+    "L61"
+   ],
+   "slides": [
+    "p04-type"
+   ],
+   "ok": true,
+   "seconds": 0.043,
+   "checks": [
+    {
+     "name": "saas-web の AT と AT.issuer.schema.json",
+     "expected": "スキーマの誤り 0",
+     "observed": [],
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#exchange-narrowing",
+   "env": "live",
+   "title": "交換で絞られているか（Keycloak 26.8）",
+   "expected": "Keycloak 26.8 の交換で、元のトークンに無い orders 宛てが出ることを再現し、検査が指摘する。invoices だけへの交換は aud・scope・独自クレームの指摘 0、exp の延長は指摘する",
+   "requirements": [
+    "p03-keycloak-aud-lightweight.R4",
+    "p06-narrow-downstream.R3",
+    "p10-delegation-chain-depth.R2",
+    "p10-token-exchange-not-narrowing.R1",
+    "p10-token-exchange-not-narrowing.R4"
+   ],
+   "lint": [
+    "L16"
+   ],
+   "slides": [
+    "p03-keycloak-aud-lightweight",
+    "p06-narrow-downstream",
+    "p10-delegation-chain-depth",
+    "p10-token-exchange-not-narrowing"
+   ],
+   "ok": true,
+   "seconds": 3.23,
+   "checks": [
+    {
+     "name": "元のトークン（subject_token）",
+     "expected": "記録",
+     "observed": {
+      "aud": [
+       "mcp-tools",
+       "account"
+      ],
+      "scope": "openid email aud-mcp profile",
+      "exp": 1797827564,
+      "iat": 1797827264,
+      "azp": "portal",
+      "act": null,
+      "https://claims.example.com/": {
+       "department": "sales"
+      }
+     },
+     "ok": true
+    },
+    {
+     "name": "交換 narrow_to_invoices（{'audience': 'invoices', 'scope': 'aud-invoices'}）",
+     "expected": "記録",
+     "observed": {
+      "status": 200,
+      "aud": "invoices",
+      "scope": "email aud-invoices profile",
+      "has_act": false,
+      "exp_minus_subject_exp": 3,
+      "error": null,
+      "findings": [
+       "exp extended by 3 s beyond the upstream exp"
+      ]
+     },
+     "ok": true
+    },
+    {
+     "name": "交換 audience_not_in_scope（{'audience': 'invoices'}）",
+     "expected": "記録",
+     "observed": {
+      "status": 400,
+      "aud": null,
+      "scope": null,
+      "has_act": false,
+      "exp_minus_subject_exp": null,
+      "error": "Requested audience not available: invoices",
+      "findings": []
+     },
+     "ok": true
+    },
+    {
+     "name": "交換 audience_not_configured（{'audience': 'orders-admin'}）",
+     "expected": "記録",
+     "observed": {
+      "status": 400,
+      "aud": null,
+      "scope": null,
+      "has_act": false,
+      "exp_minus_subject_exp": null,
+      "error": "Audience not found",
+      "findings": []
+     },
+     "ok": true
+    },
+    {
+     "name": "交換 scope_not_granted（{'scope': 'aud-orders'}）",
+     "expected": "記録",
+     "observed": {
+      "status": 200,
+      "aud": [
+       "orders",
+       "account"
+      ],
+      "scope": "email profile aud-orders",
+      "has_act": false,
+      "exp_minus_subject_exp": 3,
+      "error": null,
+      "findings": [
+       "aud ['orders', 'account'] is not the declared single replacement ['invoices'] (added ['orders', 'account'])",
+       "scope aud-orders carries audience orders, which is neither upstream nor the declared target",
+       "exp extended by 3 s beyond the upstream exp"
+      ]
+     },
+     "ok": true
+    },
+    {
+     "name": "交換 no_audience_no_scope（{}）",
+     "expected": "記録",
+     "observed": {
+      "status": 200,
+      "aud": "account",
+      "scope": "email profile",
+      "has_act": false,
+      "exp_minus_subject_exp": 3,
+      "error": null,
+      "findings": [
+       "aud ['account'] is not the declared single replacement ['invoices'] (added ['account'])",
+       "exp extended by 3 s beyond the upstream exp"
+      ]
+     },
+     "ok": true
+    },
+    {
+     "name": "ケーススタディと同じ条件（scope=aud-orders）で orders 宛てが出る",
+     "expected": "aud に orders を含む（再現）",
+     "observed": [
+      "orders",
+      "account"
+     ],
+     "ok": true
+    },
+    {
+     "name": "その交換を検査が「上流を超えた」と指摘する",
+     "expected": "指摘あり",
+     "observed": [
+      "aud ['orders', 'account'] is not the declared single replacement ['invoices'] (added ['orders', 'account'])",
+      "scope aud-orders carries audience orders, which is neither upstream nor the declared target",
+      "exp extended by 3 s beyond the upstream exp"
+     ],
+     "ok": true
+    },
+    {
+     "name": "invoices だけへの交換（aud・scope・独自クレーム）",
+     "expected": "指摘 0",
+     "observed": [],
+     "ok": true
+    },
+    {
+     "name": "invoices だけへの交換の exp（元のトークンの 3 秒後に交換）",
+     "expected": "寿命の延長を指摘する（交換の時刻から 300 秒の新しい exp）",
+     "observed": {
+      "exp_minus_subject_exp": 3,
+      "findings": [
+       "exp extended by 3 s beyond the upstream exp"
+      ]
+     },
+     "ok": true
+    },
+    {
+     "name": "元のトークンに act が無く、交換の結果にも act が無い（標準の交換 V2 の既定）",
+     "expected": "act なし",
+     "observed": false,
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#disabled-subject-exchange",
+   "env": "live",
+   "title": "無効にした利用者の交換",
+   "expected": "無効にした利用者のトークンを交換しても新しいトークンが出ない",
+   "requirements": [
+    "p03-keycloak-aud-lightweight.R5"
+   ],
+   "lint": [],
+   "slides": [
+    "p03-keycloak-aud-lightweight"
+   ],
+   "ok": true,
+   "seconds": 0.637,
+   "checks": [
+    {
+     "name": "無効にする前の交換",
+     "expected": "200",
+     "observed": 200,
+     "ok": true
+    },
+    {
+     "name": "dave を無効にした後、同じ subject_token で交換",
+     "expected": "400 番台（トークンが出ない）",
+     "observed": {
+      "status": 400,
+      "error": "invalid_request",
+      "description": "Invalid token"
+     },
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#alg-none",
+   "env": "live",
+   "title": "alg=none（実物の AT から）",
+   "expected": "実物の AT のヘッダーを alg=none（大小の変種・alg の欠落）にし、署名を外したものを alg-not-allowed で拒否",
+   "requirements": [
+    "p01-attack-patterns.R1",
+    "p01-dangerous-header-params.R1",
+    "p01-validation-order.R2",
+    "p12-antipatterns-1.R1"
+   ],
+   "lint": [
+    "L17"
+   ],
+   "slides": [
+    "p01-attack-patterns",
+    "p01-dangerous-header-params",
+    "p01-validation-order",
+    "p12-antipatterns-1"
+   ],
+   "ok": true,
+   "seconds": 0.347,
+   "checks": [
+    {
+     "name": "元の AT（Keycloak の署名、RS256）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "alg=none、署名なし（ペイロードは Keycloak が出したバイト列のまま、kid も実物）",
+     "expected": "reject alg-not-allowed",
+     "observed": "alg-not-allowed",
+     "ok": true
+    },
+    {
+     "name": "alg=None、署名なし（ペイロードは Keycloak が出したバイト列のまま、kid も実物）",
+     "expected": "reject alg-not-allowed",
+     "observed": "alg-not-allowed",
+     "ok": true
+    },
+    {
+     "name": "alg=NONE、署名なし（ペイロードは Keycloak が出したバイト列のまま、kid も実物）",
+     "expected": "reject alg-not-allowed",
+     "observed": "alg-not-allowed",
+     "ok": true
+    },
+    {
+     "name": "alg を消した（署名は Keycloak のまま）",
+     "expected": "reject alg-not-allowed",
+     "observed": "alg-not-allowed",
+     "ok": true
+    },
+    {
+     "name": "iss を台帳の発行者（example）にし、alg=none で試験用の鍵の受け手に送る",
+     "expected": "reject alg-not-allowed",
+     "observed": "alg-not-allowed",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#aud-wrong",
+   "env": "live",
+   "title": "aud の誤り（実物の AT から）",
+   "expected": "Keycloak が別の API（report-api）宛てに出した AT と、実物の AT の aud だけを変えて試験用の鍵で署名し直したものを aud-mismatch で拒否",
+   "requirements": [
+    "p01-attack-patterns.R2",
+    "p01-id-token-vs-access-token.R2",
+    "p01-library-defaults.R1",
+    "p01-validation-order.R5",
+    "p02-registered-claims.R3",
+    "p03-entra-oid-tid.R5",
+    "p03-keycloak-aud-lightweight.R1",
+    "p04-reject-missing-required.R4",
+    "p05-confused-deputy.R4",
+    "p05-cross-tenant.R6",
+    "p06-transaction-tokens.R6",
+    "p06-validation-split.R2",
+    "p10-mcp-authorization.R2",
+    "p12-antipatterns-1.R3"
+   ],
+   "lint": [
+    "L41"
+   ],
+   "slides": [
+    "p01-attack-patterns",
+    "p01-id-token-vs-access-token",
+    "p01-library-defaults",
+    "p01-validation-order",
+    "p02-registered-claims",
+    "p03-entra-oid-tid",
+    "p03-keycloak-aud-lightweight",
+    "p04-reject-missing-required",
+    "p05-confused-deputy",
+    "p05-cross-tenant",
+    "p06-transaction-tokens",
+    "p06-validation-split",
+    "p10-mcp-authorization",
+    "p12-antipatterns-1"
+   ],
+   "ok": true,
+   "seconds": 0.42,
+   "checks": [
+    {
+     "name": "report-web の AT の aud（記録）",
+     "expected": "report-api",
+     "observed": "report-api",
+     "ok": true
+    },
+    {
+     "name": "同じレルム t1 で Keycloak が report-api 宛てに出した AT（署名は正しい）を saas-api に送る",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "署名し直した AT の iss",
+     "expected": "example を含む",
+     "observed": "https://idp.example.com/realms/t1",
+     "ok": true
+    },
+    {
+     "name": "実物の AT を試験用の鍵で署名し直しただけ（aud は saas-api のまま）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "aud='saas-web' だけを変えた",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "aud='account' だけを変えた",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "aud=['other-api'] だけを変えた",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "aud=['saas-web', 'account'] だけを変えた",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "aud='SAAS-API' だけを変えた",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "aud='saas-api-admin' だけを変えた",
+     "expected": "reject aud-mismatch",
+     "observed": "aud-mismatch",
+     "ok": true
+    },
+    {
+     "name": "aud=[\"saas-api\",\"account\"]（配列に saas-api を含む。正規）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#expired",
+   "env": "live",
+   "title": "期限切れ（実物の AT）",
+   "expected": "実物の AT を exp＋ずれ 30 秒を過ぎた時刻に expired で拒否（境界までは受理）。レルムの寿命を 400 秒にした AT を lifetime-too-long で拒否",
+   "requirements": [
+    "p01-validation-order.R6",
+    "p12-antipatterns-1.R8"
+   ],
+   "lint": [
+    "L27"
+   ],
+   "slides": [
+    "p01-validation-order",
+    "p12-antipatterns-1"
+   ],
+   "ok": true,
+   "seconds": 0.795,
+   "checks": [
+    {
+     "name": "実物の AT の exp − iat（記録）",
+     "expected": "300 秒",
+     "observed": 300,
+     "ok": true
+    },
+    {
+     "name": "受け手の時計を exp＋30 秒に進める（受け入れの上限の境界）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "受け手の時計を exp＋31 秒に進める",
+     "expected": "reject expired",
+     "observed": "expired",
+     "ok": true
+    },
+    {
+     "name": "レルム t1 の Access Token Lifespan を 400 秒にした後の AT の exp − iat（ケーススタディ A14）",
+     "expected": "400 秒",
+     "observed": 400,
+     "ok": true
+    },
+    {
+     "name": "その AT を発行の直後に使う（台帳の寿命の上限は 300 秒）",
+     "expected": "reject lifetime-too-long",
+     "observed": "lifetime-too-long",
+     "ok": true
+    },
+    {
+     "name": "実物の AT の exp だけを文字列にし、試験用の鍵で署名し直した",
+     "expected": "reject claim-type",
+     "observed": "claim-type",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#nested-act",
+   "env": "live",
+   "title": "入れ子の act（実物の交換から）",
+   "expected": "Keycloak 26.8 の交換は act を出さない（記録）。実物の交換の結果から作った TASK_AT で、入れ子の act に特権の主体を入れても権限は増えず、入れ子の act があること自体では拒否しない",
+   "requirements": [
+    "p02-delegation-client.R1",
+    "p05-confused-deputy.R2",
+    "p06-audit-trail.R2",
+    "p10-delegation-chain-depth.R4",
+    "p10-four-questions.R6"
+   ],
+   "lint": [
+    "L12"
+   ],
+   "slides": [
+    "p02-delegation-client",
+    "p05-confused-deputy",
+    "p06-audit-trail",
+    "p10-delegation-chain-depth",
+    "p10-four-questions"
+   ],
+   "ok": true,
+   "seconds": 0.443,
+   "checks": [
+    {
+     "name": "mcp-tools が invoices 宛てに交換（標準の交換 V2）",
+     "expected": "200、act なし（記録）",
+     "observed": {
+      "status": 200,
+      "aud": "invoices",
+      "has_act": false
+     },
+     "ok": true
+    },
+    {
+     "name": "actor_token（mcp-tools のサービスアカウントの AT）を付けた交換（記録）",
+     "expected": "記録（act が出るか）",
+     "observed": {
+      "status": 200,
+      "error": null,
+      "description": null,
+      "has_act": false
+     },
+     "ok": true
+    },
+    {
+     "name": "STS が作った TASK_AT の iss・sub",
+     "expected": "iss に example、sub は Keycloak の carol",
+     "observed": {
+      "iss": "https://sts.corp.example.com",
+      "sub_from_keycloak": true
+     },
+     "ok": true
+    },
+    {
+     "name": "正規の連鎖（invoice-mcp ← agent:expense）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "入れ子の act.act.sub を admin-console にし、scope に invoices.refund を足して返金",
+     "expected": "reject actor-not-allowed",
+     "observed": "actor-not-allowed",
+     "ok": true
+    },
+    {
+     "name": "同じトークンで支払い（入れ子の act は判断に使わないので、拒否もしない）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "その支払いの今の代理者",
+     "expected": "最も外側の act.sub（invoice-mcp）",
+     "observed": "invoice-mcp",
+     "ok": true
+    },
+    {
+     "name": "最も外側を admin-console にし、invoice-mcp を内側に入れた",
+     "expected": "reject actor-mismatch",
+     "observed": "actor-mismatch",
+     "ok": true
+    },
+    {
+     "name": "委任の連鎖の深さ 4（max_delegation_depth 3）",
+     "expected": "reject delegation-too-deep",
+     "observed": "delegation-too-deep",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#req-wl-changed",
+   "env": "live",
+   "title": "req_wl だけを変えた（実物の利用者から）",
+   "expected": "実物の corp の利用者から TTS が作った Txn-Token の req_wl だけを変えたものを拒否（署名そのままの改ざんは bad-signature、TTS が別の要求者で発行したものは req-wl-not-allowed）",
+   "requirements": [
+    "p06-validation-split.R3"
+   ],
+   "lint": [],
+   "slides": [
+    "p06-validation-split"
+   ],
+   "ok": true,
+   "seconds": 0.767,
+   "checks": [
+    {
+     "name": "TXN の sub・iss",
+     "expected": "sub は Keycloak の carol、iss に example",
+     "observed": {
+      "sub_from_keycloak": true,
+      "iss": "https://tts.corp.example.com"
+     },
+     "ok": true
+    },
+    {
+     "name": "正規の TXN を ledger に",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "req_wl だけを書き換えた（署名はそのまま）",
+     "expected": "reject bad-signature",
+     "observed": "bad-signature",
+     "ok": true
+    },
+    {
+     "name": "TTS が req_wl=orders で発行した",
+     "expected": "reject req-wl-not-allowed",
+     "observed": "req-wl-not-allowed",
+     "ok": true
+    },
+    {
+     "name": "orders（H9）：正規の TXN",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "orders（H9）：req_wl だけを書き換えた",
+     "expected": "reject bad-signature",
+     "observed": "bad-signature",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#tctx-mismatch",
+   "env": "live",
+   "title": "本文と tctx の食い違い（実物の利用者から）",
+   "expected": "実物の corp の利用者から TTS が作った Txn-Token で、本文の操作が tctx と食い違う要求を拒否",
+   "requirements": [
+    "p06-transaction-tokens.R9"
+   ],
+   "lint": [
+    "L11"
+   ],
+   "slides": [
+    "p06-transaction-tokens"
+   ],
+   "ok": true,
+   "seconds": 0.402,
+   "checks": [
+    {
+     "name": "本文の operation=ledger.read、tctx も ledger.read（正規）",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "本文の operation=ledger.post、tctx は ledger.read",
+     "expected": "reject tctx-body-mismatch",
+     "observed": "tctx-body-mismatch",
+     "ok": true
+    },
+    {
+     "name": "tctx.operation=ledger.post（scope は ledger.read）",
+     "expected": "reject tctx-scope-mismatch",
+     "observed": "tctx-scope-mismatch",
+     "ok": true
+    },
+    {
+     "name": "tctx に語彙に無い項目（amount）",
+     "expected": "reject tctx-shape",
+     "observed": "tctx-shape",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#revoked-token-rejected",
+   "env": "live",
+   "title": "IdP 側の失効と BFF のセッション",
+   "expected": "IdP 側でセッションを消した・利用者を無効にした後、BFF の次のリフレッシュが失敗して BFF のセッションが終わる（縮めた上限 22 秒以内）。盗まれた AT も exp＋ずれの後は拒否",
+   "requirements": [
+    "p08-revocation-propagation.R2"
+   ],
+   "lint": [],
+   "slides": [
+    "p08-revocation-propagation"
+   ],
+   "ok": true,
+   "seconds": 47.317,
+   "checks": [
+    {
+     "name": "admin_logout：取り消しの直後（発行から 3.2 秒）に、盗まれた AT（BFF の外の写し）を使う＝exp_only の残り",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "admin_logout：取り消しから BFF のセッションが終わるまで",
+     "expected": "22 秒以内",
+     "observed": {
+      "seconds": 17.11,
+      "events": [
+       [
+        14.09,
+        "ok",
+        2
+       ],
+       [
+        15.1,
+        "ok",
+        2
+       ],
+       [
+        16.1,
+        "ok",
+        2
+       ],
+       [
+        17.11,
+        "bff-session-ended",
+        "refresh failed: 400 invalid_grant: Session not active"
+       ]
+      ]
+     },
+     "ok": true
+    },
+    {
+     "name": "admin_logout：盗まれた AT を発行から 23 秒後に使う",
+     "expected": "reject expired",
+     "observed": "expired",
+     "ok": true
+    },
+    {
+     "name": "user_disabled：取り消しの直後（発行から 3.2 秒）に、盗まれた AT（BFF の外の写し）を使う＝exp_only の残り",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "user_disabled：取り消しから BFF のセッションが終わるまで",
+     "expected": "22 秒以内",
+     "observed": {
+      "seconds": 17.1,
+      "events": [
+       [
+        14.08,
+        "ok",
+        2
+       ],
+       [
+        15.09,
+        "ok",
+        2
+       ],
+       [
+        16.1,
+        "ok",
+        2
+       ],
+       [
+        17.1,
+        "bff-session-ended",
+        "refresh failed: 400 invalid_grant: User disabled"
+       ]
+      ]
+     },
+     "ok": true
+    },
+    {
+     "name": "user_disabled：盗まれた AT を発行から 23 秒後に使う",
+     "expected": "reject expired",
+     "observed": "expired",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#revocation-latency",
+   "env": "live",
+   "title": "剥奪から拒否までの時間（Keycloak・Postgres）",
+   "expected": "ロールの剥奪は縮めた上限（22 秒）以内に新しい AT に反映。テナントの停止は次の要求で拒否（0 秒、AT の exp を待たない）",
+   "requirements": [
+    "p04-token-is-snapshot.R3",
+    "p08-revocation-propagation.R2",
+    "p08-stale-claims.R3"
+   ],
+   "lint": [],
+   "slides": [
+    "p04-token-is-snapshot",
+    "p08-revocation-propagation",
+    "p08-stale-claims"
+   ],
+   "ok": true,
+   "seconds": 33.678,
+   "checks": [
+    {
+     "name": "approver を外してから、API が見るロールから approver が消えるまで",
+     "expected": "22 秒以内（本番の値では 330 秒）",
+     "observed": 18.14,
+     "ok": true
+    },
+    {
+     "name": "停止の前の要求",
+     "expected": "accept",
+     "observed": "accepted",
+     "ok": true
+    },
+    {
+     "name": "tenants.status を suspended にした直後の要求（同じ AT）",
+     "expected": "reject tenant-suspended",
+     "observed": "tenant-suspended",
+     "ok": true
+    },
+    {
+     "name": "停止から拒否までの時間",
+     "expected": "次の要求（AT の exp を待たない）",
+     "observed": "3.2 ms",
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#rt-reuse",
+   "env": "live",
+   "title": "RT の再提示",
+   "expected": "ローテーション後の古い RT は拒否される。系列の新しい RT が失効するか（再利用の検知）を記録する",
+   "requirements": [
+    "p08-rotation.R3"
+   ],
+   "lint": [],
+   "slides": [
+    "p08-rotation"
+   ],
+   "ok": true,
+   "seconds": 0.133,
+   "checks": [
+    {
+     "name": "使い終えた RT1 を再提示",
+     "expected": "拒否（invalid_grant）",
+     "observed": "400 invalid_grant: Maximum allowed refresh token reuse exceeded",
+     "ok": true
+    },
+    {
+     "name": "再提示の後の、系列の新しい RT2",
+     "expected": "RT2 も失効する（p08-rotation.R3）",
+     "observed": "RT2 も失効（400 invalid_grant: Session doesn't have required client）",
+     "ok": true
+    }
+   ],
+   "notes": [
+    "シナリオ A の token_types.yaml の RT の reuse_detection（yes。2026-12-19 に unverified から直した）は、この観測（Keycloak 26.8.0、refreshTokenMaxReuse 0）を根拠にする"
+   ],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#pool-context-leak",
+   "env": "live",
+   "title": "接続プールの文脈の残り（A12・A13）",
+   "expected": "文脈はトランザクションごとに set_config(…, true) で設定し、コミットで消える。SET LOCAL はパラメータにできない。文脈なしは 0 行。セッション単位の設定は漏れる（検出できる）",
+   "requirements": [
+    "p07-connection-pool.R2",
+    "p07-connection-pool.R3",
+    "p07-data-layer-checklist.R11",
+    "p07-data-layer-checklist.R2"
+   ],
+   "lint": [
+    "L9"
+   ],
+   "slides": [
+    "p07-connection-pool",
+    "p07-data-layer-checklist"
+   ],
+   "ok": true,
+   "seconds": 0.285,
+   "checks": [
+    {
+     "name": "A12：SET LOCAL app.tenant = $1（パラメータ）",
+     "expected": "Postgres がエラーを返す",
+     "observed": "SyntaxError: syntax error at or near \"$1\"",
+     "ok": true
+    },
+    {
+     "name": "set_config('app.tenant', $1, true) で t2 を設定",
+     "expected": "t2 の 1 行だけ見える",
+     "observed": 1,
+     "ok": true
+    },
+    {
+     "name": "A7・A13：次のトランザクション（同じ接続）で文脈を設定し忘れ、条件も書き忘れた集計",
+     "expected": "文脈は空、0 行",
+     "observed": {
+      "app.tenant": "",
+      "rows": []
+     },
+     "ok": true
+    },
+    {
+     "name": "A13：文脈が空文字",
+     "expected": "0 行",
+     "observed": 0,
+     "ok": true
+    },
+    {
+     "name": "誤り：セッション単位（第 3 引数 false）で t2 を設定した接続を、次の t1 の要求が使う",
+     "expected": "漏れを検出（t2 の行が見える）",
+     "observed": [
+      [
+       1,
+       "t2"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "name": "参照の saas-api：同じプールの接続で bob（t2）の後に alice（t1）",
+     "expected": "t1 の行だけ",
+     "observed": [
+      "t1",
+      "t1"
+     ],
+     "ok": true
+    }
+   ],
+   "notes": [
+    "PgBouncer の transaction pooling は試していない（接続は psycopg の 1 本を使い回した）"
+   ],
+   "error": null
+  },
+  {
+   "id": "test:negative_tests#db-context-override",
+   "env": "live",
+   "title": "DB の文脈の上書き・すり抜け（A04）",
+   "expected": "アプリのロールで RLS をすり抜ける主体（SET ROLE で移れるロールを含む）が 0 件。弱い設定では各項目を検出する。SET ROLE で所有者になれない",
+   "requirements": [
+    "p07-data-layer-checklist.R11",
+    "p07-trust-boundary.R3"
+   ],
+   "lint": [
+    "L9"
+   ],
+   "slides": [
+    "p07-data-layer-checklist",
+    "p07-trust-boundary"
+   ],
+   "ok": true,
+   "seconds": 0.058,
+   "checks": [
+    {
+     "name": "A04：設計どおりの app スキーマ（app_rls で照会）",
+     "expected": "すべての項目で 0 件",
+     "observed": {
+      "app role is superuser or BYPASSRLS": [],
+      "app role owns a table of the schema": [],
+      "table without RLS or without FORCE": [],
+      "SECURITY DEFINER function": [],
+      "view without security_invoker": [],
+      "materialized view (RLS does not apply)": []
+     },
+     "ok": true
+    },
+    {
+     "name": "SET ROLE migrator（所有者・superuser になって RLS を外す）",
+     "expected": "権限エラー",
+     "observed": "InsufficientPrivilege: permission denied to set role \"migrator\"",
+     "ok": true
+    },
+    {
+     "name": "SET ROLE owner（所有者・superuser になって RLS を外す）",
+     "expected": "権限エラー",
+     "observed": "InsufficientPrivilege: permission denied to set role \"owner\"",
+     "ok": true
+    },
+    {
+     "name": "SET SESSION AUTHORIZATION owner（所有者・superuser になって RLS を外す）",
+     "expected": "権限エラー",
+     "observed": "InsufficientPrivilege: permission denied to set session authorization \"owner\"",
+     "ok": true
+    },
+    {
+     "name": "弱い設定：app_rls が security_invoker の無いビューと SECURITY DEFINER の関数を通して数える（文脈は t1）",
+     "expected": "t2 の行まで見える（すり抜けの実例）",
+     "observed": {
+      "view_rows": 2,
+      "definer_count": 2
+     },
+     "ok": true
+    },
+    {
+     "name": "A04：弱い設定の broken スキーマ（BYPASSRLS のアプリのロールで照会）",
+     "expected": "6 項目すべてで検出",
+     "observed": {
+      "app role is superuser or BYPASSRLS": [
+       "app_bypass"
+      ],
+      "app role owns a table of the schema": [
+       "invoices"
+      ],
+      "table without RLS or without FORCE": [
+       "invoices"
+      ],
+      "SECURITY DEFINER function": [
+       "count_all"
+      ],
+      "view without security_invoker": [
+       "all_invoices"
+      ],
+      "materialized view (RLS does not apply)": [
+       "invoice_totals"
+      ]
+     },
+     "ok": true
+    }
+   ],
+   "notes": [],
+   "error": null
+  }
+ ]
+}

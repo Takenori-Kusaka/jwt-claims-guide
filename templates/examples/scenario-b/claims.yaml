@@ -407,7 +407,7 @@ claims:
       - {service: portal, check: LOGOUT の jti を受け入れる期間の間記録し、同じ jti のログアウトトークンを 2 度処理しない}
       - {service: invoice-mcp, check: DPoP の proof の jti を 90 秒（受け入れる期間 60 秒＋ずれ 30 秒）記録し、同じ jti を拒否する}
       - {service: invoices, check: DPoP の proof の jti を 90 秒記録し、同じ jti を拒否する}
-    max_bytes: 36
+    max_bytes: 43
     overflow_strategy: 上限で固定（超えない値域）
     pii_category: 該当なし
     log_policy: 記録する
@@ -417,7 +417,7 @@ claims:
     owner: 社内 ID 基盤チーム
     change_controller: IETF（RFC 7519）
     evidence: []
-    note: DPoP の proof の jti（CLM-0179）も同じ行にした（C-iat の note と同じ理由）
+    note: DPoP の proof の jti（CLM-0179）も同じ行にした（C-iat の note と同じ理由）。上限 43 バイトは、Keycloak 26.8.0 がレルム corp で出した KC_AT の jti（接頭辞 onrtac・onrtrt とコロンと UUID。2026-12-21 の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.at.json）。36 バイトでは発行側の Schema で落ちた
 
   - id: C-client-id
     name: client_id

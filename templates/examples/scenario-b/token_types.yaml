@@ -5,7 +5,7 @@
 # トークン目録・発行方式の選択・R8 の入力（台帳 v1：templates/registry/token_types.schema.json）。
 # 目録には templates/catalog/token_kinds.yaml の 17 種類すべてが、採用か却下＋理由で並ぶ。
 # 送信者制約は、既定の設計を dpop（エージェントの実行基盤のトークンを DPoP で束縛）とし、none にした比較は variants/sender-none.yaml
-# と tools/variant_compare.py で示す（design.md の 4.）。
+# と tools/variant_compare.py で示す（design.md の 3.3）。
 issuance_profile:
   client_type:
     value: confidential
@@ -43,7 +43,7 @@ issuance_profile:
       エージェントの実行基盤とツールサーバーに渡るトークン（AGENT_AT・TASK_AT）は、組織の外のモデルの出力に応じて動く部品が持つので、
       漏れたトークンの再送（ケーススタディ B23 の型）を鍵の所持で止める。ケーススタディ C の判定（CLM-0429・CLM-0431：タスク単位のトークンを
       実行基盤の DPoP の鍵で束縛）に合わせた。ポータルの KC_AT と内部の INT_AT は BFF とサービスの間だけを通るので Bearer のまま
-      （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 4.
+      （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 3.3
     refs:
       - {kind: spec, id: "RFC 9449 §1", url: "https://www.rfc-editor.org/rfc/rfc9449#section-1"}
       - {kind: guide-slide, id: p08-rotation}

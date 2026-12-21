@@ -20,7 +20,8 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 ```
 
 - **offline**：試験用の鍵をその場で作り（RSA 2048・P-256。ディスクに書かない）、トークンを手で署名して参照の受け手に渡します。ネットワークもコンテナも使いません。CI（`.github/workflows/claims.yml`）で毎回動かします。
-- **live**：WSL（Ubuntu-24.04）の Docker で Keycloak 26.8.0 と Postgres 16 を立て（compose のプロジェクト名 `jcg-issue8-runtime`、ポート 38080・35432）、実物のトークンと DB で確かめます。終わるとコンテナを消します。CI では動かしません。必要なもの・記録は [README.md](README.md) にあります。
+- **live**：WSL（Ubuntu-24.04）の Docker か Docker Desktop（環境変数 `JCG_DOCKER` に docker の実行ファイルを指定）で Keycloak 26.8.0 と Postgres 16 を立て（compose のプロジェクト名 `jcg-issue8-runtime`、ポート 38080・35432）、実物のトークンと DB で確かめます。終わるとコンテナを消します。CI では動かしません。必要なもの・記録は [README.md](README.md) にあります。
+- **実物から作る変種**（live の alg-none・aud-wrong・expired・nested-act・req-wl-changed・tctx-mismatch）：その実行で Keycloak が発行したトークンを出発点にし、1 か所だけ変えます。署名を外す変種（alg=none）は、実物のヘッダーとペイロードのバイト列をそのまま使い、実物の JWKS を信頼する受け手に送ります。署名し直す変種は、実物のペイロードの iss を台帳の発行者（`https://idp.example.com/realms/t1`。`example` を含む）にし、その場で作った試験用の鍵（kid `t1-rs256`）で署名して、その鍵だけを信頼する受け手（Postgres は同じ）に送ります。変えずに署名し直しただけのトークンが受理されることも毎回確かめるので、拒否の理由は変えた 1 か所に限られます（[golden_tokens.md](golden_tokens.md) の 1.）。時刻の検査は、実物のトークンをそのまま使い、受け手の時計（`now`）を進めます。シナリオ B の Txn-Token と act は Keycloak が出さないので、レルム corp で Keycloak が出した利用者のトークンの sub から、参照の TTS・STS が試験用の鍵（`tts-es256`・`sts-es256`）で作ります
 - 結果は、テストごとに「確かめたこと・期待・観測・判定」の表になります。1 つでも期待と違えば、終了コードが 1 になります。最新の記録は `research/runtime/` にあります。
 
 各テストの「要件」は、対応表（`templates/trace/requirements.yaml`）でそのテストを成果物に持つ要件です。実行の記録の要件の列も、同じ対応表から作ります。
@@ -29,15 +30,15 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 | テスト | 内容 | 題材 | 環境 | 要件の数 |
 | --- | --- | --- | --- | --- |
-| [`alg-none`](#alg-none) | alg=none | A | CI | 4 |
+| [`alg-none`](#alg-none) | alg=none | A | CI・実物 | 4 |
 | [`alg-confusion`](#alg-confusion) | RS256 と HS256 の混同 | A | CI | 3 |
 | [`jku-x5u`](#jku-x5u) | jku・x5u | A | CI | 1 |
 | [`embedded-jwk`](#embedded-jwk) | ヘッダーの jwk・x5c | A | CI | 1 |
 | [`untrusted-key`](#untrusted-key) | 設定外の鍵・別の発行者の鍵 | A | CI・実物 | 4 |
 | [`iss-mismatch`](#iss-mismatch) | iss の不一致 | A | CI | 2 |
-| [`aud-wrong`](#aud-wrong) | aud の誤り | A | CI | 14 |
+| [`aud-wrong`](#aud-wrong) | aud の誤り | A | CI・実物 | 14 |
 | [`typ-wrong`](#typ-wrong) | typ の誤り | A | CI・実物 | 9 |
-| [`expired`](#expired) | 期限切れ | A | CI | 2 |
+| [`expired`](#expired) | 期限切れ | A | CI・実物 | 2 |
 | [`nbf-future`](#nbf-future) | nbf が未来・時刻のずれ | A | CI | 1 |
 | [`missing-required`](#missing-required) | 必須クレームの欠落 | A | CI | 4 |
 | [`missing-required-claim`](#missing-required-claim) | 必須の独自クレームの欠落 | A | CI・実物 | 6 |
@@ -53,9 +54,9 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 | [`disabled-subject-exchange`](#disabled-subject-exchange) | 無効にした利用者の交換 | ケーススタディ | 実物 | 1 |
 | [`txn-token-as-at`](#txn-token-as-at) | Txn-Token を AT として送る | B | CI | 1 |
 | [`txn-remint-immutable`](#txn-remint-immutable) | Txn-Token の作り直しで不変であるべきもの | B | CI | 1 |
-| [`nested-act`](#nested-act) | 入れ子の act | B | CI | 5 |
-| [`req-wl-changed`](#req-wl-changed) | req_wl だけを変えた | B | CI | 1 |
-| [`tctx-mismatch`](#tctx-mismatch) | 本文と tctx の食い違い | B | CI | 1 |
+| [`nested-act`](#nested-act) | 入れ子の act | B | CI・実物 | 5 |
+| [`req-wl-changed`](#req-wl-changed) | req_wl だけを変えた | B | CI・実物 | 1 |
+| [`tctx-mismatch`](#tctx-mismatch) | 本文と tctx の食い違い | B | CI・実物 | 1 |
 | [`approval-mismatch`](#approval-mismatch) | 承認の内容と要求の食い違い | B | CI | 2 |
 | [`passthrough-rejected`](#passthrough-rejected) | トークンのパススルー | B | CI | 1 |
 | [`rar-unknown-type`](#rar-unknown-type) | 知らない authorization_details | B | CI | 1 |
@@ -75,8 +76,8 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 要件：`p01-validation-order.R2`（#3・core）、`p01-dangerous-header-params.R1`（#3・core）、`p01-attack-patterns.R1`（#8・core）、`p12-antipatterns-1.R1`（#5・core）
 - claim-lint：`lint:L17`
 - スライド：`slide:p01-attack-patterns`、`slide:p01-dangerous-header-params`、`slide:p01-validation-order`、`slide:p12-antipatterns-1`
-- 題材と環境：シナリオ A。オフライン（CI）
-- 作るトークン・要求：ヘッダーの alg を none・None・NONE にした署名なしのトークンと、alg の無いトークン
+- 題材と環境：シナリオ A。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
+- 作るトークン・要求：ヘッダーの alg を none・None・NONE にした署名なしのトークンと、alg の無いトークン。実物では、Keycloak がクライアント saas-web で出した alice の AT のヘッダーを alg=none（3 つの綴り）にして署名を外したもの（ペイロードのバイト列と kid は実物のまま）、alg を消したもの（署名は Keycloak のまま）、iss を台帳の発行者にして alg=none にしたもの（試験用の鍵の受け手に送る）
 - 期待する結果：`alg-not-allowed` で拒否する（alg の許可リストは RS256 だけ）
 
 <a id="alg-confusion"></a>
@@ -160,10 +161,10 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#aud-wrong`
 - 要件：`p01-validation-order.R5`（#8・core）、`p01-id-token-vs-access-token.R2`（#8・core）、`p01-library-defaults.R1`（#4・core）、`p01-attack-patterns.R2`（#8・core）、`p02-registered-claims.R3`（#4・core）、`p03-entra-oid-tid.R5`（#8・core）、`p03-keycloak-aud-lightweight.R1`（#4・core）、`p04-reject-missing-required.R4`（#8・core）、`p05-cross-tenant.R6`（#8・core）、`p05-confused-deputy.R4`（#6・full）、`p06-transaction-tokens.R6`（#8・core）、`p06-validation-split.R2`（#8・core）、`p10-mcp-authorization.R2`（#4・core）、`p12-antipatterns-1.R3`（#5・core）
-- claim-lint：`lint:L27`・`lint:L41`（未実装）
+- claim-lint：`lint:L27`・`lint:L41`
 - スライド：`slide:p01-attack-patterns`、`slide:p01-id-token-vs-access-token`、`slide:p01-library-defaults`、`slide:p01-validation-order`、`slide:p02-registered-claims`、`slide:p03-entra-oid-tid`、`slide:p03-keycloak-aud-lightweight`、`slide:p04-reject-missing-required`、`slide:p05-confused-deputy`、`slide:p05-cross-tenant`、`slide:p06-transaction-tokens`、`slide:p06-validation-split`、`slide:p10-mcp-authorization`、`slide:p12-antipatterns-1`
-- 題材と環境：シナリオ A・B。オフライン（CI）
-- 作るトークン・要求：aud を saas-web（ID トークンの宛先）・account・Microsoft Graph・別の API・大文字の SAAS-API にしたトークンと、aud の型の誤り（数値・空の配列・数値を含む配列・null）。シナリオ B の ledger に、aud を信頼ドメインの外（https://partner.example.com）にした Txn-Token
+- 題材と環境：シナリオ A・B。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
+- 作るトークン・要求：実物では、同じレルム t1 で Keycloak が別の API（report-api。クライアント report-web の Audience マッパー）宛てに出した AT（署名は正しい）と、saas-web の AT の aud だけを saas-web・account・["other-api"]・["saas-web","account"]・SAAS-API・saas-api-admin に変えて試験用の鍵で署名し直したもの。オフラインでは aud を saas-web（ID トークンの宛先）・account・Microsoft Graph・別の API・大文字の SAAS-API にしたトークンと、aud の型の誤り（数値・空の配列・数値を含む配列・null）。シナリオ B の ledger に、aud を信頼ドメインの外（https://partner.example.com）にした Txn-Token
 - 期待する結果：`aud-mismatch`・`claim-type`・`missing-claim` で拒否する。aud が文字列 `"saas-api"` でも配列 `["saas-api","account"]` でも受ける。Txn-Token の aud は信頼ドメイン `https://corp.example.com` だけを受ける
 
 <a id="typ-wrong"></a>
@@ -191,8 +192,8 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 要件：`p01-validation-order.R6`（#8・core）、`p12-antipatterns-1.R8`（#5・core）
 - claim-lint：`lint:L27`
 - スライド：`slide:p01-validation-order`、`slide:p12-antipatterns-1`
-- 題材と環境：シナリオ A。オフライン（CI）
-- 作るトークン・要求：発行から 330 秒・331 秒・400 秒の時点で使う見本の AT。exp − iat を 301 秒にしたトークン（テナントの管理者がレルムで寿命を延ばした形）。exp が文字列・真偽値
+- 題材と環境：シナリオ A。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
+- 作るトークン・要求：実物では、Keycloak の AT（exp − iat 300 秒）を受け手の時計で exp＋30 秒・exp＋31 秒に使う。レルム t1 の Access Token Lifespan を 400 秒にして出させた AT（ケーススタディ A14。設定は直後に戻す）。exp だけを文字列にして試験用の鍵で署名し直した AT。オフラインでは、発行から 330 秒・331 秒・400 秒の時点で使う見本の AT。exp − iat を 301 秒にしたトークン（テナントの管理者がレルムで寿命を延ばした形）。exp が文字列・真偽値
 - 期待する結果：発行から 330 秒（exp＋ずれ 30 秒）までは受け、331 秒から `expired`。`lifetime-too-long`・`claim-type` で拒否する
 - 注：シナリオ A の「受け入れの上限 330 秒」の境界を確かめる
 
@@ -247,7 +248,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#legit-idp-variants-accepted`
 - 要件：`p04-reject-missing-required.R4`（#8・core）
-- claim-lint：—（IdP ごとの必須クレームと写し方は入口の設定で、台帳の 1 行には書けない。token_types.yaml の EXT_AT の note）
+- claim-lint：`lint:L27`（Cognito の AT が aud の代わりに client_id を持つことを `audience_claim` で宣言したときの info と、条件を欠いたときの error）・`lint:L74`（入口の検証の文が名指す IdP 固有のクレーム（tid・oid・uid・cognito:groups など）に、その種別に載る台帳の行があるか）。どちらも宣言を見る規則で、正規の形を入口が実際に受理し、欠落・別の宛先を拒否するかはこのテストが見る。IdP ごとの必須クレームと写し方そのものは入口の設定で、台帳の 1 行には書けない（token_types.yaml の EXT_AT の note）
 - スライド：`slide:p04-reject-missing-required`
 - 題材と環境：シナリオ B の入口（H3、外部の IdP の EXT_AT）。オフライン（CI）
 - 参照の受け手：`tools/runtime_tests/scenario_b.py` の `Edge`。発行者・宛先は台帳（EXT_AT の issuers・aud）から引く。IdP ごとの必須クレーム・利用者のキー・ロールの出どころは、台帳の C-user-id・C-roles の `upstream_issuer` と EXT_AT の note から作った参照の設定（`EDGE_IDPS`）。Cognito のアプリのクライアント ID は参照の値で、台帳には無い
@@ -263,7 +264,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#duplicate-claim`
 - 要件：`p01-attack-patterns.R6`（#8・core）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：規則なし。理由：同じ名前のメンバーが 2 つあるかはトークンの JSON の性質で、台帳・目録・ホップに書く欄が無く、どの宣言からも読めない。L1b の「同じ名前の行が型か意味の違うまま複数ある」は台帳の行の重複で、トークンの中の重複メンバーではない。静的な対応物は検証の部品の設定（`template:modules/M_token_validation#library-config`）
 - スライド：`slide:p01-attack-patterns`
 - 題材と環境：シナリオ A。オフライン（CI）
 - 作るトークン・要求：ペイロードの sub を 2 回、名前空間の中の tenant_id を 2 回、名前空間のオブジェクトを 2 回書いたトークンと、ヘッダーの alg を 2 回書いたトークン（いずれも正しく署名）
@@ -278,7 +279,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#case-variant`
 - 要件：`p04-case-and-characters.R3`（#8・full）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：`lint:R13`（組織の名前空間の authz・identifier の文字列のクレームに、比べ方の欄 `value_normalization`〔大小の扱い `case`・`compare`〕の宣言を求める。記入例 A の C-tenant-id・C-user-id・C-roles は `case: as_is`・`compare: exact`）。規則が見るのは宣言までで、受け手が実際に値を変換せずに比べるかはこのテストが見る。L3 は変わりうる名前を、L34 は予約名との名前の衝突を見るもので、値の大小の扱いは見ない。静的な対応物は観点書の `review:perspectives#q-consumer-expression`
 - スライド：`slide:p04-case-and-characters`
 - 題材と環境：シナリオ A。オフライン（CI）
 - 作るトークン・要求：tenant_id を T1、パスのテナントを T1、user_id を sub の大文字、roles を Approver・TENANT-ADMIN、aud を Saas-Api にしたトークン。あわせて roles を 3 件にしたトークン（台帳の C-roles の max_items 2 を超える）
@@ -309,7 +310,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#bola-other-owner`
 - 要件：`p05-bola.R5`（#8・core）、`p06-validation-split.R5`（#4・core）、`p12-review-viewpoints.R13`（#5・core）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：`lint:L3`（core-6 の 2 回目の `L3.match_key`：保存データを引くキー（`enforced_at[].key`）が変わりうる値か、台帳に無い）。宣言で見られるのは「BOLA の鍵を変わらない sub にしているか」までで、データを取るときに持ち主を実際に照合するかはこのテストが見る
 - スライド：`slide:p05-bola`、`slide:p06-validation-split`、`slide:p12-review-viewpoints`
 - 題材と環境：シナリオ A。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：alice のトークンで、自分の請求書・同じテナントの carol の請求書・t2 の請求書を読む。user_id だけを carol にしたトークン。実物では Postgres の owner_sub で照合する
@@ -388,7 +389,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#disabled-subject-exchange`
 - 要件：`p03-keycloak-aud-lightweight.R5`（#2・core）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：規則なし。理由：交換は主体の状態の行列（R4）の 7 層のどれにも当たらず、行列のセルにならない（`templates/catalog/subject_state_matrix.md` の「無効化」の節。交換はこの実行テストで確かめると書いてある）。L16 は交換の結果が上流を超えないかを見るもので、主体の状態は見ない
 - スライド：`slide:p03-keycloak-aud-lightweight`
 - 題材と環境：シナリオ ケーススタディ。実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：レルム corp で dave の AT を取り、dave を無効にしてから、同じ AT を subject_token にして交換する
@@ -435,8 +436,8 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 要件：`p02-delegation-client.R1`（#18・core）、`p05-confused-deputy.R2`（#18・core）、`p06-audit-trail.R2`（#18・core）、`p10-four-questions.R6`（#18・core）、`p10-delegation-chain-depth.R4`（#18・core）
 - claim-lint：`lint:L12`
 - スライド：`slide:p02-delegation-client`、`slide:p05-confused-deputy`、`slide:p06-audit-trail`、`slide:p10-delegation-chain-depth`、`slide:p10-four-questions`
-- 題材と環境：シナリオ B。オフライン（CI）
-- 作るトークン・要求：入れ子の act.act.sub を特権の主体（admin-console）にし、scope に invoices.refund を足したトークン（署名は正しい）で返金と支払い。最も外側を admin-console にして invoice-mcp を内側に入れたトークン、深さ 4 の連鎖、mTLS の相手と違う act.sub、act の無いトークン
+- 題材と環境：シナリオ B。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
+- 作るトークン・要求：実物では、レルム corp で mcp-tools が carol の AT を invoices 宛てに交換し（標準の交換 V2）、結果に act が無いことと、actor_token（mcp-tools のサービスアカウントの AT）を付けた交換でも act が無いことを記録する。その交換の結果の sub・jti から参照の STS が TASK_AT（iss `https://sts.corp.example.com`、試験用の鍵 `sts-es256`）を作り、下の変種を作る。オフラインと共通：入れ子の act.act.sub を特権の主体（admin-console）にし、scope に invoices.refund を足したトークン（署名は正しい）で返金と支払い。最も外側を admin-console にして invoice-mcp を内側に入れたトークン、深さ 4 の連鎖、mTLS の相手と違う act.sub、act の無いトークン
 - 期待する結果：認可は最も外側の act.sub（今の代理者）だけで決まる。入れ子に admin-console があっても返金は `actor-not-allowed`（invoice-mcp に許した操作は H15 の scope の pay だけ）、支払いは invoice-mcp として通る（入れ子の act があること自体では拒否しない）。外側が admin-console なら `actor-mismatch`、深さ 4 は `delegation-too-deep`、act が無ければ `missing-claim`
 - 注：RFC 8693 §4.1 は、入れ子の act は情報であり、アクセス制御には最も外側の act だけを使うとしている。そのため参照の受け手は、入れ子の act の中身を判断に使わない。深さの上限（TASK_AT の max_delegation_depth 3、ケーススタディの depth_rule）は連鎖の長さだけを数える**組織の規則**で、RFC の規則ではない。記入例の H15 の checks は、以前は「その内側が agent:expense」と入れ子の act を判断に使う書き方だった。2026-12-19 に「内側の act（agent:expense）は監査の記録だけで、認可に使わない」に直した（`research/template-design/core-misc.md`）。L12 は「入れ子の act を q-actor の答えにしていないか」と、入れ子の act を別の行にしたときの認可の宣言（usage authz・identifier、enforced_at）を宣言で見る。enforced_at の check やホップの checks の文に書いた入れ子の act（act.act・内側の act・入れ子の act・その内側が）は、同じ文に拒否・「記録だけ」などの語が無ければ warn にする（triage.yaml の案 N24。文を読む規則なので、言い換えればすり抜ける）
 
@@ -450,8 +451,8 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 要件：`p06-validation-split.R3`（#8・core）
 - claim-lint：`lint:L12`
 - スライド：`slide:p06-validation-split`
-- 題材と環境：シナリオ B。オフライン（CI）
-- 作るトークン・要求：req_wl だけを書き換えたトークン（署名はそのまま）、TTS が req_wl=orders で発行したトークン、mTLS の相手が呼び出し元（ledger では orders、orders では gateway）でない要求。同じ組を、Txn-Token の連鎖の 2 つの受け手（orders＝H9、ledger＝H10）の両方に送る
+- 題材と環境：シナリオ B。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
+- 作るトークン・要求：実物では、レルム corp で Keycloak が出した carol の AT の sub から、参照の TTS が Txn-Token（iss `https://tts.corp.example.com`、試験用の鍵 `tts-es256`）を作り、下の変種を ledger と orders に送る。オフラインと共通：req_wl だけを書き換えたトークン（署名はそのまま）、TTS が req_wl=orders で発行したトークン、mTLS の相手が呼び出し元（ledger では orders、orders では gateway）でない要求。同じ組を、Txn-Token の連鎖の 2 つの受け手（orders＝H9、ledger＝H10）の両方に送る
 - 期待する結果：`bad-signature`・`req-wl-not-allowed`・`peer-mismatch` で拒否する。req_wl（どのワークロードが求めたか）と直接の通信相手（mTLS）は別々に確かめる。照合の値は定数でなく台帳から引く：req_wl の期待値は H9 の from（gateway）、ledger の相手は H10 の from（orders）。SPIFFE ID は `spiffe://<TXN の aud のホスト>/<サービス名>` とする（このテストの命名の約束。台帳の C-req-wl は「入口の SPIFFE ID」とだけ書く）。orders の相手は H9 の from（gateway）で、H9 の checks に「mTLS の相手を gateway と確かめ、req_wl も照合する」を 2026-12-19 に足した（`research/template-design/core-misc.md`）。正規の Txn-Token は orders・ledger とも受理する
 - 限界：記入例 B で Txn-Token を受けるのは orders と ledger の 2 つだけで、両方を確かめた。参照の受け手で確かめたもので、実際のサービスとサービスメッシュの設定ではない
 
@@ -465,8 +466,8 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 - 要件：`p06-transaction-tokens.R9`（#18・core）
 - claim-lint：`lint:L11`
 - スライド：`slide:p06-transaction-tokens`
-- 題材と環境：シナリオ B。オフライン（CI）
-- 作るトークン・要求：本文の operation が ledger.post で tctx が ledger.read の要求、tctx.operation が ledger.post の Txn-Token、tctx に語彙に無い項目（amount）を入れた Txn-Token
+- 題材と環境：シナリオ B。オフライン（CI）・実物（Keycloak 26.8.0・Postgres 16、手元）
+- 作るトークン・要求：実物では、レルム corp で Keycloak が出した carol の AT の sub から参照の TTS が Txn-Token を作る（req-wl-changed と同じ）。オフラインと共通：本文の operation が ledger.post で tctx が ledger.read の要求、tctx.operation が ledger.post の Txn-Token、tctx に語彙に無い項目（amount）を入れた Txn-Token
 - 期待する結果：`tctx-body-mismatch`・`tctx-scope-mismatch`・`tctx-shape` で拒否する
 - 注：シナリオ B の tctx の項目は operation だけ（claims.yaml の C-tctx）。#8 の本文の「本文の数量」は、この記入例では承認の金額（approval-mismatch）で確かめた
 
@@ -492,7 +493,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#passthrough-rejected`
 - 要件：`p10-mcp-authorization.R3`（#6・full）
-- claim-lint：`lint:L41`（未実装）
+- claim-lint：`lint:L41`
 - スライド：`slide:p10-mcp-authorization`
 - 題材と環境：シナリオ B。オフライン（CI）
 - 作るトークン・要求：invoice-mcp が受けた AGENT_AT（aud invoice-mcp）をそのまま invoices に送る（C2）。宛先を invoice-mcp と invoices の 2 つにした広いトークン（C13）
@@ -507,7 +508,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#rar-unknown-type`
 - 要件：`p05-coarse-fine-layers.R3`（#8・full）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：規則なし。理由：知らない type・フィールド・actions の authorization_details を拒否するのは、発行者（sts）が要求を受けたときの振る舞い。台帳が宣言するのはトークンに載る authorization_details の行だけで、要求の検証を書く欄が無い。L11 は受け手の `enforced_at` を見るもので、発行者の要求の拒否は見ない
 - スライド：`slide:p05-coarse-fine-layers`
 - 題材と環境：シナリオ B。オフライン（CI）
 - 作るトークン・要求：sts への要求の authorization_details で、知らない type（refund）、知らないフィールド（maxAmount）、知らない actions（refund）
@@ -537,7 +538,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#pool-context-leak`
 - 要件：`p07-connection-pool.R2`（#21・full。後回し）、`p07-connection-pool.R3`（#4・core）、`p07-data-layer-checklist.R2`（#8・full）、`p07-data-layer-checklist.R11`（#8・full）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：`lint:L9`（core-6 の 2 回目の `L9.tenant_filter`：DB の接続で行を絞るテナントが、要求の引数・BYPASSRLS のロール・テナントの束縛でないクレームから来ると宣言していないか。RULES.md に「宣言と実装の一致は #8」とある）。宣言で見られるのは文脈の出どころまでで、トランザクションごとに設定し直して次の要求に残さないかはこのテストが見る
 - スライド：`slide:p07-connection-pool`、`slide:p07-data-layer-checklist`
 - 題材と環境：シナリオ A。実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：アプリのロール app_rls の 1 本の接続を使い回す。`SET LOCAL app.tenant = $1` をパラメータで実行する。set_config(…, true) で t2 を設定した次のトランザクションで、文脈もテナントの条件も書き忘れた集計を流す。文脈を空文字にする。誤りの例として set_config(…, false)（セッション単位）で t2 を設定する。参照の saas-api で bob（t2）の後に alice（t1）
@@ -552,7 +553,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#db-context-override`
 - 要件：`p07-trust-boundary.R3`（#21・full。後回し：SQL Server の環境が要る。この試験は Postgres だけを見る）、`p07-data-layer-checklist.R11`（#8・full）
-- claim-lint：—（宣言で表せないので、静的な規則はない）
+- claim-lint：`lint:L9`（`L9.tenant_filter`：BYPASSRLS のロールで接続すると宣言していないか）。宣言で見られるのは接続のロールの宣言までで、DB に RLS をすり抜ける主体が実際に無いかはこのテストが見る
 - スライド：`slide:p07-data-layer-checklist`、`slide:p07-trust-boundary`
 - 題材と環境：シナリオ A。実物（Keycloak 26.8.0・Postgres 16、手元）
 - 作るトークン・要求：app_rls で、RLS をすり抜ける主体を照会する（superuser・BYPASSRLS のロール（SET ROLE で移れるロールを含む）、テーブルの所有者、FORCE の無いテーブル、SECURITY DEFINER の関数、security_invoker の無いビュー、RLS が掛からないマテリアライズドビュー）。SET ROLE・SET SESSION AUTHORIZATION で所有者になる。比べるために、弱い設定の broken スキーマ（BYPASSRLS のロールが所有し、FORCE が無く、ビュー・マテリアライズドビュー・SECURITY DEFINER の関数がある）
@@ -561,7 +562,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 ## 9. まだ作っていないテスト
 
-対応表で #8 などが担当し、このファイルにまだ節が無い計画の項目です。要件は `未着手` のままにしています。
+対応表で #8 などが担当し、このファイルにまだ節が無い計画の項目です。下の要件は、2026-12-19 の作成者の判断で `後回し`（#21、full の段）にしています。
 
 | 計画の項目 | 要件 | 作っていない理由 |
 | --- | --- | --- |
