@@ -451,10 +451,12 @@ class EditorUX(unittest.TestCase):
             shutil.copy(os.path.join(ROOT, 'templates/examples/scenario-a', f), two)
         with open(os.path.join(two, 'catalog_answers.yaml'), encoding='utf-8') as f:
             text = f.read()
-        old = 'idp:\n  name: keycloak\n  version: "26.8"\n'
-        self.assertIn(old, text)
+        # the whole idp block (core pass 3 added config_writers and its comments under it), up to the next top-level line
+        m = re.search(r'^idp:\n  name: keycloak\n  version: "26\.8"\n(?:[ #].*\n)*?(?=\S)', text, re.M)
+        self.assertTrue(m)
+        old = m.group(0)
         with open(os.path.join(two, 'catalog_answers.yaml'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(text.replace(old, 'idp:\n  - {name: keycloak, version: "26.8", token_types: [AT]}\n  - {name: entra, version: "v2.0", token_types: [IDT]}\n'))
+            f.write(text.replace(old,'idp:\n  - {name: keycloak, version: "26.8", token_types: [AT]}\n  - {name: entra, version: "v2.0", token_types: [IDT]}\n'))
         designs += (('a with two IdPs', two, names),)
         for key, d, files in designs:
             reg = rt.load_design(os.path.join(ROOT, d))
