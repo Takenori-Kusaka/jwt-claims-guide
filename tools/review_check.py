@@ -20,7 +20,9 @@ Checks (all errors):
   V4  every element of 根拠 has a known evidence form (tools/template_check.py's T3: slide ids exist, RFCs and tracking
       issues are pinned in tools/template_sources.yaml, repository paths exist)
   V5  つながり names at least one contrast table section (`review:contrasts/<name>#<anchor>`); every ap-* question also
-      names an incident (`事例`)
+      names an incident (`事例`) and an execution test (`test:…`) or 「実行テストなし」 with the reason; every pa-* question
+      (the 25 questions) names a lint rule (`lint:…`) or 「lint：関係する規則なし」, and a section of the decision tree
+      (`review:decision_tree#…`) or 「判断の木：関係する節なし」 (#5)
   V6  every ref in backticks in any review file resolves: `review:` (file and anchor), `template:`, `registry:`,
       `catalog:`; `lint:<id>` is a rule of tools/claim_lint/RULES.md, or a planned item of templates/trace/planned_items.yaml
       marked `（未実装）` right after it; `test:` is a planned item marked `（未実装）` until templates/runtime/ exists;
@@ -46,6 +48,10 @@ Checks (all errors):
       judgement / D expert) with a reason; the lint rules cited for class A exist in RULES.md, proposed rules are planned
       items or N<n> entries; the 区分 line of every question, short_list.md and the PR template for design docs are
       what tools/review_triage.py makes from it (T1-T9 there)
+  V15 every question has the line `- 誰が確かめるか：` naming one or more of the roles of the stage heads (slide 148's
+      「誰が確かめるか」): 発行者・受け手・入口・運用, joined by 「・」. The roles include the main role of the question's stage
+      (definition 発行者, issuance 発行者, propagation 入口, validation 受け手, authorization 受け手, operations 運用),
+      so that a role filter of the editor (#50) shows every question under at least one role (#5)
   V12 the table between `<!-- counts:begin -->` and `<!-- counts:end -->` of templates/review/README.md equals the number
       of questions per stage (and the total)
 
@@ -75,12 +81,16 @@ ID_PREFIXES = ('q-', 'ap-', 'pa-', 'dc-', 'cf-', 'cd-')
 Q_START = re.compile(r'^\*\*([^*]+)\*\*　(.+)$')
 ID_OK = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 ANCHOR_LINE = re.compile(r'^<a id="([^"]+)"></a>\s*$')
-FIELD_RE = re.compile(r'^- (見る欄|No なら|つながり|根拠|区分)：\s*(.*)$')
+FIELD_RE = re.compile(r'^- (見る欄|No なら|つながり|根拠|誰が確かめるか|区分)：\s*(.*)$')
 REF_IN_TICKS = re.compile(r'`((?:review|template|registry|catalog|lint|test|calib):[A-Za-z0-9_][A-Za-z0-9_./-]*(?:#[A-Za-z0-9_][A-Za-z0-9_.-]*)?)`(（未実装）)?')
 QID_IN_TICKS = re.compile(r'`((?:q|ap|pa|dc|cf|cd)-[a-z0-9-]+)`')
 STAGES = [('stage-definition', '1. 定義'), ('stage-issuance', '2. 発行'), ('stage-propagation', '3. 伝搬'),
           ('stage-validation', '4. 検証'), ('stage-authorization', '5. 認可'), ('stage-operations', '6. 運用')]
 CONTRAST_SECTIONS = ('question', 'unit', 'table', 'not-covered', 'misuse', 'evidence')
+# #5: who checks a question (the stage heads of perspectives.md, slide 148). The first role of a stage must be named
+WHO_ROLES = ('発行者', '受け手', '入口', '運用')
+STAGE_MAIN_ROLE = {'stage-definition': '発行者', 'stage-issuance': '発行者', 'stage-propagation': '入口',
+                   'stage-validation': '受け手', 'stage-authorization': '受け手', 'stage-operations': '運用'}
 AP_IDS = [f'ap-1-{n}' for n in range(1, 9)] + [f'ap-2-{n}' for n in range(1, 10)]
 FIELD_KINDS = ('template', 'registry', 'catalog')
 NEGATIVE_Q = re.compile(r'(?:ないか|無いか|ませんか|なかったか|無かったか)')
@@ -130,6 +140,23 @@ def parse_questions(text):
                 q['fields'][fm.group(1)] = fm.group(2).strip()
             j += 1
         out.append(q)
+    return out
+
+
+def who_of(q):
+    """The roles of the line `- 誰が確かめるか：` of a question (a note in brackets after the roles is allowed)."""
+    value = re.sub(r'（[^）]*）$', '', q['fields'].get('誰が確かめるか', '')).strip()
+    return [x.strip() for x in value.split('・')] if value else []
+
+
+def who_problems(q):
+    who = who_of(q)
+    if not who:
+        return ['「- 誰が確かめるか：」の行が無いか、空（発行者・受け手・入口・運用から選ぶ。段の冒頭の「誰が確かめるか」に合わせる）']
+    out = [f'誰が確かめるかの「{w}」は {"・".join(WHO_ROLES)} のどれでもない' for w in who if w not in WHO_ROLES]
+    main = STAGE_MAIN_ROLE.get(q['stage'])
+    if main and main not in who:
+        out.append(f'誰が確かめるかに、段の担当の「{main}」が無い')
     return out
 
 
@@ -204,6 +231,17 @@ def check(root):
             errors.append(('V5', where, 'つながりに対比表の節（review:contrasts/<名前>#<節>）が無い'))
         if q['id'].startswith('ap-') and '事例' not in links:
             errors.append(('V5', where, 'アンチパターンの問いに事例が無い'))
+        # #5: the anti-pattern questions name an execution test (#8) or say that there is none; the 25 questions name a
+        # lint rule and a section of the decision tree, or say that there is none
+        if q['id'].startswith('ap-') and '`test:' not in links and '実行テストなし' not in links:
+            errors.append(('V5', where, 'アンチパターンの問いに実行テスト（`test:…`）も「実行テストなし（理由）」も無い'))
+        if q['id'].startswith('pa-'):
+            if '`lint:' not in links and 'lint：関係する規則なし' not in links:
+                errors.append(('V5', where, '25 問の問いに lint の規則（`lint:…`）も「lint：関係する規則なし（理由）」も無い'))
+            if '`review:decision_tree#' not in links and '判断の木：関係する節なし' not in links:
+                errors.append(('V5', where, '25 問の問いに判断の木の節（`review:decision_tree#…`）も「判断の木：関係する節なし」も無い'))
+        for p in who_problems(q):
+            errors.append(('V15', where, p))
     for ap in AP_IDS:
         if ap not in qids:
             errors.append(('V8', 'perspectives.md', f'アンチパターンの問い {ap} が無い'))

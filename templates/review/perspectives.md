@@ -19,11 +19,13 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：重大度の目安と、すぐ取れる対策。専門家に回すなら escalation の ID
 - つながり：対比表（`review:contrasts/…`）／判断の木／lint の規則（`lint:…`）／実行テスト（`test:…`）／事例
 - 根拠：スライドの固定 ID・仕様の節・指針
+- 誰が確かめるか：発行者・受け手・入口・運用のどれか（2 つ以上なら「・」でつなぐ）
 - 区分：A 機械／B 書き手の自己点検／C 人の判断／D 専門家 と、その行き先
 ```
 
 - **Yes＝満たしている**。どの問いも、Yes なら問題がない向きに書いています。No のとき、または見る欄が空で判定できないときは、指摘にします（判定できないことも指摘です。種別は「理由の不備」か「候補の漏れ」）
 - **見る欄**の書き方：`template:00_core#hop-table` は設計書の節（項目 ID。`templates/00_core.md` のアンカー）、`registry:hops#max_lifetime` は台帳の YAML の列（`templates/registry/*.schema.json` のプロパティ）、`template:claim_request#q13` は追加前の 25 問の問 13 の回答です
+- **誰が確かめるか**：その問いに答える担当です。スライド 148 の副題「誰が確かめるか」に沿って、段の冒頭に書いた担当を問いごとに写しました（定義：発行者・受け手、発行：発行者、伝搬：入口、検証：受け手、認可：受け手、運用：運用）。段の冒頭が 2 つ目の担当を挙げている問い（発行時フックの失敗の `q-hook-failure` は運用、運用の段の寿命と失効の問いは受け手）には、それも書きました。どの問いにも、その段の担当が必ず入ります（`python tools/review_check.py` の V15 が確かめる）。7. の役割の索引（攻撃者・個人情報などの視点）とは別のもので、索引は一部の問いだけを挙げます。割り当ては筆者の提案です（段ごとの担当の割り当て（追跡 #5））
 - **重大度の目安**：Blocker＝偽造・なりすまし・他テナントのデータに届く。Major＝権限の誤り・剥奪の遅れ・監査が崩れる。Minor＝記述の誤り・将来の保守で壊れる。最終の重大度はレビュアーが決めます
 - **区分**（#56）：問いごとの「区分」の行は、`python tools/review_triage.py --write` が [triage.yaml](triage.yaml) から書きます（手で直しません。根拠は triage.yaml の `why`）
   - **A 機械**：欄の有無・値の範囲・欄どうしの整合だけで答えが決まる問い。「lint の L? が確かめる」と書いてある問いには、レビュアーは答えません。lint の結果（設計書の 1.）で error が 0 であることを、手順の段 0 で見ます。規則がまだ無い問いは、規則ができるまで書き手の自己点検に置きます（規則の案は #68）
@@ -63,6 +65,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。変わる値なら `q-freshness-mitigation` に進む。認可に使わないなら載せない
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:L5`
 - 根拠：slide:p04-design-checklist、slide:p04-carry-or-query
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L5` が確かめる（レビュアーは答えない）
 
 **dc-02**　（既存）`registered_ref` か `prior_art_search` に、登録名・IdP の既存クレームを探した記録があるか
@@ -70,6 +73,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor（探した記録がない）。同じ意味の登録名があったなら Major（`q-registered-synonym`）
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／判断の木 `review:decision_tree#existing-claim-first`／lint `lint:L1a`
 - 根拠：slide:p04-design-checklist、slide:p02-check-before-creating
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L1a`・`lint:R13`・`lint:R14` が確かめる（レビュアーは答えない）
 
 **dc-03**　（名前）名前が組織の名前空間（`namespaces` に宣言した URI）の中にあり、予約名と照合した記録があるか
@@ -77,6 +81,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（IdP が黙って消す・上書きする）。`ap-2-4` も見る
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`・`lint:L34`
 - 根拠：slide:p04-design-checklist、slide:p04-namespace
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L1b`・`lint:L34` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N30）は、規則ができるまで書き手の自己点検で確かめる
 
 **dc-04**　（ツール）受け手のすべてのツール（ゲートウェイの式・ポリシー言語・DB）でその名前を参照できることを、受け手ごとに確かめたか
@@ -84,6 +89,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major。「確かめていない」と書いてあれば、確かめるまで載せない
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／実行 `test:consumer_contract#tool-access-path`（未実装）
 - 根拠：slide:p04-design-checklist、slide:p04-namespace
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:R13` が確かめる（レビュアーは答えない）
 
 **dc-05**　（型）型が 1 つに決まり、ID・金額は文字列か
@@ -91,6 +97,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（受け手ごとに解釈が分かれる）
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L24`
 - 根拠：slide:p04-design-checklist、slide:p04-type
+- 誰が確かめるか：発行者・受け手
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：操作ごとの承認がある。機械で決まるが規則がまだ無いので（案：N5）、規則ができるまでレビュアーが答える）
 
 **dc-06**　（形）複数の値を JSON の配列で運び、区切り文字の連結も JSON の文字列化も使っていない、と台帳の `shape` から言えるか
@@ -98,6 +105,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L36`（未実装）
 - 根拠：slide:p04-design-checklist、slide:p04-shape
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L36`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
 
 **dc-07**　（欠落）無い・null・false・空配列のそれぞれの意味と、無いときの受け手の動き（`on_missing`）が決まっているか
@@ -105,6 +113,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（欠けたトークンで「全件を許す」受け手が出る）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L37`・`lint:L7`
 - 根拠：slide:p04-design-checklist、slide:p04-absent-null-false-empty
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L37`・`lint:L7`・`lint:R13`・`lint:R14` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N6）は、規則ができるまで書き手の自己点検で確かめる
 
 **dc-08**　（比較）大文字小文字・空白の扱いが決まり、受け手は完全一致で比べるか
@@ -112,6 +121,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major（大小だけ違う値を同じとみなす受け手がいれば Major）
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／実行 `test:negative_tests#case-variant`
 - 根拠：slide:p04-design-checklist、slide:p04-case-and-characters
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:R13` が確かめる（レビュアーは答えない）
 
 **dc-09**　（識別子）照合に使う値が、表示名ではなく変わらない ID か（名前を出すなら、対になる ID の列があるか）
@@ -119,6 +129,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。`ap-1-6` も見る
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L3`
 - 根拠：slide:p04-design-checklist、slide:p04-immutable-identifiers
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L3` が確かめる（レビュアーは答えない）。規則が見ない残りは、`q-value-vocabulary` でレビュアーが見る
 
 **dc-10**　（書き手）誰が値を書けるか（`authoritative_writer`）と出どころ（`provenance`）が決まり、本人・呼び出し側の申告の値と分かれているか
@@ -126,6 +137,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major（本人が書ける値から権限を作ると昇格になる。`ap-1-7`）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`
 - 根拠：slide:p04-design-checklist、slide:p04-split-by-writer
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L31`・`lint:L4`・`lint:R13` が確かめる（レビュアーは答えない）
 
 **dc-11**　（サイズ）最大の長さ・件数（`max_bytes`・`max_items`）と、超えたときの挙動（`overflow_strategy`）が決まっているか
@@ -133,6 +145,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（黙った欠落）。`ap-2-1` も見る
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R8`
 - 根拠：slide:p04-design-checklist、slide:p04-size-budget
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:R8`・`lint:R1` が確かめる（レビュアーは答えない）
 
 **dc-12**　（必須）欠けたら拒否するか（`on_missing`）、付与する発行者は 1 つか（`issuers`）
@@ -140,6 +153,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L7`・`lint:L4`
 - 根拠：slide:p04-design-checklist、slide:p04-single-issuer
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L7`・`lint:L4` が確かめる（レビュアーは答えない）
 
 **dc-gate**　dc-01〜dc-12 に 1 つも No・空欄が無いクレームだけが、トークンに載っているか（答えられない項目があるクレームは、載せずに台帳で `proposed` のままか）
@@ -147,6 +161,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。載せる判断を取り消すよう求める
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R1`
 - 根拠：slide:p04-design-checklist
+- 誰が確かめるか：発行者・受け手
 <!-- req:p04-design-checklist.R1 req:p04-design-checklist.R2 req:p04-design-checklist.R3 req:p04-design-checklist.R4 req:p04-design-checklist.R5 req:p04-design-checklist.R6 req:p04-design-checklist.R7 req:p04-design-checklist.R8 req:p04-design-checklist.R9 req:p04-design-checklist.R10 req:p04-design-checklist.R11 req:p04-design-checklist.R12 req:p04-design-checklist.R13 -->
 - 区分：A 機械。lint の `lint:R1` が確かめる（レビュアーは答えない）
 
@@ -161,13 +176,15 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（使い道のないクレーム、または表示用の値で認可している）
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:L72`
 - 根拠：slide:p11-pre-add-questions-1
+- 誰が確かめるか：発行者・受け手
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：組織独自のクレームがある）
 
 **pa-02**　（問 2）値が寿命の間に変わるなら、変わってから反映されるまでの秒数と、それを超えるときの対策（短命化・都度判定・イベント）が書いてあるか
 - 見る欄：`template:claim_request#q02`、`registry:claims#volatility`、`registry:claims#on_revoke`、`template:00_core#freshness`
 - No なら：Major。`q-freshness-mitigation` で詳しく見る
-- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L5`
+- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#lifetime-by-situation`／lint `lint:L5`
 - 根拠：slide:p11-pre-add-questions-1、slide:p08-stale-claims
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L5` が確かめる（レビュアーは答えない）
 
 **pa-03**　（問 3）登録簿・仕様の構造・IdP の文書・組織の台帳の順に探した記録があり、既存のクレームで表せない理由が書いてあるか
@@ -175,174 +192,199 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／判断の木 `review:decision_tree#existing-claim-first`／lint `lint:L1a`
 - 根拠：slide:p11-pre-add-questions-1、slide:p02-check-before-creating
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-04**　（問 4）組織の名前空間の中で、予約名（IdP が既定で出す名前を含む）と照合した結果が書いてあるか
 - 見る欄：`template:claim_request#q04`、`registry:claims#namespace`
 - No なら：Major
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`・`lint:L34`
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木 `review:decision_tree#existing-claim-first`／lint `lint:L1b`・`lint:L34`
 - 根拠：slide:p11-pre-add-questions-1
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L1b`・`lint:L34` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N30）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-05**　（問 5）「.」「/」入りの名前を、すべての受け手のツールで参照できると確かめた記録があるか（回答が「確かめていない」なら No）
 - 見る欄：`template:claim_request#q05`、`registry:claims#consumer_access_path`
 - No なら：Minor（確かめるまで受け手を増やさない）
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／実行 `test:consumer_contract#tool-access-path`（未実装）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木：関係する節なし／lint `lint:R13`（`consumer_access_path` の有無だけ。参照できるかは見ない）／実行 `test:consumer_contract#tool-access-path`（未実装）
 - 根拠：slide:p11-pre-add-questions-1
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-06**　（問 6）トップレベルか組織のオブジェクトの下かが、台帳の `namespace`・`shape` と一致しているか
 - 見る欄：`template:claim_request#q06`、`registry:claims#namespace`、`registry:claims#shape`
 - No なら：Minor
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木：関係する節なし／lint `lint:L1b`（名前空間の宣言だけ。トップレベルかオブジェクトの下かの一致は見ない）
 - 根拠：slide:p11-pre-add-questions-1、slide:p04-namespace-object-example
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-07**　（問 7）型が 1 つで、区切り文字列を使わない形か
 - 見る欄：`template:claim_request#q07`、`registry:claims#type`、`registry:claims#shape`
 - No なら：Major
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L36`（未実装）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木：関係する節なし／lint `lint:L36`（未実装）
 - 根拠：slide:p11-pre-add-questions-1
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L36`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
 
 **pa-08**　（問 8）ID・金額を文字列で運ぶか
 - 見る欄：`template:claim_request#q08`、`registry:claims#type`
 - No なら：Minor〜Major（大きな数値の精度落ち）
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L24`
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木：関係する節なし／lint `lint:L24`
 - 根拠：slide:p11-pre-add-questions-1、slide:p04-type
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L24` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N5）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-09**　（問 9）無い・null・false・空配列の意味と、無いときに拒否するかが、台帳の `on_missing` と一致しているか
 - 見る欄：`template:claim_request#q09`、`registry:claims#absent_semantics`、`registry:claims#on_missing`
 - No なら：Major
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L37`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L37`
 - 根拠：slide:p11-pre-add-questions-1
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L37`・`lint:L7` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N6）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-10**　（問 10）大文字小文字・空白・比較の方法が書いてあり、受け手が完全一致で比べるか
 - 見る欄：`template:claim_request#q10`、`registry:claims#value_normalization`
 - No なら：Minor〜Major
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／実行 `test:negative_tests#case-variant`
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木：関係する節なし／lint `lint:R13`（`value_normalization` の有無だけ。受け手の比べ方は見ない）／実行 `test:negative_tests#case-variant`
 - 根拠：slide:p11-pre-add-questions-1
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-11**　（問 11）誰が値を書けるかが、管理者・本人・呼び出し側・テナントの管理者のどれかまで書いてあり、認可に使う値の書き手が `platform` か `tenant_admin` だけか（本人・呼び出し側が書ける値を認可に使っていれば No。`tenant_admin` が書けるなら、API が `iss` や API の設定と照合しているか）
 - 見る欄：`template:claim_request#q11`、`registry:claims#authoritative_writer`、`registry:claims#provenance`、`registry:claims#modifiers`
 - No なら：Blocker〜Major。「設定を変えられる者」に tenant_admin がいて API が照合していないなら Major 以上（シナリオ A の A01）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L31`
 - 根拠：slide:p11-pre-add-questions-1、slide:p04-split-by-writer
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L31` が確かめる（レビュアーは答えない）
 
 **pa-12**　（問 12）照合には不変の ID を使い、名前は表示だけに使うと書いてあるか
 - 見る欄：`template:claim_request#q12`、`registry:claims#paired_id`
 - No なら：Major
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L3`
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木：関係する節なし／lint `lint:L3`
 - 根拠：slide:p11-pre-add-questions-1、slide:p04-immutable-identifiers
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L3` が確かめる（レビュアーは答えない）。規則が見ない残りは、`q-value-vocabulary` でレビュアーが見る
 
 **pa-13**　（問 13）上限（長さ・件数）と、超えたときに失敗か欠落かが書いてあり、受け手がそれを検知できるか
 - 見る欄：`template:claim_request#q13`、`registry:claims#max_items`、`registry:claims#overflow_strategy`
 - No なら：Major
-- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R8`
+- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:R8`
 - 根拠：slide:p11-pre-add-questions-2
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:R8` が確かめる（レビュアーは答えない）
 
 **pa-14**　（問 14）全リクエストに載せる理由があるか。読まない宛先のトークンには載せない（ホップごとに絞る）と書いてあるか
 - 見る欄：`template:claim_request#q14`、`registry:claims#carried_in`、`registry:hops#custom_claims`
 - No なら：Minor〜Major（読まない受け手に個人情報が届くなら Major）
-- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L16`
+- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:L16`
 - 根拠：slide:p11-pre-add-questions-2
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N3）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-15**　（問 15）付与する発行者が 1 つに決まっているか（入口の STS と IdP の両方が書くなら、段階が分かれ、どちらが正かが書いてあるか）
 - 見る欄：`template:claim_request#q15`、`registry:claims#issuers`、`registry:claims#authoritative_writer`
 - No なら：Major
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L4`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L4`
 - 根拠：slide:p11-pre-add-questions-2、slide:p04-single-issuer
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L4` が確かめる（レビュアーは答えない）
 
 **pa-16**　（問 16）検証を組織の共通ライブラリ（共通の検証部品）で提供し、受け手ごとの独自の読み方をさせない、と書いてあるか
 - 見る欄：`template:claim_request#q16`、`template:modules/M_token_validation#shared-validator`
 - No なら：Minor〜Major
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint：関係する規則なし（共通の検証部品を使うかを宣言する台帳の列が無い）
 - 根拠：slide:p11-pre-add-questions-2
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-17**　（問 17）ヘッダーに移すなら、同名ヘッダーの変種（大文字小文字・アンダースコア・重複）を入口で除去すると書いてあるか（移さないなら「移さない」と書いてあるか）
 - 見る欄：`template:claim_request#q17`、`registry:hops#forwarded_headers`
 - No なら：Blocker（なりすまし）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L8`／実行 `test:negative_tests#spoofed-identity-header`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L8`／実行 `test:negative_tests#spoofed-identity-header`
 - 根拠：slide:p11-pre-add-questions-2、slide:p06-header-forwarding
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L8` が確かめる（レビュアーは答えない）
 
 **pa-18**　（問 18）未検証の値を流すモード（検証の無効化・デバッグ・既定値で続行）が無いと書いてあるか
 - 見る欄：`template:claim_request#q18`
 - No なら：Blocker〜Major。`q-no-unverified-passthrough-mode`
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L46`（検証しないと宣言したホップだけ。検証を外すモードの記述は見ない）
 - 根拠：slide:p11-pre-add-questions-2
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-19**　（問 19）知らない受け手が無視しても安全か。安全でない（制限のクレーム）なら、読む受け手を限定し、受け手の対応を先に済ませる手順があるか
 - 見る欄：`template:claim_request#q19`、`registry:claims#consumers`
 - No なら：Major（制限が効かない受け手が出る）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L60`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L60`
 - 根拠：slide:p11-pre-add-questions-2、slide:p04-forward-compatibility
+- 誰が確かめるか：発行者・受け手
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：組織独自のクレームがある）
 
 **pa-20**　（問 20）ログに残すか・値かハッシュか・個人情報の区分が書いてあり、台帳の `log_policy`・`pii_category` と一致しているか
 - 見る欄：`template:claim_request#q20`、`registry:claims#log_policy`、`registry:claims#pii_category`
 - No なら：Major（個人情報のログ）
-- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L70`
+- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／判断の木：関係する節なし／lint `lint:L70`
 - 根拠：slide:p11-pre-add-questions-2、NIST IR 8587 §5.3.1.7
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-21**　（問 21）委任のトークンに載るなら、`act`・承認 ID との関係（誰の値か、どちらで照合するか）が書いてあるか
 - 見る欄：`template:claim_request#q21`、`registry:questions#q-actor`、`template:profiles/P4_ai_agent_delegation#audit-correlation`
 - No なら：Major
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L12`・`lint:L55`
 - 根拠：slide:p11-pre-add-questions-2
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-22**　（問 22）台帳に登録され、受け手（`consumers`）がすべて書いてあるか（設計書に出てくる受け手と一致するか）
 - 見る欄：`template:claim_request#q22`、`registry:claims#consumers`
 - No なら：Major（廃止のとき連絡できない受け手が残る）
-- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:R1`
+- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木：関係する節なし／lint `lint:R1`
 - 根拠：slide:p11-pre-add-questions-2、slide:p11-registry-fields
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:R1` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N7）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-23**　（問 23）形式を変えるときの移行計画（受け手が先・発行者が後）があるか
 - 見る欄：`template:claim_request#q23`、`template:00_core#definition-lifecycle`
 - No なら：Minor（いま変更の予定がなければ）〜Major（変更中なら）
-- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L10`
+- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木：関係する節なし／lint `lint:L10`
 - 根拠：slide:p11-pre-add-questions-2、slide:p11-change-procedure
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-24**　（問 24）改名・廃止の互換期間と並行発行の期間が書いてあるか（「同じ手順」と書くなら、参照先の手順が実在するか）
 - 見る欄：`template:claim_request#q24`、`registry:claims#sunset_on`、`template:00_core#definition-lifecycle`
 - No なら：Minor〜Major
-- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L18`
+- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木：関係する節なし／lint `lint:L18`
 - 根拠：slide:p11-pre-add-questions-2、slide:p11-change-procedure
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-25**　（問 25）発行前の確認手段（IdP のプレビュー・発行側のスキーマ）と、受け手の条件のテスト（欠落・語彙の外を拒否する）が書いてあるか
 - 見る欄：`template:claim_request#q25`、`template:modules/M_idp_keycloak#token-preview`
 - No なら：Minor〜Major
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:consumer_contract#issued-claims-present`
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木：関係する節なし／lint `lint:L72`・`lint:L61`（回答の欄の有無と、Keycloak の発行の設定と台帳の食い違い。受け手の条件のテストがあるかは見ない）／実行 `test:consumer_contract#issued-claims-present`
 - 根拠：slide:p11-pre-add-questions-2、slide:p11-schema-contract-tests
+- 誰が確かめるか：発行者・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **pa-gate**　答えられない問いが残るクレームは、共有クレームにせず、サービス内のローカルな属性か `status: proposed` のままにしているか。また、25 問の回答がクレームごとに固有か（ほかのクレームの回答の写しなら No）
 - 見る欄：`template:claim_request#gate`、`registry:claims#status`
 - No なら：Major
-- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L72`
+- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:L72`
 - 根拠：slide:p11-pre-add-questions-1、slide:p09-do-not-carry
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L72` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N11）は、規則ができるまで書き手の自己点検で確かめる
 
 **pa-trace**　25 問の回答が、設計書の判断の行（ADR）と台帳の該当の 1 行の両方から辿れ、内容が一致するか（`claim_request_<名前>.md` の「対象：」が台帳の ID を指し、台帳の `rationale` が 25 問と同じことを言うか）
 - 見る欄：`template:claim_request#form`、`template:00_core#decisions`、`registry:claims#rationale`
 - No なら：Minor（辿れない）〜Major（食い違う）
-- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L72`
+- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木：関係する節なし／lint `lint:L72`
 - 根拠：slide:p11-pre-add-questions-2
+- 誰が確かめるか：発行者・受け手
 <!-- req:p11-pre-add-questions-1.R1 req:p11-pre-add-questions-1.R2 req:p11-pre-add-questions-1.R3 req:p11-pre-add-questions-1.R4 req:p11-pre-add-questions-1.R5 req:p11-pre-add-questions-1.R6 req:p11-pre-add-questions-1.R7 req:p11-pre-add-questions-1.R8 req:p11-pre-add-questions-1.R9 req:p11-pre-add-questions-1.R10 req:p11-pre-add-questions-1.R11 req:p11-pre-add-questions-1.R12 req:p11-pre-add-questions-1.R13 req:p11-pre-add-questions-2.R1 req:p11-pre-add-questions-2.R2 req:p11-pre-add-questions-2.R3 req:p11-pre-add-questions-2.R4 req:p11-pre-add-questions-2.R5 req:p11-pre-add-questions-2.R6 req:p11-pre-add-questions-2.R7 req:p11-pre-add-questions-2.R8 req:p11-pre-add-questions-2.R9 req:p11-pre-add-questions-2.R10 req:p11-pre-add-questions-2.R11 req:p11-pre-add-questions-2.R12 req:p11-pre-add-questions-2.R13 req:p11-pre-add-questions-2.R14 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -355,6 +397,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（受け手がどちらを読むかで判断が分かれる）
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／判断の木 `review:decision_tree#existing-claim-first`／lint `lint:L1a`
 - 根拠：slide:p02-registered-claims、slide:p02-name-categories、slide:p02-check-before-creating
+- 誰が確かめるか：発行者・受け手
 <!-- req:p02-registered-claims.R7 req:p02-name-categories.R3 req:p02-check-before-creating.R5 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：組織独自のクレームがある）
 
@@ -365,6 +408,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major（独自の `device_key` などは、受け手の検証部品が知らない）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／判断の木 `review:decision_tree#existing-claim-first`
 - 根拠：slide:p02-keys-events-identity-assurance、RFC 9449 §6.1
+- 誰が確かめるか：発行者・受け手
 <!-- req:p02-keys-events-identity-assurance.R1 req:p02-keys-events-identity-assurance.R3 req:p02-keys-events-identity-assurance.R4 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：組織独自のクレームがある）
 
@@ -375,6 +419,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（サイレント再認証で `iat` だけが新しくなり、古い認証で高リスクの操作が通る）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`
 - 根拠：slide:p02-registered-claims、slide:p02-auth-strength-session、slide:p08-reissue-triggers、OpenID Connect Core 1.0 §2
+- 誰が確かめるか：発行者・受け手
 <!-- req:p02-registered-claims.R4 req:p02-auth-strength-session.R2 req:p02-auth-strength-session.R3 req:p08-reissue-triggers.R5 -->
 - 区分：A 機械。答えを決める規則はまだ無い（案：N16）。規則ができるまでは、書き手の自己点検で確かめる
 
@@ -385,6 +430,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（scope を全権限と読む・aud に意味の無いスコープ）。併用の条件だけが No なら Minor（RFC 9396 §3.1 は併用を認め（一部は移行のため）、1 つの API で 1 つの形を推奨する）
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／判断の木 `review:decision_tree#rar-vs-custom`
 - 根拠：slide:p02-scope、RFC 9396 §3.1、RFC 9068 §2.2.3
+- 誰が確かめるか：発行者・受け手
 <!-- req:p02-scope.R1 req:p02-scope.R2 req:p02-scope.R4 req:p02-scope.R6 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも）
 
@@ -395,6 +441,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（別の IdP の `admin` が組織の `admin` として通る）
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`
 - 根拠：slide:p02-roles-groups-entitlements、slide:p03-confusing-differences
+- 誰が確かめるか：発行者・受け手
 <!-- req:p02-roles-groups-entitlements.R3 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
@@ -405,6 +452,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L69`・`lint:L40`（未実装）
 - 根拠：slide:p05-role-explosion
+- 誰が確かめるか：発行者・受け手
 <!-- req:p05-role-explosion.R1 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも。`lint:L69` の warn が出たときも出す）
 
@@ -417,6 +465,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major〜Blocker（乗っ取り）。シナリオ A の A02・A05 はここ
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L3`・`lint:L28`（未実装）
 - 根拠：slide:p02-user-identifier、slide:p04-immutable-identifiers
+- 誰が確かめるか：発行者・受け手
 <!-- req:p02-user-identifier.R1 req:p02-user-identifier.R3 req:p02-user-identifier.R4 req:p02-user-identifier.R5 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：発行者（IdP）が複数ある。機械で決まるが規則がまだ無いので（案：`lint:L28`（未実装）・N2（作らない））、規則ができるまでレビュアーが答える）
 
@@ -425,8 +474,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-1-6**　（アンチパターン：email・upn を利用者のキーにする）利用者の照合のキーが `iss`＋`sub`（Entra は `tid`＋`oid`）だけか（`email`・`upn`・`preferred_username` を照合のキーにしていれば No）
 - 見る欄：`registry:claims#usage`（identifier の行）、`registry:claims#identifier_properties`、`template:modules/M_data_layer#db-identity`
 - No なら：Blocker（アカウントの乗っ取り）
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L3`／事例 nOAuth（2023。Entra の変更できる email を信じた RP の乗っ取り）
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L3`／実行テストなし（email・upn を照合のキーにする受け手の参照の実装が無い。参照の受け手は `iss`＋`sub` で照合し、`test:negative_tests#bola-other-owner` が `sub` だけを鍵にすることを確かめる）／事例 nOAuth（2023。Entra の変更できる email を信じた RP の乗っ取り）
 - 根拠：slide:p12-antipatterns-1、slide:p02-user-identifier、OpenID Connect Core 1.0 §5.7
+- 誰が確かめるか：発行者・受け手
 <!-- req:p12-antipatterns-1.R6 -->
 - 区分：A 機械。lint の `lint:L3` が確かめる（レビュアーは答えない）
 
@@ -437,6 +487,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major（取引先の間で名寄せされる）。値の作り方は次の `q-pairwise-unguessable`
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`
 - 根拠：slide:p09-pairwise-identifiers、slide:p09-checklist、OpenID Connect Core 1.0 §8
+- 誰が確かめるか：発行者・受け手
 <!-- req:p09-pairwise-identifiers.R1 req:p09-pairwise-identifiers.R3 req:p09-checklist.R3 -->
 - 区分：A 機械。答えを決める規則はまだ無い（案：N10）。規則ができるまでは、書き手の自己点検で確かめる
 
@@ -447,6 +498,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`
 - 根拠：slide:p09-pairwise-identifiers、OpenID Connect Core 1.0 §8
+- 誰が確かめるか：発行者・受け手
 <!-- req:p09-pairwise-identifiers.R1 req:p09-pairwise-identifiers.R3 req:p09-checklist.R3 -->
 - 区分：D 専門家（レビュアーは答えず、`review:escalation#custom-crypto` の基準で回す）
 
@@ -457,8 +509,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-1**　（アンチパターン：グループ・ロールを全部トークンに詰める）トークンに載せるのは粗いロールだけで、件数の上限（`max_items`）と超過時の扱いがあり、細かい権限は PDP に置いているか
 - 見る欄：`registry:claims#max_items`、`registry:claims#overflow_strategy`、`template:modules/M_authz_pdp#carry-or-query`
 - No なら：Major（ヘッダーの上限・IdP の打ち切りで黙って欠ける）
-- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:R8`・`lint:L69`／事例 Entra のグループの超過（200 件で `_claim_names` に替わる）
+- つながり：対比表 `review:contrasts/carry-vs-query#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:R8`・`lint:L69`／実行 `test:consumer_contract#issued-claims-present`（宣言したクレームが発行されたトークンで黙って欠けるか。上限の超過そのもの（Entra のグループの超過）は記入例に無く、実行テストなし）／事例 Entra のグループの超過（200 件で `_claim_names` に替わる）
 - 根拠：slide:p12-antipatterns-2、slide:p03-entra-scp-roles-groups、slide:p04-size-budget
+- 誰が確かめるか：発行者・受け手
 <!-- req:p12-antipatterns-2.R1 -->
 - 区分：A 機械。lint の `lint:R8`・`lint:L69` が確かめる（レビュアーは答えない）
 
@@ -467,8 +520,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-2**　（アンチパターン：変わりやすい権限を焼き込む）変わりやすい権限のクレームに、短命化・都度判定・失効の伝播のどれかの対策が書いてあるか
 - 見る欄：`registry:claims#volatility`、`registry:claims#on_revoke`、`template:00_core#freshness`
 - No なら：Major（剥奪が期限まで届かない）
-- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#lifetime-by-situation`／lint `lint:L5`／事例 Entra CAE のグループ変更の反映に最大 1 日
+- つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#lifetime-by-situation`／lint `lint:L5`／実行 `test:negative_tests#revocation-latency`（ロールの剥奪が受け入れの上限の内に消えるか）／事例 Entra CAE のグループ変更の反映に最大 1 日
 - 根拠：slide:p12-antipatterns-2、slide:p08-stale-claims
+- 誰が確かめるか：発行者・受け手
 <!-- req:p12-antipatterns-2.R2 -->
 - 区分：A 機械。lint の `lint:L5` が確かめる（レビュアーは答えない）
 
@@ -479,6 +533,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1a`・`lint:L24`／実行 `test:consumer_contract#type-shape-match`／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p04-type、slide:p04-shape
+- 誰が確かめるか：発行者・受け手
 <!-- req:p12-antipatterns-2.R3 -->
 - 区分：A 機械。lint の `lint:L1a`・`lint:L24` が確かめる（レビュアーは答えない）
 
@@ -487,8 +542,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-4**　（アンチパターン：名前空間なしの独自クレーム）独自クレームがすべて組織の URI の名前空間の下にあるか
 - 見る欄：`registry:claims#namespace`、`registry:claims#namespaces`
 - No なら：Major（予約名と衝突し、黙って消える）
-- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`／事例 Auth0 の予約名（`roles`・`groups` など）と衝突した独自クレームは、エラーにならず黙って追加されない
+- つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L1b`／実行 `test:consumer_contract#issued-claims-present`（宣言した名前空間のクレームが発行されたトークンにあるか。Auth0 の予約名との衝突そのものは記入例に無く、実行テストなし）／事例 Auth0 の予約名（`roles`・`groups` など）と衝突した独自クレームは、エラーにならず黙って追加されない
 - 根拠：slide:p12-antipatterns-2、slide:p03-auth0-namespace
+- 誰が確かめるか：発行者・受け手
 <!-- req:p12-antipatterns-2.R4 -->
 - 区分：A 機械。lint の `lint:L1b` が確かめる（レビュアーは答えない）
 
@@ -499,6 +555,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L65`・`lint:L6`
 - 根拠：slide:p01-jwt-structure、slide:p09-jws-is-readable、RFC 7515 §1
+- 誰が確かめるか：発行者・受け手
 <!-- req:p01-jwt-structure.R2 -->
 - 区分：A 機械。lint の `lint:L65`・`lint:L6` が確かめる（レビュアーは答えない）
 
@@ -509,6 +566,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L65`・`lint:L66`
 - 根拠：slide:p09-jws-is-readable、slide:p09-jwe-sd-jwt、RFC 7516 §1
+- 誰が確かめるか：発行者・受け手
 - 区分：A 機械。lint の `lint:L65`・`lint:L66` が確かめる（レビュアーは答えない）
 
 <a id="q-no-secret-or-raw-pii"></a>
@@ -518,6 +576,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（秘密）〜Major（個人情報）
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L70`・`lint:L51`（未実装）
 - 根拠：slide:p09-do-not-carry、slide:p09-checklist、NIST SP 800-63C-4 §3.10
+- 誰が確かめるか：発行者・受け手
 <!-- req:p09-checklist.R1 -->
 - 区分：A 機械。lint の `lint:L70`・`lint:L71` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：`lint:L51`（未実装））は、規則ができるまで書き手の自己点検で確かめる
 
@@ -528,6 +587,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`
 - 根拠：slide:p09-minimize-derived、slide:p09-checklist、NIST SP 800-63C-4 §3.12.2
+- 誰が確かめるか：発行者・受け手
 <!-- req:p09-minimize-derived.R1 req:p09-checklist.R2 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：個人情報を載せる）
 
@@ -538,6 +598,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。外した基準は `review:escalation#baseline-unmet` に回す
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p12-priorities-deferrals
+- 誰が確かめるか：発行者・受け手
 <!-- req:p12-priorities-deferrals.R1 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -565,6 +626,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L4`
 - 根拠：slide:p04-single-issuer、slide:p06-stage-map
+- 誰が確かめるか：発行者
 - 区分：A 機械。lint の `lint:L4` が確かめる（レビュアーは答えない）
 
 <a id="q-hook-failure"></a>
@@ -574,6 +636,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（クレームの無いトークンが「既定の権限」で通る）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:R3b`・`lint:L7`／実行 `test:negative_tests#missing-required-claim`／事例 ケーススタディ B15（Okta のフックの打ち切りで部署が消えた）
 - 根拠：slide:p03-custom-claim-injection、slide:p06-issuance-hook、jwt-claims-casestudy@080b8da:B15
+- 誰が確かめるか：発行者・運用
 - 区分：A 機械。lint の `lint:R3b`・`lint:L7` が確かめる（レビュアーは答えない）
 
 <a id="q-size-limit"></a>
@@ -583,6 +646,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R8`
 - 根拠：slide:p04-size-budget
+- 誰が確かめるか：発行者
 - 区分：A 機械。lint の `lint:R8` が確かめる（レビュアーは答えない）
 
 <a id="ap-1-7"></a>
@@ -590,8 +654,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-1-7**　（アンチパターン：本人が書ける属性から権限を作る）権限・識別子のクレームの出どころ（`provenance`）が、管理側の値だけか（本人が編集できる値・呼び出し側の申告・テナントの管理者が変えられる値があるなら、API が `iss` や API の設定と照合しているか）
 - 見る欄：`registry:claims#provenance`、`registry:claims#modifiers`、`registry:claims#enforced_at`
 - No なら：Blocker（権限の昇格）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`／事例 Cognito の `custom:` 属性（読み取り専用にしない限り、本人が書き換えられる場合がある）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`／実行 `test:negative_tests#tenant-mismatch`（テナントの管理者が自分のレルムのマッパーで出させた別テナントの `tenant_id` を、API が `iss` と照合して拒否するか）／事例 Cognito の `custom:` 属性（読み取り専用にしない限り、本人が書き換えられる場合がある）
 - 根拠：slide:p12-antipatterns-1、slide:p03-cognito-pre-token-hook、slide:p04-split-by-writer
+- 誰が確かめるか：発行者
 <!-- req:p12-antipatterns-1.R7 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
@@ -602,6 +667,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L70`
 - 根拠：slide:p06-issuance-hook
+- 誰が確かめるか：発行者
 <!-- req:p06-issuance-hook.R4 -->
 - 区分：A 機械。答えを決める規則はまだ無い（案：N14）。規則ができるまでは、書き手の自己点検で確かめる
 
@@ -612,6 +678,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L16`
 - 根拠：slide:p09-minimize-derived、slide:p09-checklist、NIST SP 800-63C-4 §3.10
+- 誰が確かめるか：発行者
 <!-- req:p09-minimize-derived.R4 req:p09-checklist.R4 -->
 - 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N4（作らない））は、書き手の自己点検で確かめる
 
@@ -622,6 +689,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／実行 `test:negative_tests#rar-unknown-type`
 - 根拠：slide:p06-step-up-approval、RFC 9396 §9.1
+- 誰が確かめるか：発行者
 <!-- req:p06-step-up-approval.R3 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：操作ごとの承認がある）
 
@@ -632,6 +700,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（誰が実行したか分からない）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L55`（warn。ホップの `caller_kind: agent` を書いたときだけ）
 - 根拠：slide:p10-agent-identity、slide:p10-agent-checklist
+- 誰が確かめるか：発行者
 <!-- req:p10-agent-identity.R1 req:p10-agent-identity.R3 req:p10-agent-checklist.R1 req:p12-antipatterns-2.R7 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -642,6 +711,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L12`／実行 `test:negative_tests#nested-act`
 - 根拠：slide:p10-four-questions、slide:p10-agent-checklist、RFC 8693 §4.1
+- 誰が確かめるか：発行者
 <!-- req:p10-agent-checklist.R2 -->
 - 区分：A 機械。lint の `lint:L12` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N24）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -652,6 +722,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（前提の誤り）。出どころの無い行は `review:escalation#unverified-idp-behavior` に回す。較正で追加（B07。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p03-recent-changes、slide:p03-keycloak-aud-lightweight
+- 誰が確かめるか：発行者
 - 区分：D 専門家（レビュアーは答えず、`review:escalation#unverified-idp-behavior` の基準で回す）
 
 <a id="q-variant-comparison"></a>
@@ -661,6 +732,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major（理由の不備）。較正で追加（B12。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R8`
 - 根拠：slide:p12-priorities-deferrals、slide:p04-size-budget
+- 誰が確かめるか：発行者
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：送信者制約を見送った種別がある）
 
 <a id="q-outside-catalog"></a>
@@ -670,6 +742,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（想定漏れの候補）。見つけた場面は、出どころ「カタログ外の質問」で記録し、カタログに戻す（[procedure.md](procedure.md) の 6.）
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:R9`・`lint:R2`
 - 根拠：templates/catalog/sources.md、tools/claim_lint/RULES.md の R9
+- 誰が確かめるか：発行者
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
 ---
@@ -700,6 +773,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `q-single-issuer`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L4`
 - 根拠：slide:p06-flow-checklist、slide:p06-stage-map
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L4`・`lint:L5` が確かめる（レビュアーは答えない）
 
 **cf-02**　（項目 2）フックの失敗でクレームが欠けたら、受け手が拒否するか
@@ -707,6 +781,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `q-hook-failure`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L7`
 - 根拠：slide:p06-flow-checklist
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L7` が確かめる（レビュアーは答えない）
 
 **cf-03**　（項目 3）外部のトークンは入口で終わらせ、内部専用の形（内部の発行者・内部の `aud`）に替えているか
@@ -714,6 +789,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `q-idp-diff-absorbed`
 - つながり：対比表 `review:contrasts/id-vs-access-token#misuse`／lint `lint:L41`
 - 根拠：slide:p06-flow-checklist、slide:p06-edge-exchange
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L41` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N31）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-04**　（項目 4）サービスは受け取ったトークンを、交換せずにそのまま別の宛先へ渡さず、ホップごとに `token_type` か `aud` が替わるか（Txn-Token を受け取ったまま下流に渡すのは、§12.2 の決まりどおりで、ここでは問わない）
@@ -721,6 +797,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `ap-2-6`
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L41`
 - 根拠：slide:p06-flow-checklist
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L41` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N31）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-05**　（項目 5）下流のホップの `aud`・`scope`・寿命が、どれも上流以下か（上流より長い寿命・広い宛先は、`narrowing_exception` に理由があるものだけ）
@@ -728,6 +805,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `q-hop-narrowing`・`q-hop-lifetime`
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L16`
 - 根拠：slide:p06-flow-checklist、slide:p06-narrow-downstream
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）
 
 **cf-06**　（項目 6）Txn-Token を専用ヘッダー（`Txn-Token`）で送り、アクセストークンとしては送らない、と目録の `transport` に書いてあるか
@@ -735,6 +813,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L43`／実行 `test:negative_tests#txn-token-as-at`
 - 根拠：slide:p06-flow-checklist、draft-ietf-oauth-transaction-tokens-11 §12.1
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L43` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N25）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-07**　（項目 7）入口で検証しても、各サービスでも検証しているか（すべてのホップの `validates` に中身があれば Yes）
@@ -742,6 +821,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `q-gateway-bypass-path`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`
 - 根拠：slide:p06-flow-checklist、slide:p06-validation-split
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L46` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N28）は、規則ができるまで書き手の自己点検で確かめる
 
 **cf-08**　（項目 8）利用者が送った ID 系のヘッダーを、除去してから書き込んでいるか
@@ -749,6 +829,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker。詳しくは `ap-2-5`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L8`
 - 根拠：slide:p06-flow-checklist
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L8` が確かめる（レビュアーは答えない）
 
 **cf-09**　（項目 9）アクセス元の文脈（IP・ネットワーク・端末）を、PEP が要求ごとに評価しているか
@@ -756,6 +837,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major。詳しくは `q-access-context-from-pep`
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L68`
 - 根拠：slide:p06-flow-checklist、slide:p06-access-context
+- 誰が確かめるか：入口
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cf-10**　（項目 10）`sub`・`act`・`txn`・承認 ID を分けて記録し、トークン全文は記録しない、と `log_policy` に書いてあるか
@@ -763,6 +845,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。詳しくは `q-audit-correlation`・`q-token-logging`
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L45`
 - 根拠：slide:p06-flow-checklist、slide:p06-audit-trail
+- 誰が確かめるか：入口
 <!-- req:p06-flow-checklist.R1 req:p06-flow-checklist.R2 req:p06-flow-checklist.R3 req:p06-flow-checklist.R4 req:p06-flow-checklist.R5 req:p06-flow-checklist.R6 req:p06-flow-checklist.R7 req:p06-flow-checklist.R8 req:p06-flow-checklist.R9 req:p06-flow-checklist.R10 -->
 - 区分：A 機械。lint の `lint:L45` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N32）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -775,6 +858,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（交換で権限が広がる）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L16`／実行 `test:negative_tests#exchange-narrowing`／事例 ケーススタディの Keycloak 26.8 の交換（元に無い orders 宛てが出た）
 - 根拠：slide:p06-narrow-downstream、slide:p10-token-exchange-not-narrowing、RFC 8693 §5
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残りは、`q-no-passthrough` でレビュアーが見る
 
 <a id="q-hop-lifetime"></a>
@@ -784,6 +868,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L16`／実行 `test:negative_tests#exchange-narrowing`
 - 根拠：slide:p06-narrow-downstream、draft-ietf-oauth-transaction-tokens-11 §6
+- 誰が確かめるか：入口
 <!-- req:p06-narrow-downstream.R1 -->
 - 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N27）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -794,6 +879,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L56`
 - 根拠：slide:p10-agent-checklist、RFC 8707 §2・§3
+- 誰が確かめるか：入口
 <!-- req:p10-agent-checklist.R3 -->
 - 区分：A 機械。lint の `lint:L56`・`lint:R14` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N29）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -806,6 +892,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（代理の混乱・監査の崩壊）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L41`／実行 `test:negative_tests#passthrough-rejected`／事例 MCP の認可仕様が禁じるトークンのパススルー
 - 根拠：slide:p12-antipatterns-2、slide:p10-mcp-authorization、MCP Authorization 2026-07-28
+- 誰が確かめるか：入口
 <!-- req:p12-antipatterns-2.R6 -->
 - 区分：A 機械。lint の `lint:L41` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N31）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -816,6 +903,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L16`
 - 根拠：slide:p10-agent-checklist、slide:p10-mcp-authorization
+- 誰が確かめるか：入口
 <!-- req:p10-agent-checklist.R4 req:p12-antipatterns-2.R6 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる））
 
@@ -826,6 +914,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（なりすまし）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L8`・`lint:L67`／実行 `test:negative_tests#spoofed-identity-header`／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p06-header-forwarding
+- 誰が確かめるか：入口
 <!-- req:p12-antipatterns-2.R5 -->
 - 区分：A 機械。lint の `lint:L8`・`lint:L67` が確かめる（レビュアーは答えない）
 
@@ -836,6 +925,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p06-header-forwarding
+- 誰が確かめるか：入口
 <!-- req:p06-header-forwarding.R4 -->
 - 区分：A 機械。lint の `lint:L46` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N28）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -846,6 +936,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major（ヘッダーだけを見るサービスに、入口を通らずに届く）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`
 - 根拠：slide:p06-validation-split、slide:p06-header-forwarding
+- 誰が確かめるか：入口
 <!-- req:p06-validation-split.R8 req:p06-header-forwarding.R5 -->
 - 区分：C 人の判断（`q-outside-catalog` にまとめた。レビュアーはそちらで答える。この問いは既定では出さない）
 
@@ -856,6 +947,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（ある経路だけ追加認証を素通りする）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／実行 `test:negative_tests#insufficient-acr`（未実装）
 - 根拠：slide:p06-step-up-approval、RFC 9470 §3
+- 誰が確かめるか：入口
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：認証の強さ・新しさで判断する）
 
 <a id="q-txn-scope-fixed"></a>
@@ -865,6 +957,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（取引の内容を経路の途中で差し替えられる）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#txn-tctx`／lint `lint:L11`／実行 `test:negative_tests#tctx-mismatch`・`test:negative_tests#req-wl-changed`・`test:negative_tests#txn-remint-immutable`
 - 根拠：slide:p06-transaction-tokens、draft-ietf-oauth-transaction-tokens-11 §12.2（受け取ったまま渡す。`req_wl` が変わらないのはその帰結）
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L11`・`lint:L16` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N25）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-txn-required-claims"></a>
@@ -874,6 +967,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（前提の誤り）。較正で追加（B02。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L7`
 - 根拠：draft-ietf-oauth-transaction-tokens-11 §9.2、slide:p06-transaction-tokens
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L7` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N8）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-claim-earliest-hop"></a>
@@ -883,6 +977,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（候補の漏れ）。足すホップと載せるホップの両方の案を比べた跡を求める。較正で追加（B04。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L16`
 - 根拠：slide:p06-narrow-downstream、slide:p10-human-approval-evidence
+- 誰が確かめるか：入口
 - 区分：A 機械。lint の `lint:L16` が確かめる（レビュアーは答えない）
 
 <a id="ap-2-9"></a>
@@ -890,8 +985,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-9**　（アンチパターン：署名がなく、取り消せず、ログも残らない内部の代理トークン）内部の代理・委任のトークンが、署名され、テナントを検証され、失効でき、ログに残るか
 - 見る欄：`registry:token_types#signing`、`registry:token_types#revocation`、`registry:token_types#tenant_binding`、`registry:token_types#log_policy`
 - No なら：Blocker
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L17`・`lint:L9`／事例 CVE-2025-55241（署名の無い impersonation token が、ログに残らず 24 時間取り消せない Actor token を包み、Azure AD Graph がテナントの不一致を受け入れた）
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L17`・`lint:L9`／実行 `test:negative_tests#tenant-mismatch`・`test:negative_tests#alg-none`（テナントの不一致・署名の無いトークンを拒否するか。内部の代理トークンそのものの参照の実装は無く、失効とログは実行テストなし）／事例 CVE-2025-55241（署名の無い impersonation token が、ログに残らず 24 時間取り消せない Actor token を包み、Azure AD Graph がテナントの不一致を受け入れた）
 - 根拠：slide:p12-antipatterns-2、slide:p10-delegation-chain-depth、slide:p00-incident-signature-valid
+- 誰が確かめるか：入口
 <!-- req:p12-antipatterns-2.R9 -->
 - 区分：A 機械。lint の `lint:L17`・`lint:L9`・`lint:R1` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N18）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -902,6 +998,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L9`・`lint:L17`／実行 `test:negative_tests#tenant-mismatch`／事例 CVE-2025-55241
 - 根拠：slide:p00-incident-signature-valid、slide:p10-delegation-chain-depth
+- 誰が確かめるか：入口
 <!-- req:p00-incident-signature-valid.R2 req:p10-delegation-chain-depth.R5 req:p12-antipatterns-2.R9 -->
 - 区分：A 機械。lint の `lint:L9`・`lint:L17`・`lint:R1` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N18）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -910,8 +1007,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-2-7**　（アンチパターン：エージェントが利用者のトークンを借りる）エージェントは利用者のトークンを借りず、`act` で委任を表したトークンを交換で得ているか
 - 見る欄：`registry:questions#q-actor`、`template:profiles/P4_ai_agent_delegation#delegation-mode`
 - No なら：Major（誰が実行したか分からない）
-- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L55`（warn。ホップの `caller_kind: agent` を書いたときだけ）／事例 ガイドに事例の行なし
+- つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L55`（warn。ホップの `caller_kind: agent` を書いたときだけ）／実行 `test:negative_tests#passthrough-rejected`・`test:negative_tests#nested-act`（受け取ったトークンをそのまま渡すと拒否するか、`act` の無いトークンを拒否するか）／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p10-agent-identity
+- 誰が確かめるか：入口
 <!-- req:p12-antipatterns-2.R7 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：委任がある（代理で動く主体がいる））
 
@@ -922,6 +1020,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major。深さが 2 以上は `review:escalation#delegation-depth`
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／lint `lint:L59`（未実装）
 - 根拠：slide:p10-delegation-chain-depth、slide:p10-agent-checklist
+- 誰が確かめるか：入口
 <!-- req:p10-agent-checklist.R8 -->
 - 区分：D 専門家（レビュアーは答えず、`review:escalation#delegation-depth` の基準で回す）
 
@@ -932,6 +1031,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L32`（未実装）
 - 根拠：slide:p11-translation-layer、slide:p10-vendor-features、slide:p03-absorb-idp-differences
+- 誰が確かめるか：入口
 <!-- req:p10-vendor-features.R1 req:p11-translation-layer.R1 req:p11-translation-layer.R5 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：発行者（IdP）が複数ある）
 
@@ -942,6 +1042,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（履歴とログに残る）
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L54`（未実装）
 - 根拠：slide:p09-url-browser、slide:p09-checklist、RFC 9700 §4.3.2
+- 誰が確かめるか：入口
 <!-- req:p09-checklist.R6 -->
 - 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L54`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
 
@@ -969,6 +1070,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L17`／実行 `test:negative_tests#iss-mismatch`・`test:negative_tests#duplicate-claim`
 - 根拠：slide:p00-why-hard、slide:p01-library-defaults
+- 誰が確かめるか：受け手
 <!-- req:p00-why-hard.R2 req:p01-library-defaults.R4 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -979,6 +1081,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（`none`・HS256 の混同で偽造）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L17`／実行 `test:negative_tests#alg-none`・`test:negative_tests#alg-confusion`／事例 CVE-2015-9235
 - 根拠：slide:p12-antipatterns-1、slide:p01-dangerous-header-params、RFC 8725 §3.1
+- 誰が確かめるか：受け手
 <!-- req:p12-antipatterns-1.R1 -->
 - 区分：A 機械。lint の `lint:L17` が確かめる（レビュアーは答えない）
 
@@ -987,8 +1090,9 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 **ap-1-2**　（アンチパターン：署名を確かめずに中身で認可する）どの受け手も、署名を検証してからクレームを読むか（デコードだけの経路があれば No）
 - 見る欄：`registry:hops#validates`、`template:modules/M_token_validation#validation-order`
 - No なら：Blocker（誰でもクレームを書ける）
-- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`／事例 ガイドに事例の行なし（スライドの事例の欄は「—」）
+- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L46`／実行 `test:negative_tests#alg-none`・`test:negative_tests#untrusted-key`（署名の無い・合わないトークンを、クレームを読む前に拒否するか。デコードだけの経路が設計に無いかは、実行テストでは見ない）／事例 ガイドに事例の行なし（スライドの事例の欄は「—」）
 - 根拠：slide:p12-antipatterns-1、slide:p01-validation-order
+- 誰が確かめるか：受け手
 <!-- req:p12-antipatterns-1.R2 -->
 - 区分：A 機械。lint の `lint:L46` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N28）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -999,6 +1103,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p01-validation-order、slide:p01-attack-patterns
+- 誰が確かめるか：受け手
 <!-- req:p01-validation-order.R9 req:p01-attack-patterns.R7 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1009,6 +1114,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（別サービス宛てのトークンの流用）
 - つながり：対比表 `review:contrasts/id-vs-access-token#misuse`／lint `lint:L27`／実行 `test:negative_tests#aud-wrong`／事例 CVE-2020-26160
 - 根拠：slide:p12-antipatterns-1、RFC 8725 §3.9
+- 誰が確かめるか：受け手
 <!-- req:p12-antipatterns-1.R3 -->
 - 区分：A 機械。lint の `lint:L27`・`lint:L11` が確かめる（レビュアーは答えない）
 
@@ -1019,6 +1125,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（別テナントのトークンを受理）
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L9`／実行 `test:negative_tests#tenant-mismatch`／事例 CVE-2025-55241
 - 根拠：slide:p12-antipatterns-1、slide:p05-multitenancy
+- 誰が確かめるか：受け手
 <!-- req:p12-antipatterns-1.R4 -->
 - 区分：A 機械。lint の `lint:L9` が確かめる（レビュアーは答えない）
 
@@ -1029,6 +1136,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（別系統の鍵の署名を受理）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L25`／実行 `test:negative_tests#untrusted-key`／事例 Storm-0558（CSRB 報告書 2024-03）・`test:negative_tests#jku-x5u`・`test:negative_tests#embedded-jwk`
 - 根拠：slide:p12-antipatterns-1、slide:p00-incident-signature-valid、CSRB 報告書（Storm-0558）勧告 6
+- 誰が確かめるか：受け手
 <!-- req:p12-antipatterns-1.R5 -->
 - 区分：A 機械。lint の `lint:L25` が確かめる（レビュアーは答えない）
 
@@ -1039,6 +1147,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（期限のないトークン）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L27`／実行 `test:negative_tests#expired`／事例 golang-jwt v5 の既定（exp が無くても通る）・`test:negative_tests#nbf-future`
 - 根拠：slide:p12-antipatterns-1、RFC 7519 §4.1.4
+- 誰が確かめるか：受け手
 <!-- req:p12-antipatterns-1.R8 -->
 - 区分：A 機械。lint の `lint:L27` が確かめる（レビュアーは答えない）
 
@@ -1049,6 +1158,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/id-vs-access-token#misuse`／lint `lint:L27`／実行 `test:negative_tests#typ-wrong`
 - 根拠：slide:p01-id-token-vs-access-token、slide:p01-client-made-jwts、RFC 9068 §2.1
+- 誰が確かめるか：受け手
 - 区分：A 機械。lint の `lint:L27`・`lint:R1` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N9）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-required-rejected"></a>
@@ -1058,6 +1168,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L7`／実行 `test:negative_tests#missing-required`・`test:negative_tests#legit-idp-variants-accepted`
 - 根拠：slide:p04-reject-missing-required、slide:p04-forward-compatibility
+- 誰が確かめるか：受け手
 - 区分：A 機械。lint の `lint:L7` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N6）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-no-unverified-passthrough-mode"></a>
@@ -1067,6 +1178,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major。モードが無いことを確かめる拒否のテスト（欠落・署名なしのトークン）が #8 の計画にあるかも、つながりの実行テストで確かめる
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:negative_tests#missing-required`
 - 根拠：slide:p11-pre-add-questions-2、slide:p01-library-defaults
+- 誰が確かめるか：受け手
 <!-- req:p11-pre-add-questions-2.R6 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1077,6 +1189,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:negative_tests#case-variant`
 - 根拠：slide:p04-shape、slide:p04-case-and-characters
+- 誰が確かめるか：受け手
 <!-- req:p04-shape.R4 req:p04-case-and-characters.R3 -->
 - 区分：A 機械。lint の `lint:L7`・`lint:L37`・`lint:L11` が確かめる（レビュアーは答えない）
 
@@ -1087,6 +1200,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（復号できれば中身を信じる受け手が出る）
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L66`／実行 `test:negative_tests#nested-inner-unsigned`（未実装）
 - 根拠：slide:p09-checklist、slide:p09-jwe-sd-jwt、RFC 8725 §3.3
+- 誰が確かめるか：受け手
 <!-- req:p09-checklist.R5 -->
 - 区分：A 機械。lint の `lint:L66` が確かめる（レビュアーは答えない）
 
@@ -1097,6 +1211,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L67`
 - 根拠：slide:p06-header-forwarding、slide:p07-trust-boundary
+- 誰が確かめるか：受け手
 - 区分：A 機械。lint の `lint:L67` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N15）は、規則ができるまで書き手の自己点検で確かめる
 
 ---
@@ -1123,6 +1238,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker（BOLA）
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／実行 `test:negative_tests#bola-other-owner`
 - 根拠：slide:p05-bola、slide:p06-validation-split、OWASP API Security Top 10 2023 API1
+- 誰が確かめるか：受け手
 <!-- req:p05-bola.R2 req:p05-bola.R4 req:p06-validation-split.R5 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
@@ -1133,6 +1249,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`／lint `lint:L9`
 - 根拠：slide:p05-multitenancy、slide:p12-review-viewpoints
+- 誰が確かめるか：受け手
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：マルチテナント）
 
 <a id="q-writer-distinguished"></a>
@@ -1142,6 +1259,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Blocker〜Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`
 - 根拠：slide:p04-split-by-writer
+- 誰が確かめるか：受け手
 - 区分：A 機械。lint の `lint:L31` が確かめる（レビュアーは答えない）
 
 <a id="q-validity-not-authz"></a>
@@ -1151,6 +1269,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L11`
 - 根拠：slide:p05-pep-pdp、NIST IR 8587 §4.1.4
+- 誰が確かめるか：受け手
 <!-- req:p05-pep-pdp.R3 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも）
 
@@ -1161,6 +1280,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（代理の混乱）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`
 - 根拠：slide:p05-one-request-carries、slide:p05-confused-deputy、ASVS v5.0.0-8.3.3
+- 誰が確かめるか：受け手
 <!-- req:p05-one-request-carries.R3 req:p05-confused-deputy.R3 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる））
 
@@ -1171,6 +1291,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`／判断の木 `review:decision_tree#peer-mtls`
 - 根拠：slide:p06-validation-split、slide:p05-one-request-carries
+- 誰が確かめるか：受け手
 <!-- req:p06-validation-split.R7 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：トークンの交換・作り直しがある・委任がある（代理で動く主体がいる））
 
@@ -1181,6 +1302,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`
 - 根拠：slide:p05-scope-vs-role
+- 誰が確かめるか：受け手
 <!-- req:p05-scope-vs-role.R1 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも）
 
@@ -1191,6 +1313,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/carry-vs-query#misuse`／lint `lint:L5`・`lint:L68`
 - 根拠：slide:p06-access-context、slide:p09-do-not-carry
+- 誰が確かめるか：受け手
 <!-- req:p06-access-context.R1 req:p06-access-context.R4 req:p06-flow-checklist.R9 req:p09-do-not-carry.R6 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも。`lint:L68` の warn が出たときも出す）
 
@@ -1201,6 +1324,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／実行 `test:negative_tests#insufficient-acr`（未実装）
 - 根拠：slide:p06-step-up-approval、RFC 9470 §3
+- 誰が確かめるか：受け手
 <!-- req:p06-step-up-approval.R2 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：認証の強さ・新しさで判断する）
 
@@ -1211,6 +1335,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／実行 `test:negative_tests#approval-mismatch`
 - 根拠：slide:p10-human-approval-evidence、slide:p10-agent-checklist、RFC 9396 §2
+- 誰が確かめるか：受け手
 <!-- req:p10-human-approval-evidence.R1 req:p10-agent-checklist.R7 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：操作ごとの承認がある・委任がある（代理で動く主体がいる））
 
@@ -1221,6 +1346,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`
 - 根拠：slide:p05-cross-tenant
+- 誰が確かめるか：受け手
 <!-- req:p05-cross-tenant.R2 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：マルチテナント）
 
@@ -1231,6 +1357,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major（監査で運用者の操作が利用者の操作に見える）
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`
 - 根拠：slide:p05-system-privileges、RFC 8693 §4.1
+- 誰が確かめるか：受け手
 <!-- req:p05-system-privileges.R3 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
@@ -1241,6 +1368,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳の YAML）を
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`
 - 根拠：slide:p05-system-privileges、RFC 8693 §4.4
+- 誰が確かめるか：受け手
 <!-- req:p05-system-privileges.R5 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも）
 
@@ -1255,6 +1383,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker。詳しくは `q-db-context-writers`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p07-data-layer-checklist、slide:p07-trust-boundary
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-02**　（項目 2）PostgreSQL では `SET LOCAL` か `set_config(…, true)` で、取引の単位で設定するか
@@ -1262,6 +1391,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker（前の利用者の文脈が残る）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／実行 `test:negative_tests#pool-context-leak`
 - 根拠：slide:p07-data-layer-checklist、slide:p07-connection-pool
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-03**　（項目 3）SQL Server では `@read_only = 1` と接続主体の確認をするか
@@ -1269,6 +1399,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:negative_tests#db-context-override`
 - 根拠：slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-04**　（項目 4）認可には、本人が書き換えられない属性だけを使うか
@@ -1276,6 +1407,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker。詳しくは `ap-1-7`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L31`
 - 根拠：slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 - 区分：A 機械。lint の `lint:L31` が確かめる（レビュアーは答えない）
 
 **cd-05**　（項目 5）DB のロールを選ぶクレームを高権限として扱い、発行元を限定しているか
@@ -1283,6 +1415,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L48`（未実装）
 - 根拠：slide:p07-data-layer-checklist、slide:p07-masking
+- 誰が確かめるか：受け手
 - 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L48`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
 
 **cd-06**　（項目 6）RLS をすり抜ける主体（スーパーユーザー・`BYPASSRLS`・テーブルの所有者・SECURITY DEFINER の関数）を、通常の経路から外しているか
@@ -1290,6 +1423,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker（シナリオ A の A04）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:negative_tests#db-context-override`（アプリのロールで、すり抜ける主体を照会する）
 - 根拠：slide:p07-data-layer-checklist、slide:p07-row-level-security
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-07**　（項目 7）DB のユーザーの対応付けは、名前でなく不変の ID で行うか
@@ -1297,6 +1431,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`
 - 根拠：slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-08**　（項目 8）トークンと接続の寿命を分け、プールの接続の最大寿命（`connection_max_lifetime`）と、剥奪を開いた接続に届かせる手段を決めたか
@@ -1304,6 +1439,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L49`（未実装）
 - 根拠：slide:p07-data-layer-checklist、slide:p07-lifetime-mismatch
+- 誰が確かめるか：受け手
 - 区分：A 機械。答えを決める規則はまだ無い（案：`lint:L49`（未実装））。規則ができるまでは、書き手の自己点検で確かめる
 
 **cd-09**　（項目 9）利用者単位の監査が要るなら、利用者の ID を DB まで伝えているか
@@ -1311,6 +1447,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`
 - 根拠：slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-10**　（項目 10）クレーム・文脈が欠けたら全件を許さず拒否し（文脈なしで 0 行）、DDM・RLS のほかに最小権限と監査も使うか
@@ -1318,6 +1455,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker（シナリオ A の A13）。詳しくは `q-ddm-rls-only`
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L7`／実行 `test:negative_tests#pool-context-leak`（文脈なし・空文字で 0 行）
 - 根拠：slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 **cd-11**　データ層の設定（文脈の設定・すり抜ける主体・接続の寿命）を製品の既定値に任せず、設計書に書き、試験で確かめる計画があるか
@@ -1325,6 +1463,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:negative_tests#pool-context-leak`・`test:negative_tests#db-context-override`
 - 根拠：slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 <!-- req:p07-data-layer-checklist.R1 req:p07-data-layer-checklist.R2 req:p07-data-layer-checklist.R3 req:p07-data-layer-checklist.R4 req:p07-data-layer-checklist.R5 req:p07-data-layer-checklist.R6 req:p07-data-layer-checklist.R7 req:p07-data-layer-checklist.R8 req:p07-data-layer-checklist.R9 req:p07-data-layer-checklist.R10 req:p07-data-layer-checklist.R11 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1335,6 +1474,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p07-three-db-paths、slide:p07-trust-boundary
+- 誰が確かめるか：受け手
 <!-- req:p07-three-db-paths.R3 req:p07-trust-boundary.R1 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：トークンの値を DB の層まで運ぶ）
 
@@ -1345,6 +1485,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/name-vs-identifier#misuse`
 - 根拠：slide:p07-trust-boundary、slide:p07-connect-as-whom
+- 誰が確かめるか：受け手
 <!-- req:p07-trust-boundary.R2 req:p07-connect-as-whom.R3 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1355,6 +1496,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Blocker（SQL インジェクション）。シナリオ A の A12
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／実行 `test:negative_tests#pool-context-leak`（`SET LOCAL app.tenant = $1` を Postgres が拒否することを確かめる）
 - 根拠：slide:p07-connection-pool
+- 誰が確かめるか：受け手
 <!-- req:p07-connection-pool.R4 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1365,6 +1507,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p07-masking、slide:p07-data-layer-checklist
+- 誰が確かめるか：受け手
 <!-- req:p07-masking.R2 req:p07-data-layer-checklist.R10 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1396,6 +1539,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L23`
 - 根拠：slide:p08-four-lifetimes、slide:p08-token-types-lifetimes
+- 誰が確かめるか：運用・受け手
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 <a id="q-lifetime-rationale"></a>
@@ -1405,6 +1549,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major。書籍の「まず 30 分」のような根拠のない目安を規範として引いていたら Minor
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#lifetime-by-situation`／lint `lint:L23`
 - 根拠：slide:p08-choosing-lifetime、slide:p08-decision-table、NIST IR 8587 §5.3.1.1
+- 誰が確かめるか：運用・受け手
 - 区分：C 人の判断（`q-revocation-delivery` にまとめた。レビュアーはそちらで答える。この問いは既定では出さない）
 
 <a id="q-session-rt-bounds"></a>
@@ -1414,6 +1559,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major（シナリオ A の A14）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L23`・`lint:L15`
 - 根拠：slide:p08-token-types-lifetimes、NIST SP 800-63B-4 §2.2.3
+- 誰が確かめるか：運用・受け手
 - 区分：A 機械。lint の `lint:L23`・`lint:L15` が確かめる（レビュアーは答えない）
 
 <a id="q-rt-policy-by-client"></a>
@@ -1423,6 +1569,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major（シナリオ A の A16）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#lifetime-by-situation`／lint `lint:L15`／実行 `test:negative_tests#rt-reuse`
 - 根拠：slide:p08-rotation、RFC 9700 §4.14.2
+- 誰が確かめるか：運用・受け手
 - 区分：A 機械。lint の `lint:L15`・`lint:L62` が確かめる（レビュアーは答えない）
 
 <a id="q-freshness-mitigation"></a>
@@ -1432,6 +1579,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#carry-or-query`／lint `lint:L5`
 - 根拠：slide:p04-token-is-snapshot、slide:p08-stale-claims、slide:p08-reissue-triggers
+- 誰が確かめるか：運用・受け手
 <!-- req:p04-token-is-snapshot.R1 req:p08-stale-claims.R2 req:p12-antipatterns-2.R2 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
@@ -1442,6 +1590,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major（再計算されない IdP では、古さの上限が RT の寿命になる）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`
 - 根拠：slide:p08-refresh-reevaluation、slide:p08-reissue-triggers
+- 誰が確かめるか：運用・受け手
 - 区分：D 専門家（レビュアーは答えず、`review:escalation#unverified-idp-behavior` の基準で回す）
 
 <a id="q-revocation-delivery"></a>
@@ -1451,6 +1600,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major。代わりの手段のないまま候補（Back-Channel Logout など）を却下していたら Major（シナリオ A の A03）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#lifetime-by-situation`／実行 `test:negative_tests#revocation-latency`・`test:negative_tests#revoked-token-rejected`
 - 根拠：slide:p08-revocation-propagation、slide:p08-logout、slide:p01-self-contained-vs-reference、slide:p07-lifetime-mismatch
+- 誰が確かめるか：運用・受け手
 <!-- req:p01-self-contained-vs-reference.R3 req:p03-cognito-token-use.R6 req:p07-lifetime-mismatch.R3 req:p08-four-lifetimes.R2 req:p08-revocation-propagation.R1 req:p12-review-viewpoints.R18 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
@@ -1461,6 +1611,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／実行 `test:negative_tests#disabled-subject-exchange`
 - 根拠：slide:p08-reissue-triggers、slide:p08-revocation-propagation
+- 誰が確かめるか：運用・受け手
 - 区分：C 人の判断（`q-revocation-delivery` にまとめた。レビュアーはそちらで答える。この問いは既定では出さない）
 
 <a id="q-relies-on-at-expiry"></a>
@@ -1470,6 +1621,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`
 - 根拠：slide:p08-choosing-lifetime
+- 誰が確かめるか：運用・受け手
 <!-- req:p08-choosing-lifetime.R3 -->
 - 区分：C 人の判断（`q-revocation-delivery` にまとめた。レビュアーはそちらで答える。この問いは既定では出さない）
 
@@ -1480,6 +1632,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major（剥奪がジョブに届かない）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／判断の木 `review:decision_tree#keep-sub-exchange`／lint `lint:L47`（未実装）
 - 根拠：slide:p08-async-processing、slide:p08-downstream-after-expiry
+- 誰が確かめるか：運用・受け手
 <!-- req:p08-async-processing.R4 req:p08-downstream-after-expiry.R1 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：長時間・非同期の処理がある）
 
@@ -1490,6 +1643,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`
 - 根拠：slide:p08-downstream-after-expiry
+- 誰が確かめるか：運用・受け手
 <!-- req:p08-downstream-after-expiry.R2 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも）
 
@@ -1500,6 +1654,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L58`（未実装）
 - 根拠：slide:p10-agent-checklist、NIST IR 8587 §5.3.1.6
+- 誰が確かめるか：運用・受け手
 <!-- req:p10-agent-checklist.R6 -->
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：委任がある（代理で動く主体がいる）。機械で決まるが規則がまだ無いので（案：`lint:L58`（未実装））、規則ができるまでレビュアーが答える）
 
@@ -1510,6 +1665,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`
 - 根拠：slide:p08-copies-outlive-token、RFC 7662 §4
+- 誰が確かめるか：運用・受け手
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：どの設計でも）
 
 <a id="q-deprecated-deadline"></a>
@@ -1519,6 +1675,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L18`
 - 根拠：slide:p11-change-procedure、slide:p11-registry-fields
+- 誰が確かめるか：運用
 - 区分：A 機械。lint の `lint:L18` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N17）は、規則ができるまで書き手の自己点検で確かめる
 
 <a id="q-change-order"></a>
@@ -1528,6 +1685,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L10`
 - 根拠：slide:p11-why-govern、slide:p11-change-procedure、NIST SP 800-162 §3.3.3
+- 誰が確かめるか：運用
 <!-- req:p11-why-govern.R1 req:p11-change-procedure.R1 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1540,6 +1698,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major（シナリオ A の A09）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L17`／実行 `test:negative_tests#untrusted-key`
 - 根拠：slide:p01-key-rotation-jwks
+- 誰が確かめるか：運用
 <!-- req:p01-key-rotation-jwks.R5 -->
 - 区分：A 機械。lint の `lint:L17` が確かめる（レビュアーは答えない）。規則が見ない残り（規則の案：N26）は、規則ができるまで書き手の自己点検で確かめる
 
@@ -1550,6 +1709,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:R3b`
 - 根拠：slide:p03-custom-claim-injection、slide:p01-key-rotation-jwks
+- 誰が確かめるか：運用
 - 区分：C 人の判断（レビュアーが答える。優先 1＝既定で出す。出す条件：どの設計でも）
 
 ### 6.3 ログと監査
@@ -1559,8 +1719,9 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 **ap-2-8**　（アンチパターン：トークン全文をログに出す）ログ・トレースに残すのが、種別・発行者・ハッシュ（と台帳で許したクレーム）だけか
 - 見る欄：`registry:token_types#log_policy`、`registry:claims#log_policy`
 - No なら：Major（ログ経由の窃取・個人情報の流出）
-- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`／事例 ガイドに事例の行なし
+- つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`／実行テストなし（ログ・トレースに何が残るかは受け手の応答に出ないので、拒否のテストでは確かめられない）／事例 ガイドに事例の行なし
 - 根拠：slide:p12-antipatterns-2、slide:p09-logs-traces、NIST IR 8587 §5.3.1.7
+- 誰が確かめるか：運用
 <!-- req:p12-antipatterns-2.R8 -->
 - 区分：A 機械。lint の `lint:L45` が確かめる（レビュアーは答えない）
 
@@ -1571,6 +1732,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`／lint `lint:L45`
 - 根拠：slide:p09-logs-traces、slide:p09-checklist、slide:p09-url-browser
+- 誰が確かめるか：運用
 <!-- req:p09-checklist.R7 req:p09-checklist.R8 req:p12-antipatterns-2.R8 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1581,6 +1743,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/jws-vs-jwe#misuse`
 - 根拠：slide:p09-checklist、ASVS v5.0.0-16.4.2
+- 誰が確かめるか：運用
 <!-- req:p09-checklist.R9 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1591,6 +1754,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`
 - 根拠：slide:p10-agent-checklist、slide:p06-audit-trail
+- 誰が確かめるか：運用
 <!-- req:p10-agent-checklist.R9 -->
 - 区分：C 人の判断（レビュアーが答える。優先 2＝時間があれば。出す条件：委任がある（代理で動く主体がいる））
 
@@ -1601,6 +1765,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/act-txn-workload#misuse`
 - 根拠：slide:p06-audit-trail
+- 誰が確かめるか：運用
 <!-- req:p06-audit-trail.R4 -->
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
@@ -1611,6 +1776,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major
 - つながり：対比表 `review:contrasts/scope-vs-role#misuse`／lint `lint:L57`（未実装）
 - 根拠：slide:p10-per-tool-scopes、slide:p10-agent-checklist
+- 誰が確かめるか：運用
 <!-- req:p10-per-tool-scopes.R3 req:p10-agent-checklist.R5 -->
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：委任がある（代理で動く主体がいる））
 
@@ -1621,6 +1787,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：slide:p11-audit-metrics
+- 誰が確かめるか：運用
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 ### 6.4 検査と記述の整合
@@ -1632,6 +1799,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Major（目的と仕組みの不一致。規則の側のこともある）。規則そのものを試す（一時コピーで規則に当てる）のはこの教材の範囲の外で、#6 の点検に渡す。較正で追加（B05・B06・B13。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：templates/CONTRIBUTING.md の 2.、tools/claim_lint/RULES.md
+- 誰が確かめるか：運用
 - 区分：C 人の判断（レビュアーが答える。優先 3＝既定では出さない。出す条件：どの設計でも）
 
 <a id="q-evidence-attribution"></a>
@@ -1641,6 +1809,7 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor〜Major（前提の誤り・理由の不備。理由の採点の RR4）。較正で追加（B14。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`
 - 根拠：templates/CONTRIBUTING.md の 1.、templates/review/rationale_rubric.md
+- 誰が確かめるか：運用
 - 区分：C 人の判断（レビュアーが、手順の段 4 で確かめる。短い一覧には出さない）
 
 <a id="q-limit-consistency"></a>
@@ -1650,13 +1819,14 @@ DB・ブローカーに届くホップ（`hops.yaml` の `db_connection` など�
 - No なら：Minor（実装とのずれ）。較正で追加（B10・B15。templates/examples/scenario-b/review-report.md の 9.）
 - つながり：対比表 `review:contrasts/four-lifetimes#misuse`／lint `lint:L23`
 - 根拠：slide:p08-choosing-lifetime、templates/CONTRIBUTING.md の 2.
+- 誰が確かめるか：運用
 - 区分：B 書き手の自己点検（提出前のチェックリストで、書き手が確かめる。レビュアーは答えない）
 
 ---
 
 ## 7. 役割ごとの索引
 
-役割（観点）ごとに、どの問いを読むかの索引です。問いの本体は 1.〜6. にあります。1 名でレビューするときは、[procedure.md](procedure.md) の「1 名で行う場合」の順に、役割を 1 つずつ切り替えて読みます。
+役割（観点）ごとに、どの問いを読むかの索引です。問いの本体は 1.〜6. にあります。この索引は、視点ごとに特に読む問いを挙げたもので、全問を覆いません。全問の担当（発行者・受け手・入口・運用）は、各問いの「誰が確かめるか」の行にあります。1 名でレビューするときは、[procedure.md](procedure.md) の「1 名で行う場合」の順に、役割を 1 つずつ切り替えて読みます。
 
 <a id="role-issuer"></a>
 
