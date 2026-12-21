@@ -1,0 +1,8 @@
+{
+ "_note": "Issued on 2026-12-21 by a throw-away Keycloak 26.8.0 container (start-dev, image quay.io/keycloak/keycloak:26.8.0, Docker Desktop) with realm corp created from tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.import.json (scenario B, templates/examples/scenario-b), user erin, client portal, authorization code + PKCE S256 (measure_scenario_b.py). Only the decoded header and payload are kept (no compact token, no signature); the signing key existed only in that container, which was removed. KC_AT of the refresh (I02).",
+ "issued_on": "2026-12-21",
+ "header_json": "{\"alg\":\"RS256\",\"typ\" : \"at+jwt\",\"kid\" : \"zLCE0NlSmrDBnW-nPnAmU2JQsukwjFgGM_j0w9DTC8U\"}",
+ "payload_json": "{\"exp\":1797826971,\"iat\":1797826671,\"auth_time\":1797826671,\"jti\":\"onrtrt:97c9bdc9-3c7e-ecd5-3266-51e14948bb9d\",\"iss\":\"http://localhost:28080/realms/corp\",\"aud\":[\"orders\",\"docs\",\"ledger\",\"payroll\"],\"sub\":\"bb3f5038-26d4-4997-9602-1072177458a1\",\"typ\":\"Bearer\",\"azp\":\"portal\",\"sid\":\"rS6hWNdIPOUNkEYMt6Otb5nL\",\"acr\":\"pwd\",\"scope\":\"openid ledger.post docs.read ledger.read payslip.read orders.read\",\"https://claims.example.com/\":{\"tenant_id\":\"corp\",\"idp\":\"keycloak\",\"user_id\":\"bb3f5038-26d4-4997-9602-1072177458a1\",\"v\":\"1\",\"employee_id\":\"00012345\",\"roles\":[\"editor\",\"staff\"],\"department\":\"finance\"}}",
+ "token_length": 1249,
+ "sig_bytes": 256
+}

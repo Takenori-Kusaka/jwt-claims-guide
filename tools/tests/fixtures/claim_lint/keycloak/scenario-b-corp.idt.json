@@ -1,0 +1,8 @@
+{
+ "_note": "Issued on 2026-12-21 by a throw-away Keycloak 26.8.0 container (start-dev, image quay.io/keycloak/keycloak:26.8.0, Docker Desktop) with realm corp created from tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.import.json (scenario B, templates/examples/scenario-b), user erin, client portal, authorization code + PKCE S256 (measure_scenario_b.py). Only the decoded header and payload are kept (no compact token, no signature); the signing key existed only in that container, which was removed. IDT of I01.",
+ "issued_on": "2026-12-21",
+ "header_json": "{\"alg\":\"RS256\",\"typ\" : \"JWT\",\"kid\" : \"zLCE0NlSmrDBnW-nPnAmU2JQsukwjFgGM_j0w9DTC8U\"}",
+ "payload_json": "{\"exp\":1797826971,\"iat\":1797826671,\"auth_time\":1797826671,\"jti\":\"5472e8e2-d161-651a-962b-ed75ab652253\",\"iss\":\"http://localhost:28080/realms/corp\",\"aud\":\"portal\",\"sub\":\"bb3f5038-26d4-4997-9602-1072177458a1\",\"typ\":\"ID\",\"azp\":\"portal\",\"nonce\":\"MFgloas1JjF0SOEc7hp6ig\",\"sid\":\"rS6hWNdIPOUNkEYMt6Otb5nL\",\"at_hash\":\"DDGVW8BFZpRAG2ZnWHu17g\",\"acr\":\"pwd\",\"email_verified\":true,\"name\":\"erin Test\",\"email\":\"erin@example.com\"}",
+ "token_length": 1006,
+ "sig_bytes": 256
+}

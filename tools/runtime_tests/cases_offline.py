@@ -234,7 +234,7 @@ def duplicate_claim(ctx, r):
     r.reject('ヘッダーの alg が 2 回', _list(api, encode('{"alg":"none","alg":"RS256","typ":"at+jwt","kid":"t1-rs256"}', at_payload(), key=ctx.k.t1)), 'duplicate-member')
 
 
-@case('negative_tests#case-variant', expected='大文字小文字だけが違う値は別の値として扱い、照合に通らない', title='大文字小文字の違い')
+@case('negative_tests#case-variant', lint=['R13'], expected='大文字小文字だけが違う値は別の値として扱い、照合に通らない', title='大文字小文字の違い')
 def case_variant(ctx, r):
     api = ctx.api()
     r.reject('tenant_id="T1"（iss は t1）', _list(api, ctx.tok(changed(at_payload(), [NS, 'tenant_id'], 'T1'))), 'tenant-iss-mismatch')
@@ -263,7 +263,7 @@ def tenant_mismatch(ctx, r):
     r.accept('t2 のトークンで /t2（正規）', _list(api, bob, 't2'))
 
 
-@case('negative_tests#bola-other-owner', expected='他人の請求書は not-found（他テナントと同じ答え）', title='BOLA：他人のオブジェクト')
+@case('negative_tests#bola-other-owner', lint=['L3'], expected='他人の請求書は not-found（他テナントと同じ答え）', title='BOLA：他人のオブジェクト')
 def bola(ctx, r):
     api = ctx.api()
     t = ctx.tok()
@@ -362,7 +362,7 @@ def req_wl_changed(ctx, r):
     r.reject('orders（H9）：mTLS の相手が gateway でない（docs）', lambda: orders.accept({'Txn-Token': good}, 'spiffe://corp.example.com/docs', NOW), 'peer-mismatch')
 
 
-@case('negative_tests#legit-idp-variants-accepted', expected='IdP ごとの正規の形（Entra の groups の超過、Cognito の aud の代わりの client_id、Auth0 の配列の aud、Okta の uid）は入口で受理し、必須の欠落・別の宛先・別のクライアントは拒否する', title='IdP ごとの正規の形')
+@case('negative_tests#legit-idp-variants-accepted', lint=['L27', 'L74'], expected='IdP ごとの正規の形（Entra の groups の超過、Cognito の aud の代わりの client_id、Auth0 の配列の aud、Okta の uid）は入口で受理し、必須の欠落・別の宛先・別のクライアントは拒否する', title='IdP ごとの正規の形')
 def legit_idp_variants(ctx, r):
     tts, _ = B.load_design()
     iss = {B.EDGE_IDPS[i['iss'].split('://', 1)[1].split('/', 1)[0]]['name']: i['iss'] for i in tts['EXT_AT']['issuers']}
@@ -558,7 +558,7 @@ def declared_reads(ctx, r):
     r.add('受け手が email を読まないこと（AT に載せない宣言と一致）', 'email を読まない', ('', 'email') in log3, ('', 'email') not in log3)
 
 
-@case('consumer_contract#unknown-claim-ignored', expected='未知のクレームを足しても受理する', title='未知のクレームを無視する')
+@case('consumer_contract#unknown-claim-ignored', lint=['L60'], expected='未知のクレームを足しても受理する', title='未知のクレームを無視する')
 def unknown_ignored(ctx, r):
     api = ctx.api()
     p = dict(at_payload(), x_feature_flag=True, new_top_level={'a': 1})
@@ -579,7 +579,7 @@ def issued_present(ctx, r):
     r.add('軽量アクセストークンの形（ケーススタディ keycloak.lightweight の light_claims）', '欠落を検出', m, bool(m))
 
 
-@case('consumer_contract#type-shape-match', expected='発行されたトークンが台帳から生成した issuer 適合のスキーマ（型・形）に合う', title='型と形の一致')
+@case('consumer_contract#type-shape-match', lint=['L61'], expected='発行されたトークンが台帳から生成した issuer 適合のスキーマ（型・形）に合う', title='型と形の一致')
 def type_shape(ctx, r):
     sch = os.path.join(DESIGN, 'schemas', 'AT.issuer.schema.json')
     g = _golden_kc()

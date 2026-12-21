@@ -49,7 +49,7 @@
    "description": "トークンごとに一意の ID。DPoP の proof では proof ごとの一意の ID",
    "$comment": "C-jti",
    "type": "string",
-   "maxLength": 36
+   "maxLength": 43
   },
   "azp": {
    "description": "トークンを渡された当事者（Keycloak の AT ではクライアント portal）",
