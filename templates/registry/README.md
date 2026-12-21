@@ -466,7 +466,7 @@ slide:p11-registry-fields（#3 の本文でいう「スライド 134」。#10 �
 <a id="slide-61-map"></a>
 ## 5. 設計のチェックリスト（スライド 61）と台帳の列
 
-<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R9 req:p04-design-checklist.R11 req:p04-design-checklist.R12 req:p04-design-checklist.R2 req:p04-design-checklist.R4 req:p04-design-checklist.R5 req:p04-design-checklist.R7 req:p04-design-checklist.R8 req:p04-design-checklist.R10 req:p04-design-checklist.R3 req:p04-design-checklist.R6 -->
+<!-- req:p04-design-checklist.R1 req:p04-design-checklist.R9 req:p04-design-checklist.R11 req:p04-design-checklist.R12 req:p04-design-checklist.R2 req:p04-design-checklist.R4 req:p04-design-checklist.R5 req:p04-design-checklist.R7 req:p04-design-checklist.R8 req:p04-design-checklist.R10 req:p04-design-checklist.R3 req:p04-design-checklist.R6 req:p04-design-checklist.R13 -->
 slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。いまの番号は 63）の 12 の観点と、答えを残す列です。観点書（#5）の `review:perspectives#design-checklist` が 12 の観点を問い、答えはこの表の列に残します。列の多くは任意ですが、採用した**組織の名前空間のクレーム**では、claim_lint の R13（#3。warn）が「既存」`prior_art_search`・「ツール」`consumer_access_path` を求め、`usage` が authz・identifier の行には「書き手」`provenance`・「比較」`value_normalization`（文字列）・「欠落」`absent_semantics` の absent と null（配列なら empty_array、真偽値なら false も）を求めます。「型」の ID を文字列にしているか（`usage: identifier` の number・integer）は R14 が見ます（案 L24 の代わり）。答えの中身が正しいか（本当に探したか、申告の値と分けたか）は機械では決めず、観点書の問いで見ます。「名前」は L34（予約名の照合。core-misc で作った）、「形」は R17（scope 以外の空白区切りと、一覧のクレームの 1 つの文字列。core-3 の 2 回目、`research/template-design/core-3-pass2.md`）が見ます。連結・文字列化した複数値の全体（案 L36）は full の段で後回しです（前の判断は `research/template-design/core-3-registry.md`・`research/template-design/trace-3.md`、`research/reviews/trace-3-2026-12-19.md`）。
 
 | 観点 | 確認すること（スライド） | 列 |
@@ -483,6 +483,8 @@ slide:p04-design-checklist（#3 の対応表でいう「スライド 61」。い
 | 書き手 | 誰が書けるか。申告の値と分けたか | `authoritative_writer`・`provenance`（認可・識別子の組織のクレームは R13。申告の値は L31） |
 | サイズ | 上限と、超えたときの挙動を決めたか | `max_bytes`・`max_items`・`overflow_strategy` |
 | 必須 | 欠けたら拒否するか。発行者は 1 つか | `on_missing`・`issuers`（トークン目録の `required_claims`） |
+
+**1 つでも答えられない項目があれば載せない**（スライド 61 の最後の行）：答えの列の多くは、トークンに載せる行（`decision` が `採用`・`既定どおり`）だけに R1（error）が求めます。答えが揃わない行は載せる行にせず、`status: proposed` のまま（載せないと決めたら `却下`）にします。答えはこの表の列に残り、読む受け手は `consumers` に登録して共有します（観点書の `dc-gate`）。限界：「既存」「ツール」「書き手」「比較」「欠落」の一部と「名前」「形」は warn の規則（R13・L34・R17）が見るので、欠けても載せる行のまま通ります。warn を残すなら `accepted_warnings` に理由を書きます（core-pass3、`research/template-design/core-pass3.md`）
 
 <a id="lifetime-layers"></a>
 ## 6. 寿命の 4 つの層
@@ -658,6 +660,21 @@ SD-JWT VC の Type Metadata のクレームのメタデータ（draft-ietf-oauth
 | バッチ・運用者 | システムとして数える（2.2 の場面） | — |
 
 主体の種類を「対象外」にするときは、`reason` に「その種類が主体のトークンを、この設計のどの発行者も出さない」ことと、その前提が崩れる変更を書きます。
+
+<a id="config-writers"></a>
+### 13.4 `idp[].config_writers`：発行の設定を変えられる者
+
+<!-- req:p11-ownership.R3 -->
+slide:p11-ownership の「発行の設定を変えられるのは発行者の運用者だけにする」は、IdP の管理の権限（ロールの割り当て）と、設定をコードで置くリポジトリの CODEOWNERS で決まり、台帳の行には表れません（台帳の `authoritative_writer.configurable_by` は値を決める設定の書き手で、クライアントが作る JWT・本人が編集する値と区別できない。`research/template-design/core-3-pass2.md`）。そこで、`idp` の要素ごとに次を書きます（任意の列。core-pass3）。
+
+| キー | 書くこと |
+| --- | --- |
+| `roles` | マッパー・フック・クレームやスコープの設定を変えられる、IdP の管理のロールかチーム（Keycloak ならそのレルムの realm-admin など）。誰でも（`*`・all・全員）は書かない |
+| `codeowners_path` | 発行の設定をコードで置くパス（CODEOWNERS のパターン）。その持ち主が発行者の運用者になっていること |
+| `codeowners` | そのパスに CODEOWNERS が与える持ち主（`@org/team`）。任意 |
+| `note` | 受け手のチームが変更を求めるときの流れ（PR で提案し、運用者が承認する など） |
+
+claim_lint の R18（warn）は、独自クレームを載せる IdP の要素に `config_writers` が無い、`roles` か `codeowners_path` が空、`roles` に誰でもがある、を出します。**書いたロールが本当に運用者のものか、CODEOWNERS のファイルと IdP の権限の割り当てが書いたとおりかは見ません**（リポジトリと IdP の設定で確かめる）。台帳から CODEOWNERS を作ること（`deferred:codeowners`）は #7 で後回しです。
 
 ## 14. 作成方法と点検状況
 

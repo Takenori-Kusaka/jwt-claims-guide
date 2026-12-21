@@ -9,6 +9,11 @@
 idp:
   name: keycloak
   version: '26.8'
+  config_writers:
+    roles: [レルム corp の realm-admin（IdP の運用チーム）]
+    codeowners_path: /infra/keycloak/realm-corp/
+    codeowners: ['@example-org/idp-ops']
+    note: マッパー・クライアントスコープはレルムの設定のコードで変え、CODEOWNERS がそのパスの持ち主を IdP の運用チームにする。受け手のチームは PR で提案し、運用チームが承認する（R18、core-pass3）
   note: 組織のクライアント（portal）に発行する IdP はレルム corp の Keycloak だけ。エージェントのトークン（AGENT_AT・TASK_AT）と内部トークン（INT_AT）は組織のトークン発行サービス（sts）、Txn-Token は tts が発行する。グループ会社の IdP（Entra ID・Okta・Cognito・Auth0、模擬）は EXT_AT を出すだけで、入口がその形を正規化する（Cognito の発行前フックの一覧（#21）などは、入口が受けるクレームの変化として扱う）
 lite_criteria:
   crosses_boundary:

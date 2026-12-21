@@ -170,6 +170,18 @@
     "kind": {"description": "self_built for the organization's own issuer (#58)", "type": ["string", "null"]},
     "token_types": {"description": "The token types of the inventory that this IdP issues (#58)", "type": "array", "items": {"type": "string"}},
     "trigger_event_version": {"description": "Cognito only: the event version of the pre token generation trigger (V1_0, V2_0, V3_0). The trigger is called for client credentials only with V3_0; R3b warns when TokenGeneration_ClientCredentials is mapped to an event whose tokens carry custom claims and this is not V3_0", "$comment": "Trace: req:p03-cognito-pre-token-hook.R2", "enum": ["V1_0", "V2_0", "V3_0", null]},
+    "config_writers": {
+     "description": "Who can change the issuance configuration of this IdP (the mappers, hooks, claim and scope settings that decide what the tokens carry): the IdP's administrative roles or teams, and the path of that configuration in the repository whose CODEOWNERS entry names the issuer's operators. R18 warns when an IdP that issues custom claims does not have it, or names everyone (slide:p11-ownership: only the issuer's operators change it)",
+     "$comment": "Trace: req:p11-ownership.R3 (core-pass3)",
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "roles": {"description": "The IdP's administrative roles or teams that can change the configuration (Keycloak realm-admin of the realm, an Auth0 tenant admin team ...)", "type": "array", "maxItems": 20, "items": {"type": "string"}},
+      "codeowners_path": {"description": "The path (a CODEOWNERS pattern) of the issuance configuration kept as code, whose CODEOWNERS owners are the issuer's operators", "type": ["string", "null"]},
+      "codeowners": {"description": "The owners that CODEOWNERS gives that path (@org/team)", "type": "array", "maxItems": 20, "items": {"type": "string"}},
+      "note": {"type": ["string", "null"]}
+     }
+    },
     "enumerable": {"type": ["boolean", "null"]},
     "enumerable_source": {"type": ["string", "null"]},
     "trigger_list": {

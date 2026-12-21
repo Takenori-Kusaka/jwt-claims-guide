@@ -302,6 +302,9 @@ Lite での扱い（`research/template-design/gate1.md` の 10.、`tools/claim_l
 <!-- req:p04-case-and-characters.R4 -->
 上の 3 行（失敗・予約名・大小）は、Keycloak 26.8.0 のソース（タグ 26.8.0。2026-12-19 に読んだ）を読み、使い捨ての Keycloak 26.8.0 で実測しました（2026-12-21。`tools/tests/fixtures/claim_lint/keycloak/measure_mappers.py`。記録したトークンを `tools/tests/test_core_misc_pass2.py` がオフラインで確かめる）。文書には書かれていません。版が変われば変わりうるので、使う前に自組織の環境で確かめて 12.（書き手が自信のない点）に書きます。実測していないこと：`acr`・`auth_time`・`iat`・`nonce`・`session_state` の名前のマッパー、ユーザーのキャッシュ（`UserCacheSession`）を通らない経路、データベースでの属性の検索（管理の API の検索など）が照合順序（collation）に左右されるか。
 
+<!-- req:p02-check-before-creating.R6 -->
+予約名との衝突の挙動は、カタログの `templates/catalog/issue_events.yaml` の `idp_reserved_collision` に名前ごと（上書き・無視と、実測かソースの読みか）に写しました。claim_lint の R19（warn）が、設計の独自クレームの名前と比べ、衝突すれば挙動を添えて出します。ほかの IdP は、Auth0 が文書（独自クレームが足されない）、Cognito・Okta・Entra は unknown（一次資料に挙動が無く、測っていない）です。
+
 ほかの IdP の発行時フックの失敗（参考。それぞれのモジュールは #21）：
 
 | IdP とフック | 失敗・打ち切りのときの発行 | 打ち切りの時間 | 根拠（2026-12-19 に確認） |

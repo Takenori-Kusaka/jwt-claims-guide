@@ -906,8 +906,9 @@ def test_the_later_rules_of_the_frozen_records_are_these():
         # design (research/template-design/core-3-pass2.md)
         # core-6 pass 2: three parts that ask a column added after pilot B was written (a part name, not a rule ID)
         # core-misc-pass2: R6b reads catalog_answers.yaml (pinned by catalog_answers_sha256) and claims.yaml (pinned here)
+        # core pass 3: R18 and R19 read the same two files
         later = ['L46', 'L56'] + (['R11', 'R12', 'R13', 'R14'] if e['path'] == 'research/pilot/scenario-b' else []) + ['R15', 'R16', 'R17'] + (
-            ['L37.absent_effect', 'L4.writer_ref', 'L8.issuer_down'] if e['path'] == 'research/pilot/scenario-b' else []) + ['R6b']
+            ['L37.absent_effect', 'L4.writer_ref', 'L8.issuer_down'] if e['path'] == 'research/pilot/scenario-b' else []) + ['R6b', 'R18', 'R19']
         want = {'hops.yaml', 'token_types.yaml', 'claims.yaml'}
         assert e['rules_not_run'] == later and set(e['rules_not_run_sha256']) == want
         assert core.frozen_entry(os.path.join(ROOT, *e['path'].split('/')))['rules_match'] is True

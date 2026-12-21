@@ -4,9 +4,9 @@
 
 対応表（`requirements.yaml`）を作るときに、どの issue の本文にもない成果物が必要になったものの一覧です。各 issue の本文に書き足すかどうかは、担当の issue で決めます。書き足さない場合は、`planned_items.yaml` の項目を別の成果物に付け替えるか、要件を「扱わない」にします。
 
-提案の件数：288 件
+提案の件数：292 件
 
-## #3（47 件）
+## #3（49 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
@@ -18,6 +18,8 @@
 | `registry:hops#encoding` | ヘッダーに写すクレームの符号化（配列・オブジェクトは R13 が求める）。core-3（2026-12-19） | `p06-header-forwarding.R6` |
 | `lint:R15` | 誰が誰のために動くか：Txn-Token の設計の q-req-wl・q-peer、代理の交換の act・on_behalf・q-actor、委任の連鎖の深さ、複数の発行者の q-user.key。core-3 の 2 回目（2026-12-19） | `p02-delegation-client.R5`, `p05-one-request-carries.R1`, `p05-one-request-carries.R7`, `p05-confused-deputy.R1`, `p10-four-questions.R1` |
 | `lint:R16` | 種別とホップの値：取り直しの失敗の理由、tctx・rctx の宣言、非人間の種別の寿命と scope、内部トークンの中身、RT のローテーションへの対応、authorization_details の宛先ごとの絞り込み、名前空間の名前の登録、IdP の独自クレームの上限。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3`, `p02-scope.R5`, `p03-custom-claim-injection.R3`, `p05-coarse-fine-layers.R2`, `p05-system-privileges.R6`, `p06-edge-exchange.R2`, `p06-transaction-tokens.R4`, `p08-rotation.R8`, `p10-four-questions.R3`, `p10-human-approval-evidence.R2`, `p11-reserved-names.R3` |
+| `lint:R18` | 発行の設定を変えられる者（idp[].config_writers の roles と codeowners_path。誰でも変えられる書き方）。core-pass3（2026-12-21） | `p11-ownership.R3` |
+| `registry:README#config-writers` | idp[].config_writers の書き方（発行の設定の権限と CODEOWNERS）。core-pass3（2026-12-21） | `p11-ownership.R3` |
 | `lint:R17` | クレームの値：cnf は 1 つの鍵、確認済みの属性は verified_claims、所属をメールのドメインから付けない、アクセス元の値の名前、持ち主と情報源、複数の値の形。core-3 の 2 回目（2026-12-19） | `p02-keys-events-identity-assurance.R4`, `p02-keys-events-identity-assurance.R6`, `p03-keycloak-aud-lightweight.R3`, `p04-design-checklist.R6`, `p06-access-context.R2`, `p11-ownership.R2` |
 | `registry:hops#on_behalf` | 交換のホップが、利用者のために別の者が動くトークンか（true なら act を載せる。R15）。core-3 の 2 回目（2026-12-19） | `p02-delegation-client.R5` |
 | `registry:token_types#on_fetch_failure_reason` | JWKS の取り直しに失敗したときに拒否する理由（R16）。core-3 の 2 回目（2026-12-19） | `p01-key-rotation-jwks.R3` |
@@ -224,10 +226,12 @@
 | `review:perspectives#ap-2-8` | 観点書：アンチパターン 2-8（トークン全文をログに出さず、種別・発行者・ハッシュだけを残す） | `p12-antipatterns-2.R8` |
 | `review:perspectives#ap-2-9` | 観点書：アンチパターン 2-9（署名がなく、取り消せず、ログも残らない内部の代理トークンを作らない） | `p12-antipatterns-2.R9` |
 
-## #6（46 件）
+## #6（48 件）
 
 | 成果物 | 内容 | 使う要件 |
 | --- | --- | --- |
+| `lint:R19` | IdP の予約名と衝突する独自クレーム（カタログの idp_reserved_collision。Keycloak 26.8.0 の実測）。core-pass3（2026-12-21） | `p02-check-before-creating.R6` |
+| `catalog:issue_events#idp_reserved_collision` | 予約名と同じ名前のクレームをフック・マッパーで足したときの IdP ごとの挙動（上書き・無視・unknown）。core-pass3（2026-12-21） | `p02-check-before-creating.R6` |
 | `lint:L24` | 値の種類ごとの型の規則に反する（ID・金額は文字列で 2^53 を超えうる number にしない、時刻は NumericDate、真偽は boolean、複数値は配列）（仮称 type-by-kind） | `p00-why-hard.R4`, `p04-type.R2`, `p04-type.R3`, `p04-type.R4`, `p04-type.R5`, `p04-type.R6`, `p04-absent-null-false-empty.R5`, `p11-contract-test-gaps.R2`, `p11-pre-add-questions-1.R8` |
 | `lint:L25` | token_types の key_source が、許可リストなしの jku・x5u の追跡や、ヘッダーの jwk・x5c の信頼を含めば error（仮称 header-key-params） | `p01-dangerous-header-params.R4`, `p01-dangerous-header-params.R5` |
 | `lint:L27` | required_claims に exp・aud・iss が無い、または max_clock_skew が無いか上限（例 300 秒）を超える（仮称 required-exp-and-skew） | `p00-incident-signature-valid.R2`, `p01-attack-patterns.R5`, `p03-cognito-token-use.R3`, `p12-antipatterns-1.R8` |
@@ -237,7 +241,7 @@
 | `lint:L31` | usage が authz のクレーム（または STS のタグ・DB の文脈）の provenance が、呼び出し側の申告か本人が編集できる値（仮称 provenance-authz） | `p03-cognito-pre-token-hook.R4`, `p04-split-by-writer.R2`, `p04-split-by-writer.R3`, `p04-namespace-object-example.R3`, `p07-three-db-paths.R4`, `p07-row-level-security.R2`, `p07-cloud-attributes.R1`, `p07-data-layer-checklist.R4`, `p12-antipatterns-1.R7`, `p12-review-viewpoints.R15` |
 | `lint:L32` | 入口より内側の受け手が、外部 IdP 固有のクレーム（組織の名前空間・内部発行者以外）を読んでいる（仮称 internal-reads-org-claims） | `p03-confusing-differences.R1`, `p03-absorb-idp-differences.R4` |
 | `lint:L33` | 上限で欠落・切り捨て・置き換えが起きうるクレームを usage authz に使っている（仮称 truncatable-not-authz） | `p03-confusing-differences.R3`, `p04-absent-null-false-empty.R4`, `p04-size-budget.R3`, `p11-why-govern.R2` |
-| `lint:L34` | クレーム名が IdP・受け手の基盤の予約名・予約接頭辞の一覧（出典と確認日つき）と衝突している（仮称 reserved-name-collision） | `p04-claim-names.R3`, `p04-design-checklist.R3`, `p11-why-govern.R2`, `p11-reserved-names.R1`, `p11-reserved-names.R4`, `p11-pre-add-questions-1.R4` |
+| `lint:L34` | クレーム名が IdP・受け手の基盤の予約名・予約接頭辞の一覧（出典と確認日つき）と衝突している（仮称 reserved-name-collision） | `p02-check-before-creating.R6`, `p04-claim-names.R3`, `p04-design-checklist.R3`, `p11-why-govern.R2`, `p11-reserved-names.R1`, `p11-reserved-names.R4`, `p11-pre-add-questions-1.R4` |
 | `lint:L35` | 「.」を含む名前を、ドット区切りで解釈する受け手のツールの参照式で読んでいる（仮称 dotted-name-tool） | `p04-namespace.R3` |
 | `lint:L36` | 区切り文字の連結、scope 以外の空白区切り、JSON の文字列化、文字列の真偽を使っている（理由の記載がない）（仮称 shape-no-concat） | `p04-shape.R1`, `p04-shape.R2`, `p04-shape.R3` |
 | `lint:L37` | effect が許可のクレームで無いときに許す、制限のクレームで無いときに拒否しない（仮称 absent-semantics） | `p03-custom-claim-injection.R1`, `p04-absent-null-false-empty.R2`, `p04-absent-null-false-empty.R3`, `p04-forward-compatibility.R2`, `p06-issuance-hook.R1`, `p06-flow-checklist.R2`, `p07-data-layer-checklist.R10` |

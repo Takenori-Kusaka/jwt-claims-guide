@@ -6,6 +6,12 @@
 
 ### 追加
 
+- 対応表の core の未着手の最後の 3 件（#3・#6・#16・#22。決め方・測った値は `research/template-design/core-pass3.md`。LLM による判断で、人の点検ではない。#20）。p11-ownership.R3・p02-check-before-creating.R6・p04-design-checklist.R13 を実装済みにし、core の未着手は 0 件になった
+  - **claim_lint**（どちらも warn。新しい検査は warn から）：R18（独自クレームを載せる IdP に、発行の設定を変えられる者 `config_writers` が無い・`roles` か `codeowners_path` が空・誰でも変えられる）、R19（設計が足すクレームの名前が、カタログに名前ごとの挙動を記録した IdP の予約名と衝突する。今は Keycloak 26.8.0：sub・azp・aud は上書き、jti・typ・exp・iss・scope は無視）
+  - **回答の列を足した（任意。版の行は変えていない）**：`registry/catalog_answers.schema.json` の `idp.config_writers`（`roles`・`codeowners_path`・`codeowners`・`note`。配列は `maxItems` 20）。書き方は `registry/README.md` の 13.4
+  - **カタログ**（`catalog/issue_events.yaml`）：`idp_reserved_collision`（予約名と同じ名前のクレームをフック・マッパーで足したときの IdP ごとの挙動。result・basis・note・出どころ）。Keycloak は PR #122 の実測の記録（`tools/tests/fixtures/claim_lint/keycloak/mapper-*.json`）から名前ごと、Auth0 は文書（独自クレームが足されない）、Cognito・Okta・Entra は unknown（測っていない挙動を書かない）。`catalog_check.py` の COLUMNS が形を見る
+  - **スライド 61 の「1 つでも答えられなければ載せない」**：R1 が答えの列を載せる行だけに求めることを、`registry/README.md` の 5. と `tools/claim_lint/RULES.md` の R1 の行に書いた（規則は変えていない）
+  - **既存の設計書への影響**：記入例 A・B に `config_writers` を書いた（新しい指摘 0）。較正の 8 件は R18 が 1〜2 件ずつ増える（列が新しいだけ。`calibration_check.py` の `LINT_LATER` と `RENDER_DRIFT`）。パイロット B・C は凍結の記録なので R18・R19 を `rules_not_run` に足した
 - 対応表の core の未着手の残り 10 件の 2 回目（#2・#4・#5・#16・#17・#18・#22。決め方・一次資料・測った値は `research/template-design/core-misc-pass2.md`。LLM による判断で、人の点検ではない。#20）。8 件を実装済みにし、p04-design-checklist.R13 は理由を書いて未着手に残した。p07-trust-boundary.R3 は作成者の判断（2026-12-21）で後回し（#21。SQL Server の環境が要る。tier を full に）にした
   - **claim_lint**（どれも warn。新しい検査は warn から）：R6b（主体の種類ごとのトークンでの表し方 `represented_by`）、L55（呼び出し元がエージェントのホップで、提示する種別に act が無い）、R3b の Cognito の部分（client credentials に独自クレームを載せるのに、発行前フックのイベントの版が V3_0 でない）、L14 の版の部分（草案に依存する行の版が、datatracker で確かめた最新の版より古い・版が無い。`tools/claim_lint/draft_claims.yaml` の `latest` と確認日）
   - **台帳・回答の列を足した（任意。版の行は変えていない）**：`registry/hops.schema.json` の `caller_kind`、`registry/catalog_answers.schema.json` の `idp.trigger_event_version` と `pairwise.subject_kinds.<種類>.represented_by`

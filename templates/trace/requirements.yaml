@@ -8,12 +8,12 @@ summary:
   knowledge_slides: 7
   structural_slides: 17
   requirements: 750
-  未着手: 3
-  実装済み: 586
+  未着手: 0
+  実装済み: 589
   後回し: 160
   扱わない: 1
-  core_未着手: 3
-  core_実装済み: 485
+  core_未着手: 0
+  core_実装済み: 488
   core_後回し: 0
   core_扱わない: 0
   full_未着手: 0
@@ -1167,10 +1167,10 @@ requirements:
     slide: slide:p02-check-before-creating
     text: "IdP の予約名と、衝突したときの挙動を確かめる"
     owner_issue: "#6"
-    planned_items: [lint:L2, template:modules/M_idp_keycloak#immutable-claims]
-    status: 未着手
+    planned_items: [lint:L2, lint:L34, lint:R19, catalog:issue_events#idp_reserved_collision, template:modules/M_idp_keycloak#limits]
+    status: 実装済み
     tier: core
-    note: core-6 の 2 回目（2026-12-19）でも未着手：IdP の予約名の一覧は L2・L34 が見るが、要件の後半「衝突したときの挙動」は一次資料に無い。Okta（Reserved scopes and claims）と Entra（restricted claim set は変更できない）は一覧だけで衝突時の挙動を書かず、Keycloak は予約・保護の一覧自体が無い（マッパーの優先順で上書き）。台帳の列にしても、何を正解とするかが決まらない。要るもの：IdP ごとの実テナントで、予約名と同名のクレームをフック・マッパーで足したときの発行結果を測る（#8 の実行環境）。research/template-design/core-6-pass2.md
+    note: "実装済み（core-pass3、2026-12-21。research/template-design/core-pass3.md。warn で入れ、次のメジャーで error にするかを誤検知の記録で決める）：PR #122 で Keycloak 26.8.0 を実測した記録（tools/tests/fixtures/claim_lint/keycloak/mapper-*.json）から、カタログの issue_events.yaml に idp_reserved_collision（IdP ごとの result：overwritten／ignored／by_name／unknown、basis、note、出どころ。catalog_check の COLUMNS が形を見る）を足した。Keycloak は名前ごと（sub・azp・aud は上書き、jti・typ・exp・iss・scope は無視、どれも実測。acr・auth_time・iat・nonce・session_state はソースの読み）、Auth0 は文書（独自クレームが足されない）、Cognito・Okta・Entra は unknown（一次資料に挙動が無く、測っていない）。R19（warn）が、設計が足すクレームの名前を Keycloak の名前と比べ、挙動を添えて出す。予約名の一覧は L2・L34（Cognito・Auth0）。計画の項目の M_idp_keycloak#immutable-claims（外せないクレームの節）は、衝突の行がある #limits に替えた。限界：Okta・Entra の名前は比べない（一覧はあるが、挙動が unknown で、L34 の一覧にも入れていない）。Keycloak の 5 つの名前はソースの読みだけ。Keycloak の版が変われば挙動は変わりうる。前の判断：Okta（Reserved scopes and claims）と Entra（restricted claim set は変更できない）は一覧だけで衝突時の挙動を書かず、Keycloak は予約・保護の一覧自体が無い（マッパーの優先順で上書き）。台帳の列にしても、何を正解とするかが決まらない。要るもの：IdP ごとの実テナントで、予約名と同名のクレームをフック・マッパーで足したときの発行結果を測る（#8 の実行環境）。research/template-design/core-6-pass2.md"
   # ---- 35 slide:p03-entra-oid-tid
   - id: p03-entra-oid-tid.R1
     slide: slide:p03-entra-oid-tid
@@ -2231,9 +2231,9 @@ requirements:
     text: "1 つでも答えられない項目があればトークンに載せず、答えを台帳に残して受け手と共有する"
     owner_issue: "#16"
     planned_items: [lint:R1, registry:README#slide-61-map, review:perspectives#design-checklist]
-    status: 未着手
+    status: 実装済み
     tier: core
-    note: " core-misc-pass2（2026-12-19）でも未着手：13 項目のうち「名前」（R3、L34 はあるが R3 は #3 の担当で未着手）と「形」（R6、L36 が無い）が残り、1 つでも答えられない項目があれば載せない、を規則で言い切れない。R3・R6 が実装済みになれば、R1 の行（lint:R1）と slide-61-map の節に印を置いて実装済みにできる。research/template-design/core-misc-pass2.md"
+    note: "実装済み（core-pass3、2026-12-21。research/template-design/core-pass3.md）：12 項目の R1〜R12 はすべて実装済み（R3 は L34、R6 は R17。core-3 の 2 回目）。R1 は答えの列の多くを、トークンに載せる行（採用・既定どおり）だけに求める（error）ので、答えが揃わない行は status: proposed か却下のままで、載せる行にできない。答えは台帳の列に残り、受け手は consumers で登録する。観点書の dc-gate が「1 つでも No・空欄のクレームが載っていないか」を問う。README の slide-61-map と R1 の行に、この対応を書いた。限界：一部の項目（既存・ツール・書き手・比較・欠落の一部、名前、形）は warn の規則（R13・L34・R17）なので、答えが欠けても載せる行のまま通る（error にするかは次のメジャー）。答えの中身が正しいかは観点書。前の判断：research/template-design/core-misc-pass2.md"
   # ---- 65 slide:p05-three-principals
   - id: p05-three-principals.R1
     slide: slide:p05-three-principals
@@ -5330,10 +5330,10 @@ requirements:
     slide: slide:p11-ownership
     text: "発行の設定を変えられるのは発行者の運用者だけにする"
     owner_issue: "#3"
-    planned_items: [registry:claims#authoritative_writer, deferred:codeowners]
-    status: 未着手
+    planned_items: [lint:R18, registry:README#config-writers]
+    status: 実装済み
     tier: core
-    note: "未着手（core-3 の 2 回目、2026-12-19 に点検。research/template-design/core-3-pass2.md）：発行の設定を変えられる者は、IdP の管理の権限（ロールの割り当て）とリポジトリの CODEOWNERS で決まり、設計書の宣言に表れない。authoritative_writer.configurable_by は値を決める設定の書き手で、クライアントが作る JWT・本人が編集する値と区別できず、規則にすると対照の設計（control-d の C-sub・C-email・C-tctx）で誤検知になる。要るもの：IdP の管理の権限を書く欄（例：idp[].config_writers）と、その設定を変える PR の CODEOWNERS（deferred:codeowners を ci か具体の成果物に付け替える）"
+    note: "実装済み（core-pass3、2026-12-21。research/template-design/core-pass3.md。warn で入れ、次のメジャーで error にするかを誤検知の記録で決める）：設計書の idp の要素に任意の列 config_writers（roles：発行の設定を変えられる IdP の管理のロール・チーム、codeowners_path：設定をコードで置くパス、codeowners：その持ち主、note）を足し、R18（warn）が、独自クレームを載せる IdP の要素に config_writers が無い、roles か codeowners_path が空、roles に誰でも（*・all・全員など。値の全体で比べ、文は読まない）がある、を出す。記入例 A・B に書いた。台帳の README の 13.4 に書き方。計画の項目の registry:claims#authoritative_writer（値の書き手で、設定の権限ではない）と deferred:codeowners（台帳から CODEOWNERS を作る。#7 で後回しのまま）は、印を置く場所でないので外した。限界：書いたロールが本当に発行者の運用者か、CODEOWNERS のファイルと IdP の権限の割り当てが書いたとおりかは見ない。前の点検（core-3 の 2 回目、2026-12-19。research/template-design/core-3-pass2.md）：発行の設定を変えられる者は、IdP の管理の権限（ロールの割り当て）とリポジトリの CODEOWNERS で決まり、設計書の宣言に表れない。authoritative_writer.configurable_by は値を決める設定の書き手で、クライアントが作る JWT・本人が編集する値と区別できず、規則にすると対照の設計（control-d の C-sub・C-email・C-tctx）で誤検知になる。要るもの：IdP の管理の権限を書く欄（例：idp[].config_writers）と、その設定を変える PR の CODEOWNERS（deferred:codeowners を ci か具体の成果物に付け替える）"
   - id: p11-ownership.R4
     slide: slide:p11-ownership
     text: "受け手のチームは読むクレームを台帳に登録し、契約テストを持つ"
