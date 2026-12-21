@@ -2,6 +2,8 @@
 
 独立の点検（`templates/CONTRIBUTING.md` の 2.・3.）に渡すための、成果物に含まれる事実の一覧と、抜き取りの対象です。**作成者の結論（正しいかどうか）は書いていません。** 点検者は、ここの一覧と一次資料（仕様、ケーススタディ、実行の記録）を突き合わせ、結果を `research/reviews/runtime-<日付>.md` に、既存と同じ区分（誤り・過大・不一致・曖昧）で記録してください。
 
+> 追記（2026-12-21、retro-pr48 の指摘）：`runtime-<日付>.md` という名前の記録は作られていません。この材料を使った点検の結果は [retro-pr48-2026-12-21.md](retro-pr48-2026-12-21.md)（PR #48 の事後点検）と [keycloak-runs-2026-12-21.md](keycloak-runs-2026-12-21.md)（PR #128、live の取り直しの点検）にあります。下の一覧と数（34 件・186 の確認など）は作成のとき（2026-11-23）のもので、今の実行の記録は `research/runtime/run-*-2026-12-21.md`（offline 35 件・210 の確認、live 21 件）です
+
 - 作成：2026-11-23、LLM（Claude、Opus 5.5）
 - 対象：ブランチ `issue-8-runtime` の `templates/runtime/`（README・negative_tests・consumer_contract・golden_tokens・lifetime_revocation）、`tools/runtime_tests/`、`tools/tests/test_runtime.py`、`research/runtime/`（実行の記録）、対応表の変更（`templates/trace/`）、`req:` の印を足したファイル（`templates/registry/*.schema.json`・`questions.yaml`、`templates/modules/M_token_validation.md`、`tools/claim_lint/RULES.md`）、観点書（`templates/review/perspectives.md`）の「つながり」、`tools/review_check.py` の V6
 - 「確かめ方」の列：**実測** は本リポジトリの実行の記録（`research/runtime/run-*-2026-11-23.md`）で観測した、**cs** はケーススタディ（jwt-claims-casestudy@080b8da）のファイルを開いて写した、**repo** は本リポジトリの既存の資料を写した、**記憶** は作成者の知識で書き、一次資料を開いていない。**記憶** の行を優先して点検してください

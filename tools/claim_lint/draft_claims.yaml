@@ -20,7 +20,7 @@ latest_checked_on: "2026-12-19"
 latest:
   draft-ietf-oauth-transaction-tokens:
     rev: "11"
-    published: "2026-08-21"
+    published: "2026-07-30"  # the date of -11 (2026-08-21 on the datatracker is a state change)
     state: "I-D Exists（WG Consensus: Waiting for Write-Up）"
     url: "https://datatracker.ietf.org/doc/draft-ietf-oauth-transaction-tokens/"
   draft-ietf-oauth-identity-assertion-authz-grant:

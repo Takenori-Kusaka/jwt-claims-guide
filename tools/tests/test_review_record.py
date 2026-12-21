@@ -54,10 +54,11 @@ def test_schemas_are_valid_2020_12():
 # on_issuer_unavailable (TXN), research/template-design/core-6-pass2.md
 # #19 (2026-12-21): max_bytes of C-jti 36 -> 43, the jti of the KC_AT Keycloak 26.8.0 issued from the scenario B realm
 # (tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.at.json)
+# #19 (followups-1): IDT left C-aud for its own row C-aud-idt (the IDT's aud is one string, OpenID Connect Core 1.0 §2)
 CHANGED_AFTER_REVIEW = {'claims:C-act', 'claims:C-authorization-details', 'claims:C-scope', 'token_types:AGENT_AT', 'hops:H15',
                         'claims:C-acr', 'claims:C-approval-id', 'claims:C-department', 'claims:C-employee-id', 'claims:C-idp',
                         'claims:C-roles', 'claims:C-task-id', 'claims:C-tenant-id', 'claims:C-user-id', 'claims:C-v',
-                        'claims:C-auth-time', 'token_types:TXN', 'claims:C-jti'}
+                        'claims:C-auth-time', 'token_types:TXN', 'claims:C-jti', 'claims:C-aud'}
 
 
 def _new_notes(notes):

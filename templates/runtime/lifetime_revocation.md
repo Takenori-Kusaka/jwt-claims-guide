@@ -40,7 +40,7 @@
 ## 3. ロールの剥奪（revocation-latency）
 
 - 手順：縮めた設定のレルム t1 で、参照の BFF が alice でログインし、1 秒ごとに API を呼ぶ。2 秒後に管理 API で alice から approver を外す。API が見るロール（その時点の AT の名前空間の roles）から approver が消えるまでの時間を測る
-- 記録（2026-11-23、`research/runtime/run-live-2026-11-23.md`）：18.1 秒。縮めた上限 22 秒の内
+- 記録（2026-12-21、`research/runtime/run-live-2026-12-21.md`）：18.14 秒。縮めた上限 22 秒の内（前回 2026-11-23 の `run-live-2026-11-23.md` は 18.1 秒）
 - 読み方：approver は、BFF が AT の期限（発行から 20 秒）でリフレッシュした新しい AT から消えた。剥奪は発行から約 2 秒後なので、期待は約 18 秒
 - 本番の値での見積もり：剥奪の時刻は縮めていない（発行から 2 秒）ので、18.1 秒を比で直す意味はない。この経路の最悪は、AT が発行された直後に剥奪した場合の「寿命＋要求の間隔」で、本番の値では約 301 秒（寿命 300 秒＋テストの要求の間隔 1 秒）。宣言した上限 330 秒の内に入る。受け手のずれ 30 秒は、BFF の外に写した AT を受け手が直接受けるときにだけ足される（exp_only の上限 330 秒）
 
@@ -57,7 +57,7 @@
 ## 5. IdP 側のセッションの終了と BFF のセッション（revoked-token-rejected、A03）
 
 - 手順：縮めた設定のレルム t1 で、参照の BFF が alice でログインし、1 秒ごとに API を呼ぶ。3 秒後に、(1) 管理 API で alice のセッションを消す、(2) 別の回で alice を無効にする。BFF のセッションが終わるまでの時間を測る。あわせて、BFF の外に写した AT（盗まれた AT）を使う
-- 記録（2026-11-23）：(1)・(2) とも、取り消しから約 17 秒で BFF のリフレッシュが失敗し（(1) は `invalid_grant: Session not active`、(2) は `invalid_grant: User disabled`）、BFF のセッションが終わった。縮めた上限 22 秒の内。盗まれた AT（BFF の外の写し）は、取り消しの直後（発行から約 3 秒、exp の前）に受け手が受理し（exp_only の残り）、発行から 23 秒後は expired で拒否された
+- 記録（2026-12-21、`research/runtime/run-live-2026-12-21.md`。2026-11-23 も同じ）：(1)・(2) とも、取り消しから約 17 秒（17.11 秒・17.1 秒）で BFF のリフレッシュが失敗し（(1) は `invalid_grant: Session not active`、(2) は `invalid_grant: User disabled`）、BFF のセッションが終わった。縮めた上限 22 秒の内。盗まれた AT（BFF の外の写し）は、取り消しの直後（発行から約 3 秒、exp の前）に受け手が受理し（exp_only の残り）、発行から 23 秒後は expired で拒否された
 - 読み方：BFF は、AT が期限切れになるまでリフレッシュしないので、取り消しの後も AT の残りの寿命の間は要求が通る。これは設計が許した遅れ（330 秒）で、ログアウトトークンを却下した前提（token_types.yaml の LOGOUT の assumption）どおり
 - 注：「失効を受け取る」手段は、この設計ではリフレッシュの失敗だけ（ログアウトトークンと SET は却下。token_types.yaml の LOGOUT・SET）。p08-revocation-propagation.R2 はこの手段で確かめた
 
@@ -66,7 +66,7 @@
 ## 6. RT の再提示（rt-reuse）
 
 - 手順：リフレッシュで RT1 を RT2 に替えた後、RT1 を再提示し、続けて RT2 でリフレッシュする（Keycloak 26.8.0、Revoke Refresh Token ON、refreshTokenMaxReuse 0）
-- 記録（2026-11-23、`research/runtime/keycloak-observations-2026-11-23.md` の 2.）：RT1 は `invalid_grant: Maximum allowed refresh token reuse exceeded` で拒否された。続く RT2 も `invalid_grant: Session doesn't have required client` で拒否された。独立点検（PR #48）の再現では、順番を逆にしても（攻撃者が先に RT1 を使い、正規の利用者が RT1 を再提示する）攻撃者の RT2 が失効した。ただし、消えたのは **クライアントのセッション** で、利用者の SSO のセッションは残った
+- 記録（2026-12-21、`research/runtime/run-live-2026-12-21.md` の rt-reuse。初出は 2026-11-23 の `research/runtime/keycloak-observations-2026-11-23.md` の 2.）：RT1 は `invalid_grant: Maximum allowed refresh token reuse exceeded` で拒否された。続く RT2 も `invalid_grant: Session doesn't have required client` で拒否された。独立点検（PR #48）の再現では、順番を逆にしても（攻撃者が先に RT1 を使い、正規の利用者が RT1 を再提示する）攻撃者の RT2 が失効した。ただし、消えたのは **クライアントのセッション** で、利用者の SSO のセッションは残った
 - 読み方：観測は Keycloak 26.8.0 のこの設定（`revokeRefreshToken: true`・`refreshTokenMaxReuse: 0`。`tools/runtime_tests/kc.py`）に依存する。BFF のセッションは終わるが、SSO のセッションは続く。また refreshTokenMaxReuse 0 では、BFF が同じ RT で並行してリフレッシュするだけで正規の利用者がログアウトする（BFF のリフレッシュは直列にする。`筆者の提案：Keycloak の RT のローテーションでは BFF のリフレッシュを利用者ごとに直列にする（追跡 #8）`、`template:modules/M_idp_keycloak#refresh-token-settings`）。シナリオ A の台帳の `reuse_detection` は、この観測を根拠に 2026-12-19 に `unverified` から `yes` に直した（RT の note に設定と観測の出どころを書いた。`research/template-design/core-misc.md`）。設定を変えたら測り直す
 
 <a id="exchange-lifetime"></a>
@@ -74,7 +74,7 @@
 ## 7. 交換で出たトークンの寿命（exchange-narrowing）
 
 - 手順：レルム corp で carol の AT を取り、3 秒後に mcp-tools が交換する（ケーススタディと同じ 5 通り）
-- 記録（2026-11-23、`research/runtime/keycloak-observations-2026-11-23.md` の 1.）：交換で出た AT の exp は、元の AT の exp より約 3 秒後だった（交換の時刻から 300 秒）。独立点検（PR #48）の再現では、寿命 20 秒のレルムで 15 秒後に交換すると +16 秒、元が期限切れになった後の交換は 400 だった。**Keycloak 26.8.0 の標準の交換（V2）は、新しいトークンの寿命を元のトークンの exp で抑えない。1 回の交換で延びるのは元の残りの寿命までで、上限はおよそ寿命 1 本分（300 秒）**。検査（`narrowing.py`）は「exp extended」と指摘する
+- 記録（2026-12-21、`research/runtime/run-live-2026-12-21.md` の exchange-narrowing。初出は 2026-11-23 の `research/runtime/keycloak-observations-2026-11-23.md` の 1.）：交換で出た AT の exp は、元の AT の exp より約 3 秒後だった（交換の時刻から 300 秒）。独立点検（PR #48）の再現では、寿命 20 秒のレルムで 15 秒後に交換すると +16 秒、元が期限切れになった後の交換は 400 だった。**Keycloak 26.8.0 の標準の交換（V2）は、新しいトークンの寿命を元のトークンの exp で抑えない。1 回の交換で延びるのは元の残りの寿命までで、上限はおよそ寿命 1 本分（300 秒）**。検査（`narrowing.py`）は「exp extended」と指摘する
 - 読み方：L16 の「寿命が上流より長い」に当たる。RFC 8693 は exp を元で抑えることを求めていないので、Keycloak の不具合ではなく、設計で扱うこと。交換を重ねる構成では、ホップの数だけ延びうる（試していない）。シナリオ B の H15 は sts が寿命を 300 秒以下に抑えると宣言している。交換を Keycloak に替えるなら、受け手が `exp` と元の `exp` を比べるか、交換の寿命を短くするかを設計に書く
 
 ## 8. テストの環境で設計と違えたこと

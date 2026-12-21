@@ -195,7 +195,7 @@ claims:
     propagation_delay: 0
     recompute_trigger: [login, refresh, exchange, reissue]
     on_revoke: 値は変わらない
-    carried_in: [KC_AT, IDT, LOGOUT, EXT_AT, INT_AT, INT_AT_LEDGER, INT_AT_DOCS, INT_AT_PAYROLL, TXN, AGENT_AT, TASK_AT]
+    carried_in: [KC_AT, LOGOUT, EXT_AT, INT_AT, INT_AT_LEDGER, INT_AT_DOCS, INT_AT_PAYROLL, TXN, AGENT_AT, TASK_AT]
     consumers: [gateway, portal, orders, ledger, docs, payroll, invoice-mcp, invoices]
     on_missing: 拒否
     absent_semantics: {absent: 拒否, empty_array: 拒否}
@@ -207,7 +207,7 @@ claims:
       - {service: payroll, check: INT_AT の aud が payroll だけ}
       - {service: invoice-mcp, check: "AGENT_AT の aud が invoice-mcp だけ。自分宛てでないトークンは受けず、受けたトークンを上流に渡さない（ケーススタディ C2・C13）"}
       - {service: invoices, check: TASK_AT の aud が invoices だけ（2 つ以上なら拒否）}
-      - {service: portal, check: IDT・LOGOUT の aud が portal}
+      - {service: portal, check: LOGOUT の aud が portal}
     max_bytes: 26
     overflow_strategy: 上限で固定（超えない値域）
     pii_category: 該当なし
@@ -219,7 +219,49 @@ claims:
     change_controller: IETF（RFC 7519）
     evidence: ["jwt-claims-casestudy@080b8da:B3", "jwt-claims-casestudy@080b8da:B16", "jwt-claims-casestudy@080b8da:C2", "jwt-claims-casestudy@080b8da:C13"]
     asvs_ids: ["v5.0.0-10.3.1"]
-    note: 形は配列（KC_AT が宛先を 4 つ持つ）。INT_AT・AGENT_AT・TASK_AT は要素 1 つ。max_bytes は最も長い宛先 https://corp.example.com（24 バイト）に余裕を足した値
+    note: 形は配列（KC_AT が宛先を 4 つ持つ）。INT_AT・AGENT_AT・TASK_AT は要素 1 つ。max_bytes は最も長い宛先 https://corp.example.com（24 バイト）に余裕を足した値。IDT の aud は形が違う（1 つの文字列）ので C-aud-idt に分けた（#19、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。LOGOUT の aud の形は実物で確かめていない
+
+  - id: C-aud-idt
+    name: aud
+    namespace: null
+    catalog_refs: []
+    catalog_refs_reason: C-aud から IDT の形（1 つの文字列）だけを分けた行。ケーススタディの aud の行は C-aud が持つ
+    registered_ref: {kind: spec, id: "RFC 7519 §4.1.3", url: "https://www.rfc-editor.org/rfc/rfc7519#section-4.1.3"}
+    type: string
+    shape: single
+    description: トークンの宛先。INT_AT・AGENT_AT・TASK_AT は宛先を 1 つに絞る。KC_AT は入口が交換する 4 つのサービス、TXN は信頼ドメイン
+    not_meaning: 呼び出し元ではない。複数の宛先を持つトークンは、どれか 1 つの宛先への許可ではない
+    decision: 既定どおり
+    rationale: IDT の aud は portal の client_id。宛先が 1 つのとき、aud は 1 つの文字列でもよい（OpenID Connect Core 1.0 §2）。Keycloak 26.8.0 はレルム corp の IDT で 1 つの文字列 "portal" を出した（2026-12-21 の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。KC_AT の aud（配列）と形が違うので行を分けた（description は C-aud と同じ。L1b）
+    refs:
+      - {kind: spec, id: "OpenID Connect Core 1.0 §2", url: "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"}
+      - {kind: spec, id: "OpenID Connect Core 1.0 §3.1.3.7", url: "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation"}
+    usage: protocol
+    issuers: ["https://idp.example.com/realms/corp"]
+    authoritative_writer: [{stage: "②", writer: Keycloak（クライアントの client_id）, configurable_by: [platform]}]
+    issue_events: [I01, I02]
+    source_system: Keycloak のクライアントの client_id
+    volatility: never
+    propagation_delay: 0
+    recompute_trigger: [login, refresh]
+    on_revoke: 値は変わらない
+    carried_in: [IDT]
+    consumers: [portal]
+    on_missing: 拒否
+    absent_semantics: {absent: 拒否}
+    enforced_at:
+      - {service: portal, check: "IDT の aud が portal（1 つの文字列。配列なら portal を含み、ほかの宛先があれば azp が portal）。OpenID Connect Core 1.0 §3.1.3.7 の手順 3・4"}
+    max_bytes: 6
+    overflow_strategy: 上限で固定（超えない値域）
+    pii_category: 該当なし
+    log_policy: 記録する
+    data_category: [system.operations]
+    confidential_from: []
+    status: active
+    owner: 社内 ID 基盤チーム
+    change_controller: IETF（RFC 7519）
+    evidence: []
+    note: 上限 6 バイトは portal の長さ。台帳の C-aud は配列で、IDT の実物の文字列は発行側の Schema で落ちた（keycloak-runs-2026-12-21 の記録）
 
   - id: C-exp
     name: exp
@@ -417,7 +459,7 @@ claims:
     owner: 社内 ID 基盤チーム
     change_controller: IETF（RFC 7519）
     evidence: []
-    note: DPoP の proof の jti（CLM-0179）も同じ行にした（C-iat の note と同じ理由）。上限 43 バイトは、Keycloak 26.8.0 がレルム corp で出した KC_AT の jti（接頭辞 onrtac・onrtrt とコロンと UUID。2026-12-21 の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.at.json）。36 バイトでは発行側の Schema で落ちた
+    note: DPoP の proof の jti（CLM-0179）も同じ行にした（C-iat の note と同じ理由）。上限 43 バイトは、Keycloak 26.8.0 がレルム corp で出した KC_AT の jti（接頭辞 onrtac・onrtrt とコロンと UUID。2026-12-21 の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.at.json）。36 バイトでは発行側の Schema で落ちた。IDT の jti は on_missing が違うので C-jti-idt に分けた（#19）
 
   - id: C-client-id
     name: client_id
@@ -831,7 +873,7 @@ claims:
     value_vocabulary: {values: ["https://claims.example.com/rar/payment"], namespace: "https://claims.example.com/rar/", owner: 社内 ID 基盤チーム, extensible: false, used_by: {"https://claims.example.com/rar/payment": [invoice-mcp, invoices]}}
     enforced_at:
       - {service: invoice-mcp, check: "AGENT_AT の authorization_details の金額・相手先・対象と、ツールに渡された支払いの内容が一致する。交換の要求で同じ内容だけを求める"}
-      - {service: invoices, check: "type が https://claims.example.com/rar/payment で、identifier・instructedAmount・creditorAccount が要求の本文と一致する（C5・C6）。C-approval-id の記録が有効か、支払いの前に承認の DB を引く（C7）"}
+      - {service: invoices, check: "type が https://claims.example.com/rar/payment で、identifier・instructedAmount・creditorAccount が要求の本文と一致する（C5・C6）。C-approval-id の記録が有効で未使用か、支払いの前に承認の DB を引く（C7）"}
     max_bytes: 220
     overflow_strategy: 発行を失敗させる
     pii_category: 個人関連情報
@@ -1175,6 +1217,83 @@ claims:
     change_controller: OpenID Foundation（OpenID Connect Core 1.0）
     evidence: []
 
+  - id: C-at-hash
+    name: at_hash
+    namespace: null
+    catalog_refs: ["jwt-claims-casestudy@080b8da:CLM-0701"]
+    registered_ref: {kind: spec, id: "OpenID Connect Core 1.0 §3.1.3.6", url: "https://openid.net/specs/openid-connect-core-1_0.html#CodeIDToken"}
+    type: string
+    shape: single
+    description: 同じ応答で出た AT のハッシュ（左半分の base64url）
+    not_meaning: AT そのものでも、AT の検証の代わりでもない
+    decision: 既定どおり
+    rationale: Keycloak 26.8.0 は、AT と一緒に出す IDT に必ず載せる（マッパーではない。2026-12-21 のレルム corp の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。portal は AT をトークンエンドポイントから直接受け取るので、IDT との結び付けを検証しない（認可コードのフローでは at_hash は任意。OpenID Connect Core 1.0 §3.1.3.6・§3.1.3.8）
+    refs:
+      - {kind: spec, id: "OpenID Connect Core 1.0 §3.1.3.8", url: "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowTokenValidation"}
+    usage: protocol
+    issuers: ["https://idp.example.com/realms/corp"]
+    authoritative_writer: [{stage: "②", writer: Keycloak, configurable_by: [platform]}]
+    issue_events: [I01, I02]
+    source_system: Keycloak（同じ応答の KC_AT）
+    volatility: never
+    propagation_delay: 0
+    recompute_trigger: [login, refresh]
+    on_revoke: 該当なし
+    carried_in: [IDT]
+    consumers: []
+    on_missing: 無視
+    enforced_at: []
+    max_bytes: 43
+    overflow_strategy: 上限で固定（超えない値域）
+    pii_category: 該当なし
+    log_policy: 記録しない
+    data_category: [system.authentication]
+    confidential_from: []
+    status: active
+    owner: 社内 ID 基盤チーム
+    change_controller: OpenID Foundation（OpenID Connect Core 1.0）
+    evidence: []
+    note: 実物では 22 文字（RS256 の SHA-256 の左半分 16 バイト）。上限は SHA-512 の左半分 32 バイトの 43 文字（シナリオ A の C-at-hash と同じ）。configurable_by の platform は、値の長さを決める IDT の署名のアルゴリズムを変えられる主体
+
+  - id: C-jti-idt
+    name: jti
+    namespace: null
+    catalog_refs: []
+    catalog_refs_reason: C-jti から IDT の jti だけを分けた行（受け手の扱いが違う）。ケーススタディの jti の行は C-jti が持つ
+    registered_ref: {kind: spec, id: "RFC 7519 §4.1.7", url: "https://www.rfc-editor.org/rfc/rfc7519#section-4.1.7"}
+    type: string
+    shape: single
+    description: トークンごとに一意の ID。DPoP の proof では proof ごとの一意の ID
+    not_meaning: 取引の ID（txn）ではない。セッションの ID（sid）ではない
+    decision: 既定どおり
+    rationale: Keycloak 26.8.0 は IDT に jti を必ず出す（マッパーではない。2026-12-21 のレルム corp の実測、tools/tests/fixtures/claim_lint/keycloak/scenario-b-corp.idt.json）。OpenID Connect Core 1.0 §2 は IDT に jti を定めず、ほかのクレームを載せてよいとする。portal は IDT の jti を読まず、無くても拒否しない（ほかの OP は出さないことがある）。C-jti は無ければ拒否するので行を分けた（L7）
+    refs:
+      - {kind: spec, id: "OpenID Connect Core 1.0 §2", url: "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"}
+    usage: protocol
+    issuers: ["https://idp.example.com/realms/corp"]
+    authoritative_writer: [{stage: "②", writer: Keycloak, configurable_by: [platform]}]
+    issue_events: [I01, I02]
+    source_system: Keycloak の乱数
+    volatility: never
+    propagation_delay: 0
+    recompute_trigger: [login, refresh]
+    on_revoke: 該当なし
+    carried_in: [IDT]
+    consumers: []
+    on_missing: 無視
+    enforced_at: []
+    max_bytes: 43
+    overflow_strategy: 上限で固定（超えない値域）
+    pii_category: 該当なし
+    log_policy: 記録しない
+    data_category: [system.operations]
+    confidential_from: []
+    status: active
+    owner: 社内 ID 基盤チーム
+    change_controller: IETF（RFC 7519）
+    evidence: []
+    note: 実物は接頭辞の無い UUID（36 バイト）。上限は C-jti と同じ 43 バイト（KC_AT の接頭辞つきの形が IDT に出ても落ちない）
+
   - id: C-dpop-nonce
     name: nonce
     namespace: null
@@ -1396,7 +1515,7 @@ claims:
     catalog_refs: ["jwt-claims-casestudy@080b8da:CLM-0198"]
     type: string
     shape: single
-    description: Keycloak がペイロードに出す typ（値は Bearer）。ヘッダーの typ（at+jwt）とは別
+    description: Keycloak がペイロードに出す typ（KC_AT では Bearer、IDT では ID）。ヘッダーの typ（at+jwt・JWT）とは別
     not_meaning: トークンの種類の確かめ方ではない（受け手はヘッダーの typ を見る）
     decision: 既定どおり
     rationale: Keycloak が外せないクレームとして出す。誰も読まない
@@ -1404,7 +1523,7 @@ claims:
       - {kind: spec, id: "Keycloak Server Administration Guide（26.8.2）「Using lightweight access token」", url: "https://www.keycloak.org/docs/latest/server_admin/#_using_lightweight_access_token", verified_on: "2026-11-22"}
     max_bytes: 6
     pii_category: 該当なし
-    carried_in: [KC_AT]
+    carried_in: [KC_AT, IDT]
     consumers: []
     usage: protocol
     issuers: ["https://idp.example.com/realms/corp"]
@@ -1896,7 +2015,7 @@ claims:
     allowed_values: {pattern: "^ap-[0-9]{1,12}$"}
     enforced_at:
       - {service: invoice-mcp, check: AGENT_AT の承認の ID の記録が有効で、ツールに渡された支払いの内容が AGENT_AT の authorization_details と一致すること。交換の要求に同じ承認を引き継ぐ}
-      - {service: invoices, check: 承認の DB に記録があり、持ち主が sub、内容が authorization_details と一致すること（C5・C6・C7）}
+      - {service: invoices, check: "承認の DB に未使用の記録があり、持ち主が sub、内容が authorization_details と一致すること（C5・C6・C7）。支払いを受け付けるのと同じトランザクションで記録を使用済みにし、使用済みの承認での支払いを拒否する（1 つの承認で 1 回だけ払う。CIBA の auth_req_id は 1 回限りだが〔CIBA Core 1.0 §10.1.1〕、出た AGENT_AT は寿命の間なら何度でも交換に出せ、RFC 8693 は subject_token の使用の回数を限らない）"}
     max_bytes: 15
     overflow_strategy: 上限で固定（超えない値域）
     pii_category: 該当なし

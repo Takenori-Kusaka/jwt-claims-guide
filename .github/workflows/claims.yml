@@ -76,13 +76,17 @@ jobs:
         run: python tools/claim_lint templates/examples/scenario-b --also-scan templates/examples/scenario-b/design.md
       - name: render --check on scenario B (generated regions and payload schemas)
         run: python tools/claim_lint render templates/examples/scenario-b --check
-      - name: Keycloak 26.8.0 scenario B tokens (KC_AT, refreshed KC_AT of realm corp) conform to the issuer-conformance payload schema; a deliberately polluted KC_AT fails (#19)
+      - name: Keycloak 26.8.0 scenario B tokens (KC_AT, refreshed KC_AT and IDT of realm corp) conform to the issuer-conformance payload schema; a deliberately polluted KC_AT and IDT fail (#19)
         run: |
           k=tools/tests/fixtures/claim_lint/keycloak
           python tools/claim_lint render templates/examples/scenario-b --validate $k/scenario-b-corp.at.json --token-type KC_AT --schema-kind issuer
           python tools/claim_lint render templates/examples/scenario-b --validate $k/scenario-b-corp.at-refresh.json --token-type KC_AT --schema-kind issuer
           if python tools/claim_lint render templates/examples/scenario-b --validate $k/scenario-b-corp-polluted.at.json --token-type KC_AT --schema-kind issuer; then
             echo "::error::the polluted KC_AT (Full Scope Allowed on, scopes profile / email / roles) passed the issuer schema"; exit 1
+          fi
+          python tools/claim_lint render templates/examples/scenario-b --validate $k/scenario-b-corp.idt.json --token-type IDT --schema-kind issuer
+          if python tools/claim_lint render templates/examples/scenario-b --validate $k/scenario-b-corp-polluted.idt.json --token-type IDT --schema-kind issuer; then
+            echo "::error::the polluted IDT (aud as an array with account, preferred_username, given_name, realm_access) passed the issuer schema"; exit 1
           fi
       - name: Scenario B sender-constraint comparison (DPoP vs none) matches design.md 3.3
         run: python tools/variant_compare.py templates/examples/scenario-b templates/examples/scenario-b/variants/sender-none.yaml --check templates/examples/scenario-b/design.md

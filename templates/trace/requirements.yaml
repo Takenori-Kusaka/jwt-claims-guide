@@ -2283,7 +2283,7 @@ requirements:
     tier: full
   - id: p05-one-request-carries.R4
     slide: slide:p05-one-request-carries
-    text: "呼び出し元のサービスとエンドユーザーの、それぞれの ID を認可に使う（SP 800-228 REC-API-12）"
+    text: "呼び出し元のサービスとエンドユーザーの、それぞれの ID を認可に使う（NIST SP 800-228 upd1 REC-API-12）"
     owner_issue: "#18"
     planned_items: [lint:L13, registry:claims#enforced_at]
     status: 実装済み
@@ -4909,7 +4909,7 @@ requirements:
     tier: core
   - id: p10-guidance-standards.R2
     slide: slide:p10-guidance-standards
-    text: "草案に依存する行には版と確認日を書き、状態が変わったら見直す"
+    text: "草案に依存する行には版を書き、状態を確かめた日を残し（行ごとでも、版の一覧にまとめてもよい）、状態が変わったら見直す"
     owner_issue: "#18"
     planned_items: [lint:L14, registry:claims#spec_version, registry:claims#revisit_trigger]
     status: 実装済み

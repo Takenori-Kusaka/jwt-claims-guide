@@ -51,7 +51,7 @@ issuance_profile:
     value: jwt
     rationale: 受け手（orders・ledger・docs・payroll・invoice-mcp・invoices）がローカルで検証する。剥奪をすぐ効かせたい経理・管理の操作だけ、ledger が Keycloak のセッションを引き直す（INT_AT_LEDGER の revocation の db_lookup）
     refs:
-      - {kind: spec, id: "RFC 9068 §2.1", url: "https://www.rfc-editor.org/rfc/rfc9068#section-2.1"}
+      - {kind: spec, id: "RFC 9068 §4", url: "https://www.rfc-editor.org/rfc/rfc9068#section-4"}
       - {kind: guide-slide, id: p01-self-contained-vs-reference}
   rt_strategy:
     value: rotation
@@ -708,7 +708,7 @@ token_types:
     refresh: なし。呼び出しごとに交換する
     revocation:
       - {method: exp_only, delay_seconds: 330, note: 300 秒のタスク単位。交換のときに sts が委任の取り消しを確かめる}
-      - {method: db_lookup, delay_seconds: 0, note: "invoices が支払いの前に承認の DB で C-approval-id の記録の状態を引く（承認の取り消しは即時に効く）。C-authorization-details の元の承認も、同じ記録で確かめる"}
+      - {method: db_lookup, delay_seconds: 0, note: "invoices が支払いの前に承認の DB で C-approval-id の記録の状態を引く（承認の取り消しは即時に効く）。支払いと同じトランザクションで記録を使用済みにし、同じ承認での 2 回目の支払いを拒否する。C-authorization-details の元の承認も、同じ記録で確かめる"}
     sender_constraint: dpop
     jti_policy: {unique_scope: per_issuer, replay_check: false}
     long_running: 1 回の呼び出しだけに使う

@@ -269,6 +269,30 @@ def test_scenario_b_polluted_keycloak_at_fails_the_issuer_schema():
         assert expected in errs, (expected, errs)
 
 
+def test_scenario_b_keycloak_idt_conforms_to_the_issuer_schema():
+    """#19: the IDT issued with the KC_AT above failed (jti, at_hash, typ undeclared; aud a string). The registry now has the
+    IDT rows C-aud-idt (aud as one string, OpenID Connect Core 1.0 §2), C-jti-idt, C-at-hash and IDT in C-typ-claim."""
+    payload = render.read_payload(os.path.join(KC_FIX, 'scenario-b-corp.idt.json'))
+    assert 'example' not in payload['iss'] and payload['aud'] == 'portal' and payload['typ'] == 'ID'
+    d = render.load_design(EXAMPLE_B)
+    assert render.validate_payload(d, payload, 'IDT', 'issuer') == []
+    props = render.payload_schema(d, render._tts(d)[[t['id'] for t in render._tts(d)].index('IDT')], 'issuer')['properties']
+    assert props['aud']['type'] == 'string' and props['aud']['enum'] == ['portal']   # one string, the client_id
+    assert {props[n]['$comment'] for n in ('jti', 'at_hash', 'typ')} == {'C-jti-idt', 'C-at-hash', 'C-typ-claim'}
+    # the rows are bounded: a value longer than the declared max_bytes still fails
+    for name in ('jti', 'at_hash', 'typ'):
+        assert render.validate_payload(d, dict(payload, **{name: 'x' * 100}), 'IDT', 'issuer'), name
+
+
+def test_scenario_b_polluted_idt_fails_the_issuer_schema():
+    """A crafted IDT (the recorded one with aud as an array with account, and preferred_username, given_name, realm_access):
+    every pollution is named."""
+    errs = '\n'.join(render.validate_payload(render.load_design(EXAMPLE_B),
+                                             render.read_payload(os.path.join(KC_FIX, 'scenario-b-corp-polluted.idt.json')), 'IDT', 'issuer'))
+    for expected in ("'given_name'", "'preferred_username'", "'realm_access'", "is not of type 'string'", "is not one of ['portal']"):
+        assert expected in errs, (expected, errs)
+
+
 def test_scenario_b_jti_bound_comes_from_the_keycloak_measurement():
     """C-jti was 36 bytes; Keycloak 26.8.0 writes onrtac:/onrtrt: and a UUID (43 bytes), so the real KC_AT failed until 43."""
     d = render.load_design(EXAMPLE_B)

@@ -17,7 +17,7 @@
   },
   "aud": {
    "description": "トークンの宛先。INT_AT・AGENT_AT・TASK_AT は宛先を 1 つに絞る。KC_AT は入口が交換する 4 つのサービス、TXN は信頼ドメイン",
-   "$comment": "C-aud",
+   "$comment": "C-aud-idt",
    "anyOf": [
     {
      "type": "string"
@@ -65,6 +65,16 @@
    "$comment": "C-nonce",
    "type": "string"
   },
+  "at_hash": {
+   "description": "同じ応答で出た AT のハッシュ（左半分の base64url）",
+   "$comment": "C-at-hash",
+   "type": "string"
+  },
+  "jti": {
+   "description": "トークンごとに一意の ID。DPoP の proof では proof ごとの一意の ID",
+   "$comment": "C-jti-idt",
+   "type": "string"
+  },
   "name": {
    "description": "社員の表示名",
    "$comment": "C-name",
@@ -79,6 +89,11 @@
    "description": "メールアドレスを IdP が確かめたか",
    "$comment": "C-email-verified",
    "type": "boolean"
+  },
+  "typ": {
+   "description": "Keycloak がペイロードに出す typ（KC_AT では Bearer、IDT では ID）。ヘッダーの typ（at+jwt・JWT）とは別",
+   "$comment": "C-typ-claim",
+   "type": "string"
   }
  },
  "required": [

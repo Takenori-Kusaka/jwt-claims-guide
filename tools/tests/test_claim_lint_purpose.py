@@ -76,6 +76,19 @@ def test_l11_tctx_items_without_rules_fail_and_with_rules_pass():
     assert not by(run(d), 'L11')
 
 
+def test_l11_tctx_item_inside_a_longer_name_is_not_checked():
+    """retro-pr41: 'amount_max は見ない' passed for the item amount with substring matching. Whole tokens only; Japanese
+    text next to the name and a dotted path still count."""
+    d = base()
+    d['claims']['claims'].append(new_claim(id='C-tctx', name='tctx', namespace=None, type='object', usage='authz',
+                                           value_vocabulary={'values': ['amount', 'id'], 'owner': 'x', 'extensible': False},
+                                           enforced_at=[{'service': 'saas-api', 'check': 'amount_max は見ない。payment_id と request_id を照合'}]))
+    msgs = sorted(f['message'] for f in by(run(d), 'L11'))
+    assert len(msgs) == 2 and 'amount ' in msgs[0] and '項目 id ' in msgs[1]
+    claim(d, 'C-tctx')['enforced_at'] = [{'service': 'saas-api', 'check': 'tctx.amountを本文の金額と、id を本文の ID と照合'}]
+    assert not by(run(d), 'L11')
+
+
 def test_l11_scope_in_at_unused_warns():
     d = base()
     c = claim(d, 'C-scope')
@@ -164,7 +177,7 @@ def test_l14_preview_ref_and_purp_warn():
                                            refs=[{'kind': 'spec', 'id': 'Keycloak 26.8 delegation (preview)'}],
                                            spec_version=['keycloak-26.8-preview'], revisit_trigger='正式になったとき'))
     msgs = [f['message'] for f in by(run(d), 'L14')]
-    assert len(msgs) == 1 and 'purp' in msgs[0]
+    assert len(msgs) == 1 and 'purp' in msgs[0] and '旧名' in msgs[0] and 'scope' in msgs[0]  # retro-pr41: name the new name
 
 
 def test_l14_no_draft_in_example(example):

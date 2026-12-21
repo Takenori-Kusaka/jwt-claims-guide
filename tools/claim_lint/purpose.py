@@ -20,7 +20,7 @@ ASVS_CLAIMS = ('sub', 'scope', 'authorization_details')  # ASVS 5.0.0 10.3.2: pr
 DRAFT_RX = re.compile(r'draft-[a-z0-9-]+-\d{2}\b|preview|プレビュー|experimental|早期アクセス', re.I)
 DRAFT_KINDS = {'txn_token', 'id_jag', 'status_list_token'}
 DRAFT_CLAIMS = {'txn', 'tctx', 'rctx', 'req_wl', 'purp', 'azd', 'status'}
-DRAFT_BEHAVIOUR = {'purp', 'azd'}  # slide:p06-transaction-tokens: do not rely on the draft's purp / azd
+DRAFT_BEHAVIOUR = {'purp': 'scope', 'azd': 'tctx'}  # slide:p06-transaction-tokens: old names; -11 renamed purp to scope, azd to tctx
 
 
 class X:
@@ -50,6 +50,14 @@ def _refs_text(row):
 
 
 # ------------------------------------------------------------------ L11: a claim used for a decision has enforced_at
+def _names_item(item, text):
+    """retro-pr41: a tctx item counts as checked when its name appears in a check as a whole token, not inside a longer
+    name ('amount' is not named by 'amount_max は見ない'). The edges are ASCII letters, digits and '_' only: Japanese text
+    right next to the name (amount を照合) and a dotted path (tctx.amount) still name it. \b is not used because Python's
+    \w includes kana and kanji."""
+    return re.search(r'(?<![A-Za-z0-9_])' + re.escape(item) + r'(?![A-Za-z0-9_])', text) is not None
+
+
 def rule_l11(x):
     for c in x.adopted():
         cid = c.get('id')
@@ -66,7 +74,7 @@ def rule_l11(x):
             if not c.get('enforced_at'):
                 x.add('L11', cid, 'tctx に照合の規則（enforced_at）がない（本文と tctx の照合。仕様では MAY なので、規則は筆者の提案）')
             for it in items:
-                if str(it) not in text:
+                if not _names_item(str(it), text):
                     x.add('L11', cid, f'tctx の項目 {it} を照合する規則が enforced_at にない')
         # ASVS 10.3.2 is about the top-level sub / scope / authorization_details: a row under act (act.sub, act.act.sub)
         # names a (past) actor and is kept for the audit trail, so it is not asked for enforced_at (L12 forbids it)
@@ -199,7 +207,8 @@ def rule_l14(x):
         if miss:
             x.add('L14', c.get('id'), f"草案に依存する行（{why}）に {'・'.join(miss)} がない")
         if c.get('namespace') is None and c.get('name') in DRAFT_BEHAVIOUR:
-            x.add('L14', c.get('id'), f"草案の {c['name']} に依存している（slide:p06-transaction-tokens は使わないことを勧める）")
+            x.add('L14', c.get('id'), f"草案の旧名 {c['name']} を使っている（draft-ietf-oauth-transaction-tokens-11 で {DRAFT_BEHAVIOUR[c['name']]} に改名。"
+                                      f"{DRAFT_BEHAVIOUR[c['name']]} に直す。slide:p06-transaction-tokens）")
     for t in x.tts:
         if t.get('decision') not in ADOPTED:
             continue
