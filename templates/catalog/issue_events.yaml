@@ -29,6 +29,12 @@
 #                     推論しかなければ unknown（hook_note に理由）。hook_note に「推論」とある yes は catalog_check が error にする。
 #                     no の発行で独自クレームを運ぶ設計は #17 の R3b で落ちる。一覧表の「フック・式で可」をここに写さない（#13 の 6.）
 #     hook_note       条件と、確かめた方法（文書の記述か、推論か）
+#     hook_on_failure フックが失敗・打ち切りになったときの発行（core-misc-pass2、#2）。hook_invoked が yes・conditional の行に必須
+#                     （catalog_check の COLUMNS）。result は fails（発行そのものが失敗する）／issued_without_claims（フックの
+#                     クレームが無いまま出る）／unknown（一次資料に書かれていない）。IdP ごとに同じなので、_refs の
+#                     kc_hook_failure・a0_hook_failure を別名で引く。設計書の側で、欠けたときの受け手の扱いは on_missing（R1）
+#                     と absent_semantics（R13）が求める。カタログの外の IdP（Cognito・Okta・Entra）の挙動は
+#                     templates/modules/M_idp_keycloak.md の 11. の比べの表
 #     lite_inherit    true なら、Lite の設計書でこの IdP の既定の回答（対象外）を引き継げる（#4 の改訂、gate1.md の 10.：クライアントの
 #                     スイッチ 1 つで止め、指摘が出ていないイベント。Keycloak の I03・I04・I05・I07）。無ければ引き継げない（#17 の R2）
 #     stop_setting    このイベントを 1 つの設定で止められるとき、その設定（setting）・効く範囲（scope：client / realm / tenant / api /
@@ -45,6 +51,7 @@
 # 対応表（templates/trace/）の要件への逆参照。catalog の部分を満たした要件だけを書く。要件の状態は、ほかの成果物
 # （registry:claims#recompute_trigger は #3）が揃うまで「未着手」のまま
 _trace:
+  hook_invoked: "req:p06-issuance-hook.R2（各イベントの idp.<IdP> の hook_invoked と hook_on_failure：呼ばれない発行と失敗する発行） req:p03-cognito-pre-token-hook.R2（Cognito はカタログの IdP でないので、設計書の idp.trigger_list と trigger_event_version を R3b が読む。client credentials（TokenGeneration_ClientCredentials）でフックが呼ばれるのは V3_0 だけ）"
   lifetime_impact: "req:p06-issuance-hook.R7 req:p08-refresh-reevaluation.R1（I02 の lifetime_impact と idp ごとの hook_note・lifetime_note） req:p03-custom-claim-injection.R4 req:p03-keycloak-aud-lightweight.R7"
 _refs:
   kc_capability: &kc_capability {kind: spec, id: "Keycloak Server Administration Guide（26.8.2）「Capability Config」", url: "https://www.keycloak.org/docs/26.8.2/server_admin/index.html", verified_on: 2026-11-22}
@@ -77,6 +84,18 @@ _refs:
   a0_api_settings: &a0_api_settings {kind: spec, id: "Auth0 Docs「API Settings」Allow Offline Access", url: "https://auth0.com/docs/get-started/apis/api-settings", verified_on: 2026-11-22}
   a0_bcl: &a0_bcl {kind: spec, id: "Auth0 Docs「Configure OIDC Back-Channel Logout」", url: "https://auth0.com/docs/authenticate/login/logout/back-channel-logout/configure-back-channel-logout", verified_on: 2026-11-22}
   a0_org: &a0_org {kind: spec, id: "Auth0 Docs「Work with Tokens and Organizations」", url: "https://auth0.com/docs/manage-users/organizations/using-tokens", verified_on: 2026-11-22}
+  kc_tm_source: &kc_tm_source {kind: research, id: "Keycloak 26.8.0 のソース TokenManager.java（タグ 26.8.0）：マッパーを順に当てる TokenCollector に例外の扱いが無い", url: "https://github.com/keycloak/keycloak/blob/26.8.0/services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java", verified_on: 2026-12-19}
+  kc_mapper_measure: &kc_mapper_measure {kind: research, id: "Keycloak 26.8.0 の実測（2026-12-21、tools/tests/fixtures/claim_lint/keycloak/mapper-probe.json、measure_mappers.py）：setClaim で例外を出す SPI のマッパーだけを付けたクライアントのトークン要求は 500 unknown_error で、トークンは出なかった（サーバーのログは Uncaught server error）", verified_on: 2026-12-21}
+  a0_limits: &a0_limits {kind: spec, id: "Auth0 Docs「Actions Limitations」Each execution of a trigger must complete in 20 seconds or less or the processing will end in an error", url: "https://auth0.com/docs/customize/actions/limitations", verified_on: 2026-12-19}
+  a0_coding: &a0_coding {kind: spec, id: "Auth0 Docs「Action Coding Guidelines」Actions should never intentionally throw an error（api.access.deny を使う）", url: "https://auth0.com/docs/customize/actions/action-coding-guidelines", verified_on: 2026-12-19}
+  kc_hook_failure: &kc_hook_failure
+    result: fails
+    note: "Keycloak の文書（Server Administration Guide 26.8.2・Server Developer Guide）に、マッパーが例外を出したときの発行の挙動の記述は無い。マッパーはトークンの生成の中で順に動き（外部の呼び出しではなく、打ち切りの時間も無い）、26.8.0 のソースでは例外を捕まえていない。26.8.0 で実測した（2026-12-21）：例外を出す SPI のマッパーを付けたクライアントのトークン要求（resource owner password の発行）は 500（unknown_error）で、トークンは出なかった。ほかの発行（コード・リフレッシュ・交換など）は実測していない（同じ TokenManager の経路でマッパーを当てるという、ソースの読み）。組み込みのマッパーは、元の属性が無いと何も書かずに終わる（クレームの無いトークンが出る。M_idp_keycloak の 11.）"
+    source_refs: [*kc_tm_source, *kc_mapper_measure]
+  a0_hook_failure: &a0_hook_failure
+    result: unknown
+    note: "Auth0 の文書は、Action が 20 秒を超えると処理が error で終わると書くが、そのときログイン・トークンの発行がどうなるかは書いていない。捕まえない例外の挙動も書いていない（意図して止めるなら api.access.deny で、ログイン・トークンの交換が拒否される：post-login・credentials-exchange の API Object）"
+    source_refs: [*a0_limits, *a0_coding, *a0_api]
   a0_cte: &a0_cte {kind: spec, id: "Auth0 Docs「Custom Token Exchange Trigger」", url: "https://auth0.com/docs/customize/actions/explore-triggers/custom-token-exchange", verified_on: 2026-11-22}
   a0_cte_ea: &a0_cte_ea {kind: spec, id: "Auth0 Docs「Custom Token Exchange（Early Access）」", url: "https://auth0.com/docs/custom-token-exchange-early-access", verified_on: 2026-11-23}
   a0_cte_main: &a0_cte_main {kind: spec, id: "Auth0 Docs「Custom Token Exchange」（提供段階の注記）", url: "https://auth0.com/docs/authenticate/custom-token-exchange", verified_on: 2026-11-23}
@@ -114,6 +133,7 @@ events:
         occurs: "yes"
         hook_name: プロトコルマッパー（クライアントとクライアントスコープ）
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: OIDC では Default client scopes のマッパーは常に適用される（文書）。2026-11-22 に 26.8.0 で発行した AT に、マッパーで足した名前空間オブジェクトが載った（research/template-design/gate1.md の見本トークン）
         stop_setting: {setting: "Capability config > Standard Flow", scope: client, default: "文書に記載なし。管理画面の新規作成では ON（ソースの要約。V31）"}
         lifetime_note: AT の既定の寿命は文書に記載なし（ソースの要約では 300 秒。V31）。slide:p08-token-types-lifetimes は 5 分としている
@@ -123,6 +143,7 @@ events:
         occurs: "yes"
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: event.transaction.protocol の oidc-basic-profile。post-login はトークンの発行の前に同期で動く（文書）
         stop_setting: {setting: "Application > Advanced Settings > Grant Types > Authorization Code", scope: client, default: "新しいアプリのすべての種類で有効（文書）"}
         source_refs: [*a0_login, *a0_event, *a0_grants]
@@ -152,6 +173,7 @@ events:
         occurs: "yes"
         hook_name: プロトコルマッパー
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: ケーススタディの実測（26.8.0）で、リフレッシュ後の AT に変更後の属性とロールが出た。文書には記述がない（ソースの要約では、クライアントのセッションから文脈を作り直してマッパーを再実行する。V31）
         stop_setting: null
         lifetime_note: Revoke Refresh Token の既定は文書に記載なし（slide:p08-rotation は無効とし、ソースの要約も false。V31）。有効にしたレルムでは RT が 1 回限りになる。SSO セッションの idle の期限が延びる
@@ -161,6 +183,7 @@ events:
         occurs: "yes"
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: post-login は RT の交換のときにも動く（文書）。api.redirect は使えない（文書）。リフレッシュで setCustomClaim が効くことの明文はない（V34）
         stop_setting: {setting: "Application > Advanced Settings > Grant Types > Refresh Token", scope: client, default: "新しいアプリのすべての種類で有効（文書）"}
         lifetime_note: ローテーションは Allow Refresh Token Rotation（SPA は既定でローテーション。ほかの種類の既定は文書に記載なし）。再利用を検知すると RT の系列全体を無効にする。Idle の既定は 30 日（文書）
@@ -189,6 +212,7 @@ events:
         occurs: conditional
         hook_name: プロトコルマッパー
         hook_invoked: conditional
+        hook_on_failure: *kc_hook_failure
         hook_note: マッパーの設定 Add to lightweight access token（既定 OFF）を ON にしたクレームだけが載る。exp・iat・jti・iss・typ・azp・sid・scope・cnf は外せない（文書）
         stop_setting: {setting: "Client policies：executor use-lightweight-access-token を適用しない", scope: realm, default: "適用しない（executor を置かなければ起きない）"}
         lite_inherit: true
@@ -228,6 +252,7 @@ events:
         occurs: conditional
         hook_name: プロトコルマッパー
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: ケーススタディの実験は Direct Access Grants で AT を得ており、マッパーで足したクレームが載っている
         stop_setting: {setting: "Capability config > Direct Access Grants", scope: client, default: "文書に記載なし。管理画面の新規作成では OFF（ソースの要約。V31）。管理 API で clientId だけを送って作ったクライアントでも OFF（26.8.0 の実測、#30。ソースの要約の「REST で項目を省くと ON」と食い違った）"}
         lite_inherit: true
@@ -237,6 +262,7 @@ events:
         occurs: conditional
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: protocol の oauth2-password。RO の password grant でも Login Flow が動く（文書）。oauth2-resource-owner がどの grant かは文書に説明がない（V35）
         stop_setting: {setting: "Application > Advanced Settings > Grant Types > Password（MFA 系・Passwordless OTP も同じ欄）", scope: client, default: "Trusted first-party のアプリだけ既定で有効（文書）"}
         source_refs: [*a0_event, *a0_guidelines, *a0_grants]
@@ -267,6 +293,7 @@ events:
         occurs: conditional
         hook_name: プロトコルマッパー
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: 26.1.0 から、Service account roles を ON にしたクライアントに service_account の client scope が自動で付く（client_id・clientHost・clientAddress のマッパー）。Default client scopes のマッパーは常に適用される（文書）
         stop_setting: {setting: "Capability config > Service account roles", scope: client, default: "文書に記載なし。管理画面の新規作成では OFF（ソースの要約。V31）"}
         lite_inherit: true
@@ -275,6 +302,7 @@ events:
         occurs: conditional
         hook_name: credentials-exchange（Actions。post-login ではない）
         hook_invoked: conditional
+        hook_on_failure: *a0_hook_failure
         hook_note: client credentials では credentials-exchange が動き、api.accessToken.setCustomClaim でクレームを足せる（文書）。post-login は動かない（Login Flow の実行条件に client credentials がないことからの推論。V34）。post-login で足すクレームは M2M の AT に載らない
         stop_setting: {setting: "Application > Advanced Settings > Grant Types > Client Credentials", scope: client, default: "Confidential のアプリで既定で有効（文書の分類。Regular Web・M2M という名前は文書に出ない）"}
         source_refs: [*a0_m2m, *a0_grants, *a0_login]
@@ -305,6 +333,7 @@ events:
         occurs: conditional
         hook_name: プロトコルマッパー
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: 要求元クライアント（requester client）の Default client scopes と、scope で求めた Optional client scopes のマッパーが適用される（文書）。audience は絞り込みだけに使う（文書）。委任（actor_token・act）は 26.8 で preview、既定で無効（文書）
         stop_setting: {setting: "Capability config > Standard Token Exchange（要求元のクライアント）", scope: client, default: "文書に記載なし。管理 API で作ったクライアントには属性が無く、交換は拒否された（OFF と同じ動き。26.8.0 の実測、#30）。管理画面の新規作成の既定はソースの要約で OFF（V31）。サーバーの機能 token-exchange-standard:v2 は既定で有効（文書）"}
         lifetime_note: RT を出すかは Advanced > OpenID Connect Compatibility Modes の Allow refresh token in Standard Token Exchange（既定 No、もう 1 つの値は Same session。文書）
@@ -314,6 +343,7 @@ events:
         occurs: conditional
         hook_name: custom-token-exchange のあと post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: Custom Token Exchange では custom-token-exchange が先に動き、利用者が決まった後に post-login が protocol oauth2-token-exchange で動く（文書）。On-Behalf-Of の交換も post-login を起こす（文書）
         stop_setting: null
         lifetime_note: Custom Token Exchange は Early Access（Auth0 の文書に Early Access のページがあり、主のページは提供段階の注記を出す。GA の告知は 2026-11-23 時点で見当たらない）。B2C・B2B の Professional と Enterprise のプラン（文書）
@@ -379,6 +409,7 @@ events:
         occurs: conditional
         hook_name: プロトコルマッパー
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: オフラインの RT からの AT にもマッパーが適用される（I02 と同じ。ソースの要約。V31）
         stop_setting: {setting: "クライアントの Client scopes から offline_access を外す", scope: client, default: "新しいクライアントに Optional として付く（文書）。レルムの offline_access ロールは既定のロールに含まれ、新しい利用者の AT に出る（26.8.0 の実測、#30）"}
         lifetime_note: Offline Session Idle は 30 日、Offline Session Max（有効にしたとき）は 60 日（文書）。オフラインのトークンはログアウトの後も有効（文書）
@@ -387,6 +418,7 @@ events:
         occurs: conditional
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: Auth0 の RT は offline_access を求めたときだけ出る（文書）。その発行は I01 の post-login と同じ流れ
         stop_setting: {setting: "API Settings > Allow Offline Access", scope: api, default: "文書に記載なし（V34）"}
         source_refs: [*a0_rt_get, *a0_api_settings]
@@ -463,6 +495,7 @@ events:
         occurs: conditional
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: protocol の oidc-implicit-profile・oidc-hybrid-profile
         stop_setting: {setting: "Application > Advanced Settings > Grant Types > Implicit", scope: client, default: "新しいアプリのすべての種類で有効（文書）"}
         source_refs: [*a0_event, *a0_grants]
@@ -497,6 +530,7 @@ events:
         occurs: "yes"
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: prompt=none のサイレント認証でも Login Flow が動く。リダイレクトはできない（文書）
         stop_setting: null
         source_refs: [*a0_guidelines, *a0_api]
@@ -532,6 +566,7 @@ events:
         occurs: conditional
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: post-login は認証の後、トークンの発行の前に動く（文書）。acr_values の扱いは確かめていない（V34）
         stop_setting: null
         source_refs: [*a0_login]
@@ -697,6 +732,7 @@ events:
         occurs: conditional
         hook_name: IdP マッパーとプロトコルマッパー
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: First login flow の既定は first broker login で、Create User If Unique で利用者を作る（文書）。IdP マッパーの Sync Mode は legacy・import・force で、import は初回だけ、force は毎回のログインで更新する（文書。既定はソースの要約で import。V31）
         stop_setting: null
         source_refs: [*kc_broker, *kc_broker_general]
@@ -704,6 +740,7 @@ events:
         occurs: conditional
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: post-login はサインアップの直後の認証でも動く（文書）。外部の接続（ソーシャル・エンタープライズ）での利用者の作成のしかたは確かめていない（V34）
         stop_setting: null
         source_refs: [*a0_login]
@@ -901,6 +938,7 @@ events:
         occurs: conditional
         hook_name: プロトコルマッパー（organization のマッパー）
         hook_invoked: "yes"
+        hook_on_failure: *kc_hook_failure
         hook_note: organization の client scope は組み込みの Optional。scope=organization:<alias> などで求め、複数の組織に属すると認証のときに選ばせる（文書）。「アクティブな組織の切り替え」の機能は文書にない。切り替えの手順は文書に記載なし
         stop_setting: {setting: "クライアントの Client scopes から organization を外す", scope: client, default: "組み込みの Optional（文書）"}
         source_refs: [*kc_org]
@@ -908,6 +946,7 @@ events:
         occurs: conditional
         hook_name: post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: "org_id は既定で ID トークンと AT に入る（org_name はテナントの設定で ON にしたときだけ。文書）。/authorize の organization で組織を指定する（文書）。製品文書にログイン中の切り替えの機能はない。Support Center の記事「Organization Switching in Next.js」（2026-02-20 更新）は、organization を付けてログインし直す手順を示す（PR #34 の点検）"
         stop_setting: null
         source_refs: [*a0_org]
@@ -942,6 +981,7 @@ events:
         occurs: conditional
         hook_name: pre-user-registration・post-user-registration・post-login（Actions）
         hook_invoked: "yes"
+        hook_on_failure: *a0_hook_failure
         hook_note: post-login はサインアップの直後の認証でも動く（文書）。pre-user-registration・post-user-registration は利用者の作成の前後に動き、トークンにクレームを足す API（setCustomClaim）が文書にあるのは post-login と credentials-exchange だけ。event.stats.logins_count の初回の値は文書に明示がない
         stop_setting: null
         source_refs: [*a0_login, *a0_triggers]

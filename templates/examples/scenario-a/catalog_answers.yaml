@@ -102,7 +102,7 @@ subject_states:
 # 主体の種類は slide:p05-three-principals の 3 つ。発行イベントは「該当」の発行（I01・I02・I25・I26）、段階はカタログの stage
 pairwise:
   subject_kinds:
-    利用者: {answer: 該当}
+    利用者: {answer: 該当, represented_by: [C-sub, C-user-id]}
     ワークロード: {answer: 対象外, reason: サービス間の呼び出しも client credentials もない（I05 は対象外）。BFF は利用者の AT だけを API に送る}
     システム: {answer: 対象外, reason: 運用者の横断作業とバッチはこの例の範囲外（design.md の 6.）。代理操作（I19）も対象外}
   combinations:

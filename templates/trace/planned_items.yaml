@@ -215,6 +215,7 @@ items:
   - {ref: lint:R3b, issue: "#17", origin: issue, title: hook_invoked が no の発行で独自クレームを運ばない}
   - {ref: lint:R4, issue: "#17", origin: issue, title: 主体状態 × トークン・セッションの行列が埋まっている}
   - {ref: lint:R6, issue: "#17", origin: issue, title: pairwise の組み合わせの検討}
+  - {ref: lint:R6b, issue: "#17", origin: proposed, title: "主体の種類ごとのトークンでの表し方（pairwise.subject_kinds の represented_by）"}
   - {ref: lint:R9, issue: "#17", origin: issue, title: 列挙の外の契機の問いへの回答}
   - {ref: lint:R10, issue: "#17", origin: issue, title: review_by の期限切れ}
   - {ref: lint:R11, issue: "#3", origin: proposed, title: "鍵の切り替えの値（外すまでの時間が受け入れの上限より短い、公開の時間が受け手の取り直しの間隔より短い、知らない kid の取り直しの間隔 0）。core-3（2026-12-19）"}
@@ -569,7 +570,7 @@ items:
   - {ref: lint:L60, issue: "#18", origin: proposed, title: "制限のクレームに、全受け手の enforced_at がない（仮称 restrictive-claim-unenforced）"}
   # ---- #21
   - {ref: deferred:data-platform-modules, issue: "#21", origin: proposed, title: "クラウドの DB・データ基盤ごとのモジュール（Azure SQL・RDS・Cloud SQL・Snowflake・Kafka・AWS STS・GCP WIF）"}
-  - {ref: deferred:live-environments, issue: "#21", origin: proposed, title: "動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak）。2026-12-19 の作成者の判断で後回し。#21 で需要が出たら着手"}
+  - {ref: deferred:live-environments, issue: "#21", origin: proposed, title: "動かす環境が要る試験と CI（PgBouncer の transaction pooling、Logout Token を受ける RP、push 配送の受け手、実物のゲートウェイ・メッシュ、CI で起動する Keycloak、SQL Server）。2026-12-19・2026-12-21 の作成者の判断で後回し。#21 で需要が出たら着手"}
   - {ref: deferred:full-tier, issue: "#21", origin: proposed, title: "full の段の未着手の要件（2026-12-19 の作成者の判断で後回し。owner issue #2〜#18 を core の要件で閉じるため）。#21 で需要が出たら着手。着手するときの行き先は、各要件に残した元の計画の項目"}
 
   # ---------------------------------------------------------------- 関門 1（#16、2026-11-22）で足した提案

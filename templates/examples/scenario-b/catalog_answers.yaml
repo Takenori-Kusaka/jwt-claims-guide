@@ -264,8 +264,10 @@ pairwise:
   subject_kinds:
     利用者:
       answer: 該当
+      represented_by: [C-sub, C-user-id]
     ワークロード:
       answer: 該当
+      represented_by: [C-client-id, C-act, C-req-wl]
       note: エージェントの実行基盤（agent:expense）、ツールサーバー（invoice-mcp）、ワーカー（payment-worker）、各サービス
     システム:
       answer: 対象外

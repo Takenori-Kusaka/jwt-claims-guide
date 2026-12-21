@@ -716,7 +716,7 @@
      "type": "string",
      "minLength": 1,
      "pattern": "\\S",
-     "$comment": "Trace: req:p10-vendor-features.R2 req:p12-priorities-deferrals.R4"
+     "$comment": "Trace: req:p10-vendor-features.R2 req:p12-priorities-deferrals.R4 req:p10-guidance-standards.R2"
     },
     "refs": {
      "type": "array",
@@ -1533,8 +1533,8 @@
      "maxItems": 10,
      "minItems": 1,
      "uniqueItems": true,
-     "description": "Versions of drafts the row depends on (e.g. draft-ietf-oauth-transaction-tokens-11)",
-     "$comment": "Trace: req:p06-transaction-tokens.R8 req:p08-revocation-propagation.R6 req:p10-vendor-features.R2"
+     "description": "Versions of drafts the row depends on (e.g. draft-ietf-oauth-transaction-tokens-11). L14 compares the revision with the latest one read on the IETF datatracker (tools/claim_lint/draft_claims.yaml latest, with its date)",
+     "$comment": "Trace: req:p06-transaction-tokens.R8 req:p08-revocation-propagation.R6 req:p10-vendor-features.R2 req:p10-guidance-standards.R2"
     },
     "note": {
      "type": "string"

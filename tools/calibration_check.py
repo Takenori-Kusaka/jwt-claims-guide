@@ -89,23 +89,23 @@ MATERIAL_DIRS = ('templates/review/contrasts',)
 # #104 added two rows to the subject-state matrix (R4 warns while the registry is 0.3.0): design.md of every design of
 # both sets, the only file of set 2 that may drift (DESIGN_MD_ONLY). The rules R11-R14 of #3 (core-3, warn) likewise.
 RENDER_DRIFT = {
-    'seeded-a': {'design.md': '276e9d850d979ebb05fe5a002788fe6af1788214cb180f338eaf81f755759ef5'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+    'seeded-a': {'design.md': '25e72644aa82fac640df8c3ca59a53901c49a83830d1ceb16d61b11906b90b5d'},  # L56 (LINT_LATER), R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L12 and L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
     'seeded-b': {
-        'design.md': '1b8b86fb881b1a7a0567a455763dc819fb0fce97f56fb285f38dfac93d5c4547',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+        'design.md': '4bd41e501e806be19f174e2c66fa23c630a82934902047890d26bfd36794791f',  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), L41 (core-misc), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
         'schemas/TXN_OPS.issuer.schema.json': '32215f43092d3cb433bda7bcb35322eac62c533af8fe98e5592337eb905f2757',
         'schemas/TXN_TOKEN.issuer.schema.json': '1519b9f227ca214d2a8fc792788b95689458127c60976dc4bc8c33c53f365c05',
     },
-    'control-a': {'design.md': 'fba9ec390ab5188c8b2369a458aada3e1805ea0a7a7d74075d4777f617ae33b2'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+    'control-a': {'design.md': 'b1a1d1e226e9214ba1801cf9a373a0d155f6c54c6f04ad7f3dffc0ddfc08b5a7'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
     'control-b': {
-        'design.md': '9c7811effcbe004ccbbff0dbf5d28fa5ef95f7b55e39634c6e410087713977e6',  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+        'design.md': 'f4d6229946b92794f0cc0677b38e2bf80e995eecbda9ac9647846bb28c371029',  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
         'schemas/MSG_CTX.issuer.schema.json': '6d89a30c9071417701e00d5705092bf365351f1e07094821385e30e8c3800613',
         'schemas/TXN_OPS.issuer.schema.json': '8cbb841599b36169a6f50904a23405dcc662aa548415ce51bdf73164e7b2947d',
         'schemas/TXN_TOKEN.issuer.schema.json': '1e56b7420e5999a3b74912f8e3097c970221abd39fd3b768e79f11b8d44f81a8',
     },
-    'seeded-c': {'design.md': 'b8614869194a95242a066d8c6540e2723aaa5d385d601ec85364688954d504aa'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
-    'seeded-d': {'design.md': 'bff2f140201129e6265db2c5423f43e9eb43c64e0ccad905a019a6d07f450e5a'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
-    'control-c': {'design.md': 'c27931381d771f618c7ad33f611fdf0254fe68aef14dc9ffa575c4fff499933e'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
-    'control-d': {'design.md': '5daffdc859d4bdfaa937949dbf7db947a938910b6659e5be0e7da66974470a8a'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2)
+    'seeded-c': {'design.md': 'e396ccca01eac3f7ceb38e10258935aa156cd66a7b516e7bfa3620ec424732d6'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'seeded-d': {'design.md': 'd74cba2530cdd024156806755babf6bc9d40dae030222d89fc1fc9309ecce4ca'},  # R4 (#104), core-6 (#6), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'control-c': {'design.md': '458e913b52ae43dfed596840d95c0d63ce8e7b2df40147f798e10daa2fb84420'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
+    'control-d': {'design.md': '8de7d44df44431357016546f4d3500442f9fd9c012ffe10237219606a7322406'},  # R4 (#104), R11-R14 (#3, LINT_LATER), R15-R16 (#3, core-3 pass 2, LINT_LATER), core-6 pass 2 (PASS2), R6b (core-misc-pass2; LINT_LATER)
 }
 DESIGN_MD_ONLY = ('design.md',)  # what a set-2 design may have in RENDER_DRIFT (its schemas were rendered after BD5)
 # C2: warnings of rules added to claim_lint after the sets were measured. expected_lint.yaml stays what the reviewers were
@@ -136,6 +136,11 @@ LINT_LATER = {
 # passed on without exchange (L41, A09 and B02). The controls get none (measured: no finding on a correct design).
 LINT_LATER['seeded-a'] += ['L12 C-act', 'L12 hop H11', 'L41 hop H12', 'L41 hop H13']
 LINT_LATER['seeded-b'] += ['L41 hop H21', 'L41 hop H5']
+# core-misc-pass2 (2026-12-19, research/template-design/core-misc-pass2.md): R6b asks how each subject kind answered 該当 is
+# represented in the tokens (represented_by), a column the sets did not have. Like R13 of #3, it is a new column that every
+# design lacks (not a false positive of the rule), one finding per kind answered 該当.
+for _d in ('seeded-a', 'seeded-b', 'control-a', 'control-b', 'seeded-c', 'seeded-d', 'control-c', 'control-d'):
+    LINT_LATER[_d] += ['R6b subject_kinds:利用者', 'R6b subject_kinds:ワークロード', 'R6b subject_kinds:システム']
 # core-6 pass 2 (2026-12-19, research/template-design/core-6-pass2.md): the parts of tools/claim_lint/pass2.py read
 # optional columns added after the sets were written (absent_effect, writer_ref, tenant_filter, validates.accepts,
 # on_issuer_unavailable). Every finding below is such a column that is not written (measured: no

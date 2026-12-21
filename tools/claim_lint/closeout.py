@@ -21,6 +21,9 @@ really does what its declaration says is a runtime question (#8).
   L45 (full token in logs)      an adopted token type says log_policy: 記録する (the whole token is logged)
   L60 (restrictive claims)      a claim marked restrictive: true (a receiver that ignores it widens access) has a consumer
                                 without enforced_at, no consumer at all, or an on_missing other than 拒否
+  R6b (core-misc-pass2)         a subject kind answered 該当 in pairwise.subject_kinds has no represented_by (registry rows)
+  L55 (core-misc-pass2)         a hop whose caller is an agent (caller_kind: agent) presents a token type without an adopted
+                                act claim (research/template-design/core-misc-pass2.md)
 """
 import re
 
@@ -222,7 +225,35 @@ def rule_l60(x):
                               '発行の失敗で欠けると制限が外れる', WARN)
 
 
-RULES = [rule_l12_nested_act_in_checks, rule_l13_both_identities, rule_l24, rule_l34, rule_l41, rule_l45, rule_l60]
+# ------------------------------------------------------------------ R6b: how each subject kind is represented (p05-three-principals.R1)
+def rule_r6b(x):
+    from . import coverage
+    found, n = coverage.rule_r6b(x.answers, x.claims)
+    x.findings += found
+    if n:
+        x.checked['R6b'] = x.checked.get('R6b', 0) + n
+
+
+# ------------------------------------------------------------------ L55: an agent calls with a token without act (p12-antipatterns-2.R7)
+def rule_l55(x):
+    """A hop whose caller is an agent (caller_kind: agent) presents a token type that carries no adopted act claim: the
+    agent uses the user's token as the user, and no receiver can tell that an agent acts (slide:p12-antipatterns-2)."""
+    for h in x.hops:
+        if h.get('caller_kind') != 'agent':
+            continue
+        x.count('L55')
+        tt = h.get('token_type')
+        if not tt:
+            x.add('L55', f"hop {h.get('id')}", '呼び出し元がエージェント（caller_kind: agent）のホップに token_type がない。エージェントが提示するトークンを書く')
+            continue
+        acts = [c for c in x.adopted() if c.get('name') == 'act' and _empty(c.get('namespace')) and tt in (c.get('carried_in') or [])]
+        if not acts:
+            x.add('L55', f"hop {h.get('id')}", f'呼び出し元がエージェント（caller_kind: agent）なのに、提示する {tt} に act（委任の主体。RFC 8693 §4.1）の'
+                                               '採用の行が無い。エージェントが利用者のトークンを借りて本人として呼ぶ形になる。交換で act を持つトークンを取る')
+
+
+RULES = [rule_l12_nested_act_in_checks, rule_l13_both_identities, rule_l24, rule_l34, rule_l41, rule_l45, rule_l60,
+         rule_r6b, rule_l55]
 
 
 class _X:

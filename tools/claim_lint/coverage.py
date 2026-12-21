@@ -471,7 +471,8 @@ def _r3b_one(ent, customs, events, answers, token_types):
             return out
     if idp not in CATALOGUE_IDPS:
         return [F('R3b', WARN, ent['target'], f"IdP {idp or '(未宣言)'} はカタログの IdP でないので、hook_invoked を照合できない。"
-                                      '独自クレームを載せる発行ごとに、フックが呼ばれることを確かめて hook_checked に書く')]
+                                      '独自クレームを載せる発行ごとに、フックが呼ばれることを確かめて hook_checked に書く')] \
+            + _r3b_cognito_version(ent, customs, answers, token_types)
     for eid, a in answers.items():
         e = events.get(eid)
         if not e or not str(eid).startswith('I') or a.get('answer') != '該当' or e.get('issuer') != 'idp':
@@ -508,6 +509,46 @@ def _r3b_one(ent, customs, events, answers, token_types):
             else:
                 out.append(F('R3b', INFO, eid, f"hook_invoked {hk}：書き手が確かめた（{hc}）"))
     return out
+
+
+# Cognito (core-misc-pass2, p03-cognito-pre-token-hook.R2): the pre token generation trigger is sent for an M2M client
+# credentials grant only with the event version V3_0 (Amazon Cognito Developer Guide, "Pre token generation Lambda
+# trigger": trigger source TokenGeneration_ClientCredentials, "Your user pool only sends this event when your event version
+# is V3_0"; checked 2026-12-19). Cognito is not a catalogue IdP, so the design maps the trigger sources in idp.trigger_list (R3).
+COGNITO_CC_TRIGGER = 'TokenGeneration_ClientCredentials'
+COGNITO_CC_VERSION = 'V3_0'
+
+
+def _r3b_cognito_version(ent, customs, answers, token_types):
+    """warn (new part): a Cognito IdP maps TokenGeneration_ClientCredentials to events answered 該当 whose tokens carry
+    custom claims, and idp.trigger_event_version is not V3_0 (or not written). With V1_0 / V2_0 the trigger is not called
+    for client credentials, and the M2M token comes without the claims the hook adds."""
+    if ent['name'] != 'cognito':
+        return []
+    block = ent['block'] or {}
+    evs = [e for t in block.get('trigger_list') or [] if isinstance(t, dict) and t.get('trigger') == COGNITO_CC_TRIGGER
+           for e in t.get('events') or []]
+    hit = set()
+    for eid in evs:
+        a = answers.get(eid) or {}
+        if a.get('answer') != '該当':
+            continue
+        issued = set(a.get('token_types') or [])
+        if ent['token_types'] is not None:
+            issued &= ent['token_types']
+        hit |= {c['id'] for c in customs if issued & set(c.get('carried_in') or [])}
+    if not hit:
+        return []
+    v = str(block.get('trigger_event_version') or '').strip()
+    names = '・'.join(sorted(hit))
+    if not v:
+        return [F('R3b', WARN, ent['target'], f'Cognito の {COGNITO_CC_TRIGGER} を client credentials の発行（{"・".join(evs)}）に当て、'
+                                              f'独自クレーム {names} を載せるのに、発行前フックのイベントの版（trigger_event_version）がない。'
+                                              f'client credentials でフックが呼ばれるのは {COGNITO_CC_VERSION} だけ')]
+    if v != COGNITO_CC_VERSION:
+        return [F('R3b', WARN, ent['target'], f'Cognito の発行前フックの版が {v}。client credentials の発行（{"・".join(evs)}）では'
+                                              f'フックが呼ばれず（{COGNITO_CC_VERSION} だけが呼ばれる）、独自クレーム {names} が載らない')]
+    return []
 
 
 # ------------------------------------------------------------------ R4
@@ -653,6 +694,32 @@ def rule_r6(answers_doc, catalog):
     if not missing:
         out.append(F('R6', INFO, 'pairwise', f'2 因子の組 {len(need)} 個をすべて検討した（主体 {len(present)}・発行イベント {len(issue)}）'))
     return out
+
+
+# ------------------------------------------------------------------ R6b
+def rule_r6b(answers_doc, claims):
+    """warn (core-misc-pass2, p05-three-principals.R1): each subject kind answered 該当 in pairwise.subject_kinds names the
+    registry rows that represent it in the tokens (represented_by), and those rows are adopted. Kinds answered 対象外 are
+    R6's. Returns (findings, opportunities)."""
+    sk = ((answers_doc or {}).get('pairwise') or {}).get('subject_kinds')
+    if not isinstance(sk, dict):
+        return [], 0  # R6 reports the missing answers
+    adopted = {c.get('id') for c in claims or [] if c.get('decision') in ('採用', '既定どおり')}
+    out, n = [], 0
+    for k in SUBJECT_KINDS:
+        v = sk.get(k)
+        if not isinstance(v, dict) or v.get('answer') != '該当':
+            continue
+        n += 1
+        rb = v.get('represented_by')
+        if not rb:
+            out.append(F('R6b', WARN, f'subject_kinds:{k}', f'主体の種類「{k}」を該当としたが、トークンでどう表すか（represented_by：台帳の行の ID）がない'
+                                                            '（slide:p05-three-principals、template:00_core#principals）'))
+            continue
+        bad = [r for r in rb if r not in adopted]
+        if bad:
+            out.append(F('R6b', WARN, f'subject_kinds:{k}', f"represented_by の {'・'.join(map(str, bad))} が、台帳の採用（既定どおりを含む）の行にない"))
+    return out, n
 
 
 # ------------------------------------------------------------------ R9

@@ -6,6 +6,13 @@
 
 ### 追加
 
+- 対応表の core の未着手の残り 10 件の 2 回目（#2・#4・#5・#16・#17・#18・#22。決め方・一次資料・測った値は `research/template-design/core-misc-pass2.md`。LLM による判断で、人の点検ではない。#20）。8 件を実装済みにし、p04-design-checklist.R13 は理由を書いて未着手に残した。p07-trust-boundary.R3 は作成者の判断（2026-12-21）で後回し（#21。SQL Server の環境が要る。tier を full に）にした
+  - **claim_lint**（どれも warn。新しい検査は warn から）：R6b（主体の種類ごとのトークンでの表し方 `represented_by`）、L55（呼び出し元がエージェントのホップで、提示する種別に act が無い）、R3b の Cognito の部分（client credentials に独自クレームを載せるのに、発行前フックのイベントの版が V3_0 でない）、L14 の版の部分（草案に依存する行の版が、datatracker で確かめた最新の版より古い・版が無い。`tools/claim_lint/draft_claims.yaml` の `latest` と確認日）
+  - **台帳・回答の列を足した（任意。版の行は変えていない）**：`registry/hops.schema.json` の `caller_kind`、`registry/catalog_answers.schema.json` の `idp.trigger_event_version` と `pairwise.subject_kinds.<種類>.represented_by`
+  - **カタログ**（`catalog/issue_events.yaml`）：フックが呼ばれる発行（yes・conditional）の `idp.<IdP>` に `hook_on_failure`（fails／issued_without_claims／unknown、note、出どころ）。`catalog_check.py` の COLUMNS が必須にする。Keycloak は 26.8.0 の実測で fails（例外を出すマッパーでトークンの要求が 500）。Auth0 は一次資料に書かれておらず unknown
+  - **`modules/M_idp_keycloak.md` の 11.**：マッパーの失敗、予約名との衝突（上書きされる名前・無視される名前）、属性名の大小を、Keycloak 26.8.0 のタグのソースから書き、作成者の判断（2026-12-21）で使い捨ての Keycloak 26.8.0 で実測した（記録は `tools/tests/fixtures/claim_lint/keycloak/mapper-*.json`、作り方は `measure_mappers.py`。試験は記録を読むオフラインの試験）。Cognito・Okta・Entra・Auth0 のフックの失敗時の発行の表（一次資料の URL、2026-12-19 に確認）
+  - **`review/perspectives.md`**：検証の段の表に `pa-16`、認可の段の表に `pa-11`（どの段の表も 25 問を使う）
+  - **既存の設計書への影響**：記入例 A・B に `represented_by` を書き、B の H14 に `caller_kind: agent` を書いた（新しい指摘 0）。較正の 8 件は R6b が 3 件ずつ増える（列が新しいだけ。`calibration_check.py` の `LINT_LATER` と `RENDER_DRIFT`）。パイロット B・C は凍結の記録なので R6b を `rules_not_run` に足した
 - #6 の core の未着手 22 件の 2 回目（core-6 の 2 回目。#22。決め方と測った値は `research/template-design/core-6-pass2.md`。LLM による判断で、人の点検ではない。#20）。反例が自由記述にしか書けなかった要件を、任意の列で判定できる形にし、その列を読む規則の部分を足した。21 件を実装済みにし、1 件（p02-check-before-creating.R6。IdP の予約名と衝突したときの挙動は一次資料に無く、実テナントで測るしかない）は理由を書いて未着手に残した
   - **台帳の任意の列（0.3.0 のまま。既存の設計書はそのまま通る）**：`claims.schema.json` に `absent_effect`（認可のクレームが無いときに何を許すか）・`embedded_token`・`authoritative_writer[]`／`modifiers[]` の `writer_ref`・`enforced_at[]` の `key`、`integrity_until[].place` の値 `trace`。`hops.schema.json` に `transport`・`tenant_filter`・`validates.accepts`。`token_types.schema.json` に `on_issuer_unavailable`
   - **claim_lint の部分**（`tools/claim_lint/pass2.py`。すべて warn）：L37.absent_effect・L37.db_only・L9.tenant_filter・L3.match_key・L4.writer_ref・L43.hop_transport・L43.embedded・L17.accepts・L8.issuer_down・L6.trace、info の L18.by_consumer。列が要る行に無ければ書くよう求める（#73・#104 の先例）。指摘に `part` を入れ、`frozen_designs.yaml` の `rules_not_run` は部分の名前も受け付ける

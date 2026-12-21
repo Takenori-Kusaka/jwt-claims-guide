@@ -100,8 +100,10 @@ def test_migrated_pilot_b_has_no_error_without_the_workarounds(migrated):
     # answer them (the pilot itself is 0.2.0, so they are not asked of it)
     # L56 (#68): the two audiences of KC_AT and ENTRA_AT, the finding B-R1 F02 of the pilot
     # R4 subject-states/logout・delegation-revoked (#104): the same for the two rows added to the matrix
+    # R6b (core-misc-pass2): the pilot answered 該当 for two kinds of subject before represented_by existed
     assert warns == [('L11', 'C-sub-unread'), ('L56', 'hop H2'), ('L56', 'hop H3'), ('L69', 'C-groups'), ('R2', 'U29'), ('R2', 'U30'), ('R3b', 'I26'),
-                     ('R4', 'subject-states/delegation-revoked'), ('R4', 'subject-states/logout')]
+                     ('R4', 'subject-states/delegation-revoked'), ('R4', 'subject-states/logout'),
+                     ('R6b', 'subject_kinds:ワークロード'), ('R6b', 'subject_kinds:利用者')]
     # R11-R14 (#3, core-3, warn): the declarations the pilot did not write (slide 61's answers of its organization's
     # claims, the RFC 9068 shape of KC_AT and OKTA_AT; Entra's typ is fixed, so info), and three values against the guide
     # (an IANA name under the namespace, groups that vanish at a limit read as "none", two audiences without resource)

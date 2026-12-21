@@ -119,7 +119,7 @@ def test_t1_a_question_without_a_class_and_an_unknown_question(root):
 
 
 def test_t3_lint_rules_must_exist_and_proposals_must_be_known(root):
-    edit(root, TRIAGE, '- {id: ap-1-6, class: A, lint: [L3],', '- {id: ap-1-6, class: A, lint: [L55],')   # planned, not implemented (L24 was made in core-misc)
+    edit(root, TRIAGE, '- {id: ap-1-6, class: A, lint: [L3],', '- {id: ap-1-6, class: A, lint: [L36],')   # planned, not implemented (L24 was made in core-misc, L55 in core-misc-pass2)
     assert rules(root) == ['T3']
 
 

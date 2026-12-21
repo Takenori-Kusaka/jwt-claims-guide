@@ -48,6 +48,11 @@
       "browser"
      ]
     },
+    "caller_kind": {
+     "description": "The kind of subject that calls on this hop (from): user, workload, agent (an AI agent or an automated actor acting for a user), system. Optional. L55 (warn) asks that a hop whose caller is an agent presents a token type that carries an adopted act claim (the agent does not borrow the user's token)",
+     "$comment": "Trace: req:p12-antipatterns-2.R7",
+     "enum": ["user", "workload", "agent", "system", null]
+    },
     "upstream": {
      "description": "Hop (or, for a hop that receives tokens of several IdPs and mints one token, the list of hops: #58) whose token this hop narrows (for exchange / reissue / service). L16 compares this hop with every upstream hop",
      "oneOf": [
