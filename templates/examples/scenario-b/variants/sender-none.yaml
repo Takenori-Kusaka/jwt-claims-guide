@@ -2,7 +2,7 @@
 # 記入例（シナリオ B＋C）の変種：送信者制約を「なし」にした場合（#4 の「発行方式がクレーム設計に効くことを、記入例で確かめる」）。
 # 変わる行だけを持つ上書き。記入例そのもの（../*.yaml）は既定の設計（sender_constraint: dpop）のまま。
 # 比べ方：python tools/variant_compare.py templates/examples/scenario-b templates/examples/scenario-b/variants/sender-none.yaml
-#   （design.md の 4. の区間 variant:sender-none は --write で生成し、CI は --check で食い違いを検出する）
+#   （design.md の 3.3 の区間 variant:sender-none は --write で生成し、CI は --check で食い違いを検出する）
 # 合わせ方の規則（行は id・event で合わせる、_replace・_delete・_unset）は tools/variant_compare.py の冒頭
 name: sender-none
 description: 送信者制約を none にする（ケーススタディ B の「送信者制約は見送り」と同じ）。AGENT_AT・TASK_AT は Bearer になり、DPoP の proof と cnf の行は要らなくなる。クライアントは機密のままなので、公開クライアントの RT の要件（E-public-no-sender-constraint）は成り立たない
