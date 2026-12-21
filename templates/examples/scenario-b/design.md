@@ -304,7 +304,7 @@ flowchart LR
 | クライアントの種類 | 機密（`confidential`） | クライアントは 2 種類あり、どちらもサーバーで動く機密クライアント。社員のポータルは BFF（portal のサーバーがトークンを持ち、ブラウザには Cookie だけ）、エージェントの実行基盤（agent-runtime）はサーバーのワークロード。どちらも公開クライアントではない。 台帳 v1 のスキーマは設計書ごとに issuance_profile が 1 つなので、2 種類のクライアントの違い（ポータルの AT は Bearer、エージェントの トークンは DPoP）は、この 1 つの選択と、トークン種別ごとの sender_constraint・transport で表した（#3 への指摘。design.md の 12.） | `slide:p06-flow-browser-to-db`<br>`slide:p10-agent-identity` |
 | クライアント認証 | `private_key_jwt` | portal・agent-runtime・invoice-mcp は、登録した公開鍵（jwks_uri）で署名した assertion でクライアント認証する。共有の秘密を 配らないので、エージェントの実行基盤のような数の増えるワークロードでも、秘密の配布と漏れの面を持たない（目録の CLIENTASSERTION） | [RFC 7523 §2.2](https://www.rfc-editor.org/rfc/rfc7523#section-2.2)<br>[OpenID Connect Core 1.0 §9](https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication) |
 | grant | 認可コード＋PKCE（`authorization_code_pkce`）、リフレッシュ（`refresh_token`）、トークン交換（`token_exchange`）、`ciba` | 社員のログインは認可コード＋PKCE（Keycloak corp）。エージェントへの委任は、エージェントの実行基盤が組織のトークン発行サービス（sts）に CIBA で求め、社員がポータルで承認してから AGENT_AT が出る（エージェントに承認を判断させない）。ツールサーバー invoice-mcp は、受け取った AGENT_AT を上流に渡さず、トークン交換（RFC 8693）で invoices 宛ての TASK_AT を得る。ROPC・implicit は使わない | [RFC 9700 §2.1.1](https://www.rfc-editor.org/rfc/rfc9700#section-2.1.1)<br>[RFC 8693 §2.1](https://www.rfc-editor.org/rfc/rfc8693#section-2.1)<br>[OpenID Connect Client-Initiated Backchannel Authentication Flow - Core 1.0 §7](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)<br>`slide:p10-human-approval-evidence`<br>`slide:p10-mcp-authorization` |
-| 送信者制約 | DPoP（`dpop`） | エージェントの実行基盤とツールサーバーに渡るトークン（AGENT_AT・TASK_AT）は、組織の外のモデルの出力に応じて動く部品が持つので、 漏れたトークンの再送（ケーススタディ B23 の型）を鍵の所持で止める。ケーススタディ C の判定（CLM-0429・CLM-0431：タスク単位のトークンを 実行基盤の DPoP の鍵で束縛）に合わせた。ポータルの KC_AT と内部の INT_AT は BFF とサービスの間だけを通るので Bearer のまま （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 4. | [RFC 9449 §1](https://www.rfc-editor.org/rfc/rfc9449#section-1)<br>`slide:p08-rotation` |
+| 送信者制約 | DPoP（`dpop`） | エージェントの実行基盤とツールサーバーに渡るトークン（AGENT_AT・TASK_AT）は、組織の外のモデルの出力に応じて動く部品が持つので、 漏れたトークンの再送（ケーススタディ B23 の型）を鍵の所持で止める。ケーススタディ C の判定（CLM-0429・CLM-0431：タスク単位のトークンを 実行基盤の DPoP の鍵で束縛）に合わせた。ポータルの KC_AT と内部の INT_AT は BFF とサービスの間だけを通るので Bearer のまま （トークン種別ごとの sender_constraint）。none にした場合の比較は design.md の 3.3 | [RFC 9449 §1](https://www.rfc-editor.org/rfc/rfc9449#section-1)<br>`slide:p08-rotation` |
 | AT の形式 | JWT（`jwt`） | 受け手（orders・ledger・docs・payroll・invoice-mcp・invoices）がローカルで検証する。剥奪をすぐ効かせたい経理・管理の操作だけ、ledger が Keycloak のセッションを引き直す（INT_AT_LEDGER の revocation の db_lookup） | [RFC 9068 §2.1](https://www.rfc-editor.org/rfc/rfc9068#section-2.1)<br>`slide:p01-self-contained-vs-reference` |
 | RT の方式 | ローテーション（`rotation`） | RT は portal の BFF だけが持つ。レルム corp の Revoke Refresh Token を有効にしてローテーションする（ケーススタディのレルムの設定）。 古い RT の再利用で系列を失効させるか（再利用の検知）は確かめていない（レルムの設定は、ケーススタディの実験環境 jwt-claims-casestudy@080b8da の kc/import/corp.json の revokeRefreshToken: true と同じ）。エージェントには RT を出さない（タスクごとに CIBA で取り直す） | [RFC 9700 §4.14.2](https://www.rfc-editor.org/rfc/rfc9700#section-4.14.2) |
 | 要求の保護 | `par`、`rar`、`resource_indicators` | ポータルの認可要求は PAR で URL から外す。エージェントへの委任の要求（CIBA）では、支払いの承認の内容を RAR の authorization_details で運ぶ。resource indicators を使うのは組織の sts だけ（エージェントは invoice-mcp だけ、交換は invoices だけ）。Keycloak は RFC 8707 の resource パラメータに対応していないので、KC_AT の宛先は Audience マッパーで固定する（PR #44 のレビュー B07） | [RFC 9126 §1](https://www.rfc-editor.org/rfc/rfc9126#section-1)<br>[RFC 9396 §2](https://www.rfc-editor.org/rfc/rfc9396#section-2)<br>[RFC 8707 §2](https://www.rfc-editor.org/rfc/rfc8707#section-2)<br>`slide:p09-url-browser` |
@@ -668,7 +668,7 @@ sequenceDiagram
 
 | 接続（ホップの ID） | 接続の最大寿命 | 開くときに使うトークン（目録の ID）と寿命 | 剥奪を開いた接続に届かせる手段 |
 | --- | --- | --- | --- |
-| ledger → ledger-db（H11） | 1800 秒（プールの最大） | トークンを使わない（サービスの資格情報）。社員の INT_AT_LEDGER は 300 秒 | 接続の寿命がトークンより長いので、社員のクレームを接続ではなく取引ごとに `set_config`（第 3 引数 true）で注入する。部署は DB の側で社員の表から引く |
+| ledger → ledger-db（H11） | 1800 秒（プールの最大） | トークンを使わない（サービスの資格情報）。社員の INT_AT_LEDGER は 300 秒 | 接続の寿命がトークンより長いので、社員のクレームを接続ではなく取引ごとに `set_config`（第 3 引数 true）で注入する。部署はトークンから写さず、ledger が操作のたびに Keycloak で引き直した現在の部署を `app.department` に設定する（H11） |
 | ledger → events（H12） | 3600 秒（X.509-SVID の寿命で張り直す） | トークンを使わない（mTLS） | トークンの値を運ばない。Kafka の `connections.max.reauth.ms`（既定 0）は SASL の接続にだけ効くので、mTLS では証明書の入れ替えで張り直す（筆者の提案） |
 | events → payment-worker（H13） | 3600 秒 | トークンを使わない | ワーカーは利用者のトークンを持たない |
 
@@ -803,7 +803,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 
 | クレーム（台帳の ID） | 反映までに許す秒数 | 載る種別と受け入れの上限（秒） | 対策 | 対策を書いた台帳・目録の列 |
 | --- | --- | --- | --- | --- |
-| `C-approval-id` | 0（承認の取り消しは即時） | AGENT_AT・TASK_AT、330 | 問い合わせに切り替える：invoice-mcp が AGENT_AT を受けるたびに、invoices が支払いの前に、承認の DB で記録の状態を引いて拒否する | `C-approval-id` の `on_revoke`・`enforced_at`、AGENT_AT・TASK_AT の `revocation`（db_lookup、遅れ 0） |
+| `C-approval-id` | 0（承認の取り消しは即時） | AGENT_AT・TASK_AT、330 | 問い合わせに切り替える：invoice-mcp は AGENT_AT を受けるたびに（H14）、invoices は支払いの前に（H15）、承認の DB で記録の状態を引き、取り消された承認を拒否する | `C-approval-id` の `on_revoke`・`enforced_at`、AGENT_AT・TASK_AT の `revocation`（db_lookup、遅れ 0） |
 | `C-roles` | 390 | INT_AT、330（ただしグループ会社の社員は値の出どころの EXT_AT が最大 5430 秒） | 社員は許容の中。管理の操作だけは orders が Keycloak のロールを引き直す。グループ会社の社員は、EXT_AT の groups を写すと最悪 5760 秒古くなり、Keycloak の引き直しも効かないので、入口が INT_AT を作るたびに各社のディレクトリで今の所属を引き（60 秒まで再利用。最悪 390 秒）、さらに viewer・staff だけを写して管理・編集を受けない（B03） | `C-roles` の `on_revoke`・`propagation_delay`・`enforced_at` |
 | `C-department` | 330 | INT_AT_DOCS、330 | 超えない（docs は 330 秒の遅れを許す）。ledger は部署をトークンから読まず、操作のたびに引き直す（B11） | `C-department` の `on_revoke`、INT_AT_LEDGER の `revocation` |
 | `C-sid` | never（値は変わらない。変わるのはセッションの有無） | INT_AT_LEDGER、330 | ledger は重要な操作のたびにセッションの有無を引き直す（B12） | `C-sid` の `on_revoke` |
@@ -1065,7 +1065,7 @@ slide:p08-four-lifetimes の 4 層を、台帳の列から引いた（`templates
 
 | 版 | 変えたこと | 台帳の行の ID | PR |
 | --- | --- | --- | --- |
-| 0.3.0 | 最初の版（#4 の Full の記入例） | 全行 | #4 の 2 つ目の PR |
+| 0.3.0 | 最初の版（#4 の Full の記入例） | 全行 | #44 |
 
 ## 付録
 

@@ -39,10 +39,10 @@ python tools/runtime_tests/run.py --env live    --log research/runtime/run-live-
 
 - 自組織の受け手（API・ゲートウェイ）が同じように拒否するか。ここで確かめたのは、記入例の設計のとおりに書いた参照の受け手です
 - DPoP の proof の検証、PgBouncer の transaction pooling、ネストした JWT、push 配送、acr による段階的な認証
-- シナリオ B の入口の正規化（IdP ごとの形の正規の要求の受理）。negative_tests.md の 9.
+- 各社の IdP が実際に出すトークンを、シナリオ B の入口が受けるか。入口の正規化は `legit-idp-variants-accepted`（negative_tests.md）で、各社の文書の形を写した模擬のトークンで確かめた
 
 ## 作成方法と点検状況
 
 本資料は生成AI（Claude）を使って作成し、筆者が確認して公開しています。
 
-人による点検は未実施。作成とは別の LLM のセッションでの点検は、PR のレビューで行う（記録：`research/reviews/runtime-facts.md` の事実の一覧を点検の入力にする）。作成者の 1 日以上空けた見直しは未実施。
+人による点検は未実施。作成とは別の LLM のセッションでの点検は、PR のレビューで行う（記録：`research/reviews/runtime-facts.md` の事実の一覧を点検の入力にする）。PR #48 の点検と反映を写した事後の点検の記録は [retro-pr48-2026-12-21.md](../../research/reviews/retro-pr48-2026-12-21.md)。作成者の 1 日以上空けた見直しは未実施。
