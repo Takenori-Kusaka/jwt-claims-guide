@@ -85,7 +85,7 @@ def test_v4_evidence_form(root):
 
 def test_v5_contrast_link_and_incident(root):
     edit(root, PERSP, '- つながり：対比表 `review:contrasts/signed-vs-enforced#misuse`／lint `lint:L17`／実行 `test:negative_tests#alg-none`・`test:negative_tests#alg-confusion`／事例 CVE-2015-9235',
-         '- つながり：lint `lint:L17`')
+         '- つながり：lint `lint:L17`／実行 `test:negative_tests#alg-none`')
     r, errors = rules(root)
     assert r == ['V5'] and len([e for e in errors if e[0] == 'V5']) == 2
 
@@ -199,3 +199,37 @@ def test_v13_bare_ref_after_kanji(root):
 def test_v12_readme_counts(root):
     edit(root, os.path.join('templates', 'review', 'README.md'), '| 計 | 168 |', '| 計 | 169 |')
     assert rules(root)[0] == ['V12']
+
+
+def test_v15_every_question_names_who_checks_it():
+    _, questions, _ = rc.check(ROOT)
+    assert all(rc.who_of(q) for q in questions)
+    assert all(rc.STAGE_MAIN_ROLE[q['stage']] in rc.who_of(q) for q in questions)
+
+
+AP_1_1_EVIDENCE = '- 根拠：slide:p12-antipatterns-1、slide:p01-dangerous-header-params、RFC 8725 §3.1\n'
+
+
+def test_v15_who_line_missing(root):
+    edit(root, PERSP, AP_1_1_EVIDENCE + '- 誰が確かめるか：受け手\n', AP_1_1_EVIDENCE)
+    r, errors = rules(root)
+    assert r == ['V15'] and any('ap-1-1' in e[1] for e in errors)
+
+
+def test_v15_unknown_role_and_missing_stage_role(root):
+    edit(root, PERSP, AP_1_1_EVIDENCE + '- 誰が確かめるか：受け手\n', AP_1_1_EVIDENCE + '- 誰が確かめるか：攻撃者・運用\n')
+    r, errors = rules(root)
+    assert r == ['V15']
+    assert any('攻撃者' in e[2] for e in errors) and any('段の担当の「受け手」' in e[2] for e in errors)
+
+
+def test_v5_anti_pattern_test_or_none(root):
+    edit(root, PERSP, '／実行テストなし（ログ・トレースに何が残るかは受け手の応答に出ないので、拒否のテストでは確かめられない）', '')
+    r, errors = rules(root)
+    assert r == ['V5'] and any('ap-2-8' in e[1] for e in errors)
+
+
+def test_v5_pre_add_question_lint_and_tree_or_none(root):
+    edit(root, PERSP, '／lint：関係する規則なし（共通の検証部品を使うかを宣言する台帳の列が無い）', '')
+    r, errors = rules(root)
+    assert r == ['V5'] and any('pa-16' in e[1] and 'lint' in e[2] for e in errors)

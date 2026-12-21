@@ -16,7 +16,7 @@ JWT のクレームの設計書（`templates/00_core.md` と台帳）をレビ�
 | [procedure.md](procedure.md) | 読み方の手順（段 0〜8）。1 名で行う場合、LLM の一次スクリーニング |
 | [short_list.md](short_list.md) | **レビュアーが答える問い**（#56）。観点書の問いのうち、人の判断が要るものだけを、設計の性質に当たる分だけ、優先の順に並べた短い一覧と、一覧の外を辿る「開いた問い」。triage.yaml から作る |
 | [triage.yaml](triage.yaml) | 観点書の全問の振り分け（A 機械／B 書き手の自己点検／C 人の判断／D 専門家）と根拠、出す条件、優先、lint の規則の案（#56）。short_list.md・観点書の「区分」の行・書き手の自己点検（`.github/PULL_REQUEST_TEMPLATE/design_doc.md`）・エディターのデータの正 |
-| [perspectives.md](perspectives.md) | 観点書（全問の参照用）。スライド 148 の 6 段（定義・発行・伝搬・検証・認可・運用）ごとの問い。各問いに、見る欄・No のとき・対比表・lint・実行テスト・事例・根拠・区分 |
+| [perspectives.md](perspectives.md) | 観点書（全問の参照用）。スライド 148 の 6 段（定義・発行・伝搬・検証・認可・運用）ごとの問い。各問いに、見る欄・No のとき・対比表・lint・実行テスト・事例・根拠・誰が確かめるか（発行者・受け手・入口・運用）・区分 |
 | [decision_tree.md](decision_tree.md) | ユースケースから仕組みを選ぶ判断の木 |
 | [contrasts/](contrasts/) | 取り違えやすい概念の対比表（8 本）。各表に、解く問い・仕様上の単位・対比・扱わないこと・典型的な誤用・根拠 |
 | [escalation.md](escalation.md) | 専門家に回す基準（9 つ） |
