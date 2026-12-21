@@ -6,6 +6,10 @@
 
 ### 追加
 
+- 攻撃のテストを Keycloak 26.8.0 で実行し、シナリオ B の Keycloak のトークンを CI の発行側の Schema で検証する（#8・#19。PR #128。点検の記録は `research/reviews/keycloak-runs-2026-12-21.md`。LLM による判断で、人の点検ではない。#20）
+  - **実行テスト**（#8）：live に alg-none・aud-wrong・expired（Keycloak が出した実物のトークンから 1 か所だけ変える）と、nested-act・req-wl-changed・tctx-mismatch（Keycloak は act・Txn-Token を出さないので、レルム corp の実物の利用者から参照の TTS・STS が試験用の鍵で作る）を足した。記録は `research/runtime/run-live-2026-12-21.md`・`run-offline-2026-12-21.md`、観測は `keycloak-observations-2026-12-21.md`。Docker Desktop で動かせるようにした（`JCG_DOCKER`）
+  - **規則の付け替え**：claim-lint が「—」だった 10 件のうち 7 件に規則を付け（L27・L74・L3・L9・L60・L61・R13）、3 件（duplicate-claim・disabled-subject-exchange・rar-unknown-type）は規則が無い理由を書いた。L24・L41 の古い「（未実装）」を外した
+  - **記入例 B**（#19）：C-jti の `max_bytes` を 36 から 43 にした（Keycloak 26.8.0 の jti は `onrtac:`・`onrtrt:` と UUID の 43 バイト。シナリオ A の C-jti と同じ値）。design.md・schemas の issuer・レビューの報告・エディタのデータを作り直した。CI で KC_AT とリフレッシュの KC_AT を発行側の Schema で検証し、わざと汚した KC_AT が落ちることを確かめる。B の ID トークンは台帳の IDT の行が足りず落ちるので、CI に入れていない（`tools/claim_lint/RENDER.md` の 6.）
 - 対応表の core の未着手の残り 10 件の 2 回目（#2・#4・#5・#16・#17・#18・#22。決め方・一次資料・測った値は `research/template-design/core-misc-pass2.md`。LLM による判断で、人の点検ではない。#20）。8 件を実装済みにし、p04-design-checklist.R13 は理由を書いて未着手に残した。p07-trust-boundary.R3 は作成者の判断（2026-12-21）で後回し（#21。SQL Server の環境が要る。tier を full に）にした
   - **claim_lint**（どれも warn。新しい検査は warn から）：R6b（主体の種類ごとのトークンでの表し方 `represented_by`）、L55（呼び出し元がエージェントのホップで、提示する種別に act が無い）、R3b の Cognito の部分（client credentials に独自クレームを載せるのに、発行前フックのイベントの版が V3_0 でない）、L14 の版の部分（草案に依存する行の版が、datatracker で確かめた最新の版より古い・版が無い。`tools/claim_lint/draft_claims.yaml` の `latest` と確認日）
   - **台帳・回答の列を足した（任意。版の行は変えていない）**：`registry/hops.schema.json` の `caller_kind`、`registry/catalog_answers.schema.json` の `idp.trigger_event_version` と `pairwise.subject_kinds.<種類>.represented_by`

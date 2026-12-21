@@ -279,7 +279,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#case-variant`
 - 要件：`p04-case-and-characters.R3`（#8・full）
-- claim-lint：規則なし。理由：受け手が値を変換せずに比べるかは受け手の実装で、台帳には比べ方の欄が無い（`enforced_at` の check は自由記述）。L3 は変わりうる名前を、L34 は予約名との名前の衝突を見るもので、値の大小の扱いは見ない。静的な対応物は観点書の `review:perspectives#q-consumer-expression`
+- claim-lint：`lint:R13`（組織の名前空間の authz・identifier の文字列のクレームに、比べ方の欄 `value_normalization`〔大小の扱い `case`・`compare`〕の宣言を求める。記入例 A の C-tenant-id・C-user-id・C-roles は `case: as_is`・`compare: exact`）。規則が見るのは宣言までで、受け手が実際に値を変換せずに比べるかはこのテストが見る。L3 は変わりうる名前を、L34 は予約名との名前の衝突を見るもので、値の大小の扱いは見ない。静的な対応物は観点書の `review:perspectives#q-consumer-expression`
 - スライド：`slide:p04-case-and-characters`
 - 題材と環境：シナリオ A。オフライン（CI）
 - 作るトークン・要求：tenant_id を T1、パスのテナントを T1、user_id を sub の大文字、roles を Approver・TENANT-ADMIN、aud を Saas-Api にしたトークン。あわせて roles を 3 件にしたトークン（台帳の C-roles の max_items 2 を超える）

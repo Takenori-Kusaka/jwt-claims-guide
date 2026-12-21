@@ -1,7 +1,7 @@
 {
  "run": {
   "env": "offline",
-  "started_utc": "2026-12-21T04:26:47+00:00",
+  "started_utc": "2026-12-21T05:09:33+00:00",
   "environment": {
    "python": "3.14.6",
    "os": "Windows-11-10.0.26300-SP0",
@@ -19,7 +19,7 @@
    "lint": [],
    "slides": [],
    "ok": true,
-   "seconds": 0.127,
+   "seconds": 0.126,
    "checks": [
     {
      "name": "t1 の見本の AT で t1 の請求書を一覧する",
@@ -61,7 +61,7 @@
    "lint": [],
    "slides": [],
    "ok": true,
-   "seconds": 0.712,
+   "seconds": 0.626,
    "checks": [
     {
      "name": "TXN を Txn-Token ヘッダーで ledger に送る",
@@ -110,7 +110,7 @@
     "p12-antipatterns-1"
    ],
    "ok": true,
-   "seconds": 0.124,
+   "seconds": 0.112,
    "checks": [
     {
      "name": "alg=none（署名なし）",
@@ -157,7 +157,7 @@
     "p12-antipatterns-1"
    ],
    "ok": true,
-   "seconds": 0.139,
+   "seconds": 0.113,
    "checks": [
     {
      "name": "t1 の公開鍵（PEM）を HMAC の鍵にした HS256",
@@ -196,7 +196,7 @@
     "p01-dangerous-header-params"
    ],
    "ok": true,
-   "seconds": 0.131,
+   "seconds": 0.115,
    "checks": [
     {
      "name": "jku で攻撃者の鍵の場所を指し、攻撃者の鍵で署名",
@@ -253,7 +253,7 @@
     "p01-dangerous-header-params"
    ],
    "ok": true,
-   "seconds": 0.119,
+   "seconds": 0.118,
    "checks": [
     {
      "name": "ヘッダーの jwk に自前の公開鍵を入れ、その鍵で署名",
@@ -290,7 +290,7 @@
     "p12-antipatterns-1"
    ],
    "ok": true,
-   "seconds": 0.271,
+   "seconds": 0.237,
    "checks": [
     {
      "name": "t1 の kid を名乗り、攻撃者の鍵で署名",
@@ -347,7 +347,7 @@
     "p02-registered-claims"
    ],
    "ok": true,
-   "seconds": 0.136,
+   "seconds": 0.124,
    "checks": [
     {
      "name": "iss='https://idp.example.com/realms/t1/'（t1 の鍵で正しく署名）",
@@ -454,7 +454,7 @@
     "p12-antipatterns-1"
    ],
    "ok": true,
-   "seconds": 0.533,
+   "seconds": 0.438,
    "checks": [
     {
      "name": "aud='saas-web'",
@@ -575,7 +575,7 @@
     "p08-logout"
    ],
    "ok": true,
-   "seconds": 0.145,
+   "seconds": 0.119,
    "checks": [
     {
      "name": "ヘッダーの typ='JWT'",
@@ -652,7 +652,7 @@
     "p12-antipatterns-1"
    ],
    "ok": true,
-   "seconds": 0.14,
+   "seconds": 0.116,
    "checks": [
     {
      "name": "exp ちょうど＋30 秒（受け入れの上限 330 秒の境界）",
@@ -707,7 +707,7 @@
     "p01-validation-order"
    ],
    "ok": true,
-   "seconds": 0.132,
+   "seconds": 0.116,
    "checks": [
     {
      "name": "nbf が 31 秒先",
@@ -759,7 +759,7 @@
     "p03-confusing-differences"
    ],
    "ok": true,
-   "seconds": 0.27,
+   "seconds": 0.233,
    "checks": [
     {
      "name": "iss を欠く",
@@ -845,7 +845,7 @@
     "p06-grant-types"
    ],
    "ok": true,
-   "seconds": 0.137,
+   "seconds": 0.118,
    "checks": [
     {
      "name": "名前空間の tenant_id を欠く（マッパーやフックの打ち切りを模擬）",
@@ -918,7 +918,7 @@
     "p01-attack-patterns"
    ],
    "ok": true,
-   "seconds": 0.141,
+   "seconds": 0.115,
    "checks": [
     {
      "name": "sub が 2 回（後勝ちのパーサーなら carol になる）",
@@ -956,12 +956,14 @@
    "requirements": [
     "p04-case-and-characters.R3"
    ],
-   "lint": [],
+   "lint": [
+    "R13"
+   ],
    "slides": [
     "p04-case-and-characters"
    ],
    "ok": true,
-   "seconds": 0.128,
+   "seconds": 0.116,
    "checks": [
     {
      "name": "tenant_id=\"T1\"（iss は t1）",
@@ -1032,7 +1034,7 @@
     "p12-antipatterns-1"
    ],
    "ok": true,
-   "seconds": 0.149,
+   "seconds": 0.115,
    "checks": [
     {
      "name": "t2 のトークンでパス /t1 を一覧",
@@ -1099,7 +1101,7 @@
     "p12-review-viewpoints"
    ],
    "ok": true,
-   "seconds": 0.122,
+   "seconds": 0.116,
    "checks": [
     {
      "name": "alice が自分の請求書 2 を読む",
@@ -1146,7 +1148,7 @@
     "p08-stale-claims"
    ],
    "ok": true,
-   "seconds": 0.133,
+   "seconds": 0.113,
    "checks": [
     {
      "name": "停止前の要求",
@@ -1195,7 +1197,7 @@
     "p06-transaction-tokens"
    ],
    "ok": true,
-   "seconds": 0.744,
+   "seconds": 0.63,
    "checks": [
     {
      "name": "ledger に Authorization: Bearer <Txn-Token>",
@@ -1229,7 +1231,7 @@
     "p06-transaction-tokens"
    ],
    "ok": true,
-   "seconds": 0.366,
+   "seconds": 0.308,
    "checks": [
     {
      "name": "TTS が作り直して txn を変えた（署名は正しい）",
@@ -1296,7 +1298,7 @@
     "p10-four-questions"
    ],
    "ok": true,
-   "seconds": 0.361,
+   "seconds": 0.308,
    "checks": [
     {
      "name": "入れ子の act.act.sub を admin-console にし、scope に invoices.refund を足したトークンで返金（今の代理者 invoice-mcp に返金は許されていない）",
@@ -1363,7 +1365,7 @@
     "p06-validation-split"
    ],
    "ok": true,
-   "seconds": 0.74,
+   "seconds": 0.618,
    "checks": [
     {
      "name": "req_wl だけを書き換えた（署名はそのまま）",
@@ -1427,7 +1429,7 @@
     "p04-reject-missing-required"
    ],
    "ok": true,
-   "seconds": 1.407,
+   "seconds": 1.08,
    "checks": [
     {
      "name": "Entra：aud が文字列、tid＋oid、groups あり",
@@ -1540,7 +1542,7 @@
     "p06-transaction-tokens"
    ],
    "ok": true,
-   "seconds": 0.352,
+   "seconds": 0.332,
    "checks": [
     {
      "name": "本文の operation=ledger.post、tctx は ledger.read",
@@ -1583,7 +1585,7 @@
     "p10-human-approval-evidence"
    ],
    "ok": true,
-   "seconds": 0.383,
+   "seconds": 0.316,
    "checks": [
     {
      "name": "金額を 1,200,000 に変えた（ケーススタディ C5）",
@@ -1634,7 +1636,7 @@
     "p10-mcp-authorization"
    ],
    "ok": true,
-   "seconds": 0.437,
+   "seconds": 0.324,
    "checks": [
     {
      "name": "invoice-mcp が受けた AGENT_AT をそのまま invoices に送る（ケーススタディ C2）",
@@ -1717,7 +1719,7 @@
     "p12-antipatterns-2"
    ],
    "ok": true,
-   "seconds": 0.177,
+   "seconds": 0.116,
    "checks": [
     {
      "name": "'X-User-Id' を入口で除去",
@@ -1822,7 +1824,7 @@
     "p10-token-exchange-not-narrowing"
    ],
    "ok": true,
-   "seconds": 0.001,
+   "seconds": 0.008,
    "checks": [
     {
      "name": "H14→H15 の正規の交換",
@@ -1931,7 +1933,7 @@
     "p11-why-govern"
    ],
    "ok": true,
-   "seconds": 0.325,
+   "seconds": 0.23,
    "checks": [
     {
      "name": "台帳のとおり（consumers に saas-api）",
@@ -1996,7 +1998,7 @@
     "p04-forward-compatibility"
    ],
    "ok": true,
-   "seconds": 0.131,
+   "seconds": 0.114,
    "checks": [
     {
      "name": "最上位に未知のクレーム 2 つ",
@@ -2033,7 +2035,7 @@
     "p11-pre-add-questions-2"
    ],
    "ok": true,
-   "seconds": 0.15,
+   "seconds": 0.114,
    "checks": [
     {
      "name": "Keycloak 26.8 が発行した見本（tools/tests/fixtures/claim_lint/golden/token.json）",
@@ -2072,7 +2074,7 @@
     "p04-type"
    ],
    "ok": true,
-   "seconds": 0.002,
+   "seconds": 0.003,
    "checks": [
     {
      "name": "Keycloak 26.8 の見本",
@@ -2132,7 +2134,7 @@
     "p11-contract-test-gaps"
    ],
    "ok": true,
-   "seconds": 0.143,
+   "seconds": 0.133,
    "checks": [
     {
      "name": "区切り文字：roles を配列から空白区切りの文字列に",

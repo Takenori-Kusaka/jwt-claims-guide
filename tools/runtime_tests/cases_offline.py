@@ -234,7 +234,7 @@ def duplicate_claim(ctx, r):
     r.reject('ヘッダーの alg が 2 回', _list(api, encode('{"alg":"none","alg":"RS256","typ":"at+jwt","kid":"t1-rs256"}', at_payload(), key=ctx.k.t1)), 'duplicate-member')
 
 
-@case('negative_tests#case-variant', expected='大文字小文字だけが違う値は別の値として扱い、照合に通らない', title='大文字小文字の違い')
+@case('negative_tests#case-variant', lint=['R13'], expected='大文字小文字だけが違う値は別の値として扱い、照合に通らない', title='大文字小文字の違い')
 def case_variant(ctx, r):
     api = ctx.api()
     r.reject('tenant_id="T1"（iss は t1）', _list(api, ctx.tok(changed(at_payload(), [NS, 'tenant_id'], 'T1'))), 'tenant-iss-mismatch')

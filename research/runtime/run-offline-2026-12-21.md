@@ -1,6 +1,6 @@
 # 実行テストの記録（#8、env=offline）
 
-- 開始（UTC）：2026-12-21T04:26:47+00:00
+- 開始（UTC）：2026-12-21T05:09:33+00:00
 - 環境：{"python": "3.14.6", "os": "Windows-11-10.0.26300-SP0", "cryptography": "50.0.0", "pyyaml": "6.0.3"}
 - 生のトークン・鍵・パスワードは記録しない。試験用の利用者の復号したクレームだけを記録する
 
@@ -21,7 +21,7 @@
 | `test:negative_tests#missing-required` | PASS | 9/9 | p01-library-defaults.R2・p01-validation-order.R8・p03-cognito-token-use.R3・p03-confusing-differences.R4 | L27・L7 | missing-claim（iss は iss-not-allowed）で拒否。aud は文字列と配列の両方を受ける |
 | `test:negative_tests#missing-required-claim` | PASS | 9/9 | p03-absorb-idp-differences.R5・p03-custom-claim-injection.R1・p04-absent-null-false-empty.R3・p04-forward-compatibility.R2・p04-reject-missing-required.R4・p06-grant-types.R4 | L37・L7 | missing-claim で拒否（fail closed）。roles の欠落は「ロールなし」で受ける |
 | `test:negative_tests#duplicate-claim` | PASS | 4/4 | p01-attack-patterns.R6 | — | duplicate-member で拒否 |
-| `test:negative_tests#case-variant` | PASS | 6/6 | p04-case-and-characters.R3 | — | 大文字小文字だけが違う値は別の値として扱い、照合に通らない |
+| `test:negative_tests#case-variant` | PASS | 6/6 | p04-case-and-characters.R3 | R13 | 大文字小文字だけが違う値は別の値として扱い、照合に通らない |
 | `test:negative_tests#tenant-mismatch` | PASS | 7/7 | p00-incident-signature-valid.R2・p01-attack-patterns.R3・p02-tenant-org.R3・p05-multitenancy.R3・p05-multitenancy.R6・p06-flow-multitenant-saas.R2・p08-reissue-triggers.R1・p12-antipatterns-1.R4 | L27・L9 | tenant-iss-mismatch・tenant-path-mismatch・claim-type で拒否 |
 | `test:negative_tests#bola-other-owner` | PASS | 4/4 | p05-bola.R5・p06-validation-split.R5・p12-review-viewpoints.R13 | L3 | 他人の請求書は not-found（他テナントと同じ答え） |
 | `test:negative_tests#revocation-latency` | PASS | 4/4 | p04-token-is-snapshot.R3・p08-revocation-propagation.R2・p08-stale-claims.R3 | — | テナントの停止は次の要求で拒否（0 秒）。ロールの剥奪は受け入れの上限（330 秒）の後に効く |
