@@ -7,7 +7,9 @@ basic scope only, Full Scope Allowed OFF with the scope roles approver / tenant-
 mappers (tenant_id, user_id, roles, v) and the Audience mapper saas-api. Test-environment deviations (written in
 templates/runtime/lifetime_revocation.md): Direct Access Grants is ON for saas-web so that the harness can log in
 without a browser (the design uses authorization code + PKCE), and the extra clients saas-light (lightweight AT),
-saas-multi (tenant as an array) and rogue-web in t2 (a tenant admin's mapper claiming t1) reproduce casestudy A8, A11, A12.
+saas-multi (tenant as an array) and rogue-web in t2 (a tenant admin's mapper claiming t1) reproduce casestudy A8, A11, A12;
+report-web in t1 issues a token of the same realm for another API (aud report-api) for the live aud-wrong case.
+Docker: the Ubuntu-24.04 WSL distro by default, or Docker Desktop when JCG_DOCKER names the docker executable.
 Client secrets and passwords are random per run and live only in memory and in the temporary import directory.
 """
 import json
@@ -43,6 +45,19 @@ def wsl_path(p):
     return f'/mnt/{p[0].lower()}{p[2:].replace(os.sep, "/")}'
 
 
+# Docker Desktop instead of the WSL distro: set JCG_DOCKER to the docker executable (for example
+# "C:\Program Files\Docker\Docker\resources\bin\docker.exe"). The compose file, project name and ports are the same.
+DOCKER = os.environ.get('JCG_DOCKER')
+
+
+def docker(args, check=True, env=None):
+    r = subprocess.run([DOCKER] + list(args), capture_output=True, text=True, encoding='utf-8', errors='replace',
+                       env=dict(os.environ, **(env or {})))
+    if check and r.returncode != 0:
+        raise RuntimeError(f'docker failed: {args}\n{r.stdout}\n{r.stderr}')
+    return r.stdout
+
+
 def _mapper(name, kind, cfg):
     base = {'access.token.claim': 'true', 'id.token.claim': 'false', 'userinfo.token.claim': 'false', 'introspection.token.claim': 'true'}
     base.update(cfg)
@@ -57,11 +72,11 @@ def aud(name, client):
     return _mapper(name, 'oidc-audience-mapper', {'included.client.audience': client})
 
 
-def design_mappers(tenant, tenant_value=None, tenant_type='String'):
+def design_mappers(tenant, tenant_value=None, tenant_type='String', audience='saas-api'):
     return [hard('tenant_id', NS_KC + '.tenant_id', tenant_value or tenant, tenant_type),
             _mapper('user_id', 'oidc-usermodel-property-mapper', {'user.attribute': 'id', 'claim.name': NS_KC + '.user_id', 'jsonType.label': 'String'}),
             _mapper('roles', 'oidc-usermodel-realm-role-mapper', {'claim.name': NS_KC + '.roles', 'multivalued': 'true', 'jsonType.label': 'String'}),
-            hard('v', NS_KC + '.v', '1'), aud('aud-saas-api', 'saas-api')]
+            hard('v', NS_KC + '.v', '1'), aud('aud-' + audience, audience)]
 
 
 class Env:
@@ -94,7 +109,10 @@ class Env:
                    self.client('saas-api', direct=False)]
         if t == 't1':
             clients += [self.client('saas-light', design_mappers(t), light=True, full_scope=False, basic_only=True),
-                        self.client('saas-multi', design_mappers(t, '["t1","t2"]', 'JSON'), full_scope=False, basic_only=True)]
+                        self.client('saas-multi', design_mappers(t, '["t1","t2"]', 'JSON'), full_scope=False, basic_only=True),
+                        # a token of the same realm for another API (aud report-api): the receiver must not take it (aud-wrong, live)
+                        self.client('report-web', design_mappers(t, audience='report-api'), full_scope=False, basic_only=True),
+                        self.client('report-api', direct=False)]
         else:
             clients.append(self.client('rogue-web', design_mappers(t, 't1'), full_scope=False, basic_only=True))
         users = [self.user('alice', ['approver']), self.user('carol', ['approver'])] if t == 't1' else [self.user('bob', ['approver'])]
@@ -102,7 +120,7 @@ class Env:
                 'revokeRefreshToken': True, 'refreshTokenMaxReuse': 0,
                 'roles': {'realm': [{'name': 'approver'}, {'name': 'tenant-admin'}]}, 'clients': clients, 'users': users,
                 # Full Scope Allowed OFF: the scope roles of saas-web are approver and tenant-admin only (design.md 3.)
-                'scopeMappings': [{'client': c, 'roles': ['approver', 'tenant-admin']} for c in ('saas-web', 'saas-light', 'saas-multi', 'rogue-web')
+                'scopeMappings': [{'client': c, 'roles': ['approver', 'tenant-admin']} for c in ('saas-web', 'saas-light', 'saas-multi', 'rogue-web', 'report-web')
                                   if any(x['clientId'] == c for x in clients)]}
 
     def corp_realm(self):
@@ -125,6 +143,9 @@ class Env:
 
     # ------------------------------------------------------------ containers
     def compose(self, args, check=True):
+        if DOCKER:
+            env = {'KC_ADMIN_PASSWORD': self.admin_password, 'PG_PASSWORD': self.pg_password, 'IMPORT_DIR': self.import_dir}
+            return docker(['compose', '-p', PROJECT, '-f', os.path.join(HERE, 'compose.yaml')] + args.split(), check=check, env=env)
         env = {'KC_ADMIN_PASSWORD': self.admin_password, 'PG_PASSWORD': self.pg_password, 'IMPORT_DIR': wsl_path(self.import_dir)}
         return wsl(f"docker compose -p {PROJECT} -f '{wsl_path(os.path.join(HERE, 'compose.yaml'))}' {args}", check=check, env=env)
 
@@ -151,7 +172,11 @@ class Env:
         return out
 
     def versions(self):
-        return {'keycloak_image': KC_IMAGE, 'keycloak_image_id': wsl(f"docker image inspect {KC_IMAGE} --format '{{{{.Id}}}}'", check=False).strip(),
+        if DOCKER:
+            image_id = docker(['image', 'inspect', KC_IMAGE, '--format', '{{.Id}}'], check=False).strip()
+        else:
+            image_id = wsl(f"docker image inspect {KC_IMAGE} --format '{{{{.Id}}}}'", check=False).strip()
+        return {'keycloak_image': KC_IMAGE, 'keycloak_image_id': image_id, 'docker': 'Docker Desktop' if DOCKER else 'WSL Ubuntu-24.04',
                 'compose_project': PROJECT, 'ports': {'keycloak': 38080, 'postgres': 35432}}
 
     # ------------------------------------------------------------ Keycloak helpers

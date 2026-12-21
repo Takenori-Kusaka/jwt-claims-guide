@@ -47,7 +47,7 @@
 
 - テスト ID：`test:consumer_contract#unknown-claim-ignored`
 - 要件：`p04-forward-compatibility.R1`（#8・full）
-- claim-lint：—（受け手の振る舞いで、宣言の規則はない）
+- claim-lint：`lint:L60`（制限のクレーム（`restrictive: true`）は、知らない受け手が無視すると権限が広がるので、読む受け手・`enforced_at`・`on_missing` の拒否を求める）。未知のクレームを無視してよいのは制限のクレームでないときだけ、という条件を宣言で見る。受け手が実際に未知のクレームで失敗しないかはこのテストが見る
 - スライド：`slide:p04-forward-compatibility`
 - 題材と環境：シナリオ A。オフライン（CI）
 - 作るトークン：見本の AT の最上位に未知のクレームを 2 つ足したもの、名前空間に未知の department を足したもの
@@ -77,7 +77,7 @@
 
 - テスト ID：`test:consumer_contract#type-shape-match`
 - 要件：`p04-type.R1`（#3・core）
-- claim-lint：—（スキーマは `tools/claim_lint render` が台帳から生成する。CI の「Keycloak-issued golden AT conforms to the issuer-conformance payload schema」と同じスキーマ）
+- claim-lint：`lint:L61`（`claim_lint drift` の D1：Keycloak のマッパーが出すクレームを、台帳がその種別に載せると宣言しているか）。発行側の Schema（`tools/claim_lint render --validate --schema-kind issuer`）は台帳から生成する物で、規則の ID は無い。CI の「Keycloak-issued golden AT conforms to the issuer-conformance payload schema」と、シナリオ B の「Keycloak 26.8.0 scenario B tokens … conform to the issuer-conformance payload schema」が同じスキーマを使う
 - スライド：`slide:p04-type`
 - 題材と環境：シナリオ A。オフライン（CI）・実物
 - 手順：発行された AT を `templates/examples/scenario-a/schemas/AT.issuer.schema.json`（additionalProperties false）で検証する。見本を 1 か所ずつ変えたもの（roles を文字列、tenant_id を配列、v を数値、知らないクレームの追加）も検証する

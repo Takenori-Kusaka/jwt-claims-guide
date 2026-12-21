@@ -40,7 +40,7 @@
    "description": "トークンごとに一意の ID。DPoP の proof では proof ごとの一意の ID",
    "$comment": "C-jti",
    "type": "string",
-   "maxLength": 36
+   "maxLength": 43
   },
   "sid": {
    "description": "Keycloak のセッションの ID。INT_AT には入口が KC_AT の値を写す",

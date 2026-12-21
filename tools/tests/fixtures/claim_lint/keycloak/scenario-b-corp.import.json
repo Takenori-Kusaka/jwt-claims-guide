@@ -1,0 +1,297 @@
+{
+ "_note": "Scenario B (templates/examples/scenario-b) realm corp as the design describes the Keycloak side of KC_AT and IDT (token_types.yaml KC_AT / IDT, claims.yaml, hops.yaml H2, design.md 4.): client portal with the basic and acr scopes and one client scope per operation (orders.read, ledger.read, ledger.post, docs.read, payslip.read; created after the import by the script, because clientScopes in an import replace the realm's built-in scopes), Full Scope Allowed off with the scope roles admins / editor / viewer / staff, header typ at+jwt, the namespace mappers (tenant_id corp, user_id, roles, department, employee_id as String, idp keycloak, v) and the Audience mappers orders / ledger / docs / payroll (Keycloak has no RFC 8707 resource, design.md 4.), the ID token mappers name / email / email_verified (IDT row), and the realm's ACR to LoA map pwd=1, mfa=2 so that acr is in the vocabulary of C-acr. Test-environment deviations that do not change the claims: client authentication is client-secret, not private_key_jwt, and the authorization request is not sent by PAR. Fed to Keycloak 26.8.0 through the admin REST API (POST /admin/realms, without this _note key) by tools/tests/fixtures/claim_lint/keycloak/measure_scenario_b.py. The file holds no secret: the script sets a random client secret and a random password for erin at run time, and the container is removed after the run.",
+ "realm": "corp",
+ "enabled": true,
+ "accessTokenLifespan": 300,
+ "accessCodeLifespan": 60,
+ "ssoSessionIdleTimeout": 1800,
+ "ssoSessionMaxLifespan": 36000,
+ "revokeRefreshToken": true,
+ "refreshTokenMaxReuse": 0,
+ "attributes": {
+  "acr.loa.map": "{\"pwd\": 1, \"mfa\": 2}"
+ },
+ "roles": {
+  "realm": [
+   {
+    "name": "admins"
+   },
+   {
+    "name": "editor"
+   },
+   {
+    "name": "viewer"
+   },
+   {
+    "name": "staff"
+   }
+  ]
+ },
+ "scopeMappings": [
+  {
+   "client": "portal",
+   "roles": [
+    "admins",
+    "editor",
+    "viewer",
+    "staff"
+   ]
+  }
+ ],
+ "clients": [
+  {
+   "clientId": "portal",
+   "enabled": true,
+   "publicClient": false,
+   "clientAuthenticatorType": "client-secret",
+   "standardFlowEnabled": true,
+   "implicitFlowEnabled": false,
+   "directAccessGrantsEnabled": false,
+   "serviceAccountsEnabled": false,
+   "frontchannelLogout": false,
+   "redirectUris": [
+    "http://localhost:28081/callback"
+   ],
+   "webOrigins": [],
+   "protocol": "openid-connect",
+   "fullScopeAllowed": false,
+   "defaultClientScopes": [
+    "basic",
+    "acr"
+   ],
+   "optionalClientScopes": [],
+   "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "access.token.header.type.rfc9068": "true",
+    "standard.token.exchange.enabled": "false",
+    "client.use.lightweight.access.token.enabled": "false",
+    "oauth2.device.authorization.grant.enabled": "false",
+    "oidc.ciba.grant.enabled": "false",
+    "post.logout.redirect.uris": "http://localhost:28081/"
+   },
+   "protocolMappers": [
+    {
+     "name": "tenant_id",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-hardcoded-claim-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "claim.name": "https://claims\\.example\\.com/.tenant_id",
+      "claim.value": "corp",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "user_id",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-usermodel-property-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "user.attribute": "id",
+      "claim.name": "https://claims\\.example\\.com/.user_id",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "roles",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-usermodel-realm-role-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "claim.name": "https://claims\\.example\\.com/.roles",
+      "multivalued": "true",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "department",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-usermodel-attribute-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "user.attribute": "department",
+      "claim.name": "https://claims\\.example\\.com/.department",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "employee_id",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-usermodel-attribute-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "user.attribute": "employee_id",
+      "claim.name": "https://claims\\.example\\.com/.employee_id",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "idp",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-hardcoded-claim-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "claim.name": "https://claims\\.example\\.com/.idp",
+      "claim.value": "keycloak",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "v",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-hardcoded-claim-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "claim.name": "https://claims\\.example\\.com/.v",
+      "claim.value": "1",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "aud-orders",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-audience-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "included.custom.audience": "orders"
+     }
+    },
+    {
+     "name": "aud-ledger",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-audience-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "included.custom.audience": "ledger"
+     }
+    },
+    {
+     "name": "aud-docs",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-audience-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "included.custom.audience": "docs"
+     }
+    },
+    {
+     "name": "aud-payroll",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-audience-mapper",
+     "config": {
+      "access.token.claim": "true",
+      "id.token.claim": "false",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "included.custom.audience": "payroll"
+     }
+    },
+    {
+     "name": "name",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-full-name-mapper",
+     "config": {
+      "access.token.claim": "false",
+      "id.token.claim": "true",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "false"
+     }
+    },
+    {
+     "name": "email",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-usermodel-property-mapper",
+     "config": {
+      "access.token.claim": "false",
+      "id.token.claim": "true",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "false",
+      "user.attribute": "email",
+      "claim.name": "email",
+      "jsonType.label": "String"
+     }
+    },
+    {
+     "name": "email_verified",
+     "protocol": "openid-connect",
+     "protocolMapper": "oidc-usermodel-property-mapper",
+     "config": {
+      "access.token.claim": "false",
+      "id.token.claim": "true",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "false",
+      "user.attribute": "emailVerified",
+      "claim.name": "email_verified",
+      "jsonType.label": "boolean"
+     }
+    }
+   ]
+  }
+ ],
+ "users": [
+  {
+   "username": "erin",
+   "enabled": true,
+   "email": "erin@example.com",
+   "emailVerified": true,
+   "firstName": "erin",
+   "lastName": "Test",
+   "attributes": {
+    "department": [
+     "finance"
+    ],
+    "employee_id": [
+     "00012345"
+    ]
+   },
+   "realmRoles": [
+    "editor",
+    "staff",
+    "default-roles-corp"
+   ]
+  }
+ ],
+ "components": {
+  "org.keycloak.userprofile.UserProfileProvider": [
+   {
+    "providerId": "declarative-user-profile",
+    "subComponents": {},
+    "config": {
+     "kc.user.profile.config": [
+      "{\"unmanagedAttributePolicy\": \"ENABLED\", \"attributes\": [{\"name\": \"username\", \"displayName\": \"username\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"email\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"firstName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"lastName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}]}"
+     ]
+    }
+   }
+  ]
+ }
+}
