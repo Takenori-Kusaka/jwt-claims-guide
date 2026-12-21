@@ -160,7 +160,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#aud-wrong`
 - 要件：`p01-validation-order.R5`（#8・core）、`p01-id-token-vs-access-token.R2`（#8・core）、`p01-library-defaults.R1`（#4・core）、`p01-attack-patterns.R2`（#8・core）、`p02-registered-claims.R3`（#4・core）、`p03-entra-oid-tid.R5`（#8・core）、`p03-keycloak-aud-lightweight.R1`（#4・core）、`p04-reject-missing-required.R4`（#8・core）、`p05-cross-tenant.R6`（#8・core）、`p05-confused-deputy.R4`（#6・full）、`p06-transaction-tokens.R6`（#8・core）、`p06-validation-split.R2`（#8・core）、`p10-mcp-authorization.R2`（#4・core）、`p12-antipatterns-1.R3`（#5・core）
-- claim-lint：`lint:L27`・`lint:L41`（未実装）
+- claim-lint：`lint:L27`・`lint:L41`
 - スライド：`slide:p01-attack-patterns`、`slide:p01-id-token-vs-access-token`、`slide:p01-library-defaults`、`slide:p01-validation-order`、`slide:p02-registered-claims`、`slide:p03-entra-oid-tid`、`slide:p03-keycloak-aud-lightweight`、`slide:p04-reject-missing-required`、`slide:p05-confused-deputy`、`slide:p05-cross-tenant`、`slide:p06-transaction-tokens`、`slide:p06-validation-split`、`slide:p10-mcp-authorization`、`slide:p12-antipatterns-1`
 - 題材と環境：シナリオ A・B。オフライン（CI）
 - 作るトークン・要求：aud を saas-web（ID トークンの宛先）・account・Microsoft Graph・別の API・大文字の SAAS-API にしたトークンと、aud の型の誤り（数値・空の配列・数値を含む配列・null）。シナリオ B の ledger に、aud を信頼ドメインの外（https://partner.example.com）にした Txn-Token
@@ -492,7 +492,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 - テスト ID：`test:negative_tests#passthrough-rejected`
 - 要件：`p10-mcp-authorization.R3`（#6・full）
-- claim-lint：`lint:L41`（未実装）
+- claim-lint：`lint:L41`
 - スライド：`slide:p10-mcp-authorization`
 - 題材と環境：シナリオ B。オフライン（CI）
 - 作るトークン・要求：invoice-mcp が受けた AGENT_AT（aud invoice-mcp）をそのまま invoices に送る（C2）。宛先を invoice-mcp と invoices の 2 つにした広いトークン（C13）
@@ -561,7 +561,7 @@ python tools/runtime_tests/run.py --env offline --select negative_tests#alg-none
 
 ## 9. まだ作っていないテスト
 
-対応表で #8 などが担当し、このファイルにまだ節が無い計画の項目です。要件は `未着手` のままにしています。
+対応表で #8 などが担当し、このファイルにまだ節が無い計画の項目です。下の要件は、2026-12-19 の作成者の判断で `後回し`（#21、full の段）にしています。
 
 | 計画の項目 | 要件 | 作っていない理由 |
 | --- | --- | --- |

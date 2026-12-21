@@ -91,7 +91,7 @@
 
 - テスト ID：`test:consumer_contract#format-change-cases`
 - 要件：`p11-contract-test-gaps.R1`（#8・full）、`p11-contract-test-gaps.R2`（#6・full）
-- claim-lint：`lint:L24`（未実装）
+- claim-lint：`lint:L24`
 - スライド：`slide:p11-contract-test-gaps`
 - 題材と環境：シナリオ A。オフライン（CI）
 - 手順：見本の AT に発行側の形式の変化を 1 つずつ入れ、3 つの検査（受け手の consumer のスキーマ＝型だけの契約、issuer 適合のスキーマ、参照の saas-api）のどれが見つけるかを記録する
